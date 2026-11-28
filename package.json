@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.012 free initial deployment and persistent formations",
+  "description": "セカソコ！～手駒編～ VER.013 expedition HP and deployment availability carryover",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

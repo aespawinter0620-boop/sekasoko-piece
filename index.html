@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.012</title>
+<title>セカソコ！～手駒編～ | VER.013</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -82,6 +82,7 @@
 .training-fields{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:18px 0}.training-fields label{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1;font-size:12px}.training-fields label:first-child{flex-basis:100%}.training-fields input,.training-fields select{font:inherit;color:var(--ink);background:#17262c;border:1px solid var(--gold);border-radius:6px;min-height:38px;padding:8px;width:100%;min-width:0}.growth-detail,#trainingPreview{font-size:12px;color:var(--gold);line-height:1.7;margin:12px 0}
 /* Placement uses the existing board and command buttons without changing its footprint. */
 .is-placement .utility-btn{font-size:7px;padding-left:5px;padding-right:5px}.cell.placement-zone:not(.legal):not(.selected){box-shadow:inset 0 0 0 1px #9bdaee35}
+.roster-card.unavailable{opacity:.45;border-style:dashed}.roster-card.unavailable .check{color:var(--red)}
 </style>
 </head>
 <body>
@@ -91,7 +92,7 @@
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><span class="version">VER.012</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><span class="version">VER.013</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="floor-line"><div class="floor-badge"><span id="floorNum">1</span><small> F</small></div><div class="floor-name"><b id="floorTitle">はじまりの回廊</b></div></div><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未実装</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未実装</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></aside>
@@ -206,6 +207,10 @@ const Engine = (() => {
   const unit = (state, type, side, x, y, rosterId = null, progress = {}) => {
     const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp });
     piece.hp = piece.maxHp = Growth.stats(piece).hp;
+    if (side === 'player' && rosterId && state.expeditionVitals?.[rosterId]) {
+      const status = state.expeditionVitals[rosterId];
+      piece.hp = status.unavailable ? 0 : Math.min(piece.maxHp,status.hp);
+    }
     // Battle-start provenance never changes when this individual changes sides.
     Object.defineProperties(piece, {
       originSide: { value: side, enumerable: true },
@@ -221,6 +226,7 @@ const Engine = (() => {
     if (new Set(ids).size !== ids.length) return '同じ個体は2回選べないよ。';
     const pieces = ids.map(id => state.roster.find(piece => piece.id === id));
     if (pieces.some(piece => !piece || !MASTER[piece.type] || piece.type === 'king')) return '持っている手駒を選んでね。';
+    if (expeditionStatus(state,state.kingId).unavailable || ids.some(id=>expeditionStatus(state,id).unavailable)) return 'この探索で出撃できる個体を選んでね。';
     if (pieces.reduce((sum, piece) => sum + MASTER[piece.type].cost, 0) > ARMY_RULES.costLimit) return `編成コストは${ARMY_RULES.costLimit}までだよ。`;
     return null;
   }
@@ -267,7 +273,7 @@ const Engine = (() => {
     state.candidates = [];
     state.lastRewards = [];
     state.history = {};
-    append(state, `${state.floor}Fの戦闘開始。味方は全員HP全回復。`);
+    append(state, `${state.floor}Fの戦闘開始。味方のHPと出撃可否を引き継ぐ。`);
     return { ok: true, events: [{ type: 'start', floor: state.floor }] };
   }
 
@@ -286,7 +292,8 @@ const Engine = (() => {
       hands: { player: [], enemy: [] }, battleFinalized: false,
       lastRewardDetails: [], lastReturns: [], king: Growth.ensure({ ...collection.king }),
       crystals: collection.crystals || 0, defeatedForEXP: [], damageContributors: {}, lastCrystalReward: 0,
-      deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {}))
+      deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {})),
+      expeditionVitals: Object.fromEntries([collection.king,...collection.roster].map(p=>[p.id,{hp:Growth.stats(p).hp,unavailable:false}]))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
     state.formation = collection.formation.slice();
@@ -297,11 +304,57 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    const missingVitals = !state.expeditionVitals;
+    state.expeditionVitals ||= {};
+    if (missingVitals) {
+      const ended = ['victory','defeat','clear'].includes(state.phase);
+      captureExpeditionVitals(state,ended);
+      if (ended) {
+        // Older saves returned enemy-held originals to a player hand. Preserve their original status.
+        for (const returned of state.lastReturns || []) if (returned.fromSide === 'enemy') {
+          state.expeditionVitals[returned.rosterId] = {hp:0,unavailable:true};
+        }
+        for (const reward of state.lastRewardDetails || []) {
+          const piece = allBattleUnits(state).find(p=>p.id===reward.unitId);
+          if (piece) state.expeditionVitals[reward.rosterId] = carriedStatus(piece);
+        }
+        state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
+      }
+    }
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
     });
     return state;
+  }
+
+  function expeditionStatus(state, ownedId) {
+    const owned = ownedId === state.kingId ? state.king : state.roster.find(p=>p.id===ownedId);
+    const maxHp = owned ? Growth.stats(owned).hp : 0;
+    const saved = state.expeditionVitals?.[ownedId];
+    const hp = saved ? Math.max(0,Math.min(maxHp,saved.hp)) : maxHp;
+    const unavailable = !!saved?.unavailable || hp === 0;
+    return {hp:unavailable?0:hp,maxHp,unavailable};
+  }
+
+  function carriedStatus(piece) {
+    if (piece.currentSide !== 'player') return {hp:0,unavailable:true};
+    if (piece.location === 'hand') return {hp:Growth.stats(piece).hp,unavailable:false};
+    return {hp:Math.max(0,piece.hp),unavailable:piece.hp<=0};
+  }
+
+  function captureExpeditionVitals(state, ended = true) {
+    state.expeditionVitals ||= {};
+    for (const piece of allBattleUnits(state).filter(p=>p.originSide==='player')) {
+      const id = piece.type === 'king' ? state.kingId : piece.rosterId;
+      if (!id) continue;
+      if (ended || (piece.currentSide==='player'&&piece.location==='board')) {
+        state.expeditionVitals[id] = carriedStatus(piece);
+      }
+    }
+    if (ended && state.phase==='defeat' && !state.units.some(p=>p.type==='king'&&p.originSide==='player')) {
+      state.expeditionVitals[state.kingId] = {hp:0,unavailable:true};
+    }
   }
 
   function begin(state) {
@@ -464,6 +517,7 @@ const Engine = (() => {
     state.battleFinalized = true;
     const won = state.phase === 'victory' || state.phase === 'clear';
     const rewards = won ? rewardPreview(state) : [];
+    captureExpeditionVitals(state); // Snapshot allegiance before ownership-only returns change the containers.
     const originals = allBattleUnits(state).filter(piece => piece.type !== 'king'
       && piece.originSide === 'player' && piece.rosterId != null).sort(byId);
     state.lastReturns = originals.map(piece => ({
@@ -488,8 +542,10 @@ const Engine = (() => {
       const progress = allBattleUnits(state).find(piece => piece.id === captured.unitId);
       const owned = rosterPiece(state, captured.type, progress);
       state.roster.push(owned);
+      state.expeditionVitals[owned.id] = carriedStatus(progress);
       state.lastRewardDetails.push({ unitId: captured.unitId, type: captured.type, rosterId: owned.id });
     }
+    state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     state.candidates = [];
     if (won) {
       state.lastCrystalReward = state.floor * 100;
@@ -533,7 +589,11 @@ const Engine = (() => {
     if (!['preparation','victory','defeat','clear'].includes(state.phase)) return { ok:false, error:'育成は探索外・階層間で行えるよ。' };
     const piece = ownedId === state.kingId ? state.king : state.roster.find(p => p.id === ownedId);
     if (!piece || !Number.isSafeInteger(amount) || amount <= 0 || amount > (state.crystals || 0)) return { ok:false, error:'結晶残高以内の整数を入力してね。' };
+    const previous = expeditionStatus(state,ownedId);
     const change = Growth.addEXP(piece, amount);
+    state.expeditionVitals ||= {};
+    state.expeditionVitals[ownedId] = previous.unavailable ? {hp:0,unavailable:true}
+      : {hp:previous.hp+Growth.stats(piece).hp-previous.maxHp,unavailable:false};
     state.crystals -= amount;
     for (const current of allBattleUnits(state).filter(p => p.originSide === 'player' && p.rosterId === ownedId)) {
       const oldMax = current.maxHp; current.level = piece.level; current.exp = piece.exp;
@@ -854,10 +914,14 @@ const Engine = (() => {
     if (state.phase !== 'victory' || state.floor >= 10) return { ok: false, error: '今は次の階層へ進めないよ。', events: [] };
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
+    if (!state.battleFinalized) {
+      captureExpeditionVitals(state);
+      state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
+    }
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, expeditionStatus, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Growth, Engine };
@@ -1404,11 +1468,11 @@ function showFormation() {
   const preparing=state.phase==='preparation';
   const cost=state.formation.reduce((sum,id)=>sum+MASTER[state.roster.find(p=>p.id===id).type].cost,0);
   const rosterCards=state.roster.map((p,i)=>{
-    const m={...MASTER[p.type],...Growth.stats(p)},chosen=state.formation.includes(p.id);
+    const m={...MASTER[p.type],...Growth.stats(p)},health=Engine.expeditionStatus(state,p.id),chosen=state.formation.includes(p.id);
     const isNew=i>=state.roster.length-state.lastRewards.length;
-    return `<button class="roster-card ${chosen?'chosen':''}" data-roster="${p.id}" aria-pressed="${chosen}" aria-label="${m.name} 個体${i+1} コスト${m.cost} ${chosen?'出撃中':'控え'}"><span class="roster-icon" aria-hidden="true">${m.icon}</span><span class="cost">COST ${m.cost}</span><span class="check">${chosen?'✓ 出撃':isNew?'NEW':''}</span><span class="name">${m.name} <small style="color:var(--muted)">#${i+1}</small></span><span class="mini-stat">Lv.${Growth.level(p)} · ${Growth.rank(p)} · EXP ${p.exp||0}/${Growth.required(p)}<br>HP ${m.hp}　ATK ${m.atk}<br>移動 ${m.move}　射程 ${m.range}</span></button>`;
+    return `<button class="roster-card ${chosen?'chosen':''} ${health.unavailable?'unavailable':''}" ${health.unavailable?'disabled':''} data-roster="${p.id}" aria-pressed="${chosen}" aria-label="${m.name} 個体${i+1} コスト${m.cost} ${health.unavailable?'この探索では出撃不可':chosen?'出撃中':'控え'}"><span class="roster-icon" aria-hidden="true">${m.icon}</span><span class="cost">COST ${m.cost}</span><span class="check">${health.unavailable?'出撃不可':chosen?'✓ 出撃':isNew?'NEW':''}</span><span class="name">${m.name} <small style="color:var(--muted)">#${i+1}</small></span><span class="mini-stat">Lv.${Growth.level(p)} · ${Growth.rank(p)} · EXP ${p.exp||0}/${Growth.required(p)}<br>HP ${health.hp} / ${m.hp}　ATK ${m.atk}<br>移動 ${m.move}　射程 ${m.range}</span></button>`;
   }).join('');
-  openModal('formation',`<div class="modal-title"><div><div class="eyebrow">${preparing?'EXPEDITION PREPARATION':`FLOOR ${String(state.floor).padStart(2,'0')} — VICTORY`}</div><h2 id="modalTitle">${preparing?'所有駒を選んで、世界の底へ。':'手駒を迎えて、さらに深く。'}</h2><p>${preparing?`所有 ${state.roster.length+1}体（王を含む） · ${saveWarningShown?'自動保存できていないため、ブラウザーの保存設定を確認してね。':'この端末に自動保存。'}<br>王は必須。手駒を選んで探索を始めよう。`:`正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。<br>味方は全員復帰・HP全回復。次の仲間を選ぼう。`}</p></div><span style="color:var(--gold);font-size:27px">✦</span></div><div class="rewards" aria-label="獲得した手駒">${preparing?'':rewardsHTML()}</div><div class="divider"></div><div class="formation-bar"><span>結晶 <b id="crystalBalance">${state.crystals||0}</b> EXP · 次の出撃メンバー <small>タップで入れ替え</small></span><span class="formation-count">手駒 ${state.formation.length}/${ARMY_RULES.maxHandPieces}　コスト ${cost}/${ARMY_RULES.costLimit}</span></div><div class="roster"><div class="roster-card fixed"><span class="roster-icon">${MASTER.king.icon}</span><span class="cost">COST 0</span><span class="check" style="color:var(--gold)">必須</span><span class="name">王 <small>#${state.kingId}</small></span><span class="mini-stat">Lv.${Growth.level(state.king)} · F · EXP ${state.king.exp||0}/${Growth.required(state.king)}<br>HP ${Growth.stats(state.king).hp}　ATK ${Growth.stats(state.king).atk}<br>移動 1　射程 1</span></div>${rosterCards}</div><div class="modal-actions"><span class="modal-note">同じ種類も編成OK。選んだ${ARMY_RULES.maxHandPieces}体までが王と出撃するよ。</span><button id="trainBtn">経験の結晶で育成</button><button class="primary" id="nextFloorBtn">${preparing?'配置へ進む →':`${state.floor+1}Fの配置へ →`}</button></div>`);
+  openModal('formation',`<div class="modal-title"><div><div class="eyebrow">${preparing?'EXPEDITION PREPARATION':`FLOOR ${String(state.floor).padStart(2,'0')} — VICTORY`}</div><h2 id="modalTitle">${preparing?'所有駒を選んで、世界の底へ。':'手駒を迎えて、さらに深く。'}</h2><p>${preparing?`所有 ${state.roster.length+1}体（王を含む） · ${saveWarningShown?'自動保存できていないため、ブラウザーの保存設定を確認してね。':'この端末に自動保存。'}<br>王は必須。手駒を選んで探索を始めよう。`:`正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。<br>HP・出撃可否を引き継ぐ。出撃できる仲間を選ぼう。`}</p></div><span style="color:var(--gold);font-size:27px">✦</span></div><div class="rewards" aria-label="獲得した手駒">${preparing?'':rewardsHTML()}</div><div class="divider"></div><div class="formation-bar"><span>結晶 <b id="crystalBalance">${state.crystals||0}</b> EXP · 次の出撃メンバー <small>タップで入れ替え</small></span><span class="formation-count">手駒 ${state.formation.length}/${ARMY_RULES.maxHandPieces}　コスト ${cost}/${ARMY_RULES.costLimit}</span></div><div class="roster"><div class="roster-card fixed"><span class="roster-icon">${MASTER.king.icon}</span><span class="cost">COST 0</span><span class="check" style="color:var(--gold)">必須</span><span class="name">王 <small>#${state.kingId}</small></span><span class="mini-stat">Lv.${Growth.level(state.king)} · F · EXP ${state.king.exp||0}/${Growth.required(state.king)}<br>HP ${Engine.expeditionStatus(state,state.kingId).hp} / ${Growth.stats(state.king).hp}　ATK ${Growth.stats(state.king).atk}<br>移動 1　射程 1</span></div>${rosterCards}</div><div class="modal-actions"><span class="modal-note">王1体だけでも続行OK。出撃不可の個体も所有は失わず、新規探索で復帰するよ。</span><button id="trainBtn">経験の結晶で育成</button><button class="primary" id="nextFloorBtn">${preparing?'配置へ進む →':`${state.floor+1}Fの配置へ →`}</button></div>`);
   modal.querySelectorAll('[data-roster]').forEach(button=>button.addEventListener('click',()=>{
     const id=button.dataset.roster;
     const ids=state.formation.includes(id)?state.formation.filter(p=>p!==id):[...state.formation,id];
@@ -1437,7 +1501,8 @@ function showTraining() {
     const valid=Number.isSafeInteger(amount)&&amount>0&&amount<=balance;
     $('confirmTrainingBtn').disabled=!valid;
     const future={...piece};if(valid)Growth.addEXP(future,amount);
-    $('trainingPreview').textContent=`Lv.${Growth.level(piece)} → Lv.${Growth.level(future)} · HP ${Growth.stats(piece).hp} → ${Growth.stats(future).hp} · ATK ${Growth.stats(piece).atk} → ${Growth.stats(future).atk} · 成長後EXP ${future.exp||0}/${Growth.required(future)}`;
+    const health=Engine.expeditionStatus(state,piece.id);
+    $('trainingPreview').textContent=`Lv.${Growth.level(piece)} → Lv.${Growth.level(future)} · 最大HP ${Growth.stats(piece).hp} → ${Growth.stats(future).hp} · ATK ${Growth.stats(piece).atk} → ${Growth.stats(future).atk} · 現在HP ${health.hp} → ${health.unavailable?0:health.hp+Growth.stats(future).hp-Growth.stats(piece).hp}${health.unavailable?'（この探索では出撃不可）':''} · 成長後EXP ${future.exp||0}/${Growth.required(future)}`;
   }
   $('trainingPieceSelect').addEventListener('change',preview);$('trainingAmount').addEventListener('input',preview);
   $('trainingMaxBtn').addEventListener('click',()=>{$('trainingAmount').value=balance;preview();});
@@ -1453,7 +1518,7 @@ function showResult() {
   if(state.phase==='victory') {showFormation();return;}
   if(!['clear','defeat'].includes(state.phase))return;
   const won=state.phase==='clear';
-  openModal('ending',`<div class="ending"><div class="eyebrow">${won?'PROTOTYPE COMPLETED':'THE JOURNEY ENDS'}</div><div class="emblem">${won?'♛':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':'王は倒れた。でも、また潜れる。'}</h2><p>${won?'10F踏破！ セカソコ！～手駒編～ VER.012 クリア。':'味方の王のHPが0になった。新しい所有手駒の獲得はなし。元の所有手駒は返還された。'}<br>${state.floor}F到達 · 総行動 ${state.totalActions}手 · 所有駒${state.roster.length+1}体（王を含む）。<br>正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。</p>${won?`<div class="rewards" style="justify-content:center">${rewardsHTML()}</div>`:''}<div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">正式に獲得した所有駒を保持して、1Fから新しく探索するよ。</p></div>`);
+  openModal('ending',`<div class="ending"><div class="eyebrow">${won?'PROTOTYPE COMPLETED':'THE JOURNEY ENDS'}</div><div class="emblem">${won?'♛':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':'王は倒れた。でも、また潜れる。'}</h2><p>${won?'10F踏破！ セカソコ！～手駒編～ VER.013 クリア。':'味方の王のHPが0になった。新しい所有手駒の獲得はなし。元の所有手駒は返還された。'}<br>${state.floor}F到達 · 総行動 ${state.totalActions}手 · 所有駒${state.roster.length+1}体（王を含む）。<br>正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。</p>${won?`<div class="rewards" style="justify-content:center">${rewardsHTML()}</div>`:''}<div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">正式に獲得した所有駒を保持して、1Fから新しく探索するよ。</p></div>`);
   $('retryBtn').addEventListener('click',resetRun);
 }
 function resetRun() {
@@ -1476,7 +1541,7 @@ function showPieceDetails() {
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
   const passiveRules=Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`)).join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.012</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外を撃破すると、その個体が戦闘中の捕獲手駒に。敵も捕獲・再出撃するよ。<br>勝利時に「今回の敵出自で、いま味方に所属する個体」だけを100%正式獲得。敵に奪い返された個体は獲得しない。元の所有手駒は勝敗を問わず返還される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間に全員が復帰し、HP全回復。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全10種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.values(MASTER).map(m=>`<tr><td>${m.icon} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.013</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外を撃破すると、その個体が戦闘中の捕獲手駒に。敵も捕獲・再出撃するよ。<br>勝利時に「今回の敵出自で、いま味方に所属する個体」だけを100%正式獲得。敵に奪い返された個体は獲得しない。元の所有手駒は勝敗を問わず返還される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間に全員が復帰し、HP全回復。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全10種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.values(MASTER).map(m=>`<tr><td>${m.icon} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);

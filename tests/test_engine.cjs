@@ -246,17 +246,23 @@ test('Zero through eleven handpieces deploy into the ordered prefix with one fix
   }
 });
 
-test('Next floor restores killed allies, heals survivors, and deploys the selected instances', () => {
+test('Next floor preserves wounded HP and excludes enemy-held owned individuals without deleting ownership', () => {
   const s=E.createRun();
   const initialFormation=json(s.formation);
-  s.units=s.units.filter(u=>u.side==='enemy'||u.type==='king');
-  s.units.find(u=>u.side==='player').hp=1;
+  const lost=s.units.find(u=>u.side==='player'&&u.type==='knight');
+  s.units=s.units.filter(u=>u.id!==lost.id);
+  Object.assign(lost,{side:'enemy',currentSide:'enemy',location:'hand',hp:0,x:null,y:null});s.hands.enemy.push(lost);
+  s.units.find(u=>u.side==='player'&&u.type==='king').hp=1;
+  const wounded=s.units.find(u=>u.side==='player'&&u.type==='archer');wounded.hp=2;
   s.phase='victory'; hand(s,'between-floor-slime','slime','player');
   const result=E.advance(s); assert.equal(result.ok,true,result.error);
   assert.equal(s.floor,2); assert.equal(s.phase,'player'); assert.equal(s.turn,1);
-  assert.deepEqual(json(s.formation),initialFormation);
-  assert.equal(s.units.filter(u=>u.side==='player').length,12);
-  assert.ok(s.units.every(u=>u.hp===u.maxHp));
+  assert.deepEqual(json(s.formation),initialFormation.filter(id=>id!==lost.rosterId));
+  assert.equal(s.units.filter(u=>u.side==='player').length,11);
+  assert.equal(s.units.find(u=>u.side==='player'&&u.type==='king').hp,1);
+  assert.equal(s.units.find(u=>u.rosterId===wounded.rosterId).hp,2);
+  assert.equal(E.expeditionStatus(s,lost.rosterId).unavailable,true);
+  assert.ok(s.roster.some(p=>p.id===lost.rosterId));
   assert.equal(s.candidates.length,0);
   assert.equal(s.units.filter(u=>u.side==='enemy').length,12);
 });

@@ -99,6 +99,10 @@ const Engine = (() => {
   const unit = (state, type, side, x, y, rosterId = null, progress = {}) => {
     const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp });
     piece.hp = piece.maxHp = Growth.stats(piece).hp;
+    if (side === 'player' && rosterId && state.expeditionVitals?.[rosterId]) {
+      const status = state.expeditionVitals[rosterId];
+      piece.hp = status.unavailable ? 0 : Math.min(piece.maxHp,status.hp);
+    }
     // Battle-start provenance never changes when this individual changes sides.
     Object.defineProperties(piece, {
       originSide: { value: side, enumerable: true },
@@ -114,6 +118,7 @@ const Engine = (() => {
     if (new Set(ids).size !== ids.length) return '同じ個体は2回選べないよ。';
     const pieces = ids.map(id => state.roster.find(piece => piece.id === id));
     if (pieces.some(piece => !piece || !MASTER[piece.type] || piece.type === 'king')) return '持っている手駒を選んでね。';
+    if (expeditionStatus(state,state.kingId).unavailable || ids.some(id=>expeditionStatus(state,id).unavailable)) return 'この探索で出撃できる個体を選んでね。';
     if (pieces.reduce((sum, piece) => sum + MASTER[piece.type].cost, 0) > ARMY_RULES.costLimit) return `編成コストは${ARMY_RULES.costLimit}までだよ。`;
     return null;
   }
@@ -160,7 +165,7 @@ const Engine = (() => {
     state.candidates = [];
     state.lastRewards = [];
     state.history = {};
-    append(state, `${state.floor}Fの戦闘開始。味方は全員HP全回復。`);
+    append(state, `${state.floor}Fの戦闘開始。味方のHPと出撃可否を引き継ぐ。`);
     return { ok: true, events: [{ type: 'start', floor: state.floor }] };
   }
 
@@ -179,7 +184,8 @@ const Engine = (() => {
       hands: { player: [], enemy: [] }, battleFinalized: false,
       lastRewardDetails: [], lastReturns: [], king: Growth.ensure({ ...collection.king }),
       crystals: collection.crystals || 0, defeatedForEXP: [], damageContributors: {}, lastCrystalReward: 0,
-      deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {}))
+      deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {})),
+      expeditionVitals: Object.fromEntries([collection.king,...collection.roster].map(p=>[p.id,{hp:Growth.stats(p).hp,unavailable:false}]))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
     state.formation = collection.formation.slice();
@@ -190,11 +196,57 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    const missingVitals = !state.expeditionVitals;
+    state.expeditionVitals ||= {};
+    if (missingVitals) {
+      const ended = ['victory','defeat','clear'].includes(state.phase);
+      captureExpeditionVitals(state,ended);
+      if (ended) {
+        // Older saves returned enemy-held originals to a player hand. Preserve their original status.
+        for (const returned of state.lastReturns || []) if (returned.fromSide === 'enemy') {
+          state.expeditionVitals[returned.rosterId] = {hp:0,unavailable:true};
+        }
+        for (const reward of state.lastRewardDetails || []) {
+          const piece = allBattleUnits(state).find(p=>p.id===reward.unitId);
+          if (piece) state.expeditionVitals[reward.rosterId] = carriedStatus(piece);
+        }
+        state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
+      }
+    }
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
     });
     return state;
+  }
+
+  function expeditionStatus(state, ownedId) {
+    const owned = ownedId === state.kingId ? state.king : state.roster.find(p=>p.id===ownedId);
+    const maxHp = owned ? Growth.stats(owned).hp : 0;
+    const saved = state.expeditionVitals?.[ownedId];
+    const hp = saved ? Math.max(0,Math.min(maxHp,saved.hp)) : maxHp;
+    const unavailable = !!saved?.unavailable || hp === 0;
+    return {hp:unavailable?0:hp,maxHp,unavailable};
+  }
+
+  function carriedStatus(piece) {
+    if (piece.currentSide !== 'player') return {hp:0,unavailable:true};
+    if (piece.location === 'hand') return {hp:Growth.stats(piece).hp,unavailable:false};
+    return {hp:Math.max(0,piece.hp),unavailable:piece.hp<=0};
+  }
+
+  function captureExpeditionVitals(state, ended = true) {
+    state.expeditionVitals ||= {};
+    for (const piece of allBattleUnits(state).filter(p=>p.originSide==='player')) {
+      const id = piece.type === 'king' ? state.kingId : piece.rosterId;
+      if (!id) continue;
+      if (ended || (piece.currentSide==='player'&&piece.location==='board')) {
+        state.expeditionVitals[id] = carriedStatus(piece);
+      }
+    }
+    if (ended && state.phase==='defeat' && !state.units.some(p=>p.type==='king'&&p.originSide==='player')) {
+      state.expeditionVitals[state.kingId] = {hp:0,unavailable:true};
+    }
   }
 
   function begin(state) {
@@ -357,6 +409,7 @@ const Engine = (() => {
     state.battleFinalized = true;
     const won = state.phase === 'victory' || state.phase === 'clear';
     const rewards = won ? rewardPreview(state) : [];
+    captureExpeditionVitals(state); // Snapshot allegiance before ownership-only returns change the containers.
     const originals = allBattleUnits(state).filter(piece => piece.type !== 'king'
       && piece.originSide === 'player' && piece.rosterId != null).sort(byId);
     state.lastReturns = originals.map(piece => ({
@@ -381,8 +434,10 @@ const Engine = (() => {
       const progress = allBattleUnits(state).find(piece => piece.id === captured.unitId);
       const owned = rosterPiece(state, captured.type, progress);
       state.roster.push(owned);
+      state.expeditionVitals[owned.id] = carriedStatus(progress);
       state.lastRewardDetails.push({ unitId: captured.unitId, type: captured.type, rosterId: owned.id });
     }
+    state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     state.candidates = [];
     if (won) {
       state.lastCrystalReward = state.floor * 100;
@@ -426,7 +481,11 @@ const Engine = (() => {
     if (!['preparation','victory','defeat','clear'].includes(state.phase)) return { ok:false, error:'育成は探索外・階層間で行えるよ。' };
     const piece = ownedId === state.kingId ? state.king : state.roster.find(p => p.id === ownedId);
     if (!piece || !Number.isSafeInteger(amount) || amount <= 0 || amount > (state.crystals || 0)) return { ok:false, error:'結晶残高以内の整数を入力してね。' };
+    const previous = expeditionStatus(state,ownedId);
     const change = Growth.addEXP(piece, amount);
+    state.expeditionVitals ||= {};
+    state.expeditionVitals[ownedId] = previous.unavailable ? {hp:0,unavailable:true}
+      : {hp:previous.hp+Growth.stats(piece).hp-previous.maxHp,unavailable:false};
     state.crystals -= amount;
     for (const current of allBattleUnits(state).filter(p => p.originSide === 'player' && p.rosterId === ownedId)) {
       const oldMax = current.maxHp; current.level = piece.level; current.exp = piece.exp;
@@ -747,10 +806,14 @@ const Engine = (() => {
     if (state.phase !== 'victory' || state.floor >= 10) return { ok: false, error: '今は次の階層へ進めないよ。', events: [] };
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
+    if (!state.battleFinalized) {
+      captureExpeditionVitals(state);
+      state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
+    }
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, expeditionStatus, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Growth, Engine };
