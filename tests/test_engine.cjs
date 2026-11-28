@@ -72,6 +72,24 @@ test('New ownership includes Mikoto; the full-army fixture still deploys 24 piec
   const fresh = Core.createRun(), collection = Core.createCollection();
   assert.equal(collection.king.type,'king'); assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','archer','mikoto']);
   assert.equal(fresh.units.filter(p=>p.side==='player').length,4);
+  assert.equal(fresh.roster.reduce((n,p)=>n+MASTER[p.type].cost,0),14);
+  // Extend this existing ownership case to the additive save migration, using an isolated in-memory record.
+  const legacyCollection=Core.createCollection();delete legacyCollection.grants;
+  legacyCollection.roster=legacyCollection.roster.filter(p=>p.type!=='mikoto');
+  legacyCollection.formation=legacyCollection.roster.map(p=>p.id);
+  const legacy=Core.createRun(legacyCollection);legacyCollection.nextId=legacy.nextId;
+  const oldUnits=json(legacy.units),oldFormation=json(legacy.formation);
+  let record=JSON.stringify({schema:1,collection:legacyCollection,exploration:legacy});
+  context.localStorage={getItem:()=>record,setItem:(_key,value)=>{record=value;}};
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src','storage.js'),'utf8'),context);
+  const storage=context.Sekasoko.Storage,migrated=storage.load();assert.ok(migrated);
+  const gift=migrated.collection.roster.find(p=>p.type==='mikoto');
+  assert.equal(gift.level,1);assert.equal(gift.exp,0);assert.deepEqual(json(migrated.exploration.units),oldUnits);
+  assert.deepEqual(json(migrated.exploration.formation),oldFormation);
+  assert.equal(Core.expeditionStatus(migrated.exploration,gift.id).unavailable,true);
+  assert.equal(storage.save(migrated.collection,migrated.exploration),true);
+  assert.equal(storage.load().collection.roster.filter(p=>p.type==='mikoto').length,1);
+  assert.equal(Core.expeditionStatus(Core.createRun(migrated.collection,true),gift.id).unavailable,false);
   const s = E.createRun();
   assert.equal(s.floor,1); assert.equal(s.turn,1); assert.equal(s.phase,'player');
   const starting = ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'];
