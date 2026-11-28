@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.014 ranked capture chances and immediate permanent ownership",
+  "description": "セカソコ！～手駒編～ VER.015 expedition return and results",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

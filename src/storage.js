@@ -26,7 +26,7 @@ function load() {
     if (data.schema !== 1 || c?.king?.type !== 'king' || !c.king.id || !Array.isArray(c.roster)
       || !Array.isArray(c.formation) || !s || !Array.isArray(s.units) || !Array.isArray(s.roster)
       || !Array.isArray(s.hands?.player) || !Array.isArray(s.hands?.enemy)
-      || !['preparation','placement','player','enemy','victory','defeat','clear'].includes(s.phase)
+      || !['preparation','placement','player','enemy','victory','defeat','clear','returned'].includes(s.phase)
       || !Number.isInteger(s.floor) || s.floor < 1 || s.floor > 10
       || !Number.isInteger(c.nextId) || c.nextId < 1 || s.nextId !== c.nextId
       || s.kingId !== c.king.id) throw Error('Invalid save');
@@ -42,7 +42,7 @@ function load() {
       || pieces.some(p => !MASTER[p.type] || !['player','enemy'].includes(p.originSide) || p.currentSide !== p.side)
       || s.units.some(p => !Number.isInteger(p.x) || !Number.isInteger(p.y) || p.x < 0 || p.x > 6 || p.y < 0 || p.y > 4 || p.hp <= 0)
       || new Set(s.units.map(p => `${p.x},${p.y}`)).size !== s.units.length
-      || (['victory','clear','defeat'].includes(s.phase) && !s.battleFinalized)) throw Error('Invalid battle');
+      || (['victory','clear','defeat','returned'].includes(s.phase) && !s.battleFinalized)) throw Error('Invalid battle');
     data.exploration = Engine.restoreRun(s);
     return data;
   } catch (_) { readError = true; return null; }
@@ -55,6 +55,9 @@ function sync(collection, state) {
   collection.roster = [...owned.values()];
   collection.king = { ...Growth.ensure(state.king || collection.king) };
   collection.crystals = state.crystals || 0;
+  collection.records={maxDepth:Math.max(collection.records?.maxDepth||0,state.records?.maxDepth||0),
+    maxClearedFloor:Math.max(collection.records?.maxClearedFloor||0,state.records?.maxClearedFloor||0)};
+  state.records={...collection.records};
   collection.deploymentLayout = clone(state.deploymentLayout || {});
   state.roster = collection.roster.map(p => ({ ...p }));
   collection.formation = state.formation.slice();

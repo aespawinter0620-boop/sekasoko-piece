@@ -9,13 +9,13 @@ module.exports = function armyCollection() {
 // Existing synthetic hand/recapture fixtures represent already successful captures.
 module.exports.seedCaptures = function seedCaptures(s) {
   s.ownershipByUnit ||= {};s.lastRewards ||= [];s.lastRewardDetails ||= [];s.expeditionVitals ||= {};
-  for(const r of s.lastRewardDetails)s.ownershipByUnit[r.unitId]=r.rosterId;
+  for(const r of s.lastRewardDetails){s.ownershipByUnit[r.unitId]=r.rosterId;if(s.journey&&!s.journey.newOwnedIds.includes(r.rosterId))s.journey.newOwnedIds.push(r.rosterId);}
   for(const p of [...s.units,...s.hands.player,...s.hands.enemy]) {
     if(p.type==='king')continue;
     if(p.location==='hand'||p.side!==p.originSide)p.capturedOnce=true;
     if(p.originSide!=='enemy'||!(p.side==='player'||p.location==='hand'||p.capturedOnce)||p.rosterId||s.ownershipByUnit[p.id])continue;
     const id='r'+s.nextId++;s.roster.push({id,type:p.type,level:p.level||1,exp:p.exp||0});
-    s.ownershipByUnit[p.id]=id;s.lastRewards.push(p.type);s.lastRewardDetails.push({unitId:p.id,type:p.type,rosterId:id});
+    s.ownershipByUnit[p.id]=id;if(s.journey&&!s.journey.newOwnedIds.includes(id))s.journey.newOwnedIds.push(id);s.lastRewards.push(p.type);s.lastRewardDetails.push({unitId:p.id,type:p.type,rosterId:id});
     s.expeditionVitals[id]={hp:p.side==='player'?(p.location==='hand'?p.maxHp:p.hp):0,unavailable:p.side!=='player'};
   }
 };
