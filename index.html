@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.015">
-<meta name="application-name" content="セカソコ！VER.015">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.016">
+<meta name="application-name" content="セカソコ！VER.016">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.015</title>
+<title>セカソコ！～手駒編～ | VER.016</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -88,6 +88,15 @@
 /* Capture cues never block input or add animation waits. */
 .toast[data-rank="F"]{border-color:#b5c1b4}.toast[data-rank="E"]{border-color:#9cbea5}.toast[data-rank="D"]{border-color:#7ccad8}.toast[data-rank="C"]{border-color:#c7a5e8}.toast[data-rank="B"]{border-color:#cabfff}.toast[data-rank="A"],.toast[data-rank="S"]{border-color:#ffe18b;color:#fff1bc;box-shadow:0 0 18px #e9bc644d;animation:capture-glow .9s ease-out}.toast[data-rank="S"]{background:linear-gradient(120deg,#58431ef2,#202b33f5);border-color:#ffdf66}@keyframes capture-glow{0%{filter:brightness(1.8)}100%{filter:brightness(1)}}.capture-rate{font-size:12px;color:var(--gold);margin-bottom:10px}
 .result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0;text-align:left}.result-stats div{border:1px solid var(--line);border-radius:6px;padding:10px;background:#ffffff04}.result-stats dt{font-size:10px;color:var(--muted)}.result-stats dd{margin:4px 0 0;font-size:19px;color:var(--gold);font-variant-numeric:tabular-nums}.ending .rewards{justify-content:center}
+/* Portrait HUD stays above scene effects; opaque surfaces retain text and border contrast. */
+@media(orientation:portrait){
+.command-region{position:relative;z-index:2;isolation:isolate}
+.topbar{position:relative;isolation:isolate;background:#14232b}
+.topline{position:relative;z-index:1}
+.topbar .utility-btn{opacity:1;color:#fff0c9;background:#263941;border-color:#d7b66f;font-weight:600;text-shadow:0 1px 1px #000;box-shadow:inset 0 1px #fff0c922}
+.topbar .utility-btn:disabled{opacity:1;color:#8e9b9f;background:#18262e;border-color:#56666d;text-shadow:none;box-shadow:none}
+.topbar .version{opacity:1;color:#f2d796;font-weight:600;text-shadow:0 1px 2px #000}
+}
 </style>
 </head>
 <body>
@@ -97,7 +106,7 @@
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><span class="version">VER.015</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><span class="version">VER.016</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="floor-line"><div class="floor-badge"><span id="floorNum">1</span><small> F</small></div><div class="floor-name"><b id="floorTitle">はじまりの回廊</b></div></div><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未実装</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未実装</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></aside>
@@ -146,9 +155,9 @@ const ARMY_RULES = Object.freeze({
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
 const PASSIVES = Object.freeze({
-  supportFire: Object.freeze({
-    id: 'supportFire', name: '支援射撃', trigger: 'allyNormalAttack', damageMultiplier: 1,
-    description: '味方が通常攻撃した敵が射程内にいると、実効ATK100%で1回追撃。自身の攻撃と追撃からは発動しない。'
+  supportAttack: Object.freeze({
+    id: 'supportAttack', name: '支援攻撃', trigger: 'allyNormalAttack', damageMultiplier: 0.5,
+    description: '味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。王を含む全個体共通。自身の攻撃と支援からは連鎖しない。'
   }),
   inspiration: Object.freeze({
     id: 'inspiration', name: '鼓舞', trigger: 'adjacentAllyAttack', bonusMultiplier: 0.5,
@@ -159,11 +168,9 @@ const PASSIVES = Object.freeze({
     description: '上下左右に隣接する味方へのダメージを全て肩代わり。現在HP最大、同値なら個体ID順。超過ダメージや身代わりは連鎖しない。'
   })
 });
-const PASSIVE_LOADOUTS = Object.freeze({
-  archer: Object.freeze(['supportFire']),
-  knight: Object.freeze(['inspiration']),
-  golem: Object.freeze(['stoneWall'])
-});
+const PASSIVE_LOADOUTS = Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type =>
+  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : [])])]
+)));
 
 /* Individual growth is separate from the unchanged base character master. */
 const Growth = (() => {
@@ -723,7 +730,7 @@ const Engine = (() => {
   function resolveStrike(state, actorId, originalTargetId, followUp, events, draw) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
     if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0) return;
-    const multiplier = followUp ? PASSIVES.supportFire.damageMultiplier : 1;
+    const multiplier = followUp ? PASSIVES.supportAttack.damageMultiplier : 1;
     const damage = Math.max(1, Math.floor(combatInfo(state, actor.id).atk * multiplier));
     const guard = guardsFor(state, original)[0];
     const target = guard || original;
@@ -740,7 +747,7 @@ const Engine = (() => {
       type: 'attack', unitId: actor.id, targetId: target.id, originalTargetId: original.id,
       damage, followUp, hpBefore, hpAfter: target.hp
     });
-    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援射撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
+    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
     if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
   }
 
@@ -749,7 +756,7 @@ const Engine = (() => {
     resolveStrike(state, actorId, targetId, false, events, draw);
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
-      && piece.id !== actorId && hasPassive(piece, 'supportFire')).sort(byId).map(piece => piece.id);
+      && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
     for (const id of supporters) {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0) break;
@@ -1464,7 +1471,7 @@ async function animateEvents(events, context) {
       const a=Display.toDisplay(actorPoint,portraitView),t=Display.toDisplay(aimPoint,portraitView);
       const {cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
       const dx=(t.col-a.col)/cols*rect.width,dy=(t.row-a.row)/rows*rect.height,dist=Math.hypot(dx,dy)||1;
-      const cue=e.followUp?showPassiveCue('支援射撃',actorPoint):null;
+      const cue=e.followUp?showPassiveCue('支援攻撃',actorPoint):null;
       if(cue){cue.dataset.sourceId=e.unitId;cue.dataset.effect='support';}
       let complete;
       try {
@@ -1623,7 +1630,7 @@ function showResult() {
   const rankOrder=['S','A','B','C','D','E','F'];
   const acquired=result.acquired.slice().sort((a,b)=>rankOrder.indexOf(Growth.rank(a))-rankOrder.indexOf(Growth.rank(b))||MASTER[a.type].name.localeCompare(MASTER[b.type].name,'ja')||a.id.localeCompare(b.id));
   const loot=acquired.map(p=>`<span class="loot-chip">${MASTER[p.type].icon} ${MASTER[p.type].name} · ${Growth.rank(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
-  openModal('ending',`<div class="ending"><div class="eyebrow">EXPEDITION RESULTS · VER.015</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?'10F踏破':returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  openModal('ending',`<div class="ending"><div class="eyebrow">EXPEDITION RESULTS · VER.016</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?'10F踏破':returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
   $('retryBtn').addEventListener('click',resetRun);
 }
 function resetRun() {
@@ -1645,8 +1652,8 @@ function showPieceDetails() {
 }
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
-  const passiveRules=Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`)).join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.015</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外の初回捕獲はランク別抽選。S5%・A10%・B15%・C20%・D30%・E40%・F50%。敵も同じ。成功で手駒、失敗で戦闘から消失。再捕獲・所有駒の奪還は100%。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。捕獲成否にかかわらず初回撃破EXPは付与される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全10種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.values(MASTER).map(m=>`<tr><td>${m.icon} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  const passiveRules=[...Engine.passivesFor('king').map(p=>`全キャラクター「${p.name}」：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.016</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外の初回捕獲はランク別抽選。S5%・A10%・B15%・C20%・D30%・E40%・F50%。敵も同じ。成功で手駒、失敗で戦闘から消失。再捕獲・所有駒の奪還は100%。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。捕獲成否にかかわらず初回撃破EXPは付与される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全10種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.values(MASTER).map(m=>`<tr><td>${m.icon} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);

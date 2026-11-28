@@ -33,9 +33,9 @@ const ARMY_RULES = Object.freeze({
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
 const PASSIVES = Object.freeze({
-  supportFire: Object.freeze({
-    id: 'supportFire', name: '支援射撃', trigger: 'allyNormalAttack', damageMultiplier: 1,
-    description: '味方が通常攻撃した敵が射程内にいると、実効ATK100%で1回追撃。自身の攻撃と追撃からは発動しない。'
+  supportAttack: Object.freeze({
+    id: 'supportAttack', name: '支援攻撃', trigger: 'allyNormalAttack', damageMultiplier: 0.5,
+    description: '味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。王を含む全個体共通。自身の攻撃と支援からは連鎖しない。'
   }),
   inspiration: Object.freeze({
     id: 'inspiration', name: '鼓舞', trigger: 'adjacentAllyAttack', bonusMultiplier: 0.5,
@@ -46,11 +46,9 @@ const PASSIVES = Object.freeze({
     description: '上下左右に隣接する味方へのダメージを全て肩代わり。現在HP最大、同値なら個体ID順。超過ダメージや身代わりは連鎖しない。'
   })
 });
-const PASSIVE_LOADOUTS = Object.freeze({
-  archer: Object.freeze(['supportFire']),
-  knight: Object.freeze(['inspiration']),
-  golem: Object.freeze(['stoneWall'])
-});
+const PASSIVE_LOADOUTS = Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type =>
+  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : [])])]
+)));
 
 /* Individual growth is separate from the unchanged base character master. */
 const Growth = (() => {
@@ -610,7 +608,7 @@ const Engine = (() => {
   function resolveStrike(state, actorId, originalTargetId, followUp, events, draw) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
     if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0) return;
-    const multiplier = followUp ? PASSIVES.supportFire.damageMultiplier : 1;
+    const multiplier = followUp ? PASSIVES.supportAttack.damageMultiplier : 1;
     const damage = Math.max(1, Math.floor(combatInfo(state, actor.id).atk * multiplier));
     const guard = guardsFor(state, original)[0];
     const target = guard || original;
@@ -627,7 +625,7 @@ const Engine = (() => {
       type: 'attack', unitId: actor.id, targetId: target.id, originalTargetId: original.id,
       damage, followUp, hpBefore, hpAfter: target.hp
     });
-    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援射撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
+    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
     if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
   }
 
@@ -636,7 +634,7 @@ const Engine = (() => {
     resolveStrike(state, actorId, targetId, false, events, draw);
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
-      && piece.id !== actorId && hasPassive(piece, 'supportFire')).sort(byId).map(piece => piece.id);
+      && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
     for (const id of supporters) {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0) break;

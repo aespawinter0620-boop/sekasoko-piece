@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.015 expedition return and results",
+  "description": "セカソコ！～手駒編～ VER.016 shared support attacks and portrait HUD contrast",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

@@ -3,7 +3,7 @@
 /*
  * VER.007 independent passive-resolution and capture oracle, captured from the original
  * read-only audit, adapted for VER.007 capture/return bookkeeping. The original
- * damage/adjacency/support/guard expectations and random generation stay unchanged.
+ * random generation stays unchanged; VER.016 updates the existing oracle to all-character support at half effective ATK.
  * No production code, repository state, or network is changed.
  *
  * Run from the repository root:
@@ -80,7 +80,8 @@ function reference(source, actorId, targetId) {
     if (ended || !attacker || !original) return;
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
       && p.side === attacker.side && dist(p, attacker) === 1).length;
-    const damage = Math.floor(MASTER[attacker.type].atk * (attacker.level || 1) * (1 + boost * .5));
+    const effective = Math.floor(MASTER[attacker.type].atk * (attacker.level || 1) * (1 + boost * .5));
+    const damage = Math.max(1,Math.floor(effective * (follow ? .5 : 1)));
     const guard = s.units.filter(p => p.hp > 0 && p.type === 'golem'
       && p.side === original.side && dist(p, original) === 1)
       .sort((a, b) => b.hp - a.hp || cmp(a, b))[0];
@@ -104,10 +105,10 @@ function reference(source, actorId, targetId) {
   }
   strike(actorId, false);
   const origin = get(actorId);
-  for (const a of s.units.filter(p => p.type === 'archer' && p.side === origin.side
+  for (const a of s.units.filter(p => p.side === origin.side
     && p.id !== actorId && p.hp > 0).sort(cmp)) {
     if (ended || !get(targetId)) break;
-    if (dist(a, get(targetId)) <= MASTER.archer.range) strike(a.id, true);
+    if (dist(a, get(targetId)) <= MASTER[a.type].range) strike(a.id, true);
   }
   // Settlement returns original owned individuals without changing their HP or original identity.
   if (ended) for (const p of [...s.units,...s.hands.player,...s.hands.enemy]) {
@@ -207,7 +208,7 @@ assert.equal(guardBadThreat.kingKilledId, 'eK');
 // Counterexample 2: king (5,2)->(4,2) enters the goblin's range. Its normal
 // damage is only 2, but the archer at (5,0) supplies another 2, killing HP4.
 const supportBoard = fixture([
-  piece('eK', 'king', 'enemy', 5, 2, 4),
+  piece('eK', 'king', 'enemy', 5, 2, 3),
   piece('pG', 'goblin', 'player', 3, 2),
   piece('pA', 'archer', 'player', 5, 0),
   piece('pK', 'king', 'player', 0, 4)
@@ -225,7 +226,7 @@ const supportBadThreat = Engine.predictAttack(supportBad, 'pG', 'eK');
 assert.equal(chosenThreats.some(p => p.kingKilledId === 'eK'), false);
 assert.equal(supportBadThreat.kingKilledId, 'eK');
 assert.deepEqual(Array.from(supportBadThreat.events.filter(e => e.type === 'attack'), e =>
-  [e.unitId, e.damage, e.followUp]), [['pG', 2, false], ['pA', 2, true]]);
+  [e.unitId, e.damage, e.followUp]), [['pG', 2, false], ['pA', 1, true]]);
 
 console.log(JSON.stringify({
   seedStart: 6007,
