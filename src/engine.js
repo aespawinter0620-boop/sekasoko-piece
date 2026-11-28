@@ -83,6 +83,8 @@ const Growth = (() => {
   return Object.freeze({ coefficients, ranks, level, rank, required, stats, ensure, addEXP });
 })();
 
+const CAPTURE_RATES = Object.freeze({ S:.05, A:.10, B:.15, C:.20, D:.30, E:.40, F:.50 });
+
 /* Pure battle rules. UI and animation are deliberately outside this module. */
 const Engine = (() => {
   const WIDTH = 7, HEIGHT = 5;
@@ -146,6 +148,7 @@ const Engine = (() => {
     state.lastRewardDetails = [];
     state.lastReturns = [];
     state.defeatedForEXP = []; state.damageContributors = {}; state.lastCrystalReward = 0;
+    state.captureResults = {}; state.ownershipByUnit = {};
     state.units = [unit(state, 'king', 'player', 0, 2, state.kingId || null, state.king || {})];
     state.formation.forEach((id, index) => {
       const piece = state.roster.find(item => item.id === id);
@@ -160,6 +163,7 @@ const Engine = (() => {
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
     });
     applyDeploymentLayout(state);
+    for (const piece of state.units.filter(p=>p.side==='player')) state.ownershipByUnit[piece.id] = piece.rosterId;
     state.phase = 'player';
     state.turn = 1;
     state.candidates = [];
@@ -185,6 +189,7 @@ const Engine = (() => {
       lastRewardDetails: [], lastReturns: [], king: Growth.ensure({ ...collection.king }),
       crystals: collection.crystals || 0, defeatedForEXP: [], damageContributors: {}, lastCrystalReward: 0,
       deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {})),
+      captureResults: {}, ownershipByUnit: {},
       expeditionVitals: Object.fromEntries([collection.king,...collection.roster].map(p=>[p.id,{hp:Growth.stats(p).hp,unavailable:false}]))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
@@ -196,6 +201,14 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    const legacyCaptures = !state.captureResults;
+    state.captureResults ||= {}; state.ownershipByUnit ||= {};
+    for (const piece of allBattleUnits(state)) if (piece.rosterId) state.ownershipByUnit[piece.id] = piece.rosterId;
+    for (const acquired of state.lastRewardDetails || []) state.ownershipByUnit[acquired.unitId] = acquired.rosterId;
+    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.type!=='king')) {
+      if (piece.location==='hand' || piece.side!==piece.originSide || state.defeatedForEXP?.includes(piece.id)
+        || state.ownershipByUnit[piece.id] && piece.originSide==='enemy') piece.capturedOnce = true;
+    }
     const missingVitals = !state.expeditionVitals;
     state.expeditionVitals ||= {};
     if (missingVitals) {
@@ -213,6 +226,7 @@ const Engine = (() => {
         state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
       }
     }
+    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.originSide==='enemy'&&p.capturedOnce)) registerCaptureOwnership(state,piece);
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
@@ -237,8 +251,8 @@ const Engine = (() => {
 
   function captureExpeditionVitals(state, ended = true) {
     state.expeditionVitals ||= {};
-    for (const piece of allBattleUnits(state).filter(p=>p.originSide==='player')) {
-      const id = piece.type === 'king' ? state.kingId : piece.rosterId;
+    for (const piece of allBattleUnits(state)) {
+      const id = playerOwnedId(state,piece);
       if (!id) continue;
       if (ended || (piece.currentSide==='player'&&piece.location==='board')) {
         state.expeditionVitals[id] = carriedStatus(piece);
@@ -247,6 +261,30 @@ const Engine = (() => {
     if (ended && state.phase==='defeat' && !state.units.some(p=>p.type==='king'&&p.originSide==='player')) {
       state.expeditionVitals[state.kingId] = {hp:0,unavailable:true};
     }
+  }
+
+  function playerOwnedId(state, piece) {
+    if (piece.type==='king') return piece.originSide==='player' ? state.kingId : null;
+    const id = piece.rosterId || state.ownershipByUnit?.[piece.id];
+    return id && state.roster.some(p=>p.id===id&&p.type===piece.type) ? id : null;
+  }
+
+  function captureChance(state, piece, captorSide = 'player') {
+    if (!piece || piece.type==='king') return 0;
+    if (piece.capturedOnce || state.captureResults?.[piece.id]?.success
+      || captorSide==='player' && playerOwnedId(state,piece)) return 1;
+    return CAPTURE_RATES[Growth.rank(piece)];
+  }
+
+  function registerCaptureOwnership(state, piece) {
+    const existing = playerOwnedId(state,piece);
+    if (existing) return {id:existing,added:false};
+    const owned = rosterPiece(state,piece.type,piece);
+    state.roster.push(owned); state.ownershipByUnit ||= {}; state.ownershipByUnit[piece.id] = owned.id;
+    state.lastRewards ||= []; state.lastRewardDetails ||= [];
+    state.lastRewards.push(piece.type); state.lastRewardDetails.push({unitId:piece.id,type:piece.type,rosterId:owned.id});
+    state.expeditionVitals ||= {}; state.expeditionVitals[owned.id] = carriedStatus(piece);
+    return {id:owned.id,added:true};
   }
 
   function begin(state) {
@@ -408,12 +446,11 @@ const Engine = (() => {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
     const won = state.phase === 'victory' || state.phase === 'clear';
-    const rewards = won ? rewardPreview(state) : [];
+    const rewards = state.lastRewardDetails || [];
     captureExpeditionVitals(state); // Snapshot allegiance before ownership-only returns change the containers.
-    const originals = allBattleUnits(state).filter(piece => piece.type !== 'king'
-      && piece.originSide === 'player' && piece.rosterId != null).sort(byId);
+    const originals = allBattleUnits(state).filter(piece => piece.type !== 'king' && playerOwnedId(state,piece)).sort(byId);
     state.lastReturns = originals.map(piece => ({
-      unitId: piece.id, type: piece.type, rosterId: piece.rosterId,
+      unitId: piece.id, type: piece.type, rosterId: playerOwnedId(state,piece),
       fromSide: piece.currentSide, fromLocation: piece.location
     }));
     for (const piece of originals) {
@@ -428,15 +465,6 @@ const Engine = (() => {
       unitType: returned.type, rosterId: returned.rosterId, side: 'player',
       fromSide: returned.fromSide, fromLocation: returned.fromLocation });
     if (originals.length) append(state, `元の所有手駒${originals.length}体を、元の個体IDで返還。`);
-    state.lastRewardDetails = [];
-    state.lastRewards = rewards.map(piece => piece.type);
-    for (const captured of rewards) {
-      const progress = allBattleUnits(state).find(piece => piece.id === captured.unitId);
-      const owned = rosterPiece(state, captured.type, progress);
-      state.roster.push(owned);
-      state.expeditionVitals[owned.id] = carriedStatus(progress);
-      state.lastRewardDetails.push({ unitId: captured.unitId, type: captured.type, rosterId: owned.id });
-    }
     state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     state.candidates = [];
     if (won) {
@@ -448,14 +476,14 @@ const Engine = (() => {
       events.push({ type: state.phase, rewards: state.lastRewards.slice(),
         acquired: state.lastRewardDetails.map(piece => ({ ...piece })), returned: state.lastReturns.map(piece => ({ ...piece })) });
     } else {
-      append(state, '味方の王が倒れた。今回の敵出自の手駒は正式獲得しない。');
-      events.push({ type: 'defeat', rewards: [], acquired: [], returned: state.lastReturns.map(piece => ({ ...piece })) });
+      append(state, '味方の王が倒れた。捕獲で確定した所有駒は保持する。');
+      events.push({ type: 'defeat', rewards: state.lastRewards.slice(), acquired: state.lastRewardDetails.map(p=>({...p})), returned: state.lastReturns.map(piece => ({ ...piece })) });
     }
   }
 
   function updateOwnedGrowth(state, piece) {
-    if (piece.originSide !== 'player') return;
-    const owned = piece.type === 'king' ? state.king : state.roster.find(p => p.id === piece.rosterId);
+    const id = playerOwnedId(state,piece); if (!id) return;
+    const owned = piece.type === 'king' ? state.king : state.roster.find(p => p.id === id);
     if (owned) { owned.level = Growth.level(piece); owned.exp = piece.exp || 0; }
   }
 
@@ -487,7 +515,7 @@ const Engine = (() => {
     state.expeditionVitals[ownedId] = previous.unavailable ? {hp:0,unavailable:true}
       : {hp:previous.hp+Growth.stats(piece).hp-previous.maxHp,unavailable:false};
     state.crystals -= amount;
-    for (const current of allBattleUnits(state).filter(p => p.originSide === 'player' && p.rosterId === ownedId)) {
+    for (const current of allBattleUnits(state).filter(p => playerOwnedId(state,p) === ownedId)) {
       const oldMax = current.maxHp; current.level = piece.level; current.exp = piece.exp;
       current.maxHp = Growth.stats(current).hp;
       if (current.hp > 0) current.hp += current.maxHp - oldMax;
@@ -495,19 +523,31 @@ const Engine = (() => {
     return { ok:true, ...change };
   }
 
-  function defeated(state, target, events, captorSide) {
+  function defeated(state, target, events, captorSide, draw) {
     const from = { x: target.x, y: target.y }, fromSide = target.side;
     events.push({ type: 'death', unitId: target.id, unitType: target.type, side: fromSide });
     state.units = state.units.filter(piece => piece.id !== target.id);
     append(state, `${fromSide === 'player' ? '味方' : '敵'}の${MASTER[target.type].name}を撃破。`);
     if (target.type !== 'king') {
+      const chance = captureChance(state,target,captorSide), success = chance===1 || draw() < chance;
+      state.captureResults ||= {};
+      state.captureResults[target.id] ||= {success,chance,side:captorSide};
+      if (!success) {
+        const ownedId = playerOwnedId(state,target);
+        if (ownedId) { state.expeditionVitals ||= {}; state.expeditionVitals[ownedId] = {hp:0,unavailable:true}; }
+        events.push({type:'captureFailed',unitId:target.id,unitType:target.type,side:captorSide,rank:Growth.rank(target),chance});
+        append(state, `${captorSide==='player'?'味方':'敵'}の捕獲失敗（${Growth.rank(target)}・${Math.round(chance*100)}%）。${MASTER[target.type].name}は戦闘から消失。`);
+        return;
+      }
+      target.capturedOnce = true;
       state.hands ||= { player: [], enemy: [] };
       state.hands[captorSide] ||= [];
       target.side = captorSide; target.currentSide = captorSide; target.location = 'hand'; target.x = null; target.y = null;
       state.hands[captorSide].push(target);
+      const ownership = captorSide==='player' ? registerCaptureOwnership(state,target) : null;
       events.push({ type: 'capture', unitId: target.id, unitType: target.type, side: captorSide,
-        fromSide, originSide: target.originSide, rosterId: target.rosterId, from });
-      append(state, `${captorSide === 'player' ? '味方' : '敵'}が${MASTER[target.type].name}を捕獲手駒にした。`);
+        fromSide, originSide: target.originSide, rosterId: target.rosterId, from, rank:Growth.rank(target), chance, newlyOwned:!!ownership?.added });
+      append(state, `${captorSide === 'player' ? '味方' : '敵'}が${Growth.rank(target)}ランク ${MASTER[target.type].name}を捕獲（${Math.round(chance*100)}%）${ownership?.added?'、永続所有が確定':''}。`);
       return;
     }
     state.phase = target.side === 'enemy' ? (state.floor === 10 ? 'clear' : 'victory') : 'defeat';
@@ -527,7 +567,7 @@ const Engine = (() => {
   }
 
   // Each strike uses the current board. Redirect only once; excess never reaches the original target.
-  function resolveStrike(state, actorId, originalTargetId, followUp, events) {
+  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
     if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0) return;
     const multiplier = followUp ? PASSIVES.supportFire.damageMultiplier : 1;
@@ -548,12 +588,12 @@ const Engine = (() => {
       damage, followUp, hpBefore, hpAfter: target.hp
     });
     append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援射撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
-    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side); }
+    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
   }
 
-  function resolveAttack(state, actorId, targetId, events) {
+  function resolveAttack(state, actorId, targetId, events, draw) {
     const actor = find(state, actorId);
-    resolveStrike(state, actorId, targetId, false, events);
+    resolveStrike(state, actorId, targetId, false, events, draw);
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
       && piece.id !== actorId && hasPassive(piece, 'supportFire')).sort(byId).map(piece => piece.id);
@@ -561,11 +601,11 @@ const Engine = (() => {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0) break;
       if (!supporter || supporter.hp <= 0 || distance(supporter, original) > MASTER[supporter.type].range) continue;
-      resolveStrike(state, supporter.id, targetId, true, events);
+      resolveStrike(state, supporter.id, targetId, true, events, draw);
     }
   }
 
-  function act(state, action) {
+  function act(state, action, draw = Math.random) {
     const events = [];
     const invalid = error => ({ ok: false, error, events });
     if (!active(state)) return invalid('この戦闘は終了しているよ。');
@@ -597,7 +637,7 @@ const Engine = (() => {
       append(state, `${sideName}の${MASTER[actor.type].name}が移動。`);
     } else if (action.type === 'attack') {
       if (!targets(state, actor.id).some(target => target.id === action.targetId)) return invalid('その駒には攻撃できないよ。');
-      resolveAttack(state, actor.id, action.targetId, events);
+      resolveAttack(state, actor.id, action.targetId, events, draw);
     } else {
       events.push({ type: 'wait', side: state.phase, unitId: actor ? actor.id : null });
       append(state, `${sideName}${actor ? 'の' + MASTER[actor.type].name : ''}は待機。`);
@@ -613,7 +653,7 @@ const Engine = (() => {
 
   function predictAttack(state, actorId, targetId) {
     const simulated = JSON.parse(JSON.stringify(state));
-    const result = act(simulated, { type: 'attack', unitId: actorId, targetId });
+    const result = act(simulated, { type: 'attack', unitId: actorId, targetId }, () => 0); // Predict damage without consuming the live capture RNG.
     const damageById = {};
     for (const event of result.events) {
       if (event.type !== 'attack') continue;
@@ -813,7 +853,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, expeditionStatus, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, expeditionStatus, captureChance, playerOwnedId, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Growth, Engine };
+globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };

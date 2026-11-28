@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.013</title>
+<title>セカソコ！～手駒編～ | VER.014</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -83,6 +83,8 @@
 /* Placement uses the existing board and command buttons without changing its footprint. */
 .is-placement .utility-btn{font-size:7px;padding-left:5px;padding-right:5px}.cell.placement-zone:not(.legal):not(.selected){box-shadow:inset 0 0 0 1px #9bdaee35}
 .roster-card.unavailable{opacity:.45;border-style:dashed}.roster-card.unavailable .check{color:var(--red)}
+/* Capture cues never block input or add animation waits. */
+.toast[data-rank="F"]{border-color:#b5c1b4}.toast[data-rank="E"]{border-color:#9cbea5}.toast[data-rank="D"]{border-color:#7ccad8}.toast[data-rank="C"]{border-color:#c7a5e8}.toast[data-rank="B"]{border-color:#cabfff}.toast[data-rank="A"],.toast[data-rank="S"]{border-color:#ffe18b;color:#fff1bc;box-shadow:0 0 18px #e9bc644d;animation:capture-glow .9s ease-out}.toast[data-rank="S"]{background:linear-gradient(120deg,#58431ef2,#202b33f5);border-color:#ffdf66}@keyframes capture-glow{0%{filter:brightness(1.8)}100%{filter:brightness(1)}}.capture-rate{font-size:12px;color:var(--gold);margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -92,7 +94,7 @@
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><span class="version">VER.013</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><span class="version">VER.014</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="floor-line"><div class="floor-badge"><span id="floorNum">1</span><small> F</small></div><div class="floor-name"><b id="floorTitle">はじまりの回廊</b></div></div><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未実装</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未実装</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></aside>
@@ -191,6 +193,8 @@ const Growth = (() => {
   return Object.freeze({ coefficients, ranks, level, rank, required, stats, ensure, addEXP });
 })();
 
+const CAPTURE_RATES = Object.freeze({ S:.05, A:.10, B:.15, C:.20, D:.30, E:.40, F:.50 });
+
 /* Pure battle rules. UI and animation are deliberately outside this module. */
 const Engine = (() => {
   const WIDTH = 7, HEIGHT = 5;
@@ -254,6 +258,7 @@ const Engine = (() => {
     state.lastRewardDetails = [];
     state.lastReturns = [];
     state.defeatedForEXP = []; state.damageContributors = {}; state.lastCrystalReward = 0;
+    state.captureResults = {}; state.ownershipByUnit = {};
     state.units = [unit(state, 'king', 'player', 0, 2, state.kingId || null, state.king || {})];
     state.formation.forEach((id, index) => {
       const piece = state.roster.find(item => item.id === id);
@@ -268,6 +273,7 @@ const Engine = (() => {
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
     });
     applyDeploymentLayout(state);
+    for (const piece of state.units.filter(p=>p.side==='player')) state.ownershipByUnit[piece.id] = piece.rosterId;
     state.phase = 'player';
     state.turn = 1;
     state.candidates = [];
@@ -293,6 +299,7 @@ const Engine = (() => {
       lastRewardDetails: [], lastReturns: [], king: Growth.ensure({ ...collection.king }),
       crystals: collection.crystals || 0, defeatedForEXP: [], damageContributors: {}, lastCrystalReward: 0,
       deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {})),
+      captureResults: {}, ownershipByUnit: {},
       expeditionVitals: Object.fromEntries([collection.king,...collection.roster].map(p=>[p.id,{hp:Growth.stats(p).hp,unavailable:false}]))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
@@ -304,6 +311,14 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    const legacyCaptures = !state.captureResults;
+    state.captureResults ||= {}; state.ownershipByUnit ||= {};
+    for (const piece of allBattleUnits(state)) if (piece.rosterId) state.ownershipByUnit[piece.id] = piece.rosterId;
+    for (const acquired of state.lastRewardDetails || []) state.ownershipByUnit[acquired.unitId] = acquired.rosterId;
+    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.type!=='king')) {
+      if (piece.location==='hand' || piece.side!==piece.originSide || state.defeatedForEXP?.includes(piece.id)
+        || state.ownershipByUnit[piece.id] && piece.originSide==='enemy') piece.capturedOnce = true;
+    }
     const missingVitals = !state.expeditionVitals;
     state.expeditionVitals ||= {};
     if (missingVitals) {
@@ -321,6 +336,7 @@ const Engine = (() => {
         state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
       }
     }
+    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.originSide==='enemy'&&p.capturedOnce)) registerCaptureOwnership(state,piece);
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
@@ -345,8 +361,8 @@ const Engine = (() => {
 
   function captureExpeditionVitals(state, ended = true) {
     state.expeditionVitals ||= {};
-    for (const piece of allBattleUnits(state).filter(p=>p.originSide==='player')) {
-      const id = piece.type === 'king' ? state.kingId : piece.rosterId;
+    for (const piece of allBattleUnits(state)) {
+      const id = playerOwnedId(state,piece);
       if (!id) continue;
       if (ended || (piece.currentSide==='player'&&piece.location==='board')) {
         state.expeditionVitals[id] = carriedStatus(piece);
@@ -355,6 +371,30 @@ const Engine = (() => {
     if (ended && state.phase==='defeat' && !state.units.some(p=>p.type==='king'&&p.originSide==='player')) {
       state.expeditionVitals[state.kingId] = {hp:0,unavailable:true};
     }
+  }
+
+  function playerOwnedId(state, piece) {
+    if (piece.type==='king') return piece.originSide==='player' ? state.kingId : null;
+    const id = piece.rosterId || state.ownershipByUnit?.[piece.id];
+    return id && state.roster.some(p=>p.id===id&&p.type===piece.type) ? id : null;
+  }
+
+  function captureChance(state, piece, captorSide = 'player') {
+    if (!piece || piece.type==='king') return 0;
+    if (piece.capturedOnce || state.captureResults?.[piece.id]?.success
+      || captorSide==='player' && playerOwnedId(state,piece)) return 1;
+    return CAPTURE_RATES[Growth.rank(piece)];
+  }
+
+  function registerCaptureOwnership(state, piece) {
+    const existing = playerOwnedId(state,piece);
+    if (existing) return {id:existing,added:false};
+    const owned = rosterPiece(state,piece.type,piece);
+    state.roster.push(owned); state.ownershipByUnit ||= {}; state.ownershipByUnit[piece.id] = owned.id;
+    state.lastRewards ||= []; state.lastRewardDetails ||= [];
+    state.lastRewards.push(piece.type); state.lastRewardDetails.push({unitId:piece.id,type:piece.type,rosterId:owned.id});
+    state.expeditionVitals ||= {}; state.expeditionVitals[owned.id] = carriedStatus(piece);
+    return {id:owned.id,added:true};
   }
 
   function begin(state) {
@@ -516,12 +556,11 @@ const Engine = (() => {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
     const won = state.phase === 'victory' || state.phase === 'clear';
-    const rewards = won ? rewardPreview(state) : [];
+    const rewards = state.lastRewardDetails || [];
     captureExpeditionVitals(state); // Snapshot allegiance before ownership-only returns change the containers.
-    const originals = allBattleUnits(state).filter(piece => piece.type !== 'king'
-      && piece.originSide === 'player' && piece.rosterId != null).sort(byId);
+    const originals = allBattleUnits(state).filter(piece => piece.type !== 'king' && playerOwnedId(state,piece)).sort(byId);
     state.lastReturns = originals.map(piece => ({
-      unitId: piece.id, type: piece.type, rosterId: piece.rosterId,
+      unitId: piece.id, type: piece.type, rosterId: playerOwnedId(state,piece),
       fromSide: piece.currentSide, fromLocation: piece.location
     }));
     for (const piece of originals) {
@@ -536,15 +575,6 @@ const Engine = (() => {
       unitType: returned.type, rosterId: returned.rosterId, side: 'player',
       fromSide: returned.fromSide, fromLocation: returned.fromLocation });
     if (originals.length) append(state, `元の所有手駒${originals.length}体を、元の個体IDで返還。`);
-    state.lastRewardDetails = [];
-    state.lastRewards = rewards.map(piece => piece.type);
-    for (const captured of rewards) {
-      const progress = allBattleUnits(state).find(piece => piece.id === captured.unitId);
-      const owned = rosterPiece(state, captured.type, progress);
-      state.roster.push(owned);
-      state.expeditionVitals[owned.id] = carriedStatus(progress);
-      state.lastRewardDetails.push({ unitId: captured.unitId, type: captured.type, rosterId: owned.id });
-    }
     state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     state.candidates = [];
     if (won) {
@@ -556,14 +586,14 @@ const Engine = (() => {
       events.push({ type: state.phase, rewards: state.lastRewards.slice(),
         acquired: state.lastRewardDetails.map(piece => ({ ...piece })), returned: state.lastReturns.map(piece => ({ ...piece })) });
     } else {
-      append(state, '味方の王が倒れた。今回の敵出自の手駒は正式獲得しない。');
-      events.push({ type: 'defeat', rewards: [], acquired: [], returned: state.lastReturns.map(piece => ({ ...piece })) });
+      append(state, '味方の王が倒れた。捕獲で確定した所有駒は保持する。');
+      events.push({ type: 'defeat', rewards: state.lastRewards.slice(), acquired: state.lastRewardDetails.map(p=>({...p})), returned: state.lastReturns.map(piece => ({ ...piece })) });
     }
   }
 
   function updateOwnedGrowth(state, piece) {
-    if (piece.originSide !== 'player') return;
-    const owned = piece.type === 'king' ? state.king : state.roster.find(p => p.id === piece.rosterId);
+    const id = playerOwnedId(state,piece); if (!id) return;
+    const owned = piece.type === 'king' ? state.king : state.roster.find(p => p.id === id);
     if (owned) { owned.level = Growth.level(piece); owned.exp = piece.exp || 0; }
   }
 
@@ -595,7 +625,7 @@ const Engine = (() => {
     state.expeditionVitals[ownedId] = previous.unavailable ? {hp:0,unavailable:true}
       : {hp:previous.hp+Growth.stats(piece).hp-previous.maxHp,unavailable:false};
     state.crystals -= amount;
-    for (const current of allBattleUnits(state).filter(p => p.originSide === 'player' && p.rosterId === ownedId)) {
+    for (const current of allBattleUnits(state).filter(p => playerOwnedId(state,p) === ownedId)) {
       const oldMax = current.maxHp; current.level = piece.level; current.exp = piece.exp;
       current.maxHp = Growth.stats(current).hp;
       if (current.hp > 0) current.hp += current.maxHp - oldMax;
@@ -603,19 +633,31 @@ const Engine = (() => {
     return { ok:true, ...change };
   }
 
-  function defeated(state, target, events, captorSide) {
+  function defeated(state, target, events, captorSide, draw) {
     const from = { x: target.x, y: target.y }, fromSide = target.side;
     events.push({ type: 'death', unitId: target.id, unitType: target.type, side: fromSide });
     state.units = state.units.filter(piece => piece.id !== target.id);
     append(state, `${fromSide === 'player' ? '味方' : '敵'}の${MASTER[target.type].name}を撃破。`);
     if (target.type !== 'king') {
+      const chance = captureChance(state,target,captorSide), success = chance===1 || draw() < chance;
+      state.captureResults ||= {};
+      state.captureResults[target.id] ||= {success,chance,side:captorSide};
+      if (!success) {
+        const ownedId = playerOwnedId(state,target);
+        if (ownedId) { state.expeditionVitals ||= {}; state.expeditionVitals[ownedId] = {hp:0,unavailable:true}; }
+        events.push({type:'captureFailed',unitId:target.id,unitType:target.type,side:captorSide,rank:Growth.rank(target),chance});
+        append(state, `${captorSide==='player'?'味方':'敵'}の捕獲失敗（${Growth.rank(target)}・${Math.round(chance*100)}%）。${MASTER[target.type].name}は戦闘から消失。`);
+        return;
+      }
+      target.capturedOnce = true;
       state.hands ||= { player: [], enemy: [] };
       state.hands[captorSide] ||= [];
       target.side = captorSide; target.currentSide = captorSide; target.location = 'hand'; target.x = null; target.y = null;
       state.hands[captorSide].push(target);
+      const ownership = captorSide==='player' ? registerCaptureOwnership(state,target) : null;
       events.push({ type: 'capture', unitId: target.id, unitType: target.type, side: captorSide,
-        fromSide, originSide: target.originSide, rosterId: target.rosterId, from });
-      append(state, `${captorSide === 'player' ? '味方' : '敵'}が${MASTER[target.type].name}を捕獲手駒にした。`);
+        fromSide, originSide: target.originSide, rosterId: target.rosterId, from, rank:Growth.rank(target), chance, newlyOwned:!!ownership?.added });
+      append(state, `${captorSide === 'player' ? '味方' : '敵'}が${Growth.rank(target)}ランク ${MASTER[target.type].name}を捕獲（${Math.round(chance*100)}%）${ownership?.added?'、永続所有が確定':''}。`);
       return;
     }
     state.phase = target.side === 'enemy' ? (state.floor === 10 ? 'clear' : 'victory') : 'defeat';
@@ -635,7 +677,7 @@ const Engine = (() => {
   }
 
   // Each strike uses the current board. Redirect only once; excess never reaches the original target.
-  function resolveStrike(state, actorId, originalTargetId, followUp, events) {
+  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
     if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0) return;
     const multiplier = followUp ? PASSIVES.supportFire.damageMultiplier : 1;
@@ -656,12 +698,12 @@ const Engine = (() => {
       damage, followUp, hpBefore, hpAfter: target.hp
     });
     append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援射撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
-    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side); }
+    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
   }
 
-  function resolveAttack(state, actorId, targetId, events) {
+  function resolveAttack(state, actorId, targetId, events, draw) {
     const actor = find(state, actorId);
-    resolveStrike(state, actorId, targetId, false, events);
+    resolveStrike(state, actorId, targetId, false, events, draw);
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
       && piece.id !== actorId && hasPassive(piece, 'supportFire')).sort(byId).map(piece => piece.id);
@@ -669,11 +711,11 @@ const Engine = (() => {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0) break;
       if (!supporter || supporter.hp <= 0 || distance(supporter, original) > MASTER[supporter.type].range) continue;
-      resolveStrike(state, supporter.id, targetId, true, events);
+      resolveStrike(state, supporter.id, targetId, true, events, draw);
     }
   }
 
-  function act(state, action) {
+  function act(state, action, draw = Math.random) {
     const events = [];
     const invalid = error => ({ ok: false, error, events });
     if (!active(state)) return invalid('この戦闘は終了しているよ。');
@@ -705,7 +747,7 @@ const Engine = (() => {
       append(state, `${sideName}の${MASTER[actor.type].name}が移動。`);
     } else if (action.type === 'attack') {
       if (!targets(state, actor.id).some(target => target.id === action.targetId)) return invalid('その駒には攻撃できないよ。');
-      resolveAttack(state, actor.id, action.targetId, events);
+      resolveAttack(state, actor.id, action.targetId, events, draw);
     } else {
       events.push({ type: 'wait', side: state.phase, unitId: actor ? actor.id : null });
       append(state, `${sideName}${actor ? 'の' + MASTER[actor.type].name : ''}は待機。`);
@@ -721,7 +763,7 @@ const Engine = (() => {
 
   function predictAttack(state, actorId, targetId) {
     const simulated = JSON.parse(JSON.stringify(state));
-    const result = act(simulated, { type: 'attack', unitId: actorId, targetId });
+    const result = act(simulated, { type: 'attack', unitId: actorId, targetId }, () => 0); // Predict damage without consuming the live capture RNG.
     const damageById = {};
     for (const event of result.events) {
       if (event.type !== 'attack') continue;
@@ -921,10 +963,10 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, expeditionStatus, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, expeditionStatus, captureChance, playerOwnedId, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Growth, Engine };
+globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };
 
 </script>
 <script>
@@ -1102,7 +1144,8 @@ const findHand = id => [...hands('player'),...hands('enemy')].find(u=>u.id===id)
 const selectedHand = () => findHand(selectedHandId);
 const selected = () => find(selectedId) || selectedHand();
 const deploySquares = () => selectedHandId ? Engine.deploymentSquares(state,selectedHandId) : [];
-function toast(message) {
+function toast(message, rank = '') {
+  $('toast').dataset.rank=rank;
   $('toast').textContent = message; $('toast').classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2300);
 }
@@ -1337,9 +1380,10 @@ async function animateEvents(events, context) {
   for(const e of events) {
     if(context.generation!==generation)return;
     if(e.type==='capture') {
-      toast(`${e.side==='player'?'捕獲！':'敵が捕獲！'} ${MASTER[e.unitType].icon} ${MASTER[e.unitType].name}（戦闘中の手駒）`);
+      toast(`${['S','A'].includes(e.rank)?'✦ ':''}${e.rank}ランク ${e.side==='player'?'捕獲！':'敵が捕獲！'} ${MASTER[e.unitType].icon} ${MASTER[e.unitType].name}${e.newlyOwned?' · 永続所有が確定':'（戦闘中の手駒）'}`,e.rank);
       continue;
     }
+    if(e.type==='captureFailed'){toast(`捕獲失敗 · ${e.rank} ${MASTER[e.unitType].name}（${Math.round(e.chance*100)}%）は戦闘から消失。`);continue;}
     if(!canAnimate(context))continue;
     if(e.type==='deploy') {
       const unit=find(e.unitId);if(!unit)continue;
@@ -1462,7 +1506,7 @@ $('waitBtn').addEventListener('click',()=>{
   const u=find(selectedId);doAction({type:'wait',...(u?.side==='player'?{unitId:u.id}:{})});
 });
 function rewardsHTML() {
-  return state.lastRewards.length?state.lastRewards.map(type=>`<span class="loot-chip">${MASTER[type].icon} ${MASTER[type].name} × 1</span>`).join(''):'<p>今回は正式獲得なし。元の所有手駒は返還されたよ。</p>';
+  return state.lastRewards.length?state.lastRewards.map(type=>`<span class="loot-chip">${MASTER[type].icon} ${MASTER[type].name} × 1</span>`).join(''):'<p>今回は新しい所有獲得なし。所有している手駒は保持されるよ。</p>';
 }
 function showFormation() {
   const preparing=state.phase==='preparation';
@@ -1518,7 +1562,7 @@ function showResult() {
   if(state.phase==='victory') {showFormation();return;}
   if(!['clear','defeat'].includes(state.phase))return;
   const won=state.phase==='clear';
-  openModal('ending',`<div class="ending"><div class="eyebrow">${won?'PROTOTYPE COMPLETED':'THE JOURNEY ENDS'}</div><div class="emblem">${won?'♛':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':'王は倒れた。でも、また潜れる。'}</h2><p>${won?'10F踏破！ セカソコ！～手駒編～ VER.013 クリア。':'味方の王のHPが0になった。新しい所有手駒の獲得はなし。元の所有手駒は返還された。'}<br>${state.floor}F到達 · 総行動 ${state.totalActions}手 · 所有駒${state.roster.length+1}体（王を含む）。<br>正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。</p>${won?`<div class="rewards" style="justify-content:center">${rewardsHTML()}</div>`:''}<div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">正式に獲得した所有駒を保持して、1Fから新しく探索するよ。</p></div>`);
+  openModal('ending',`<div class="ending"><div class="eyebrow">${won?'PROTOTYPE COMPLETED':'THE JOURNEY ENDS'}</div><div class="emblem">${won?'♛':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':'王は倒れた。でも、また潜れる。'}</h2><p>${won?'10F踏破！ セカソコ！～手駒編～ VER.014 クリア。':'味方の王のHPが0になった。捕獲で確定した所有駒は保持される。所有権は返還される。'}<br>${state.floor}F到達 · 総行動 ${state.totalActions}手 · 所有駒${state.roster.length+1}体（王を含む）。<br>正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。</p>${state.lastRewards.length?`<div class="rewards" style="justify-content:center">${rewardsHTML()}</div>`:''}<div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">正式に獲得した所有駒を保持して、1Fから新しく探索するよ。</p></div>`);
   $('retryBtn').addEventListener('click',resetRun);
 }
 function resetRun() {
@@ -1534,14 +1578,14 @@ function showPieceDetails() {
   const guard=info.guardId?find(info.guardId):null;
   const passives=Engine.passivesFor(u.type).map(p=>`<div class="passive-description"><b>${p.name}</b><p>${p.description}</p></div>`).join('')||'<p>パッシブなし</p>';
   const canAttack=!inHand&&u.side==='player'&&Engine.targets(state,u.id).length>0;
-  openModal('piece',`<div class="piece-detail"><div class="modal-title"><div><div class="eyebrow">${u.side==='player'?'味方':'敵'}${inHand?'の捕獲手駒':'の盤上駒'}</div><h2 id="modalTitle">${m.icon} ${m.name}</h2><p class="detail-id">個体 #${u.id} · ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}</p></div><button class="icon-btn" id="closeDetailsBtn" aria-label="駒の詳細を閉じる">×</button></div><p class="growth-detail">Lv.${Growth.level(u)} · ランク ${Growth.rank(u)} · EXP ${u.exp||0} / ${Growth.required(u)}</p><div class="detail-stats"><span>${inHand?'出撃時 ':''}HP<b>${inHand?u.maxHp:u.hp} / ${u.maxHp}</b></span><span>ATK<b class="detail-effective-atk">${info.atk}</b><small>Lv ATK ${Growth.stats(u).atk} ＋ ${info.bonusAtk}</small></span><span>移動<b>${m.move}</b></span><span>射程<b>${m.range}</b></span><span>編成コスト<b>${m.cost}</b></span></div><div class="protection-info">${inHand?'再出撃は満HP・コストなし。手駒内のパッシブは発動せず、出撃直後から有効。':guard?`守護の石壁：${MASTER[guard.type].name} #${guard.id} が肩代わり（HP ${guard.hp} / ${guard.maxHp}）`:'守護の石壁：保護なし'}</div><div class="passive-info">${info.knightIds.length?`<p>鼓舞：隣接する騎士${info.knightIds.length}体で強化中。</p>`:''}${passives}</div>${inHand?'<p>味方の手駒を選んで、光る空きマスへ出撃。敵陣も選べる。戦闘中の人数上限はない。</p>':''}<div class="modal-actions"><button id="detailAttackBtn" ${canAttack?'':'disabled'}>通常攻撃</button><button disabled>固有技（未実装）</button><button disabled>必殺技（未実装）</button><button class="primary" id="backFromDetailsBtn">盤面へ戻る</button></div></div>`);
+  openModal('piece',`<div class="piece-detail"><div class="modal-title"><div><div class="eyebrow">${u.side==='player'?'味方':'敵'}${inHand?'の捕獲手駒':'の盤上駒'}</div><h2 id="modalTitle">${m.icon} ${m.name}</h2><p class="detail-id">個体 #${u.id} · ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}</p></div><button class="icon-btn" id="closeDetailsBtn" aria-label="駒の詳細を閉じる">×</button></div><p class="growth-detail">Lv.${Growth.level(u)} · ランク ${Growth.rank(u)} · EXP ${u.exp||0} / ${Growth.required(u)}</p><p class="capture-rate">${u.side==='enemy'?u.type==='king'?'王は捕獲対象外':`適用捕獲率 ${Math.round(Engine.captureChance(state,u,'player')*100)}%${Engine.captureChance(state,u,'player')===1?'（奪還・再捕獲）':''}`:''}</p><div class="detail-stats"><span>${inHand?'出撃時 ':''}HP<b>${inHand?u.maxHp:u.hp} / ${u.maxHp}</b></span><span>ATK<b class="detail-effective-atk">${info.atk}</b><small>Lv ATK ${Growth.stats(u).atk} ＋ ${info.bonusAtk}</small></span><span>移動<b>${m.move}</b></span><span>射程<b>${m.range}</b></span><span>編成コスト<b>${m.cost}</b></span></div><div class="protection-info">${inHand?'再出撃は満HP・コストなし。手駒内のパッシブは発動せず、出撃直後から有効。':guard?`守護の石壁：${MASTER[guard.type].name} #${guard.id} が肩代わり（HP ${guard.hp} / ${guard.maxHp}）`:'守護の石壁：保護なし'}</div><div class="passive-info">${info.knightIds.length?`<p>鼓舞：隣接する騎士${info.knightIds.length}体で強化中。</p>`:''}${passives}</div>${inHand?'<p>味方の手駒を選んで、光る空きマスへ出撃。敵陣も選べる。戦闘中の人数上限はない。</p>':''}<div class="modal-actions"><button id="detailAttackBtn" ${canAttack?'':'disabled'}>通常攻撃</button><button disabled>固有技（未実装）</button><button disabled>必殺技（未実装）</button><button class="primary" id="backFromDetailsBtn">盤面へ戻る</button></div></div>`);
   $('closeDetailsBtn').addEventListener('click',closeModal);$('backFromDetailsBtn').addEventListener('click',closeModal);
   $('detailAttackBtn').addEventListener('click',()=>{closeModal();$('normalAttackBtn').click();});
 }
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
   const passiveRules=Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`)).join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.013</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外を撃破すると、その個体が戦闘中の捕獲手駒に。敵も捕獲・再出撃するよ。<br>勝利時に「今回の敵出自で、いま味方に所属する個体」だけを100%正式獲得。敵に奪い返された個体は獲得しない。元の所有手駒は勝敗を問わず返還される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間に全員が復帰し、HP全回復。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全10種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.values(MASTER).map(m=>`<tr><td>${m.icon} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.014</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外の初回捕獲はランク別抽選。S5%・A10%・B15%・C20%・D30%・E40%・F50%。敵も同じ。成功で手駒、失敗で戦闘から消失。再捕獲・所有駒の奪還は100%。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。捕獲成否にかかわらず初回撃破EXPは付与される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間に全員が復帰し、HP全回復。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全10種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.values(MASTER).map(m=>`<tr><td>${m.icon} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);

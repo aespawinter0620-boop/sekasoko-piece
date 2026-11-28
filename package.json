@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.013 expedition HP and deployment availability carryover",
+  "description": "セカソコ！～手駒編～ VER.014 ranked capture chances and immediate permanent ownership",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

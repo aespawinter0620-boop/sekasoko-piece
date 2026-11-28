@@ -133,7 +133,7 @@ function individualState(s) {
 let cases = 0;
 for (let game = 0; game < 500; game++) {
   const s = Engine.createRun();
-  s.units = [];
+  s.units = []; s.ownershipByUnit = {}; s.captureResults = {};
   s.phase = random() < .5 ? 'player' : 'enemy';
   const cells = Array.from({ length: 35 }, (_, i) => ({ x: i % 7, y: Math.floor(i / 7) }));
   for (let i = cells.length - 1; i > 0; i--) {
