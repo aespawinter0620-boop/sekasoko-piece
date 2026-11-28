@@ -1,6 +1,8 @@
 """Build the portable single-file game served directly by GitHub Pages."""
 from argparse import ArgumentParser
 from pathlib import Path
+import base64
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src"
@@ -15,6 +17,10 @@ def render():
             raise ValueError(f"Expected exactly one {token} in src/shell.html")
         javascript = (SOURCE / filename).read_text(encoding="utf-8")
         html = html.replace(token, "<script>\n" + javascript + "\n</script>")
+    def embed(match):
+        asset = ROOT / match.group(0)
+        return "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
+    html = re.sub(r"assets/characters/[^\s'\"<>]+\.webp", embed, html)
     return html.encode("utf-8")
 
 

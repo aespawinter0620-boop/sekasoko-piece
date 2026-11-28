@@ -54,13 +54,13 @@ function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error)
 function json(v) { return JSON.parse(JSON.stringify(v)); }
 function formationCost(s,ids) { return ids.reduce((sum,id)=>sum+MASTER[s.roster.find(r=>r.id===id).type].cost,0); }
 
-test('All ten master characters match the supplied provisional values', () => {
+test('All eleven master characters match their approved values', () => {
   const expected = {
     king:[12,2,1,1,0], knight:[8,3,2,1,3], archer:[5,2,1,3,2],
     mage:[4,4,1,3,4], slime:[4,1,1,1,1], goblin:[5,2,2,1,2],
-    orc:[9,3,1,1,3], golem:[14,2,1,1,4], hamster:[3,2,3,1,1], dragon:[12,5,2,2,6]
+    orc:[9,3,1,1,3], golem:[14,2,1,1,4], hamster:[3,2,3,1,1], dragon:[12,5,2,2,6], mikoto:[15,7,5,1,9]
   };
-  assert.equal(Object.keys(MASTER).length, 10);
+  assert.equal(Object.keys(MASTER).length, 11);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
     assert.ok(m.name && m.icon);
@@ -68,10 +68,10 @@ test('All ten master characters match the supplied provisional values', () => {
   }
 });
 
-test('New ownership is king, knight and archer; the full-army fixture still deploys 24 pieces at cost 23', () => {
+test('New ownership includes Mikoto; the full-army fixture still deploys 24 pieces at cost 23', () => {
   const fresh = Core.createRun(), collection = Core.createCollection();
-  assert.equal(collection.king.type,'king'); assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','archer']);
-  assert.equal(fresh.units.filter(p=>p.side==='player').length,3);
+  assert.equal(collection.king.type,'king'); assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','archer','mikoto']);
+  assert.equal(fresh.units.filter(p=>p.side==='player').length,4);
   const s = E.createRun();
   assert.equal(s.floor,1); assert.equal(s.turn,1); assert.equal(s.phase,'player');
   const starting = ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'];
@@ -433,7 +433,7 @@ test('Unchanged master, army, movement, targeting, and encounter rules retain th
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'6292c5c24edb8bdfa09e180277b74fc21ceb0e3df521895937dde47e27d19500',ARMY_RULES:'fb73280dfb0d945c7f388350f4302d8a17c378765b86622bbb344eb2f8174bc0'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'b2d47686aed95e9e8f8fd494f91e57379010b4557a13fe830592097eb067a198',ARMY_RULES:'d14e0174ca1082bb8c0fb19ed1cac8e15a269cc728d03e2fc7f9dc0a4c9b8746'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end)),fingerprint,name);
   }
@@ -471,11 +471,11 @@ function predictMatchesAct(s,actorId,targetId) {
   return prediction;
 }
 
-test('Exactly three passive descriptors and character loadouts are immutable common data', () => {
-  assert.deepEqual(Object.keys(PASSIVES).sort(),['inspiration','stoneWall','supportAttack']);
-  assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(type==='knight'?['inspiration']:type==='golem'?['stoneWall']:[])]])));
+test('Exactly four passive descriptors and character loadouts are immutable common data', () => {
+  assert.deepEqual(Object.keys(PASSIVES).sort(),['inspiration','meikyoShisui','stoneWall','supportAttack']);
+  assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(type==='knight'?['inspiration']:type==='golem'?['stoneWall']:type==='mikoto'?['meikyoShisui']:[])]])));
   assert.ok(Object.isFrozen(PASSIVES)); assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));
-  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護の石壁'};
+  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護の石壁',meikyoShisui:'明鏡止水'};
   for(const [id,descriptor] of Object.entries(PASSIVES)) {
     assert.equal(descriptor.id,id); assert.equal(descriptor.name,names[id]);
     assert.ok(descriptor.description); assert.ok(Object.isFrozen(descriptor));

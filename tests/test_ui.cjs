@@ -5,7 +5,7 @@ const artifacts=path.join(__dirname,'..','artifacts');fs.mkdirSync(artifacts,{re
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 // Only the in-memory test document exposes a mutable state fixture; production stays untouched.
 const armyCollection=require('./army_fixture.cjs');
-const qaHTML=html.replace('function act(state, action, draw = Math.random)', 'function act(state, action, draw = () => 0)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};let state = (globalThis.__qaState = Engine.createRun(${JSON.stringify(armyCollection())})), selectedId`)
+const qaHTML=html.replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};let state = (globalThis.__qaState = Engine.createRun(${JSON.stringify(armyCollection())})), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
   .replace('function saveState() {',"function saveState() { collection={king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;");
@@ -103,7 +103,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Menu exposes help and restart; help lists all ten master characters and returns to the board',async()=>{
     const b=await rect();await openMenu();await fixed(b);assert.equal(await page.locator('#helpBtn').isVisible(),true);assert.equal(await page.locator('#restartBtn').isVisible(),true);
-    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),10);assert.match(await page.locator('.rules-grid').textContent(),/最大11体/);assert.match(await page.locator('.rules-grid').textContent(),/35以内/);assert.equal(await page.locator('#overlay').isVisible(),true);
+    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),11);assert.match(await page.locator('.rules-grid').textContent(),/最大11体/);assert.match(await page.locator('.rules-grid').textContent(),/35以内/);assert.equal(await page.locator('#overlay').isVisible(),true);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#overlay').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'menuBtn');await fixed(b);
     await openMenu();await page.locator('#closeMenuBtn').click();assert.equal(await page.locator('#menuPanel').isVisible(),false);await fixed(b);
   });

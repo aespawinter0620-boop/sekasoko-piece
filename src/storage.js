@@ -44,6 +44,17 @@ function load() {
       || new Set(s.units.map(p => `${p.x},${p.y}`)).size !== s.units.length
       || (['victory','clear','defeat','returned'].includes(s.phase) && !s.battleFinalized)) throw Error('Invalid battle');
     data.exploration = Engine.restoreRun(s);
+    if(!c.grants?.mikoto017) {
+      const restored=data.exploration;
+      if(!c.roster.some(p=>p.type==='mikoto')) {
+        let id;do{id='r'+c.nextId++;}while(c.roster.some(p=>p.id===id));
+        const gift={id,type:'mikoto',level:1,exp:0};
+        c.roster.push(gift);restored.roster.push({...gift});restored.nextId=c.nextId;
+        // Keep an ongoing expedition intact. The gift becomes deployable on a new exploration.
+        restored.expeditionVitals[id]={hp:0,unavailable:true};
+      }
+      c.grants={...c.grants,mikoto017:true};
+    }
     return data;
   } catch (_) { readError = true; return null; }
 }

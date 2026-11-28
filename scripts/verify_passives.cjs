@@ -46,7 +46,7 @@ const { Engine, MASTER } = context.Sekasoko;
 
 let seed = 6007;
 const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-const types = Object.keys(MASTER);
+const types = Object.keys(MASTER).filter(type=>type!=='mikoto'); // Preserve the existing 500-board baseline; Mikoto is checked in the requested smoke flow.
 const clone = x => JSON.parse(JSON.stringify(x));
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const cmp = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -59,7 +59,7 @@ function reference(source, actorId, targetId) {
   let ended = false;
   const get = id => s.units.find(p => p.id === id);
   // Extend the existing oracle for immediate growth; keep its original boards and attack cases.
-  const rankCost = { king:100, slime:100, hamster:100, goblin:200, knight:300, archer:300, orc:300, mage:400, golem:500, dragon:1000 };
+  const rankCost = { king:100, slime:100, hamster:100, goblin:200, knight:300, archer:300, orc:300, mage:400, golem:500, dragon:1000, mikoto:1000 };
   s.defeatedForEXP ||= []; s.damageContributors ||= {};
   function award(target, killer) {
     if (s.defeatedForEXP.includes(target.id)) return;

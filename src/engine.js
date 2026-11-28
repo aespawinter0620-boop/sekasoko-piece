@@ -9,14 +9,22 @@ const MASTER = Object.freeze({
   orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1, cost: 3 }),
   golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1, cost: 4 }),
   hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1, cost: 1 }),
-  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, cost: 6 })
+  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, cost: 6 }),
+  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 7, move: 5, range: 1, cost: 9, number:'00001', species:'HUM', speciesNumber:'HUM-0001' })
+});
+
+const CHARACTER_MEDIA = Object.freeze({
+  mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp'})
+});
+const BUFFS = Object.freeze({
+  meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡止水',icon:'🪞',maxStacks:5,evasionPerStack:.2})
 });
 
 /* VER.005 army scale. Character values and battle algorithms stay independent. */
 const ARMY_RULES = Object.freeze({
   maxHandPieces: 11,
   costLimit: 35,
-  startingTypes: Object.freeze(['knight', 'archer']),
+  startingTypes: Object.freeze(['knight', 'archer', 'mikoto']),
   firstFloorEnemyTypes: Object.freeze([
     'slime', 'slime', 'slime', 'slime', 'slime', 'slime', 'slime',
     'goblin', 'goblin', 'goblin', 'goblin'
@@ -33,6 +41,10 @@ const ARMY_RULES = Object.freeze({
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
 const PASSIVES = Object.freeze({
+  meikyoShisui: Object.freeze({
+    id:'meikyoShisui',archiveId:'PAS-00001',name:'明鏡止水',buffId:'meikyoShisui',
+    description:'通常・支援攻撃で実ダメージを与えるたび🪞+1（最大5）。1スタックにつき回避率20%。1Hitごとに判定し、成功で完全回避・1消費。失敗では消費せず、戦闘終了・陣営変更で全消滅。'
+  }),
   supportAttack: Object.freeze({
     id: 'supportAttack', name: '支援攻撃', trigger: 'allyNormalAttack', damageMultiplier: 0.5,
     description: '味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。王を含む全個体共通。自身の攻撃と支援からは連鎖しない。'
@@ -47,13 +59,13 @@ const PASSIVES = Object.freeze({
   })
 });
 const PASSIVE_LOADOUTS = Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type =>
-  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : [])])]
+  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : type === 'mikoto' ? ['meikyoShisui'] : [])])]
 )));
 
 /* Individual growth is separate from the unchanged base character master. */
 const Growth = (() => {
   const coefficients = Object.freeze({ F:1, E:2, D:3, C:4, B:5, A:7, S:10 });
-  const ranks = Object.freeze({ king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S' });
+  const ranks = Object.freeze({ king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S' });
   const level = piece => Number.isSafeInteger(piece.level) && piece.level > 0 ? piece.level : 1;
   const rank = piece => ranks[typeof piece === 'string' ? piece : piece.type];
   const required = piece => level(piece) * 100 * coefficients[rank(piece)];
@@ -112,6 +124,9 @@ const Engine = (() => {
   };
   const handFor = (state, side) => state.hands?.[side] || [];
   const allBattleUnits = state => [...state.units, ...handFor(state, 'player'), ...handFor(state, 'enemy')];
+  const buffStacks = (piece,id='meikyoShisui') => Math.max(0,Math.min(BUFFS[id].maxStacks,Math.floor(Number(piece?.buffs?.[id])||0)));
+  const evasionChance = piece => buffStacks(piece)*BUFFS.meikyoShisui.evasionPerStack;
+  const clearBuffs = piece => {if(piece.buffs)piece.buffs={};};
 
   function ensureJourney(state) {
     state.records ||= {maxDepth:0,maxClearedFloor:0};
@@ -201,7 +216,7 @@ const Engine = (() => {
     const ids = { nextId: 1 };
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
-    return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0} };
+    return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0}, grants:{mikoto017:true} };
   }
 
   function createRun(collection = createCollection(), preparation = false) {
@@ -261,6 +276,10 @@ const Engine = (() => {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
     });
+    for(const piece of allBattleUnits(state)) {
+      if(!active(state))clearBuffs(piece);
+      else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
+    }
     ensureJourney(state);
     if (['defeat','clear'].includes(state.phase)) finishExpedition(state,state.phase);
     return state;
@@ -478,6 +497,7 @@ const Engine = (() => {
   function finalizeBattle(state, events) {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
+    allBattleUnits(state).forEach(clearBuffs);
     const won = state.phase === 'victory' || state.phase === 'clear';
     const rewards = state.lastRewardDetails || [];
     captureExpeditionVitals(state); // Snapshot allegiance before ownership-only returns change the containers.
@@ -581,6 +601,7 @@ const Engine = (() => {
       state.hands ||= { player: [], enemy: [] };
       state.hands[captorSide] ||= [];
       target.side = captorSide; target.currentSide = captorSide; target.location = 'hand'; target.x = null; target.y = null;
+      clearBuffs(target);
       state.hands[captorSide].push(target);
       const ownership = captorSide==='player' ? registerCaptureOwnership(state,target) : null;
       events.push({ type: 'capture', unitId: target.id, unitType: target.type, side: captorSide,
@@ -605,7 +626,7 @@ const Engine = (() => {
   }
 
   // Each strike uses the current board. Redirect only once; excess never reaches the original target.
-  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw) {
+  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw, evadeDraw) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
     if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0) return;
     const multiplier = followUp ? PASSIVES.supportAttack.damageMultiplier : 1;
@@ -617,10 +638,20 @@ const Engine = (() => {
       append(state, `${MASTER[guard.type].name}が${MASTER[original.type].name}を守護。${damage}ダメージを肩代わり。`);
     }
     const hpBefore = target.hp;
+    const chance=evasionChance(target),dodged=chance>0&&(chance>=1||evadeDraw()<chance);
+    if(dodged) {
+      target.buffs.meikyoShisui=buffStacks(target)-1;
+      events.push({type:'attack',unitId:actor.id,targetId:target.id,originalTargetId:original.id,damage:0,followUp,hpBefore,hpAfter:hpBefore,dodged:true});
+      append(state,`${MASTER[target.type].name}は明鏡止水で回避！ 🪞${buffStacks(target)}`);
+      return;
+    }
     state.damageContributors ||= {};
     const participants = state.damageContributors[target.id] ||= [];
     if (!participants.includes(actor.id)) participants.push(actor.id);
     target.hp = Math.max(0, target.hp - damage);
+    if(hpBefore>target.hp&&hasPassive(actor,'meikyoShisui')) {
+      actor.buffs ||= {};actor.buffs.meikyoShisui=Math.min(BUFFS.meikyoShisui.maxStacks,buffStacks(actor)+1);
+    }
     events.push({
       type: 'attack', unitId: actor.id, targetId: target.id, originalTargetId: original.id,
       damage, followUp, hpBefore, hpAfter: target.hp
@@ -629,9 +660,9 @@ const Engine = (() => {
     if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
   }
 
-  function resolveAttack(state, actorId, targetId, events, draw) {
+  function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
     const actor = find(state, actorId);
-    resolveStrike(state, actorId, targetId, false, events, draw);
+    resolveStrike(state, actorId, targetId, false, events, draw, evadeDraw);
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
       && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
@@ -639,11 +670,11 @@ const Engine = (() => {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0) break;
       if (!supporter || supporter.hp <= 0 || distance(supporter, original) > MASTER[supporter.type].range) continue;
-      resolveStrike(state, supporter.id, targetId, true, events, draw);
+      resolveStrike(state, supporter.id, targetId, true, events, draw, evadeDraw);
     }
   }
 
-  function act(state, action, draw = Math.random) {
+  function act(state, action, draw = Math.random, evadeDraw = draw) {
     const events = [];
     const invalid = error => ({ ok: false, error, events });
     if (!active(state)) return invalid('この戦闘は終了しているよ。');
@@ -675,7 +706,7 @@ const Engine = (() => {
       append(state, `${sideName}の${MASTER[actor.type].name}が移動。`);
     } else if (action.type === 'attack') {
       if (!targets(state, actor.id).some(target => target.id === action.targetId)) return invalid('その駒には攻撃できないよ。');
-      resolveAttack(state, actor.id, action.targetId, events, draw);
+      resolveAttack(state, actor.id, action.targetId, events, draw, evadeDraw);
     } else {
       events.push({ type: 'wait', side: state.phase, unitId: actor ? actor.id : null });
       append(state, `${sideName}${actor ? 'の' + MASTER[actor.type].name : ''}は待機。`);
@@ -691,7 +722,8 @@ const Engine = (() => {
 
   function predictAttack(state, actorId, targetId) {
     const simulated = JSON.parse(JSON.stringify(state));
-    const result = act(simulated, { type: 'attack', unitId: actorId, targetId }, () => 0); // Predict damage without consuming the live capture RNG.
+    // Forecast assumes a hit for uncertain evasion; guaranteed evasion still applies. No live RNG is consumed.
+    const result = act(simulated, { type: 'attack', unitId: actorId, targetId }, () => 0, () => 1);
     const damageById = {};
     for (const event of result.events) {
       if (event.type !== 'attack') continue;
@@ -891,7 +923,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, buffStacks, evasionChance, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };

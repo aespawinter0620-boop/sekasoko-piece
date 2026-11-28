@@ -1,0 +1,29 @@
+"""Create approved WebP derivatives; never overwrite private source PNGs."""
+import argparse
+from pathlib import Path
+from PIL import Image
+
+CHARACTERS = {'00001': 'mikoto'}
+SIZES = {'piece': (384, 384), 'art': (512, 850)}
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source_dir', type=Path)
+    args = parser.parse_args()
+    for number, key in CHARACTERS.items():
+        for kind, size in SIZES.items():
+            sources = list(args.source_dir.glob(f'{number}*_{kind}.png'))
+            if len(sources) != 1:
+                parser.error(f'Expected one {number}*_{kind}.png')
+            image = Image.open(sources[0]).convert('RGBA')
+            image.thumbnail(size, Image.Resampling.LANCZOS)
+            target = ROOT / 'assets' / 'characters' / number / f'{number}_{key}_{kind}.webp'
+            target.parent.mkdir(parents=True, exist_ok=True)
+            image.save(target, 'WEBP', quality=86, method=6)
+            print(f'{target.relative_to(ROOT)}: {target.stat().st_size:,} bytes')
+
+
+if __name__ == '__main__':
+    main()
