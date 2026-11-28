@@ -302,7 +302,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          await resize(LANDSCAPE);assert.deepEqual(await snapshot(),inFlight);await projectedUnits();if(lethal)await effectAnchors(target.id,target);
          await page.screenshot({path:path.join(artifacts,`${lethal?'death':'attack'}-rotation.png`)});
        }
-       await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+2);assert.equal(after.roster.length,before.roster.length+1);await projectedUnits();
+       await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+2);assert.equal(after.roster.length,before.roster.length+(lethal?1:0));await projectedUnits();
        if(lethal){const captured=after.hands.player.find(u=>u.id===target.id);assert.ok(captured);assert.equal(captured.location,'hand');assert.equal(captured.originSide,'enemy');assert.equal(captured.hp,0);assert.deepEqual(after.candidates,['goblin']);assert.equal(await page.locator(`[data-unit-id="${target.id}"]`).count(),0);const notifications=await page.evaluate(()=>__qaCandidateNotifications);assert.equal(notifications.length,1);assert.match(notifications[0],/ゴブリン/);}else assert.equal(after.units.find(u=>u.id===target.id).hp,target.hp-2);
        await page.waitForTimeout(750);assert.deepEqual(await snapshot(),after);return after;
      }
