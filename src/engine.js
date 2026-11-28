@@ -19,6 +19,11 @@ const CHARACTER_MEDIA = Object.freeze({
 const BUFFS = Object.freeze({
   meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡止水',icon:'🪞',maxStacks:5,evasionPerStack:.2})
 });
+const SKILLS = Object.freeze({
+  absoluteDomain:Object.freeze({id:'absoluteDomain',name:'絶対領域展開',kind:'unique',ct:5,duration:3,hits:2,description:'自己強化。発動手番を含む3自軍手番、通常攻撃・支援攻撃が2Hit。CT5。'}),
+  absoluteRelease:Object.freeze({id:'absoluteRelease',name:'絶対領域解放',kind:'ultimate',unlockTurns:5,range:2,hits:3,description:'自軍5ターン経過かつ展開中に使用。射程2、ATK100%×3Hit。展開を解除し、味方支援なし。'})
+});
+const SKILL_LOADOUTS = Object.freeze({mikoto:Object.freeze({unique:'absoluteDomain',ultimate:'absoluteRelease'})});
 
 /* VER.005 army scale. Character values and battle algorithms stay independent. */
 const ARMY_RULES = Object.freeze({
@@ -127,6 +132,33 @@ const Engine = (() => {
   const buffStacks = (piece,id='meikyoShisui') => Math.max(0,Math.min(BUFFS[id].maxStacks,Math.floor(Number(piece?.buffs?.[id])||0)));
   const evasionChance = piece => buffStacks(piece)*BUFFS.meikyoShisui.evasionPerStack;
   const clearBuffs = piece => {if(piece.buffs)piece.buffs={};};
+  const clearSkills = piece => {if(piece.skills)piece.skills={};};
+  const elapsedTurns = (state,side) => state.sideTurns?.[side] ?? Math.max(0,Math.floor((state.turn-(side==='player'?1:2))/2));
+  function skillInfo(state,unitId) {
+    const piece=find(state,unitId),loadout=piece&&SKILL_LOADOUTS[piece.type];
+    if(!loadout)return {};
+    const elapsed=elapsedTurns(state,piece.side),domain=piece.skills?.[loadout.unique]||{};
+    const ct=Math.max(0,(domain.cooldownUntil||0)-elapsed),remaining=Math.max(0,(domain.effectUntil||0)-elapsed);
+    const turnReason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':'';
+    const unique=SKILLS[loadout.unique],ultimate=SKILLS[loadout.ultimate];
+    const uniqueReason=turnReason||(ct?`CT あと${ct}`:'');
+    const ultimateReason=turnReason||(elapsed<ultimate.unlockTurns?`あと${ultimate.unlockTurns-elapsed}自軍手番`:!remaining?'展開効果が必要':'');
+    return {unique:{...unique,ct,remaining,elapsed,usable:!uniqueReason,reason:uniqueReason},
+      ultimate:{...ultimate,remaining,elapsed,usable:!ultimateReason,reason:ultimateReason}};
+  }
+  function skillTargets(state,unitId,kind='ultimate') {
+    const piece=find(state,unitId),info=skillInfo(state,unitId)[kind];
+    if(!piece||!info?.usable||!info.range)return [];
+    return state.units.filter(target=>target.hp>0&&target.side!==piece.side&&distance(piece,target)<=info.range);
+  }
+  function beginSideTurn(state,side) {
+    state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
+    state.sideStarted ||= {player:true,enemy:state.turn>=2};
+    if(state.sideStarted[side])state.sideTurns[side]++;else state.sideStarted[side]=true;
+    for(const piece of allBattleUnits(state).filter(p=>p.side===side))for(const effect of Object.values(piece.skills||{})) {
+      if(effect.effectUntil<=state.sideTurns[side])delete effect.effectUntil;
+    }
+  }
 
   function ensureJourney(state) {
     state.records ||= {maxDepth:0,maxClearedFloor:0};
@@ -187,6 +219,7 @@ const Engine = (() => {
     state.lastReturns = [];
     state.defeatedForEXP = []; state.damageContributors = {}; state.lastCrystalReward = 0;
     state.captureResults = {}; state.ownershipByUnit = {};
+    state.sideTurns={player:0,enemy:0};state.sideStarted={player:true,enemy:false};
     state.units = [unit(state, 'king', 'player', 0, 2, state.kingId || null, state.king || {})];
     state.formation.forEach((id, index) => {
       const piece = state.roster.find(item => item.id === id);
@@ -242,6 +275,8 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
+    state.sideStarted ||= {player:true,enemy:state.turn>=2};
     if (!state.journey) {
       const progress=ensureJourney(state),cleared=progress.clearedFloors;
       progress.crystalsEarned=cleared*(cleared+1)*50;
@@ -277,7 +312,7 @@ const Engine = (() => {
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
     });
     for(const piece of allBattleUnits(state)) {
-      if(!active(state))clearBuffs(piece);
+      if(!active(state)){clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
     ensureJourney(state);
@@ -498,6 +533,7 @@ const Engine = (() => {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
     allBattleUnits(state).forEach(clearBuffs);
+    allBattleUnits(state).forEach(clearSkills);
     const won = state.phase === 'victory' || state.phase === 'clear';
     const rewards = state.lastRewardDetails || [];
     captureExpeditionVitals(state); // Snapshot allegiance before ownership-only returns change the containers.
@@ -602,6 +638,7 @@ const Engine = (() => {
       state.hands[captorSide] ||= [];
       target.side = captorSide; target.currentSide = captorSide; target.location = 'hand'; target.x = null; target.y = null;
       clearBuffs(target);
+      clearSkills(target);
       state.hands[captorSide].push(target);
       const ownership = captorSide==='player' ? registerCaptureOwnership(state,target) : null;
       events.push({ type: 'capture', unitId: target.id, unitType: target.type, side: captorSide,
@@ -662,7 +699,7 @@ const Engine = (() => {
 
   function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
     const actor = find(state, actorId);
-    resolveStrike(state, actorId, targetId, false, events, draw, evadeDraw);
+    resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,skillInfo(state,actorId).unique?.remaining?SKILLS.absoluteDomain.hits:1);
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
       && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
@@ -670,7 +707,13 @@ const Engine = (() => {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0) break;
       if (!supporter || supporter.hp <= 0 || distance(supporter, original) > MASTER[supporter.type].range) continue;
-      resolveStrike(state, supporter.id, targetId, true, events, draw, evadeDraw);
+      resolveHits(state,supporter.id,targetId,true,events,draw,evadeDraw,skillInfo(state,supporter.id).unique?.remaining?SKILLS.absoluteDomain.hits:1);
+    }
+  }
+  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count) {
+    for(let hit=0;hit<count;hit++) {
+      if(!active(state)||!find(state,actorId)||!find(state,targetId))break;
+      resolveStrike(state,actorId,targetId,followUp,events,draw,evadeDraw);
     }
   }
 
@@ -678,13 +721,23 @@ const Engine = (() => {
     const events = [];
     const invalid = error => ({ ok: false, error, events });
     if (!active(state)) return invalid('この戦闘は終了しているよ。');
-    if (!action || !['move', 'attack', 'wait', 'deploy'].includes(action.type)) return invalid('行動を選んでね。');
+    if (!action || !['move', 'attack', 'wait', 'deploy','unique','ultimate'].includes(action.type)) return invalid('行動を選んでね。');
     let actor = action.unitId ? find(state, action.unitId) : null;
     if (!['wait', 'deploy'].includes(action.type) && (!actor || actor.side !== state.phase || actor.hp <= 0)) return invalid('今の陣営の駒を選んでね。');
     if (action.type === 'wait' && action.unitId && (!actor || actor.side !== state.phase || actor.hp <= 0)) return invalid('今の陣営の駒を選んでね。');
 
     const sideName = state.phase === 'player' ? '味方' : '敵';
-    if (action.type === 'deploy') {
+    if(action.type==='unique'||action.type==='ultimate') {
+      const info=skillInfo(state,actor.id)[action.type];
+      if(!info?.usable)return invalid(info?.reason||'この技は未設定だよ。');
+      if(action.type==='ultimate'&&!skillTargets(state,actor.id).some(p=>p.id===action.targetId))return invalid('必殺技の射程内の敵を選んでね。');
+      actor.skills ||= {};
+      if(action.type==='unique')actor.skills[info.id]={cooldownUntil:info.elapsed+SKILLS[info.id].ct,effectUntil:info.elapsed+info.duration};
+      else delete actor.skills[SKILL_LOADOUTS[actor.type].unique].effectUntil;
+      events.push({type:'skill',unitId:actor.id,skillId:info.id,name:info.name});
+      append(state,`${sideName}の${MASTER[actor.type].name}が《${info.name}》を発動。`);
+      if(action.type==='ultimate')resolveHits(state,actor.id,action.targetId,false,events,draw,evadeDraw,info.hits);
+    } else if (action.type === 'deploy') {
       if (!inside(action.x, action.y) || !deploymentSquares(state, action.unitId).some(square => square.x === action.x && square.y === action.y)) return invalid('その手駒はそこへ再出撃できないよ。');
       const side = state.phase;
       const piece = handFor(state, side).find(other => other.id === action.unitId);
@@ -714,16 +767,17 @@ const Engine = (() => {
     refreshProspects(state);
     state.totalActions++;
     if (active(state)) {
-      state.phase = state.phase === 'player' ? 'enemy' : 'player';
+      const nextSide=state.phase==='player'?'enemy':'player';
+      beginSideTurn(state,nextSide);state.phase=nextSide;
       state.turn++;
     }
     return { ok: true, events };
   }
 
-  function predictAttack(state, actorId, targetId) {
+  function predictAttack(state, actorId, targetId,kind='attack') {
     const simulated = JSON.parse(JSON.stringify(state));
     // Forecast assumes a hit for uncertain evasion; guaranteed evasion still applies. No live RNG is consumed.
-    const result = act(simulated, { type: 'attack', unitId: actorId, targetId }, () => 0, () => 1);
+    const result = act(simulated, { type: kind, unitId: actorId, targetId }, () => 0, () => 1);
     const damageById = {};
     for (const event of result.events) {
       if (event.type !== 'attack') continue;
@@ -850,7 +904,7 @@ const Engine = (() => {
   }
 
   // Keep the existing board policy, and compare every legal redeployment with it.
-  function chooseAI(state) {
+  function chooseRegularAI(state) {
     const boardAction = chooseBoardAI(state);
     if (state.phase !== 'enemy' || !handFor(state, 'enemy').length) return boardAction;
     const deployable = handFor(state, 'enemy').filter(piece => deploymentSquares(state, piece.id).length).sort(byId);
@@ -904,6 +958,24 @@ const Engine = (() => {
     return bestAction;
   }
 
+  function chooseAI(state) {
+    const ordinary=chooseRegularAI(state);
+    if(state.phase!=='enemy')return ordinary;
+    const king=state.units.find(p=>p.side==='player'&&p.type==='king');
+    const score=p=>p.kingKilledId===king?.id?1000000:Object.values(p.damageById).reduce((a,b)=>a+b,0)*2+(p.damageById[king?.id]||0)*12+p.killedIds.length*90;
+    let best=ordinary,value=ordinary.type==='attack'?score(predictAttack(state,ordinary.unitId,ordinary.targetId)):0;
+    if(value>=1000000)return ordinary;
+    for(const piece of state.units.filter(p=>p.side==='enemy'&&SKILL_LOADOUTS[p.type]).sort(byId)) {
+      const info=skillInfo(state,piece.id);
+      for(const target of skillTargets(state,piece.id)) {
+        const potential=score(predictAttack(state,piece.id,target.id,'ultimate'));
+        if(potential>value){best={type:'ultimate',unitId:piece.id,targetId:target.id};value=potential;}
+      }
+      if(best.type!=='ultimate'&&info.unique.usable&&state.units.some(p=>p.side==='player'&&distance(piece,p)<=SKILLS.absoluteRelease.range+1))best={type:'unique',unitId:piece.id};
+    }
+    return best;
+  }
+
   function setFormation(state, ids) {
     if (!['victory', 'preparation'].includes(state.phase)) return { ok: false, error: '探索前か階層クリア後に編成できるよ。' };
     const error = formationError(state, ids);
@@ -923,7 +995,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, buffStacks, evasionChance, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, buffStacks, evasionChance, skillInfo, skillTargets, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };

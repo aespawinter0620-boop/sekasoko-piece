@@ -77,7 +77,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Normal attack is disabled without targets and unimplemented skills cannot consume a turn',async()=>{
     await select();assert.equal(await page.locator('#normalAttackBtn').isDisabled(),true);const before=await state();
-    for(const [id,label] of [['uniqueSkillBtn','固有技'],['ultimateSkillBtn','必殺技']]){assert.equal(await page.locator(`#${id}`).evaluate(e=>e.firstChild.textContent.trim()),label);assert.equal(await page.locator(`#${id}`).isDisabled(),true);assert.match(await page.locator(`#${id}`).textContent(),/未実装/);await page.locator(`#${id}`).evaluate(e=>e.click());}
+    for(const [id,label] of [['uniqueSkillBtn','固有技'],['ultimateSkillBtn','必殺技']]){assert.equal(await page.locator(`#${id}`).evaluate(e=>e.firstChild.textContent.trim()),label);assert.equal(await page.locator(`#${id}`).isDisabled(),true);assert.match(await page.locator(`#${id}`).textContent(),/未設定/);await page.locator(`#${id}`).evaluate(e=>e.click());}
     assert.deepEqual(await state(),before);assert.equal(await mode(),false);
   });
   await check('Attack-target mode costs no action, cancels explicitly and clears on selection changes',async()=>{

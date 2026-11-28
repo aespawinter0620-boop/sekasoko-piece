@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.017 Nagiri Mikoto, official art and Meikyo Shisui",
+  "description": "セカソコ！～手駒編～ VER.018 unique and ultimate skills for Nagiri Mikoto",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
