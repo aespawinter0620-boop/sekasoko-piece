@@ -154,6 +154,7 @@ const Engine = (() => {
       const {x,y} = ARMY_RULES.enemySlots[index];
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
     });
+    applyDeploymentLayout(state);
     state.phase = 'player';
     state.turn = 1;
     state.candidates = [];
@@ -167,7 +168,7 @@ const Engine = (() => {
     const ids = { nextId: 1 };
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
-    return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0 };
+    return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0, deploymentLayout: {} };
   }
 
   function createRun(collection = createCollection(), preparation = false) {
@@ -177,7 +178,8 @@ const Engine = (() => {
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
       hands: { player: [], enemy: [] }, battleFinalized: false,
       lastRewardDetails: [], lastReturns: [], king: Growth.ensure({ ...collection.king }),
-      crystals: collection.crystals || 0, defeatedForEXP: [], damageContributors: {}, lastCrystalReward: 0
+      crystals: collection.crystals || 0, defeatedForEXP: [], damageContributors: {}, lastCrystalReward: 0,
+      deploymentLayout: JSON.parse(JSON.stringify(collection.deploymentLayout || {}))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
     state.formation = collection.formation.slice();
@@ -198,6 +200,86 @@ const Engine = (() => {
   function begin(state) {
     if (state.phase !== 'preparation') return { ok: false, error: '探索前の編成画面から出撃してね。', events: [] };
     return startBattle(state);
+  }
+
+  const inPlayerCamp = (x,y) => inside(x,y) && x < 3;
+
+  function deploymentPlan(state, automatic = false) {
+    const ids = [state.kingId, ...state.formation];
+    const defaults = [{x:0,y:2}, ...ARMY_RULES.playerSlots];
+    const saved = automatic ? {} : state.deploymentLayout || {}, plan = {}, used = new Set();
+    // Reserve all continuing individuals first; newly selected members cannot displace them.
+    for (const id of ids) {
+      const point = saved[id];
+      if (point && inPlayerCamp(point.x,point.y) && !used.has(`${point.x},${point.y}`)) {
+        plan[id] = {x:point.x,y:point.y}; used.add(`${point.x},${point.y}`);
+      }
+    }
+    const free = [];
+    for(let y=0;y<HEIGHT;y++) for(let x=0;x<3;x++) free.push({x,y});
+    ids.forEach((id,index) => {
+      if (plan[id]) return;
+      const preferred = defaults[index];
+      const point = !used.has(`${preferred.x},${preferred.y}`) ? preferred : free.find(p => !used.has(`${p.x},${p.y}`));
+      plan[id] = {...point}; used.add(`${point.x},${point.y}`);
+    });
+    return plan;
+  }
+
+  function applyDeploymentLayout(state, automatic = false) {
+    state.deploymentLayout = deploymentPlan(state,automatic);
+    for (const piece of state.units.filter(p => p.side === 'player')) {
+      const point = state.deploymentLayout[piece.type === 'king' ? state.kingId : piece.rosterId];
+      if (point) { piece.x = point.x; piece.y = point.y; }
+    }
+  }
+
+  function preparePlacement(state) {
+    const result = state.phase === 'preparation' ? begin(state) : advance(state);
+    if (result.ok) state.phase = 'placement';
+    return result;
+  }
+
+  function placementSquares(state, unitId) {
+    const piece = find(state,unitId);
+    if (state.phase !== 'placement' || !piece || piece.side !== 'player') return [];
+    const result = [];
+    for(let y=0;y<HEIGHT;y++) for(let x=0;x<3;x++) if(x!==piece.x||y!==piece.y) result.push({x,y});
+    return result;
+  }
+
+  function placeUnit(state, unitId, x, y) {
+    if (!placementSquares(state,unitId).some(p=>p.x===x&&p.y===y)) return {ok:false,error:'初期配置は味方の自陣15マスへ置けるよ。'};
+    const piece = find(state,unitId), other = state.units.find(p=>p.x===x&&p.y===y);
+    if (other && other.side !== 'player') return {ok:false,error:'敵の駒とは交換できないよ。'};
+    if (other) {
+      other.x = piece.x; other.y = piece.y;
+      state.deploymentLayout[other.type==='king'?state.kingId:other.rosterId] = {x:other.x,y:other.y};
+    }
+    piece.x = x; piece.y = y;
+    state.deploymentLayout[piece.type==='king'?state.kingId:piece.rosterId] = {x,y};
+    return {ok:true};
+  }
+
+  function autoPlacement(state) {
+    if (state.phase !== 'placement') return {ok:false,error:'配置中に自動配置できるよ。'};
+    applyDeploymentLayout(state,true);
+    return {ok:true};
+  }
+
+  function confirmPlacement(state) {
+    if (state.phase !== 'placement') return {ok:false,error:'配置を終えてから戦闘を始めてね。'};
+    const error = formationError(state,state.formation);
+    if (error) return {ok:false,error};
+    const selected = [state.king || {id:state.kingId,type:'king'}, ...state.formation.map(id=>state.roster.find(p=>p.id===id))];
+    for (const owned of selected) {
+      if (!state.units.some(p=>p.side==='player'&&(owned.type==='king'?p.type==='king':p.rosterId===owned.id))) {
+        state.units.push(unit(state,owned.type,'player',0,0,owned.id,owned));
+      }
+    }
+    applyDeploymentLayout(state); // Complete any missing positions using the empty home squares.
+    state.phase = 'player';
+    return {ok:true};
   }
 
   function moves(state, unitId) {
@@ -668,7 +750,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, begin, startBattle, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Growth, Engine };

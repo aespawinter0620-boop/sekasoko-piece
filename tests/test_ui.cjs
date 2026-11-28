@@ -8,7 +8,7 @@ const armyCollection=require('./army_fixture.cjs');
 const qaHTML=html.replace('let state = initialState(), selectedId',`let state = (globalThis.__qaState = Engine.createRun(${JSON.stringify(armyCollection())})), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
-  .replace('function saveState() {',"function saveState() { collection={king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;");
+  .replace('function saveState() {',"function saveState() { collection={king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;");
 assert.notEqual(qaHTML,html);
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
@@ -34,7 +34,7 @@ assert.notEqual(qaHTML,html);
    });await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();
  }
  async function state(){return await page.evaluate(()=>Sekasoko.inspect());}
- async function ready(){await page.waitForFunction(()=>Sekasoko.inspect().phase==='player'&&!document.querySelector('#waitBtn').disabled);}
+ async function ready(){if(await page.evaluate(()=>Sekasoko.inspect().phase==='placement'))await page.locator('#waitBtn').click();await page.waitForFunction(()=>Sekasoko.inspect().phase==='player'&&!document.querySelector('#waitBtn').disabled);}
  async function select(type='knight',side='player'){await normaliseBattle();const id=await page.evaluate(({type,side})=>__qaState.units.find(u=>u.type===type&&u.side===side).id,{type,side});await page.locator(`[data-unit-id="${id}"]`).click();return id;}
  async function rect(selector='#board'){return await page.locator(selector).evaluate(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};});}
  async function fixed(before){assert.deepEqual(await rect(),before);}

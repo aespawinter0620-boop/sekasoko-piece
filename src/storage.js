@@ -18,6 +18,7 @@ function load() {
       s.king = Growth.ensure(s.king || { ...c.king });
       c.crystals ??= 0; s.crystals ??= c.crystals;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
+      c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
       for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy]) {
         Growth.ensure(piece); piece.maxHp = Growth.stats(piece).hp;
       }
@@ -25,7 +26,7 @@ function load() {
     if (data.schema !== 1 || c?.king?.type !== 'king' || !c.king.id || !Array.isArray(c.roster)
       || !Array.isArray(c.formation) || !s || !Array.isArray(s.units) || !Array.isArray(s.roster)
       || !Array.isArray(s.hands?.player) || !Array.isArray(s.hands?.enemy)
-      || !['preparation','player','enemy','victory','defeat','clear'].includes(s.phase)
+      || !['preparation','placement','player','enemy','victory','defeat','clear'].includes(s.phase)
       || !Number.isInteger(s.floor) || s.floor < 1 || s.floor > 10
       || !Number.isInteger(c.nextId) || c.nextId < 1 || s.nextId !== c.nextId
       || s.kingId !== c.king.id) throw Error('Invalid save');
@@ -54,6 +55,7 @@ function sync(collection, state) {
   collection.roster = [...owned.values()];
   collection.king = { ...Growth.ensure(state.king || collection.king) };
   collection.crystals = state.crystals || 0;
+  collection.deploymentLayout = clone(state.deploymentLayout || {});
   state.roster = collection.roster.map(p => ({ ...p }));
   collection.formation = state.formation.slice();
   collection.nextId = Math.max(collection.nextId, state.nextId);
