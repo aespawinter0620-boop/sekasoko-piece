@@ -1,16 +1,17 @@
 /* セカソコ！ 手駒編 VER.001 — common character master (all prototype values). */
 const MASTER = Object.freeze({
-  king: Object.freeze({ name: '王', icon: '♚︎', hp: 12, atk: 2, move: 1, range: 1, cost: 0 }),
-  knight: Object.freeze({ name: '騎士', icon: '♞︎', hp: 8, atk: 3, move: 2, range: 1, cost: 3 }),
-  archer: Object.freeze({ name: '弓兵', icon: '🏹', hp: 5, atk: 2, move: 1, range: 3, cost: 2 }),
-  mage: Object.freeze({ name: '魔法使い', icon: '🔮', hp: 4, atk: 4, move: 1, range: 3, cost: 4 }),
-  slime: Object.freeze({ name: 'スライム', icon: '💧', hp: 4, atk: 1, move: 1, range: 1, cost: 1 }),
-  goblin: Object.freeze({ name: 'ゴブリン', icon: '👺', hp: 5, atk: 2, move: 2, range: 1, cost: 2 }),
-  orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1, cost: 3 }),
-  golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1, cost: 4 }),
-  hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1, cost: 1 }),
-  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, cost: 6 }),
-  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, cost: 9, number:'00001', species:'HUM', speciesNumber:'HUM-0001' })
+  king: Object.freeze({ name: '王', icon: '♚︎', hp: 12, atk: 2, move: 1, range: 1 }),
+  knight: Object.freeze({ name: '騎士', icon: '♞︎', hp: 8, atk: 3, move: 2, range: 1 }),
+  archer: Object.freeze({ name: '弓兵', icon: '🏹', hp: 5, atk: 2, move: 1, range: 3 }),
+  mage: Object.freeze({ name: '魔法使い', icon: '🔮', hp: 4, atk: 4, move: 1, range: 3 }),
+  slime: Object.freeze({ name: 'スライム', icon: '💧', hp: 4, atk: 1, move: 1, range: 1 }),
+  goblin: Object.freeze({ name: 'ゴブリン', icon: '👺', hp: 5, atk: 2, move: 2, range: 1 }),
+  orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1 }),
+  golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1 }),
+  hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1 }),
+  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2 }),
+  heavyKnight: Object.freeze({name:'重騎士',icon:'🛡️',hp:22,atk:2,move:1,range:1,species:'HUM'}),
+  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, number:'00001', species:'HUM', speciesNumber:'HUM-0001' })
 });
 
 const CHARACTER_MEDIA = Object.freeze({
@@ -20,19 +21,22 @@ const BUFFS = Object.freeze({
   meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡止水',icon:'🪞',maxStacks:5,evasionPerStack:.2})
 });
 const SKILLS = Object.freeze({
-  absoluteDomain:Object.freeze({id:'absoluteDomain',name:'絶対領域展開',kind:'unique',ct:5,duration:2,hits:2,description:'自己強化。発動手番を含む2自軍手番、通常攻撃・支援攻撃・カウンターが2Hit。CT5。'}),
-  absoluteRelease:Object.freeze({id:'absoluteRelease',name:'絶対領域解放',kind:'ultimate',unlockTurns:5,range:2,hits:3,description:'自軍5ターン経過かつ展開中に使用。射程2、ATK100%×3Hit。展開を解除し、味方支援なし。'})
+  merge:Object.freeze({id:'merge',name:'合体',kind:'unique',ct:0,range:1,effect:'merge',target:'ally',targetType:'slime',description:'隣接する味方スライムへ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。CTなし。次戦闘に本来のHP残量で復帰。'}),
+  royalAspiration:Object.freeze({id:'royalAspiration',name:'王への憧れ',kind:'ultimate',range:1,effect:'merge',target:'ally',targetType:'king',description:'隣接する味方の王へ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。開始直後から使用可能。'}),
+  ironWall:Object.freeze({id:'ironWall',name:'鉄壁',kind:'unique',ct:6,duration:2,damageReduction:.5,description:'被ダメージ50%軽減。発動を含む2自軍手番、CT6。重装甲と加算し最大100%軽減。'}),
+  indomitableStrike:Object.freeze({id:'indomitableStrike',name:'不屈の一撃',kind:'ultimate',range:1,hits:1,effect:'missingHp',usesPerBattle:1,requiresMissingHp:true,description:'最大HP－現在HPの1Hit、射程1、支援なし。負傷時のみ1戦闘1回。捕獲・再出撃でも回数は戻らない。回避・軽減・身代わり可能。'}),
+  absoluteDomain:Object.freeze({id:'absoluteDomain',name:'絶対領域展開',kind:'unique',ct:5,duration:2,hits:2,attackHits:2,description:'自己強化。発動手番を含む2自軍手番、通常攻撃・支援攻撃・カウンターが2Hit。CT5。'}),
+  absoluteRelease:Object.freeze({id:'absoluteRelease',name:'絶対領域解放',kind:'ultimate',requiresEffect:'absoluteDomain',consumesEffect:'absoluteDomain',unlockTurns:5,range:2,hits:3,description:'自軍5ターン経過かつ展開中に使用。射程2、ATK100%×3Hit。展開を解除し、味方支援なし。'})
 });
-const SKILL_LOADOUTS = Object.freeze({mikoto:Object.freeze({unique:'absoluteDomain',ultimate:'absoluteRelease'})});
+const SKILL_LOADOUTS = Object.freeze({mikoto:Object.freeze({unique:'absoluteDomain',ultimate:'absoluteRelease'}),slime:Object.freeze({unique:'merge',ultimate:'royalAspiration'}),heavyKnight:Object.freeze({unique:'ironWall',ultimate:'indomitableStrike'})});
 
 /* VER.005 army scale. Character values and battle algorithms stay independent. */
 const ARMY_RULES = Object.freeze({
   maxHandPieces: 11,
-  costLimit: 35,
   startingTypes: Object.freeze(['knight', 'archer', 'mikoto']),
   firstFloorEnemyTypes: Object.freeze([
     'slime', 'slime', 'slime', 'slime', 'slime', 'slime', 'slime',
-    'goblin', 'goblin', 'goblin', 'goblin'
+    'heavyKnight', 'goblin', 'goblin', 'goblin'
   ]),
   playerSlots: Object.freeze([
     [2,0], [2,1], [2,2], [2,3], [2,4], [1,1], [1,3],
@@ -46,6 +50,7 @@ const ARMY_RULES = Object.freeze({
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
 const PASSIVES = Object.freeze({
+  heavyArmor:Object.freeze({id:'heavyArmor',name:'重装甲',minDistance:2,damageReduction:.5,description:'実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。'}),
   meikyoShisui: Object.freeze({
     id:'meikyoShisui',archiveId:'PAS-00001',name:'明鏡止水',buffId:'meikyoShisui',
     description:'実ダメージを与えたHitごとに🪞+1（最大5）。1スタックにつき回避率20%。1Hitごとに判定し、成功で完全回避・1消費。失敗では消費せず、戦闘終了・陣営変更で全消滅。'
@@ -68,13 +73,13 @@ const PASSIVES = Object.freeze({
   })
 });
 const PASSIVE_LOADOUTS = Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type =>
-  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : type === 'mikoto' ? ['meikyoShisui','evasionCounter'] : [])])]
+  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : type === 'mikoto' ? ['meikyoShisui','evasionCounter'] : type === 'heavyKnight' ? ['heavyArmor'] : [])])]
 )));
 
 /* Individual growth is separate from the unchanged base character master. */
 const Growth = (() => {
   const coefficients = Object.freeze({ F:1, E:2, D:3, C:4, B:5, A:7, S:10 });
-  const ranks = Object.freeze({ king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S' });
+  const ranks = Object.freeze({ king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S', heavyKnight:'B' });
   const level = piece => Number.isSafeInteger(piece.level) && piece.level > 0 ? piece.level : 1;
   const rank = piece => ranks[typeof piece === 'string' ? piece : piece.type];
   const required = piece => level(piece) * 100 * coefficients[rank(piece)];
@@ -94,8 +99,8 @@ const Growth = (() => {
     while (consumed(count + 1) <= total) count++;
     piece.level += count; piece.exp = total - consumed(count);
     if (Object.hasOwn(piece,'maxHp')) {
-      piece.maxHp = stats(piece).hp;
-      if (piece.hp > 0) piece.hp += piece.maxHp - oldMax;
+      piece.maxHp = stats(piece).hp+(piece.battleBonus?.hp||0);
+      if (piece.hp > 0) piece.hp += stats(piece).hp-oldMax;
     }
     return { from, to:piece.level };
   }
@@ -132,30 +137,60 @@ const Engine = (() => {
     return piece;
   };
   const handFor = (state, side) => state.hands?.[side] || [];
-  const allBattleUnits = state => [...state.units, ...handFor(state, 'player'), ...handFor(state, 'enemy')];
+  const allBattleUnits = state => [...state.units, ...handFor(state, 'player'), ...handFor(state, 'enemy'), ...(state.consumedUnits||[])];
   const buffStacks = (piece,id='meikyoShisui') => Math.max(0,Math.min(BUFFS[id].maxStacks,Math.floor(Number(piece?.buffs?.[id])||0)));
   const evasionChance = piece => buffStacks(piece)*BUFFS.meikyoShisui.evasionPerStack;
   const clearBuffs = piece => {if(piece.buffs)piece.buffs={};};
   const clearSkills = piece => {if(piece.skills)piece.skills={};};
   const elapsedTurns = (state,side) => state.sideTurns?.[side] ?? Math.max(0,Math.floor((state.turn-(side==='player'?1:2))/2));
+  const battleStats = piece => ({hp:Growth.stats(piece).hp+(piece.battleBonus?.hp||0),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)});
+  function clearBattleBonus(piece) {
+    if(!piece.battleBonus)return;
+    piece.hp=Math.max(0,piece.hp-(piece.battleBonus.currentHp||0));
+    piece.maxHp=Growth.stats(piece).hp;delete piece.battleBonus;
+  }
+  function effectRemaining(state,piece,id) {
+    const info=SKILLS[id],saved=piece.skills?.[id]||{};
+    if(!info?.duration)return 0;
+    return Math.max(0,Math.min(saved.effectUntil||0,(saved.cooldownUntil||0)-(info.ct||0)+info.duration)-elapsedTurns(state,piece.side));
+  }
+  function normalHitCount(state,id) {
+    const piece=find(state,id);
+    return Object.keys(piece?.skills||{}).reduce((n,key)=>effectRemaining(state,piece,key)>0?Math.max(n,SKILLS[key]?.attackHits||1):n,1);
+  }
   function skillInfo(state,unitId) {
     const piece=find(state,unitId),loadout=piece&&SKILL_LOADOUTS[piece.type];
     if(!loadout)return {};
-    const elapsed=elapsedTurns(state,piece.side),domain=piece.skills?.[loadout.unique]||{};
-    const unique=SKILLS[loadout.unique],ultimate=SKILLS[loadout.ultimate];
-    // Apply the current duration to an in-progress save without changing its cast turn or CT.
-    const effectUntil=Math.min(domain.effectUntil||0,(domain.cooldownUntil||0)-unique.ct+unique.duration);
-    const ct=Math.max(0,(domain.cooldownUntil||0)-elapsed),remaining=Math.max(0,effectUntil-elapsed);
-    const turnReason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':'';
-    const uniqueReason=turnReason||(ct?`CT あと${ct}`:'');
-    const ultimateReason=turnReason||(elapsed<ultimate.unlockTurns?`あと${ultimate.unlockTurns-elapsed}自軍手番`:!remaining?'展開効果が必要':'');
-    return {unique:{...unique,ct,remaining,elapsed,usable:!uniqueReason,reason:uniqueReason},
-      ultimate:{...ultimate,remaining,elapsed,usable:!ultimateReason,reason:ultimateReason}};
+    const elapsed=elapsedTurns(state,piece.side),out={};
+    for(const [kind,id] of Object.entries(loadout)) {
+      const info=SKILLS[id],saved=piece.skills?.[id]||{},ct=Math.max(0,(saved.cooldownUntil||0)-elapsed);
+      const remaining=effectRemaining(state,piece,info.requiresEffect||id);
+      const usesLeft=info.usesPerBattle==null?null:Math.max(0,info.usesPerBattle-(piece.skillUses?.[id]||0));
+      const reason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':ct?`CT あと${ct}`:
+        usesLeft===0?'この戦闘では使用済み':info.requiresMissingHp&&piece.hp>=piece.maxHp?'負傷時のみ使用':
+        elapsed<(info.unlockTurns||0)?`あと${info.unlockTurns-elapsed}自軍手番`:info.requiresEffect&&!remaining?'展開効果が必要':'';
+      out[kind]={...info,ct,remaining,elapsed,usesLeft,usable:!reason,reason};
+    }
+    return out;
   }
   function skillTargets(state,unitId,kind='ultimate') {
     const piece=find(state,unitId),info=skillInfo(state,unitId)[kind];
     if(!piece||!info?.usable||!info.range)return [];
-    return state.units.filter(target=>target.hp>0&&target.side!==piece.side&&distance(piece,target)<=info.range);
+    return state.units.filter(target=>target.id!==piece.id&&target.hp>0&&
+      (info.target==='ally'?target.side===piece.side:target.side!==piece.side)&&
+      (!info.targetType||target.type===info.targetType)&&distance(piece,target)<=info.range);
+  }
+  function mergeInto(state,actor,target,events) {
+    const added={hp:actor.maxHp,currentHp:actor.hp,atk:battleStats(actor).atk};
+    target.battleBonus ||= {hp:0,currentHp:0,atk:0};
+    for(const key of Object.keys(added))target.battleBonus[key]+=added[key];
+    target.maxHp+=added.hp;target.hp+=added.currentHp;
+    clearBattleBonus(actor);clearBuffs(actor);clearSkills(actor);
+    state.units=state.units.filter(p=>p.id!==actor.id);
+    actor.location='consumed';actor.x=null;actor.y=null;
+    state.consumedUnits ||= [];state.consumedUnits.push(actor);
+    events.push({type:'consume',unitId:actor.id,targetId:target.id,added});
+    append(state,`${MASTER[actor.type].name}が${MASTER[target.type].name}へ合体。HP ${added.currentHp}/${added.hp}・ATK ${added.atk}を戦闘中加算。`);
   }
   function beginSideTurn(state,side) {
     state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
@@ -197,7 +232,6 @@ const Engine = (() => {
     const pieces = ids.map(id => state.roster.find(piece => piece.id === id));
     if (pieces.some(piece => !piece || !MASTER[piece.type] || piece.type === 'king')) return '持っている手駒を選んでね。';
     if (expeditionStatus(state,state.kingId).unavailable || ids.some(id=>expeditionStatus(state,id).unavailable)) return 'この探索で出撃できる個体を選んでね。';
-    if (pieces.reduce((sum, piece) => sum + MASTER[piece.type].cost, 0) > ARMY_RULES.costLimit) return `編成コストは${ARMY_RULES.costLimit}までだよ。`;
     return null;
   }
 
@@ -219,7 +253,7 @@ const Engine = (() => {
   function startBattle(state) {
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
-    state.hands = { player: [], enemy: [] };
+    state.hands = { player: [], enemy: [] };state.consumedUnits=[];
     state.battleFinalized = false;
     state.lastRewardDetails = [];
     state.lastReturns = [];
@@ -234,7 +268,8 @@ const Engine = (() => {
     });
     const enemyProgress = { level: Math.floor((state.floor - 1) / 3) + 1, exp: 0 };
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, enemyProgress));
-    const enemies = state.floor === 1 ? ARMY_RULES.firstFloorEnemyTypes : Array.from({ length: ARMY_RULES.maxHandPieces }, () => weightedEnemy(state.floor));
+    const enemies = state.floor === 1 ? [...ARMY_RULES.firstFloorEnemyTypes] : Array.from({ length: ARMY_RULES.maxHandPieces }, () => weightedEnemy(state.floor));
+    if(!enemies.includes('heavyKnight')){const i=enemies.indexOf('goblin');enemies[i<0?enemies.length-1:i]='heavyKnight';}
     enemies.forEach((type, index) => {
       const {x,y} = ARMY_RULES.enemySlots[index];
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
@@ -318,7 +353,7 @@ const Engine = (() => {
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
     });
     for(const piece of allBattleUnits(state)) {
-      if(!active(state)){clearBuffs(piece);clearSkills(piece);}
+      if(!active(state)){clearBattleBonus(piece);clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
     ensureJourney(state);
@@ -338,7 +373,8 @@ const Engine = (() => {
   function carriedStatus(piece) {
     if (piece.currentSide !== 'player') return {hp:0,unavailable:true};
     if (piece.location === 'hand') return {hp:Growth.stats(piece).hp,unavailable:false};
-    return {hp:Math.max(0,piece.hp),unavailable:piece.hp<=0};
+    const hp=Math.max(0,piece.hp-(piece.battleBonus?.currentHp||0));
+    return {hp,unavailable:hp<=0};
   }
 
   function captureExpeditionVitals(state, ended = true) {
@@ -513,7 +549,7 @@ const Engine = (() => {
     if (!actor || actor.hp <= 0) return null;
     const knights = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
       && hasPassive(piece, 'inspiration') && distance(piece, actor) === 1).sort(byId);
-    const baseAtk = Growth.stats(actor).atk;
+    const baseAtk = battleStats(actor).atk;
     const atk = Math.floor(baseAtk * (1 + knights.length * PASSIVES.inspiration.bonusMultiplier));
     const guards = guardsFor(state, actor);
     return {
@@ -538,6 +574,7 @@ const Engine = (() => {
   function finalizeBattle(state, events) {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
+    allBattleUnits(state).forEach(clearBattleBonus);
     allBattleUnits(state).forEach(clearBuffs);
     allBattleUnits(state).forEach(clearSkills);
     const won = state.phase === 'victory' || state.phase === 'clear';
@@ -552,6 +589,7 @@ const Engine = (() => {
       if (piece.currentSide !== 'player') {
         state.units = state.units.filter(other => other.id !== piece.id);
         for (const side of ['player', 'enemy']) state.hands[side] = handFor(state, side).filter(other => other.id !== piece.id);
+        state.consumedUnits=(state.consumedUnits||[]).filter(p=>p.id!==piece.id);
         piece.side = 'player'; piece.currentSide = 'player'; piece.location = 'hand'; piece.x = null; piece.y = null;
         state.hands.player.push(piece);
       }
@@ -591,7 +629,7 @@ const Engine = (() => {
     const participants = new Set(state.damageContributors?.[target.id] || []);
     participants.add(killer.id);
     const base = Growth.level(target) * 50;
-    for (const piece of allBattleUnits(state).filter(p => p.side === killer.side && participants.has(p.id)).sort(byId)) {
+    for (const piece of allBattleUnits(state).filter(p => p.location!=='consumed' && p.side === killer.side && participants.has(p.id)).sort(byId)) {
       const amount = piece.id === killer.id ? base : base / 2;
       const change = Growth.addEXP(piece, amount);
       if (piece.side==='player' || playerOwnedId(state,piece)) ensureJourney(state).levelUps+=change.to-change.from;
@@ -627,6 +665,7 @@ const Engine = (() => {
     const from = { x: target.x, y: target.y }, fromSide = target.side;
     events.push({ type: 'death', unitId: target.id, unitType: target.type, side: fromSide });
     state.units = state.units.filter(piece => piece.id !== target.id);
+    clearBattleBonus(target);
     append(state, `${fromSide === 'player' ? '味方' : '敵'}の${MASTER[target.type].name}を撃破。`);
     if (target.type !== 'king') {
       const chance = captureChance(state,target,captorSide), success = chance===1 || draw() < chance;
@@ -669,13 +708,16 @@ const Engine = (() => {
   }
 
   // Each strike uses the current board. Redirect only once; excess never reaches the original target.
-  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw, evadeDraw, counter=false) {
+  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw, evadeDraw, counter=false,rawDamage=null) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
     if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0 || actor.side===original.side) return;
     const multiplier = followUp ? PASSIVES.supportAttack.damageMultiplier : 1;
-    const damage = Math.max(1, Math.floor(combatInfo(state, actor.id).atk * multiplier));
+    let damage = rawDamage??Math.max(1, Math.floor(combatInfo(state, actor.id).atk * multiplier));
     const guard = guardsFor(state, original)[0];
     const target = guard || original;
+    const passiveReduction=passivesFor(target.type).reduce((n,p)=>n+((p.minDistance==null||distance(actor,target)>=p.minDistance)?p.damageReduction||0:0),0);
+    const skillReduction=Object.keys(target.skills||{}).reduce((n,id)=>n+(effectRemaining(state,target,id)>0?SKILLS[id]?.damageReduction||0:0),0);
+    damage=Math.max(0,Math.floor(damage*(1-Math.min(1,passiveReduction+skillReduction))));
     if (guard) {
       events.push({ type: 'guard', unitId: guard.id, protectedId: original.id, attackerId: actor.id, damage });
       append(state, `${MASTER[guard.type].name}が${MASTER[original.type].name}を守護。${damage}ダメージを肩代わり。`);
@@ -689,14 +731,17 @@ const Engine = (() => {
       if(!counter&&hasPassive(target,'evasionCounter')&&buffStacks(target)>=1&&actor.hp>0&&actor.side!==target.side&&distance(target,actor)<=MASTER[target.type].range) {
         target.buffs.meikyoShisui=buffStacks(target)-1;
         append(state,`${MASTER[target.type].name}の回避時カウンター！ 🪞追加1消費（残り${buffStacks(target)}）。`);
-        resolveHits(state,target.id,actor.id,false,events,draw,evadeDraw,skillInfo(state,target.id).unique?.remaining?SKILLS.absoluteDomain.hits:1,true);
+        resolveHits(state,target.id,actor.id,false,events,draw,evadeDraw,normalHitCount(state,target.id),true);
       }
       return;
     }
-    state.damageContributors ||= {};
-    const participants = state.damageContributors[target.id] ||= [];
-    if (!participants.includes(actor.id)) participants.push(actor.id);
+    if(damage>0) {
+      state.damageContributors ||= {};
+      const participants = state.damageContributors[target.id] ||= [];
+      if (!participants.includes(actor.id)) participants.push(actor.id);
+    }
     target.hp = Math.max(0, target.hp - damage);
+    if(target.battleBonus)target.battleBonus.currentHp=Math.max(0,target.battleBonus.currentHp-(hpBefore-target.hp));
     if(hpBefore>target.hp&&hasPassive(actor,'meikyoShisui')) {
       actor.buffs ||= {};actor.buffs.meikyoShisui=Math.min(BUFFS.meikyoShisui.maxStacks,buffStacks(actor)+1);
     }
@@ -710,7 +755,7 @@ const Engine = (() => {
 
   function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
     const actorSide = find(state, actorId).side;
-    resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,skillInfo(state,actorId).unique?.remaining?SKILLS.absoluteDomain.hits:1);
+    resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,normalHitCount(state,actorId));
     if (!active(state) || !find(state, targetId)) return;
     const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actorSide
       && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
@@ -718,15 +763,15 @@ const Engine = (() => {
       const supporter = find(state, id), original = find(state, targetId);
       if (!active(state) || !original || original.hp <= 0 || original.side===actorSide) break;
       if (!supporter || supporter.hp <= 0 || supporter.side!==actorSide || distance(supporter, original) > MASTER[supporter.type].range) continue;
-      resolveHits(state,supporter.id,targetId,true,events,draw,evadeDraw,skillInfo(state,supporter.id).unique?.remaining?SKILLS.absoluteDomain.hits:1);
+      resolveHits(state,supporter.id,targetId,true,events,draw,evadeDraw,normalHitCount(state,supporter.id));
     }
   }
-  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,counter=false) {
+  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,counter=false,rawDamage=null) {
     const side=find(state,actorId)?.side,targetSide=find(state,targetId)?.side;
     for(let hit=0;hit<count;hit++) {
       const actor=find(state,actorId),target=find(state,targetId);
       if(!active(state)||!actor||actor.hp<=0||actor.side!==side||!target||target.hp<=0||target.side!==targetSide||actor.side===target.side)break;
-      resolveStrike(state,actorId,targetId,followUp,events,draw,evadeDraw,counter);
+      resolveStrike(state,actorId,targetId,followUp,events,draw,evadeDraw,counter,rawDamage);
     }
   }
 
@@ -743,13 +788,15 @@ const Engine = (() => {
     if(action.type==='unique'||action.type==='ultimate') {
       const info=skillInfo(state,actor.id)[action.type];
       if(!info?.usable)return invalid(info?.reason||'この技は未設定だよ。');
-      if(action.type==='ultimate'&&!skillTargets(state,actor.id).some(p=>p.id===action.targetId))return invalid('必殺技の射程内の敵を選んでね。');
+      if(info.range&&!skillTargets(state,actor.id,action.type).some(p=>p.id===action.targetId))return invalid('技の射程内の対象を選んでね。');
       actor.skills ||= {};
-      if(action.type==='unique')actor.skills[info.id]={cooldownUntil:info.elapsed+SKILLS[info.id].ct,effectUntil:info.elapsed+info.duration};
-      else delete actor.skills[SKILL_LOADOUTS[actor.type].unique].effectUntil;
+      if(info.ct||info.duration)actor.skills[info.id]={cooldownUntil:info.elapsed+(SKILLS[info.id].ct||0),...(info.duration?{effectUntil:info.elapsed+info.duration}:{})};
+      if(info.consumesEffect)delete actor.skills[info.consumesEffect].effectUntil;
+      if(info.usesPerBattle){actor.skillUses ||= {};actor.skillUses[info.id]=(actor.skillUses[info.id]||0)+1;}
       events.push({type:'skill',unitId:actor.id,skillId:info.id,name:info.name});
       append(state,`${sideName}の${MASTER[actor.type].name}が《${info.name}》を発動。`);
-      if(action.type==='ultimate')resolveHits(state,actor.id,action.targetId,false,events,draw,evadeDraw,info.hits);
+      if(info.effect==='merge')mergeInto(state,actor,find(state,action.targetId),events);
+      else if(info.hits&&info.range)resolveHits(state,actor.id,action.targetId,false,events,draw,evadeDraw,info.hits,false,info.effect==='missingHp'?actor.maxHp-actor.hp:null);
     } else if (action.type === 'deploy') {
       if (!inside(action.x, action.y) || !deploymentSquares(state, action.unitId).some(square => square.x === action.x && square.y === action.y)) return invalid('その手駒はそこへ再出撃できないよ。');
       const side = state.phase;
@@ -927,7 +974,7 @@ const Engine = (() => {
     const attackValue = predicted => {
       if (predicted.kingKilledId === playerKing?.id) return 1000000;
       const captures = predicted.events.filter(event => event.type === 'capture');
-      const capturedValue = captures.reduce((sum, event) => sum + 90 + MASTER[event.unitType].cost * 8, 0);
+      const capturedValue = captures.reduce((sum, event) => sum + 90 + Growth.coefficients[Growth.rank(event.unitType)] * 8, 0);
       const loss = Object.values(predicted.damageById).reduce((sum, damage) => sum + damage, 0);
       return capturedValue + loss * 2 + (predicted.damageById[playerKing?.id] || 0) * 12;
     };
@@ -954,7 +1001,7 @@ const Engine = (() => {
         const risks = forecastThreats(candidate, 'player');
         const kingRisk = ownKing ? risks.get(ownKing.id) || 0 : 0;
         const pieceRisk = risks.get(piece.id) || 0;
-        let score = Growth.stats(piece).hp * 0.3 + Growth.stats(piece).atk * 3 + MASTER[piece.type].cost;
+        let score = Growth.stats(piece).hp * 0.3 + Growth.stats(piece).atk * 3 + Growth.coefficients[Growth.rank(piece)];
         score += (futureOffense(candidate) - currentOffense) * 0.35;
         score += (currentKingRisk - kingRisk) * 200;
         score -= pieceRisk * 1.5;
@@ -972,19 +1019,32 @@ const Engine = (() => {
   }
 
   function chooseAI(state) {
-    const ordinary=chooseRegularAI(state);
-    if(state.phase!=='enemy')return ordinary;
+    const ordinary=chooseRegularAI(state);if(state.phase!=='enemy')return ordinary;
     const king=state.units.find(p=>p.side==='player'&&p.type==='king');
     const score=p=>p.kingKilledId===king?.id?1000000:Object.values(p.damageById).reduce((a,b)=>a+b,0)*2+(p.damageById[king?.id]||0)*12+p.killedIds.length*90;
     let best=ordinary,value=ordinary.type==='attack'?score(predictAttack(state,ordinary.unitId,ordinary.targetId)):0;
     if(value>=1000000)return ordinary;
+    const ownKing=state.units.find(p=>p.side==='enemy'&&p.type==='king');
+    if(ordinary.type==='deploy'&&ownKing&&(forecastThreats(state,'player').get(ownKing.id)||0)>=ownKing.hp)return ordinary;
     for(const piece of state.units.filter(p=>p.side==='enemy'&&SKILL_LOADOUTS[p.type]).sort(byId)) {
       const info=skillInfo(state,piece.id);
-      for(const target of skillTargets(state,piece.id)) {
+      if(info.ultimate?.effect!=='merge')for(const target of skillTargets(state,piece.id)) {
         const potential=score(predictAttack(state,piece.id,target.id,'ultimate'));
         if(potential>value){best={type:'ultimate',unitId:piece.id,targetId:target.id};value=potential;}
       }
-      if(best.type!=='ultimate'&&info.unique.usable&&state.units.some(p=>p.side==='player'&&distance(piece,p)<=SKILLS.absoluteRelease.range+1))best={type:'unique',unitId:piece.id};
+      if(best.type==='ultimate')continue;
+      if(piece.type==='slime') {
+        const royal=skillTargets(state,piece.id).find(p=>p.type==='king');
+        const partners=skillTargets(state,piece.id,'unique').sort((a,b)=>battleStats(b).atk-battleStats(a).atk||byId(a,b));
+        if(royal&&(piece.battleBonus?.hp||!partners.length))return {type:'ultimate',unitId:piece.id,targetId:royal.id};
+        if(piece.battleBonus?.hp&&ownKing&&distance(piece,ownKing)>1) {
+          const move=moves(state,piece.id).filter(m=>distance(m,ownKing)<distance(piece,ownKing)).sort((a,b)=>distance(a,ownKing)-distance(b,ownKing))[0];
+          if(move)return {type:'move',unitId:piece.id,x:move.x,y:move.y};
+        }
+        if(partners.length)return {type:'unique',unitId:piece.id,targetId:partners[0].id};
+      } else if(info.unique.usable&&state.units.some(p=>p.side==='player'&&distance(piece,p)<=(piece.type==='heavyKnight'?MASTER[p.type].range+MASTER[piece.type].move+1:SKILLS.absoluteRelease.range+1))) {
+        best={type:'unique',unitId:piece.id};
+      }
     }
     return best;
   }
@@ -1008,7 +1068,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, buffStacks, evasionChance, skillInfo, skillTargets, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };

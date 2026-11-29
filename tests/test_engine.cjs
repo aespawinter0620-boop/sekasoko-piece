@@ -52,27 +52,25 @@ function assertInventory(s, expectedIds) {
 }
 function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error); return r; }
 function json(v) { return JSON.parse(JSON.stringify(v)); }
-function formationCost(s,ids) { return ids.reduce((sum,id)=>sum+MASTER[s.roster.find(r=>r.id===id).type].cost,0); }
 
-test('All eleven master characters match their approved values', () => {
+test('All twelve master characters match their approved values', () => {
   const expected = {
-    king:[12,2,1,1,0], knight:[8,3,2,1,3], archer:[5,2,1,3,2],
-    mage:[4,4,1,3,4], slime:[4,1,1,1,1], goblin:[5,2,2,1,2],
-    orc:[9,3,1,1,3], golem:[14,2,1,1,4], hamster:[3,2,3,1,1], dragon:[12,5,2,2,6], mikoto:[15,4,5,1,9]
+    king:[12,2,1,1], knight:[8,3,2,1], archer:[5,2,1,3],
+    mage:[4,4,1,3], slime:[4,1,1,1], goblin:[5,2,2,1],
+    orc:[9,3,1,1], golem:[14,2,1,1], hamster:[3,2,3,1], dragon:[12,5,2,2], mikoto:[15,4,5,1], heavyKnight:[22,2,1,1]
   };
-  assert.equal(Object.keys(MASTER).length, 11);
+  assert.equal(Object.keys(MASTER).length, 12);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
     assert.ok(m.name && m.icon);
-    assert.deepEqual([m.hp,m.atk,m.move,m.range,m.cost], stats);
+    assert.deepEqual([m.hp,m.atk,m.move,m.range], stats);
   }
 });
 
-test('New ownership includes Mikoto; the full-army fixture still deploys 24 pieces at cost 23', () => {
+test('New ownership includes Mikoto; the full-army fixture still deploys 24 pieces without a cost limit', () => {
   const fresh = Core.createRun(), collection = Core.createCollection();
   assert.equal(collection.king.type,'king'); assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','archer','mikoto']);
   assert.equal(fresh.units.filter(p=>p.side==='player').length,4);
-  assert.equal(fresh.roster.reduce((n,p)=>n+MASTER[p.type].cost,0),14);
   // Extend this existing ownership case to the additive save migration, using an isolated in-memory record.
   const legacyCollection=Core.createCollection();delete legacyCollection.grants;
   legacyCollection.roster=legacyCollection.roster.filter(p=>p.type!=='mikoto');
@@ -93,10 +91,9 @@ test('New ownership includes Mikoto; the full-army fixture still deploys 24 piec
   const s = E.createRun();
   assert.equal(s.floor,1); assert.equal(s.turn,1); assert.equal(s.phase,'player');
   const starting = ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'];
-  const enemies = ['slime','slime','slime','slime','slime','slime','slime','goblin','goblin','goblin','goblin'];
+  const enemies = ['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
   assert.deepEqual(json(s.roster.map(r=>r.type)),starting);
   assert.deepEqual(json(s.formation),json(s.roster.map(r=>r.id)));
-  assert.equal(formationCost(s,s.formation),23);
   assert.equal(s.roster.length,11); assert.equal(new Set(s.roster.map(r=>r.id)).size,11);
   for (const [side, types, slots, kingX] of [['player',starting,ARMY_RULES.playerSlots,0],['enemy',enemies,ARMY_RULES.enemySlots,6]]) {
     const army=s.units.filter(u=>u.side===side);
@@ -112,7 +109,7 @@ test('New ownership includes Mikoto; the full-army fixture still deploys 24 piec
 
 test('Shared army limits and ordered slots are deeply frozen and exact', () => {
   const slots=[[2,0],[2,1],[2,2],[2,3],[2,4],[1,1],[1,3],[0,0],[0,1],[0,3],[0,4]];
-  assert.equal(ARMY_RULES.maxHandPieces,11); assert.equal(ARMY_RULES.costLimit,35);
+  assert.equal(ARMY_RULES.maxHandPieces,11); assert.equal(Object.hasOwn(ARMY_RULES,'costLimit'),false);
   assert.deepEqual(json(ARMY_RULES.playerSlots.map(p=>[p.x,p.y])),slots);
   assert.deepEqual(json(ARMY_RULES.enemySlots.map(p=>[p.x,p.y])),slots.map(([x,y])=>[6-x,y]));
   assert.ok(Object.isFrozen(ARMY_RULES));
@@ -229,18 +226,18 @@ test('Normal kings move and attack, and losing a nonking does not end battle', (
   assert.equal(s.units.find(u=>u.id==='e').hp,2);
 });
 
-test('Formation permits eleven distinct instances and cost 35, rejects twelve and cost 36', () => {
+test('Formation permits eleven distinct instances without cost limits and rejects twelve', () => {
   const s=E.createRun(); s.phase='victory';
   s.roster.push(...Array.from({length:6},(_,i)=>({id:`dragon${i}`,type:'dragon'})),
     ...Array.from({length:12},(_,i)=>({id:`slime${i}`,type:'slime'})),
     {id:'not-handpiece',type:'king'},{id:'unknown-type',type:'missing'});
   const eleven=Array.from({length:11},(_,i)=>`slime${i}`);
   assert.equal(E.setFormation(s,eleven).ok,true);
-  assert.deepEqual(json(s.formation),eleven); assert.equal(formationCost(s,s.formation),11);
+  assert.deepEqual(json(s.formation),eleven);
   const cost35=[...Array.from({length:4},(_,i)=>`dragon${i}`),...s.roster.filter(r=>r.type==='archer').map(r=>r.id),...Array.from({length:3},(_,i)=>`slime${i}`)];
-  assert.equal(cost35.length,11);
-  assert.equal(formationCost(s,cost35),35); assert.equal(E.setFormation(s,cost35).ok,true);
-  const invalid=[Array.from({length:12},(_,i)=>`slime${i}`),Array.from({length:6},(_,i)=>`dragon${i}`),
+  assert.equal(cost35.length,11); assert.equal(E.setFormation(s,cost35).ok,true);
+  assert.equal(E.setFormation(s,Array.from({length:6},(_,i)=>`dragon${i}`)).ok,true);
+  const invalid=[Array.from({length:12},(_,i)=>`slime${i}`),
     ['slime0','slime0'],['missing'],['not-handpiece'],['unknown-type'],null];
   for(const ids of invalid) {
     const before=json(s.formation); assert.equal(E.setFormation(s,ids).ok,false); assert.deepEqual(json(s.formation),before);
@@ -362,7 +359,7 @@ test('10F victory clears the prototype and a new run fully resets it', () => {
 test('Eleven captured enemies register immediately once, with duplicate types and unique owned IDs', () => {
   const positions=[];
   for(let y=0;y<5;y++) for(let x=0;x<7;x++) if(Math.abs(x-3)+Math.abs(y-2)<=2&&!(x===3&&y===2)) positions.push({x,y});
-  const types=['slime','slime','slime','slime','slime','slime','slime','goblin','goblin','goblin','goblin'];
+  const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
   const defeated=types.map((type,i)=>unit(`capture${i}`,type,'enemy',positions[i].x,positions[i].y,1));
   const s=setup([unit('pk','king','player',0,4),unit('dragon','dragon','player',3,2),...defeated,
     unit('ek','king','enemy',6,2,1)]);
@@ -435,7 +432,7 @@ test('Floors 2–10 use exactly eleven unchanged weighted draws with fixed encou
     const e=c.Sekasoko.Engine, s=e.createRun(armyCollection()); assert.equal(calls,0);
     s.floor=floor; assert.equal(e.startBattle(s).ok,true); assert.equal(calls,11);
     const army=s.units.filter(u=>u.side==='enemy'); assert.equal(army.length,12);
-    assert.deepEqual(json(army.slice(1).map(u=>u.type)),expected[floor]);
+    assert.deepEqual(json(army.slice(1).map(u=>u.type)),expected[floor].map((type,index)=>index===(expected[floor].indexOf('goblin')<0?10:expected[floor].indexOf('goblin'))?'heavyKnight':type));
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots));
     assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);
     assert.equal(new Set(s.units.map(u=>u.id)).size,24); assert.ok(s.units.every(u=>u.x!==3));
@@ -451,7 +448,7 @@ test('Approved master, army, movement, targeting, and encounter rules retain the
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'a0eb53ce0df7d3e3483150f2e09460351597fd008a7e03853aff2f9531f78bcd',ARMY_RULES:'d14e0174ca1082bb8c0fb19ed1cac8e15a269cc728d03e2fc7f9dc0a4c9b8746'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'d424d79e4f49aabecb37822e57ecb81a8d0823c92ee7ceba41866d52071aa499',ARMY_RULES:'6b0a267eb0bea305393f0ba9716b4f1fddc691ed38c2f312c7f18b44187e0907'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end)),fingerprint,name);
   }
@@ -489,11 +486,11 @@ function predictMatchesAct(s,actorId,targetId) {
   return prediction;
 }
 
-test('Exactly five passive descriptors and character loadouts are immutable common data', () => {
-  assert.deepEqual(Object.keys(PASSIVES).sort(),['evasionCounter','inspiration','meikyoShisui','stoneWall','supportAttack']);
-  assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(type==='knight'?['inspiration']:type==='golem'?['stoneWall']:type==='mikoto'?['meikyoShisui','evasionCounter']:[])]])));
+test('Exactly six passive descriptors and character loadouts are immutable common data', () => {
+  assert.deepEqual(Object.keys(PASSIVES).sort(),['evasionCounter','heavyArmor','inspiration','meikyoShisui','stoneWall','supportAttack']);
+  assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(type==='knight'?['inspiration']:type==='golem'?['stoneWall']:type==='mikoto'?['meikyoShisui','evasionCounter']:type==='heavyKnight'?['heavyArmor']:[])]])));
   assert.ok(Object.isFrozen(PASSIVES)); assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));
-  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護の石壁',meikyoShisui:'明鏡止水',evasionCounter:'回避時カウンター'};
+  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護の石壁',meikyoShisui:'明鏡止水',evasionCounter:'回避時カウンター',heavyArmor:'重装甲'};
   for(const [id,descriptor] of Object.entries(PASSIVES)) {
     assert.equal(descriptor.id,id); assert.equal(descriptor.name,names[id]);
     assert.ok(descriptor.description); assert.ok(Object.isFrozen(descriptor));
@@ -801,7 +798,7 @@ test('A legal king plus eleven archers resolves all twelve hits once with full g
     ...archerIds.map((id,i)=>unit(id,'archer','player',positions[i].x,positions[i].y)),
     unit('target','golem','enemy',3,2),unit('guard','golem','enemy',4,2,12),unit('ek','king','enemy',6,4)]);
   s.roster=archerIds.map((id,i)=>({id:`owned${i}`,type:'archer'})); s.formation=s.roster.map(r=>r.id);
-  assert.equal(s.units.filter(u=>u.side==='player').length,12); assert.equal(formationCost(s,s.formation),22);
+  assert.equal(s.units.filter(u=>u.side==='player').length,12);
   assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,s.units.length);
   const p=predictMatchesAct(s,'actor','target'); assert.deepEqual(json(p.damageById),{guard:12,target:1});
   const beforeTurn=s.turn, beforeActions=s.totalActions;
@@ -932,10 +929,8 @@ test('Hands have no eleven-piece limit and deploying a captive has no formation-
   const types=[...Array(5).fill('dragon'),...Array(5).fill('slime')], cells=[];
   for(let y=0;y<5;y++) for(let x=0;x<3;x++) if(!(x===0&&y===4)) cells.push({x,y});
   const costly=setup([unit('pk','king','player',0,4),...types.map((type,i)=>unit(`p${i}`,type,'player',cells[i].x,cells[i].y)),unit('ek','king','enemy',6,4)]);
-  costly.roster=costly.units.filter(u=>u.side==='player'&&u.type!=='king').map(u=>({id:u.rosterId,type:u.type})); costly.formation=costly.roster.map(r=>r.id);
-  assert.equal(formationCost(costly,costly.formation),35); hand(costly,'freeDragon','dragon','player');
-  action(costly,{type:'deploy',unitId:'freeDragon',x:6,y:3});
-  assert.equal(costly.units.filter(u=>u.side==='player').reduce((sum,u)=>sum+MASTER[u.type].cost,0),41); assertInventory(costly);
+  costly.roster=costly.units.filter(u=>u.side==='player'&&u.type!=='king').map(u=>({id:u.rosterId,type:u.type})); costly.formation=costly.roster.map(r=>r.id); hand(costly,'freeDragon','dragon','player');
+  action(costly,{type:'deploy',unitId:'freeDragon',x:6,y:3}); assertInventory(costly);
 });
 
 test('A captured knight is inactive in hand and its redeployment immediately inspires only its new allies', () => {

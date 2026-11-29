@@ -19,8 +19,8 @@ function load() {
       c.crystals ??= 0; s.crystals ??= c.crystals;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
-      for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy]) {
-        Growth.ensure(piece); piece.maxHp = Growth.stats(piece).hp;
+      for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[])]) {
+        Growth.ensure(piece); piece.maxHp = Engine.battleStats(piece).hp;
       }
     }
     if (data.schema !== 1 || c?.king?.type !== 'king' || !c.king.id || !Array.isArray(c.roster)
@@ -35,9 +35,8 @@ function load() {
       || c.roster.some(p => p.type === 'king') || JSON.stringify(s.roster) !== JSON.stringify(c.roster)
       || JSON.stringify(s.formation) !== JSON.stringify(c.formation)
       || c.formation.length > ARMY_RULES.maxHandPieces || new Set(c.formation).size !== c.formation.length
-      || c.formation.some(id => !c.roster.some(p => p.id === id))
-      || c.formation.reduce((n,id) => n + MASTER[c.roster.find(p => p.id === id).type].cost,0) > ARMY_RULES.costLimit) throw Error('Invalid ownership');
-    const pieces = [...s.units, ...s.hands.player, ...s.hands.enemy];
+      || c.formation.some(id => !c.roster.some(p => p.id === id))) throw Error('Invalid ownership');
+    const pieces = [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[])];
     if (new Set(pieces.map(p => p.id)).size !== pieces.length
       || pieces.some(p => !MASTER[p.type] || !['player','enemy'].includes(p.originSide) || p.currentSide !== p.side)
       || s.units.some(p => !Number.isInteger(p.x) || !Number.isInteger(p.y) || p.x < 0 || p.x > 6 || p.y < 0 || p.y > 4 || p.hp <= 0)
