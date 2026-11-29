@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.018">
-<meta name="application-name" content="セカソコ！VER.018">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.019">
+<meta name="application-name" content="セカソコ！VER.019">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.018</title>
+<title>セカソコ！～手駒編～ | VER.019</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,6 +108,67 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
+/* VER.019: a figure on the board and a full-body character in the command panel. */
+.command-region{height:clamp(230px,46cqh,420px);gap:7px}
+.topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
+.topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.version{font-size:8px!important;color:#efdba8!important;letter-spacing:.1em;font-weight:600}
+.world-depth{font-size:12px;color:#ffe3a1;font-variant-numeric:tabular-nums;border-left:1px solid #d0ad6466;padding-left:8px}
+.utility-btn,.topbar .utility-btn{font-size:9px;min-height:27px;padding:4px 9px;background:#25363e;border-color:#d4b16e;color:#fff0cf;opacity:1}
+.utility-btn:disabled,.topbar .utility-btn:disabled{color:#879598;background:#15232b;border-color:#556269;opacity:1;box-shadow:none}
+.journey{min-height:17px;padding-top:0;border:0;display:block}.phase{width:100%;justify-content:space-between;gap:7px}.phase-pill{font-size:8px;padding:2px 8px}.turn{font-size:8px}
+.inspector{padding:9px 10px;position:relative;background:radial-gradient(ellipse at 24% 42%,#5b66533b,transparent 65%),linear-gradient(130deg,#203239,#14242c);border-color:#c9a75e99}
+.inspector .panel-head{height:20px;flex:none;font-size:8px;position:relative;z-index:2}
+.inspector:before{inset:12% 45% 10% 4%;border-color:#d9ba6b26;box-shadow:0 0 45px #dab46e09}
+.inspector-body{position:static;display:block;flex:1;min-height:0;min-width:0;align-items:initial}
+.inspector-body>.portrait{position:absolute;top:30px;bottom:9px;left:3%;width:48%;height:auto;display:flex;align-items:center;justify-content:center;font-size:clamp(52px,24cqh,160px);filter:drop-shadow(0 12px 12px #0007);z-index:1;pointer-events:none}
+.portrait .character-image{inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.status-copy{position:relative;grid-row:auto;grid-column:auto;width:48%;height:100%;margin-left:52%;padding:3px 2px 4px;overflow:auto;z-index:2}
+.status-copy .identity{display:block;padding:0 0 6px;min-height:0}.status-copy .unit-title{font-size:17px;line-height:1.3;white-space:normal;color:#fff0cd}
+.unit-meta{display:flex;gap:8px;align-items:center;font-size:9px;color:#b8c6c7;margin:4px 0}.rank-label{color:#e2c27c;letter-spacing:.06em}.rank-label[data-rank="S"]{color:#ffe39a}
+.status-copy .side-tag{display:none}.hp-overview{display:block!important;color:#edf2e8;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+.status-copy .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;border-top:1px solid #d7b77733;padding:7px 0}
+.status-copy .stat{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:3px;font-size:8px}.status-copy .stat b{font-size:12px}.status-copy .stat.wide,.status-copy .health-line,.status-copy .atk-breakdown{display:none}
+.protection-info{font-size:8px;line-height:1.6;padding:4px 0}.passive-info{padding-top:4px}.passive-chips{display:flex;gap:4px;flex-wrap:wrap}.passive-chip{padding:3px 5px;font-size:9px;line-height:1.4;color:#ead6a0;border-color:#c6a76c66;background:#a3894b14}.passive-effect{font-size:14px;line-height:1.9;margin:18px 0;color:#d4ded8}.buff-status{font-size:9px;margin:4px 0;color:#b7e8ee}
+.inspector>.skill-actions,.inspector>.capture-trays,.inspector>.action-footer{width:48%;margin-left:52%;position:relative;z-index:2;flex:none}
+.skill-actions{gap:4px;padding-top:5px}.skill-btn{font-size:7px;padding:4px 1px;min-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(#b9974f25,#3a473c36);border-color:#b9a47199}
+.skill-btn small{display:block!important;font-size:5px!important;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.skill-btn:disabled{opacity:1;color:#778786;background:#14232b;border-color:#6d756d66}.skill-btn:disabled small{color:#74817f}
+.capture-trays{gap:2px;margin-top:4px;padding-top:4px}.hand-row,.hand-list{height:23px}.hand-label{width:30px;font-size:7px}.hand-label b{font-size:9px;margin-left:1px}.hand-piece{padding:2px 4px;font-size:8px;min-height:20px}.hand-piece .hand-icon{font-size:15px}
+.action-footer,.action-note{height:16px}.action-note{font-size:6px;line-height:1.4;padding-top:2px}.cancel-attack{font-size:6px;min-height:15px;padding:1px 3px}
+.board,.piece-layer{overflow:visible}.unit{padding:0;overflow:visible}.token{width:94%;max-width:none;height:96%;pointer-events:none}
+.token:before{left:6%;right:6%;top:auto;bottom:7%;height:12%;border-width:1px;border-radius:50%;box-shadow:inset 0 1px 2px #c0ebff55,inset 0 -2px 0 #0d2733,0 2px 0 #7194a8,0 4px 5px #0007;background:linear-gradient(150deg,#497589,#142f40)}
+.token:after{left:10%;right:10%;top:auto;bottom:9%;height:9%;border-width:1px;background:linear-gradient(#bddce333,#8ab9c511)}
+.enemy .token:before{background:linear-gradient(150deg,#ad6c58,#512d2a);border-color:#e2ad88;box-shadow:inset 0 1px 2px #ffe7cd55,inset 0 -2px 0 #351e21,0 2px 0 #a57567,0 4px 5px #0007}
+.enemy .token:after{border-color:#e3b79a55;background:linear-gradient(#f3c5a133,#ab756311)}
+.unit .emoji{font-size:clamp(22px,calc(var(--cell-height)*.69),72px);transform:translateY(-5px);pointer-events:none}
+.has-figure .emoji{position:absolute;left:-2%;right:-2%;bottom:12%;width:104%;height:102%;transform:none;display:flex;align-items:flex-end;justify-content:center}
+.has-figure .emoji .character-image{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+.unit .hp{right:1px;bottom:0;min-width:16px;font-size:clamp(8px,calc(var(--cell-height)*.18),13px);line-height:1.2;padding:1px 3px;pointer-events:none;z-index:4}.hp-track{left:8%;right:27%;bottom:2px;height:3px;pointer-events:none}
+.buff-badge{left:3px;top:2px;font-size:8px;pointer-events:none}
+.rank-corners{position:absolute;inset:3px;z-index:0;color:var(--rank-color);pointer-events:none;--arm:4px;--stroke:1px}
+.rank-corners i{position:absolute;width:var(--arm);height:var(--arm);border:var(--stroke) solid currentColor;pointer-events:none}
+.rank-corners i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}.rank-corners i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}.rank-corners i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}.rank-corners i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+.unit[data-rank="F"]{--rank-color:#9ba8a3}.unit[data-rank="E"]{--rank-color:#c58a5b}.unit[data-rank="D"]{--rank-color:#86c49a}.unit[data-rank="C"]{--rank-color:#83b9ef}.unit[data-rank="B"]{--rank-color:#c19aea}.unit[data-rank="A"]{--rank-color:#dfbc70}.unit[data-rank="S"]{--rank-color:#ffe7a5}
+[data-rank="E"] .rank-corners{--arm:5px}[data-rank="D"] .rank-corners{--arm:7px}[data-rank="C"] .rank-corners{--arm:8px}[data-rank="B"] .rank-corners{--arm:9px;--stroke:2px}[data-rank="A"] .rank-corners{--arm:10px;--stroke:2px}[data-rank="S"] .rank-corners{--arm:12px;--stroke:2px;filter:drop-shadow(0 0 3px #f8cd6c66)}
+[data-rank="C"] .rank-corners i:after,[data-rank="B"] .rank-corners i:after,[data-rank="A"] .rank-corners i:after,[data-rank="S"] .rank-corners i:after{content:"";position:absolute;inset:2px;border:1px solid currentColor}
+[data-rank="S"] .rank-corners i:before{content:"";position:absolute;inset:5px -1px -1px 5px;border:1px solid currentColor;transform:rotate(45deg)}
+.piece-modal{position:relative;width:1080px;max-width:100%;height:calc(100dvh - 48px);max-height:760px;padding:0!important;overflow:hidden;background:#13232c}
+.piece-detail{height:100%;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+.detail-gallery{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:18px 12px 28px;font-size:clamp(80px,25vh,240px);background:radial-gradient(ellipse at 50% 38%,#c7ac6b28,transparent 64%),linear-gradient(125deg,#35484b,#15242d 80%);border-right:1px solid #d6b57444;overflow:hidden}
+.detail-gallery:before{content:"";position:absolute;inset:7% 12%;border:1px solid #d6b57422;border-radius:48% 48% 3px 3px;pointer-events:none}.detail-gallery>.character-image{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 15px #0009);z-index:1}.gallery-caption{position:absolute;bottom:10px;font-size:9px;letter-spacing:.15em;color:#d4bd83;z-index:2}
+.detail-copy{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 22px 18px;scroll-padding:12px}.piece-modal #closeDetailsBtn{position:absolute;right:10px;top:10px;z-index:5;background:#192d35e8;border-color:#d4b779;color:#fff0c9}.detail-copy .modal-title{padding-right:20px}.piece-detail .modal-actions{flex-wrap:wrap;gap:7px}.piece-detail .detail-stats{gap:9px;margin:13px 0}.piece-detail .detail-stats b{font-size:19px}.piece-detail .passive-description{border-bottom:1px solid #d4ba7d33;margin:6px 0;padding:5px 0}.piece-detail .passive-description summary{cursor:pointer;color:#e8d198;font-size:12px}.piece-detail .passive-description p{font-size:12px;line-height:1.75;padding:6px 0}.detail-copy .skill-description{font-size:11px;line-height:1.8}
+@media(orientation:landscape){.command-region{height:100%;width:clamp(250px,35cqw,420px);min-width:250px;flex:none;order:1;gap:6px}.arena{order:0;width:auto;flex:1;height:100%}.topbar{padding:0}.utility-btn,.topbar .utility-btn{font-size:8px;padding:4px 7px}.topline{min-height:27px}.journey{min-height:16px}.inspector-body>.portrait{width:49%;left:2%}.status-copy{width:47%;margin-left:53%}.inspector>.skill-actions,.inspector>.capture-trays,.inspector>.action-footer{width:47%;margin-left:53%}.status-copy .unit-title{font-size:15px}.unit-meta{font-size:8px}.status-copy .stats{gap:4px 6px}.status-copy .stat{font-size:7px}.status-copy .stat b{font-size:11px}}
+@media(orientation:landscape) and (min-height:600px){.inspector-body{padding-top:52cqh}.inspector-body>.portrait{top:28px;bottom:auto;height:52cqh;left:5%;width:90%;font-size:clamp(100px,28cqh,260px)}.status-copy{margin-left:0;width:100%}.inspector>.skill-actions,.inspector>.capture-trays,.inspector>.action-footer{margin-left:0;width:100%}.status-copy .unit-title{font-size:23px}.status-copy .stats{grid-template-columns:repeat(4,minmax(0,1fr))}.status-copy .stat{font-size:9px}.status-copy .stat b{font-size:14px}.skill-btn{min-height:42px;font-size:10px}.skill-btn small{font-size:7px!important}}
+@media(orientation:portrait){.piece-detail{grid-template-columns:1fr;grid-template-rows:56% 44%}.detail-gallery{border-right:0;border-bottom:1px solid #d6b57444;padding:10px 12px 24px}.detail-copy{padding:16px}.detail-copy .modal-title h2{font-size:22px}}
+@media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(230px,46cqh,420px)}.inspector{padding:7px 8px}.inspector .panel-head{font-size:7px}.status-copy .unit-title{font-size:14px}.status-copy .stats{gap:3px 5px}.status-copy .stat{font-size:7px}.skill-btn{font-size:6px;min-height:30px}.skill-btn small{font-size:5px!important}.passive-chip{font-size:8px;padding:2px 4px}.hand-label{width:27px;font-size:6px}.hand-row,.hand-list{height:21px}.hand-piece{min-height:19px}}
+
+
+/* Keep names, vitals and passive names close to the portrait without prose. */
+.status-copy .identity{padding-bottom:3px}.status-copy .unit-meta{margin:2px 0;font-size:8px}.hp-overview{font-size:11px;line-height:1.4}.status-copy .identity .passive-chips{margin-top:4px}
+.status-copy .stats{padding:4px 0;gap:4px 7px}.status-copy .stat b{font-size:11px}.protection-info{font-size:8px;padding:2px 0;line-height:1.4}#protectionInfo:not(:has(span)){display:none}.passive-info:empty{display:none}.status-copy .buff-status{margin:2px 0;font-size:8px}
+.toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
+@media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
+
 </style>
 </head>
 <body>
@@ -117,8 +178,8 @@
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><span class="version">VER.018</span><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
- <div class="journey"><div class="floor-line"><div class="floor-badge"><span id="floorNum">1</span><small> F</small></div><div class="floor-name"><b id="floorTitle">はじまりの回廊</b></div></div><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.019</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></aside>
  </section>

@@ -119,7 +119,7 @@ function openModal(mode, html) {
   }
   closeFlyouts();
   clearTimeout(toastTimer);$('toast').classList.remove('show');
-  modalMode = mode; modal.classList.toggle('formation-modal', mode === 'formation'); modal.innerHTML = html; overlay.hidden = false;
+  modalMode = mode; modal.classList.toggle('formation-modal', mode === 'formation'); modal.classList.toggle('piece-modal',mode==='piece'); modal.innerHTML = html; overlay.hidden = false;
   document.body.style.overflow = 'hidden'; modal.focus();
 }
 function closeModal() {
@@ -186,7 +186,7 @@ function paintHighlights() {
     el.classList.toggle('is-target',targets.some(t=>t.id===id));
     el.disabled=busy || !['player','enemy','placement'].includes(state.phase) || (placing&&piece?.side==='enemy');
     el.setAttribute('aria-pressed',id===selectedId?'true':'false');
-    if (piece) el.setAttribute('aria-label',`${piece.side==='player'?'味方':'敵'}の${MASTER[piece.type].name} HP ${piece.hp}/${piece.maxHp} ${displayLabel(piece)}${targets.some(t=>t.id===id)?' 攻撃可能':''}`);
+    if (piece) el.setAttribute('aria-label',`${piece.side==='player'?'味方':'敵'}の${MASTER[piece.type].name} ランク${Growth.rank(piece)} HP ${piece.hp}/${piece.maxHp} ${displayLabel(piece)}${targets.some(t=>t.id===id)?' 攻撃可能':''}`);
   }
 }
 function paintHands() {
@@ -228,9 +228,10 @@ function paintUnits() {
     if (!el) {
       el=document.createElement('button'); el.className=`unit ${u.side} ${u.type==='king'?'king':''}`;
       el.dataset.unitId=u.id;
-      el.innerHTML=`<span class="token"><span class="emoji" aria-hidden="true">${characterHTML(u.type)}</span><span class="buff-badge" hidden></span><span class="hp-track"><i></i></span><span class="hp"></span></span>`;
+      el.innerHTML=`<span class="rank-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="token"><span class="emoji" aria-hidden="true">${characterHTML(u.type)}</span><span class="buff-badge" hidden></span><span class="hp-track"><i></i></span><span class="hp"></span></span>`;
       el.addEventListener('click',()=>unitTap(u.id)); pieceLayer.appendChild(el);unitElements.set(u.id,el);
     }
+    el.dataset.rank=Growth.rank(u);el.classList.toggle('has-figure',!!CHARACTER_MEDIA[u.type]?.piece);
     placeUnit(el,u);
     const badge=el.querySelector('.buff-badge');badge.hidden=!mirrorInfo(u);badge.textContent=`🪞${Engine.buffStacks(u)}`;
     el.querySelector('.hp').textContent=u.hp;
@@ -242,7 +243,7 @@ function paintInspector() {
   const info=u?(inHand?{baseAtk:Growth.stats(u).atk,atk:Growth.stats(u).atk,bonusAtk:0,knightIds:[],guardId:null,guardIds:[],passives:Engine.passivesFor(u.type)}:Engine.combatInfo(state,u.id)):null;
   const oldDetail=$('inspectorBody').querySelector('.status-copy');
   const detailScroll=u&&oldDetail?.dataset.detailId===u.id?oldDetail.scrollTop:0;
-  $('selectedMark').textContent=u?`${ally?'味方':'敵'}${inHand?'手駒':''} · ${info.passives.map(p=>p.name).join('／')||'能力'}`:'未選択';
+  $('selectedMark').textContent=u?`${ally?'味方':'敵'}${inHand?'手駒':''} · ${Growth.rank(u)} RANK`:'未選択';
   $('detailsBtn').disabled=!u||busy||state.phase!=='player';
   $('inspectorBody').classList.toggle('unselected',!u);
   $('inspectorBody').setAttribute('aria-hidden',u?'false':'true');
@@ -250,10 +251,11 @@ function paintInspector() {
   const stat=(label,value,wide=false)=>`<div class="stat ${wide?'wide':''}">${label}<b>${value}</b></div>`;
   const guard=info?.guardId?find(info.guardId):null;
   const hp=u?(inHand?u.maxHp:u.hp):0;
-  const passiveText=info?.passives.length?info.passives.map(p=>`<div class="passive-description"><b>${p.name}</b><p>${p.description}</p></div>`).join(''):'<p>パッシブなし</p>';
+  const passiveText=info?.passives.length?`<div class="passive-chips">${info.passives.map(p=>`<button class="passive-chip" data-passive="${p.id}" ${busy||state.phase!=='player'?'disabled':''}>${p.name}</button>`).join('')}</div>`:'';
   const attackText=info?`<span class="effective-atk">${info.atk}</span><small class="atk-breakdown">基礎 ${info.baseAtk} ＋ ${info.bonusAtk}</small>`:'—';
-  $('inspectorBody').innerHTML=`<div class="portrait ${u?'':'empty'}" aria-hidden="true">${m?characterHTML(u.type,'art'):'♟'}</div><div class="status-copy" data-detail-id="${u?.id||''}" tabindex="${u?'0':'-1'}" role="region" aria-label="能力とパッシブ。詳細ボタンでも確認できる"><div class="identity"><h2 class="unit-title ${u?'':'status-empty'}">${m?m.name:'手駒を選択'}</h2><span class="hp-overview">${inHand?'出撃時 ':''}HP ${hp}/${u?.maxHp||'—'}</span><div class="side-tag ${u?.side||''}">${u?(ally?'YOUR COMPANION':'DEPTHS ENEMY'):'PIECE CHRONICLES'}</div></div><div class="stats">${stat('HP',u?`${hp} <small>/ ${u.maxHp}</small>`:'— <small>/ —</small>',true)}<div class="health-line"><i style="width:${u?hp/u.maxHp*100:0}%"></i></div>${stat('ATK',attackText)}${stat('移動',m?m.move:'—')}${stat('射程',m?m.range:'—')}${stat('コスト',m?m.cost:'—')}</div><div class="protection-info" id="protectionInfo">${inHand?'再出撃は満HP・コストなし。捕獲手駒内ではパッシブは発動しない。':guard?`守護の石壁：${MASTER[guard.type].name}が肩代わり <span>HP ${guard.hp}／${guard.maxHp}</span>`:'守護の石壁：保護なし'}</div><div class="passive-info" id="passiveInfo">${info?.knightIds.length?`<p class="inspiration-info">鼓舞：隣接する騎士 ${info.knightIds.length}体で強化中</p>`:""}${mirrorInfo(u)?`<p class="buff-status">${mirrorInfo(u)}</p>`:''}${passiveText}${skillsHTML(u)}</div></div>`;
+  $('inspectorBody').innerHTML=`<div class="portrait ${u?'':'empty'}" aria-hidden="true">${m?characterHTML(u.type,'art'):'♟'}</div><div class="status-copy" data-detail-id="${u?.id||''}" tabindex="${u?'0':'-1'}" role="region" aria-label="能力とパッシブ。詳細ボタンでも確認できる"><div class="identity"><h2 class="unit-title ${u?'':'status-empty'}">${m?m.name:'手駒を選択'}</h2>${u?`<div class="unit-meta"><span class="rank-label" data-rank="${Growth.rank(u)}">${Growth.rank(u)} RANK</span><span>Lv.${Growth.level(u)}</span></div>`:''}<span class="hp-overview">${inHand?'出撃時 ':''}HP ${hp}/${u?.maxHp||'—'}</span>${passiveText}<div class="side-tag ${u?.side||''}">${u?(ally?'YOUR COMPANION':'DEPTHS ENEMY'):'PIECE CHRONICLES'}</div></div><div class="stats">${stat('HP',u?`${hp} <small>/ ${u.maxHp}</small>`:'— <small>/ —</small>',true)}<div class="health-line"><i style="width:${u?hp/u.maxHp*100:0}%"></i></div>${stat('ATK',attackText)}${stat('MOV',m?m.move:'—')}${stat('RNG',m?m.range:'—')}${stat('COST',m?m.cost:'—')}</div><div class="protection-info" id="protectionInfo">${inHand?'再出撃は満HP・コストなし。捕獲手駒内ではパッシブは発動しない。':guard?`守護の石壁：${MASTER[guard.type].name}が肩代わり <span>HP ${guard.hp}／${guard.maxHp}</span>`:'守護の石壁：保護なし'}</div><div class="passive-info" id="passiveInfo">${info?.knightIds.length?`<p class="inspiration-info">鼓舞：隣接する騎士 ${info.knightIds.length}体で強化中</p>`:""}${mirrorInfo(u)?`<p class="buff-status">${mirrorInfo(u)}</p>`:''}</div></div>`;
   $('inspectorBody').querySelector('.status-copy').scrollTop=detailScroll;
+  $('inspectorBody').querySelectorAll('[data-passive]').forEach(button=>button.addEventListener('click',()=>showPassiveDescription(button.dataset.passive)));
   const actingAlly=ally&&!inHand;
   const canAttack=actingAlly&&!busy&&state.phase==='player'&&Engine.targets(state,u.id).length>0;
   $('skillActions').classList.toggle('inactive',!actingAlly);
@@ -274,7 +276,7 @@ function paintInspector() {
 function render(skipUnits=false) {
   if (!find(selectedId)) {selectedId=null;attackMode=false;}
   if(!findHand(selectedHandId))selectedHandId=null;
-  $('floorNum').textContent=state.floor;$('floorTitle').textContent=names[state.floor-1];
+  $('floorNum').textContent=state.floor;
   $('turnNum').textContent=`TURN ${String(state.turn).padStart(2,'0')}`;
   $('phaseBadge').textContent=phaseLabel();$('phaseBadge').classList.toggle('enemy',state.phase==='enemy');
   const placing=state.phase==='placement';
@@ -480,6 +482,7 @@ $('waitBtn').addEventListener('click',()=>{
   if(state.phase==='placement') {
     if(busy||!overlay.hidden)return;
     const result=Engine.confirmPlacement(state);if(!result.ok){toast(result.error);return;}
+    clearTimeout(toastTimer);$('toast').classList.remove('show');
     selectedId=null;selectedHandId=null;attackMode=false;saveState();render();return;
   }
   if(busy||state.phase!=='player'||!overlay.hidden)return;
@@ -557,7 +560,7 @@ function showResult() {
   const rankOrder=['S','A','B','C','D','E','F'];
   const acquired=result.acquired.slice().sort((a,b)=>rankOrder.indexOf(Growth.rank(a))-rankOrder.indexOf(Growth.rank(b))||MASTER[a.type].name.localeCompare(MASTER[b.type].name,'ja')||a.id.localeCompare(b.id));
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${MASTER[p.type].name} · ${Growth.rank(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
-  openModal('ending',`<div class="ending"><div class="eyebrow">EXPEDITION RESULTS · VER.018</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?'10F踏破':returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  openModal('ending',`<div class="ending"><div class="eyebrow">EXPEDITION RESULTS · VER.019</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?'10F踏破':returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
   $('retryBtn').addEventListener('click',resetRun);
 }
 function resetRun() {
@@ -566,14 +569,20 @@ function resetRun() {
   board.querySelectorAll('.floating-damage,.passive-cue').forEach(el=>el.remove());
   saveState();closeModal();render();showFormation();
 }
+function showPassiveDescription(id) {
+  if(busy||!overlay.hidden||state.phase!=='player')return;
+  const p=Engine.passivesFor(selected()?.type).find(p=>p.id===id);if(!p)return;
+  openModal('passive',`<div class="eyebrow">PASSIVE</div><h2 id="modalTitle">${p.name}</h2><p class="passive-effect">${p.description}</p><div class="modal-actions"><button class="primary" id="backFromPassiveBtn">ステータスへ戻る</button></div>`);
+  $('backFromPassiveBtn').addEventListener('click',closeModal);
+}
 function showPieceDetails() {
   const u=selected();if(!u||busy||state.phase!=='player'||!overlay.hidden)return;
   const m=MASTER[u.type],inHand=!!selectedHand();
   const info=inHand?{atk:Growth.stats(u).atk,bonusAtk:0,knightIds:[],guardId:null}:Engine.combatInfo(state,u.id);
   const guard=info.guardId?find(info.guardId):null;
-  const passives=Engine.passivesFor(u.type).map(p=>`<div class="passive-description"><b>${p.name}</b><p>${p.description}</p></div>`).join('')||'<p>パッシブなし</p>';
+  const passives=Engine.passivesFor(u.type).map(p=>`<details class="passive-description"><summary><b>${p.name}</b></summary><p>${p.description}</p></details>`).join('')||'<p>パッシブなし</p>';
   const canAttack=!inHand&&u.side==='player'&&Engine.targets(state,u.id).length>0;
-  openModal('piece',`<div class="piece-detail"><div class="modal-title"><div><div class="eyebrow">${u.side==='player'?'味方':'敵'}${inHand?'の捕獲手駒':'の盤上駒'}</div><h2 id="modalTitle">${m.name}</h2><p class="detail-id">個体 #${u.id} · ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}</p></div><button class="icon-btn" id="closeDetailsBtn" aria-label="駒の詳細を閉じる">×</button></div>${CHARACTER_MEDIA[u.type]?`<div class="detail-art">${characterHTML(u.type,'art')}</div>`:''}<p class="buff-status">${mirrorInfo(u)}</p><p class="growth-detail">Lv.${Growth.level(u)} · ランク ${Growth.rank(u)} · EXP ${u.exp||0} / ${Growth.required(u)}</p><p class="capture-rate">${u.side==='enemy'?u.type==='king'?'王は捕獲対象外':`適用捕獲率 ${Math.round(Engine.captureChance(state,u,'player')*100)}%${Engine.captureChance(state,u,'player')===1?'（奪還・再捕獲）':''}`:''}</p><div class="detail-stats"><span>${inHand?'出撃時 ':''}HP<b>${inHand?u.maxHp:u.hp} / ${u.maxHp}</b></span><span>ATK<b class="detail-effective-atk">${info.atk}</b><small>Lv ATK ${Growth.stats(u).atk} ＋ ${info.bonusAtk}</small></span><span>移動<b>${m.move}</b></span><span>射程<b>${m.range}</b></span><span>編成コスト<b>${m.cost}</b></span></div><div class="protection-info">${inHand?'再出撃は満HP・コストなし。手駒内のパッシブは発動せず、出撃直後から有効。':guard?`守護の石壁：${MASTER[guard.type].name} #${guard.id} が肩代わり（HP ${guard.hp} / ${guard.maxHp}）`:'守護の石壁：保護なし'}</div><div class="passive-info">${info.knightIds.length?`<p>鼓舞：隣接する騎士${info.knightIds.length}体で強化中。</p>`:''}${passives}${skillsHTML(u)}</div>${inHand?'<p>味方の手駒を選んで、光る空きマスへ出撃。敵陣も選べる。戦闘中の人数上限はない。</p>':''}<div class="modal-actions"><button id="detailAttackBtn" ${canAttack?'':'disabled'}>通常攻撃</button><button id="detailUniqueBtn">固有技<small>未設定</small></button><button id="detailUltimateBtn">必殺技<small>未設定</small></button><button class="primary" id="backFromDetailsBtn">盤面へ戻る</button></div></div>`);
+  openModal('piece',`<div class="piece-detail"><div class="detail-gallery" aria-label="${m.name}の全身表示">${characterHTML(u.type,'art')}<span class="gallery-caption">${m.number?`No.${m.number} · `:''}${Growth.rank(u)} RANK</span></div><div class="detail-copy"><div class="modal-title"><div><div class="eyebrow">${u.side==='player'?'味方':'敵'}${inHand?'の捕獲手駒':'の盤上駒'}</div><h2 id="modalTitle">${m.name}</h2><p class="detail-id">個体 #${u.id} · ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}</p></div><button class="icon-btn" id="closeDetailsBtn" aria-label="駒の詳細を閉じる">×</button></div><p class="buff-status">${mirrorInfo(u)}</p><p class="growth-detail">Lv.${Growth.level(u)} · ランク ${Growth.rank(u)} · EXP ${u.exp||0} / ${Growth.required(u)}</p><p class="capture-rate">${u.side==='enemy'?u.type==='king'?'王は捕獲対象外':`適用捕獲率 ${Math.round(Engine.captureChance(state,u,'player')*100)}%${Engine.captureChance(state,u,'player')===1?'（奪還・再捕獲）':''}`:''}</p><div class="detail-stats"><span>${inHand?'出撃時 ':''}HP<b>${inHand?u.maxHp:u.hp} / ${u.maxHp}</b></span><span>ATK<b class="detail-effective-atk">${info.atk}</b><small>Lv ATK ${Growth.stats(u).atk} ＋ ${info.bonusAtk}</small></span><span>移動<b>${m.move}</b></span><span>射程<b>${m.range}</b></span><span>編成コスト<b>${m.cost}</b></span></div><div class="protection-info">${inHand?'再出撃は満HP・コストなし。手駒内のパッシブは発動せず、出撃直後から有効。':guard?`守護の石壁：${MASTER[guard.type].name} #${guard.id} が肩代わり（HP ${guard.hp} / ${guard.maxHp}）`:'守護の石壁：保護なし'}</div><div class="passive-info">${info.knightIds.length?`<p>鼓舞：隣接する騎士${info.knightIds.length}体で強化中。</p>`:''}${passives}${skillsHTML(u)}</div>${inHand?'<p>味方の手駒を選んで、光る空きマスへ出撃。敵陣も選べる。戦闘中の人数上限はない。</p>':''}<div class="modal-actions"><button id="detailAttackBtn" ${canAttack?'':'disabled'}>通常攻撃</button><button id="detailUniqueBtn">固有技<small>未設定</small></button><button id="detailUltimateBtn">必殺技<small>未設定</small></button><button class="primary" id="backFromDetailsBtn">盤面へ戻る</button></div></div></div>`);
   $('closeDetailsBtn').addEventListener('click',closeModal);$('backFromDetailsBtn').addEventListener('click',closeModal);
   $('detailAttackBtn').addEventListener('click',()=>{closeModal();$('normalAttackBtn').click();});
   const skills=Engine.skillInfo(state,u.id);
@@ -585,7 +594,7 @@ function showPieceDetails() {
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
   const passiveRules=[...Engine.passivesFor('king').map(p=>`全キャラクター「${p.name}」：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.018</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外の初回捕獲はランク別抽選。S5%・A10%・B15%・C20%・D30%・E40%・F50%。敵も同じ。成功で手駒、失敗で戦闘から消失。再捕獲・所有駒の奪還は100%。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。捕獲成否にかかわらず初回撃破EXPは付与される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援2Hit（CT5、発動を含む3自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.019</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は上部のボタンから。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外の初回捕獲はランク別抽選。S5%・A10%・B15%・C20%・D30%・E40%・F50%。敵も同じ。成功で手駒、失敗で戦闘から消失。再捕獲・所有駒の奪還は100%。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。捕獲成否にかかわらず初回撃破EXPは付与される。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体、コスト合計${ARMY_RULES.costLimit}以内。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、10Fを突破すれば試作版クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。2Fから敵はランダム、深層ほど強い敵に出会いやすくなるよ。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援2Hit（CT5、発動を含む3自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP・コストなし。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th><th>コスト</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td><td>${m.cost}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);
@@ -618,7 +627,7 @@ document.addEventListener('keydown',event=>{
     return;
   }
   if(event.key==='Escape'&&modalMode==='return'){showFormation();return;}
-  if(event.key==='Escape'&&['rules','restart','piece','clearSave'].includes(modalMode)) {closeModal();return;}
+  if(event.key==='Escape'&&['rules','restart','piece','clearSave','passive'].includes(modalMode)) {closeModal();return;}
   if(event.key!=='Tab')return;
   const items=[...modal.querySelectorAll('button:not(:disabled),[tabindex="0"]')];
   if(!items.length){event.preventDefault();return;}

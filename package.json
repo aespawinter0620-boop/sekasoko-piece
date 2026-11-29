@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.18",
+  "version": "0.0.19",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.018 unique and ultimate skills for Nagiri Mikoto",
+  "description": "セカソコ！～手駒編～ VER.019 figure-first battle UI and full-body character gallery",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
