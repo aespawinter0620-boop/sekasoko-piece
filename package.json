@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.019 figure-first battle UI and full-body character gallery",
+  "description": "セカソコ！～手駒編～ VER.020 crisp portrait HUD and foot-anchored larger landscape art",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
