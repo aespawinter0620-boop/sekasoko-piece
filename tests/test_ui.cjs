@@ -63,7 +63,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Ally selection shows art, stats and three action buttons without moving the board',async()=>{
     await load();const b=await rect();await select();await fixed(b);assert.match(await page.locator('#inspectorBody').textContent(),/騎士/);
-    assert.ok(await page.locator('#inspectorBody .portrait').isVisible());assert.equal(await page.locator('#skillActions button').count(),3);
+    assert.ok(await page.locator('#normalPortrait').isVisible());assert.equal(await page.locator('#skillActions button').count(),3);
     assert.equal(await page.locator('#normalAttackBtn').isVisible(),true);assert.equal(await page.locator('#uniqueSkillBtn').isDisabled(),true);assert.equal(await page.locator('#ultimateSkillBtn').isDisabled(),true);
     const id=await page.locator('.unit.is-selected').getAttribute('data-unit-id');
     const expected=await page.evaluate(id=>Sekasoko.Engine.moves(__qaState,id).map(p=>`${p.x},${p.y}`).sort(),id);

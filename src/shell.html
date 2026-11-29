@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.022">
-<meta name="application-name" content="セカソコ！VER.022">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.023">
+<meta name="application-name" content="セカソコ！VER.023">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.022</title>
+<title>セカソコ！～手駒編～ | VER.023</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,7 +108,7 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
-/* VER.022: a figure on the board and a full-body character in the command panel. */
+/* VER.023: a figure on the board and a full-body character in the command panel. */
 .command-region{height:clamp(230px,46cqh,420px);gap:7px}
 .topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
 .topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -169,7 +169,7 @@
 .toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
 @media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
 
-/* VER.022: HUD text is painted without shadow/filter rasterization or panel compositing. */
+/* VER.023: HUD text is painted without shadow/filter rasterization or panel compositing. */
 @media(orientation:portrait){
 .command-region{isolation:auto;z-index:auto;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #hud{isolation:isolate;contain:paint;z-index:5;background:#14232b}
@@ -186,6 +186,46 @@ html.ios-home-app.hud-position-corrected .flyout{top:max(68px,calc(env(safe-area
 @media(orientation:portrait) and (max-width:370px){
 html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
 }
+
+/* VER.023: maximize a fixed board first; status uses the remaining space. */
+:root{--edge:4px;--gap:6px}
+.command-region{min-height:0}
+.inspector{padding:7px 8px;min-height:0}
+.inspector .panel-head{height:18px;flex:none}
+.inspector-scroll{position:relative;z-index:2;flex:1;min-height:0;min-width:0;width:56%;margin-left:44%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:5px}
+.inspector-body{position:static;display:block;flex:none;padding:0;min-height:0;height:auto}
+.status-copy{position:static;width:100%;height:auto;margin:0;padding:2px 1px 4px;overflow:visible}
+.inspector>.portrait{position:absolute;top:28px;bottom:8px;left:2%;width:41%;height:auto;z-index:1;pointer-events:none;font-size:clamp(38px,20cqh,160px)}
+.inspector-scroll>.skill-actions,.inspector-scroll>.capture-trays,.inspector-scroll>.action-footer{width:100%;margin-left:0;position:relative;flex:none}
+.inspector-scroll .unit-title{font-size:14px}
+.inspector-scroll .stats{gap:3px 5px;padding:4px 0}
+.inspector-scroll .stat{font-size:7px}.inspector-scroll .stat b{font-size:11px}
+.inspector-scroll .skill-actions{gap:3px;padding-top:4px}
+.inspector-scroll .skill-btn{min-height:30px;font-size:7px}
+.inspector-scroll .hand-row,.inspector-scroll .hand-list{height:23px}
+.inspector-scroll .action-note{height:16px;line-height:1.4}
+.portrait-controls{display:none}
+@media(orientation:portrait){
+:root{--frame:8px;--gap:6px}
+.battle-layout{display:flex;flex-direction:column;gap:6px}
+.command-region{height:auto;min-height:167px;flex:1;gap:6px}
+.arena{width:100%;height:min(calc((100cqw - 2 * var(--frame) - 2px) * 63 / 50 + 2 * var(--frame) + 2px + var(--depth)),calc(100cqh - 167px - 52px - 12px));flex:none}
+.portrait-controls{display:flex;gap:8px;height:52px;min-height:52px;flex:none;align-items:stretch}
+.portrait-controls #waitBtn{flex:1;min-width:0;min-height:48px;padding:8px 12px;font-size:17px;font-weight:700;color:#24302b;background:linear-gradient(#f4dca0,#c19b50);border-color:#ffe2a0;box-shadow:inset 0 1px #fff4c9,0 2px 8px #0005}
+.portrait-controls #autoPlaceBtn{width:32%;min-width:96px;min-height:48px;font-size:13px;color:#fff0cf;border-color:#d4b16e;background:#25363e}
+}
+@media(orientation:landscape){
+:root{--edge:4px;--gap:8px}
+.battle-layout{gap:8px}
+.arena{width:min(calc((100cqh - var(--depth) - 2 * var(--frame) - 2px) * 14 / 9 + 2 * var(--frame) + 2px),calc(100cqw - 190px - 8px));height:100%;flex:none}
+.command-region{height:100%;width:auto;min-width:190px;flex:1;gap:6px}
+.topline{flex-wrap:wrap;row-gap:3px}
+}
+@container(max-width:230px){.inspector-scroll .skill-actions{grid-template-columns:1fr}.inspector-scroll .skill-btn{min-height:27px}.inspector-scroll .passive-chip{font-size:8px}}
+@media(orientation:landscape) and (min-height:600px){
+.inspector>.portrait{top:28px;bottom:auto;left:5%;width:90%;height:46%}
+.inspector-scroll{width:100%;margin-left:0;margin-top:calc(46cqh + 14px)}
+}
 </style>
 </head>
 <body>
@@ -195,12 +235,13 @@ html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.022</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.023</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
- <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></aside>
+ <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>
  </section>
  <section class="arena" aria-label="戦闘盤面"><div class="board-slot"><div class="board-wrap"><i class="corner nw" aria-hidden="true"></i><i class="corner ne" aria-hidden="true"></i><i class="corner sw" aria-hidden="true"></i><i class="corner se" aria-hidden="true"></i><div class="board board-surface" id="board"><div class="board-skin" aria-hidden="true"></div><div class="cells" id="cells"></div><div class="piece-layer" id="pieceLayer"></div></div></div></div></section>
+ <div class="portrait-controls" id="portraitControls"><button id="autoPlaceBtn" hidden>自動配置</button></div>
 </main>
 </div>
 <div class="flyout" id="menuPanel" hidden role="group" aria-label="メニュー"><div class="panel-head"><span>MENU</span><button class="close-flyout" id="closeMenuBtn" aria-label="メニューを閉じる">×</button></div><div class="menu-options"><button id="helpBtn">遊び方・手駒一覧</button><button id="hudCorrectionBtn" hidden aria-pressed="false">縦画面HUD位置補正：OFF</button><button id="restartBtn">新しい探索へ（所有駒は保持）</button><button id="clearSaveBtn">全セーブデータ初期化</button></div></div>
