@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.23",
+  "version": "0.0.24",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.023 board-first layout and portrait thumb controls",
+  "description": "セカソコ！～手駒編～ VER.024 persistent portrait command bar",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

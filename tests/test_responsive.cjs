@@ -152,6 +152,15 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      for(const e of document.querySelectorAll('.floating-damage')){const r=e.getBoundingClientRect();if(Math.abs(r.left+r.width/2-cx)>b.width/cols||Math.abs(r.top+r.height/2-cy)>b.height/rows)out.push('damage popup retained old projection');}return out;
    },{targetId,target});assert.deepEqual(report,[]);
  }
+ async function selectNormalAttack(){
+   // Portrait attacks use the already highlighted enemy; landscape retains its explicit mode.
+   if((page.viewportSize().height>page.viewportSize().width))assert.equal(await page.locator('#normalAttackBtn').isVisible(),false);
+   else await page.locator('#normalAttackBtn').click();
+ }
+ async function openLog(){
+   if(page.viewportSize().height>page.viewportSize().width)await page.locator('#menuBtn').click();
+   await page.locator('#logBtn').click();
+ }
  async function assertCTA(selector){
    const button=page.locator(selector);await button.scrollIntoViewIfNeeded();
    const report=await button.evaluate(e=>{
@@ -177,7 +186,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    await page.locator(`[data-unit-id="${id}"]`).click();
  }
  try{
-   for(const viewport of viewports)await check(`${viewport.width}×${viewport.height}: true24 unit/HP taps, .90 projection and VER.023 fixed board-first layout`,async()=>{
+   for(const viewport of viewports)await check(`${viewport.width}×${viewport.height}: true24 unit/HP taps, .90 projection and VER.024 fixed board and portrait commands`,async()=>{
      await load(viewport,false);assert.equal((await snapshot()).units.length,24);const b=await boardRect(),initialKnight=await select();const metrics=await assertLayout();await fixed(b);const parity=BASELINE006[`${viewport.width}x${viewport.height}`];assert.ok(metrics.hud.height<parity.hud.height,'VER.019 compacts the HUD');assert.ok(metrics.status.height>0,'Status uses the remaining space');const old=BASELINE003[`${viewport.width}x${viewport.height}`];assert.ok(metrics.cell[0]>=28&&metrics.cell[1]>=25,'Projected cells remain readable and tappable');comparisons.push({viewport,old,actual:metrics,areaGrowth:b.width*b.height/(old.width*old.height)});await page.screenshot({path:path.join(artifacts,`${viewport.width}x${viewport.height}-ver007-24units.png`)});
      await page.locator(`[data-unit-id="${initialKnight}"]`).click();const fullArmy=await snapshot();
      for(const u of fullArmy.units){
@@ -188,9 +197,9 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      await sparseBattle();await select();await fixed(b);
      const enemy=await page.evaluate(()=>__qaState.units.find(u=>u.type==='goblin'&&u.side==='enemy').id);await page.locator(`[data-unit-id="${enemy}"]`).click();await fixed(b);await assertLayout();
      await page.locator(`[data-unit-id="${enemy}"]`).click();await fixed(b);await assertLayout();
-     await page.evaluate(()=>{const a=__qaState.units.find(u=>u.type==='archer'&&u.side==='player');a.x=3;a.y=2;});await select('archer');await page.locator('#normalAttackBtn').click();await fixed(b);await assertLayout();
-     await page.locator('#cancelAttackBtn').click();await fixed(b);
-     await page.locator('#logBtn').click();await fixed(b);await page.keyboard.press('Escape');await fixed(b);
+     await page.evaluate(()=>{const a=__qaState.units.find(u=>u.type==='archer'&&u.side==='player');a.x=3;a.y=2;});await select('archer');await selectNormalAttack();await fixed(b);await assertLayout();
+     if(await page.locator('#cancelAttackBtn').isVisible())await page.locator('#cancelAttackBtn').click();await fixed(b);
+     await openLog();await fixed(b);await page.keyboard.press('Escape');await fixed(b);
      await page.locator('#menuBtn').click();await fixed(b);await page.locator('#closeMenuBtn').click();await fixed(b);
      await page.screenshot({path:path.join(artifacts,`${viewport.width}x${viewport.height}.png`)});
      const before=await snapshot();await page.locator('.cell[data-x="3"][data-y="3"]').click();await ready();assert.equal((await snapshot()).totalActions,before.totalActions+2);await fixed(b);await assertLayout();
@@ -254,7 +263,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        const s=__qaState,a=s.units.find(u=>u.side==='player'&&u.type==='archer');a.x=3;a.y=2;
        const target=s.units.find(u=>u.side==='enemy'&&u.type==='slime');target.x=4;target.y=2;
      });
-     const archer=await select('archer');await page.locator('#normalAttackBtn').click();const before=await snapshot(),presentation=await selectedPresentation();assert.equal(presentation.attackMode,'true');
+     const archer=await select('archer');await selectNormalAttack();const before=await snapshot(),presentation=await selectedPresentation();assert.equal(presentation.attackMode,'false');
      assert.ok(presentation.targets.length>0,'ranged fixture must expose red enemy targets');
      assert.ok(await page.locator('.cell.attackable').count()>0);
      for(const viewport of [LANDSCAPE,PORTRAIT]){
@@ -294,7 +303,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          globalThis.__qaCandidateNotifications=[];
          new MutationObserver(records=>{for(const record of records)if(record.type==='childList'&&document.querySelector('#toast').textContent.includes('ランク 捕獲！'))__qaCandidateNotifications.push(document.querySelector('#toast').textContent);}).observe(document.querySelector('#toast'),{childList:true,subtree:true});
        },lethal);
-       const actor=await select('archer');await page.locator('#normalAttackBtn').click();const before=await snapshot(),target=before.units.find(u=>u.type==='goblin'&&u.side==='enemy');
+       const actor=await select('archer');await selectNormalAttack();const before=await snapshot(),target=before.units.find(u=>u.type==='goblin'&&u.side==='enemy');
        await page.locator(`[data-unit-id="${target.id}"]`).click();await stage('attack');await bumpDirection(actor,target);
        if(lethal)await stage('death');
        if(rotating){
@@ -326,7 +335,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    for(const interrupt of ['guard','attack','death','support'])await check(`Passive-chain ${interrupt} rotation preserves actual recipients, one captured individual and ${interrupt==='support'?'one royal reward with no AI':'one AI reply'}`,async()=>{
      const royal=interrupt==='support';
      async function perform(rotating){
-       const ids=await passiveFixture(royal,rotating?PORTRAIT:LANDSCAPE);await page.locator(`[data-unit-id="${ids.actor}"]`).click();await page.locator('#normalAttackBtn').click();const before=await snapshot();
+       const ids=await passiveFixture(royal,rotating?PORTRAIT:LANDSCAPE);await page.locator(`[data-unit-id="${ids.actor}"]`).click();await selectNormalAttack();const before=await snapshot();
        const predicted=await page.evaluate(({actor,target})=>Sekasoko.Engine.predictAttack(__qaState,actor,target),ids);assert.equal(predicted.ok,true);assert.deepEqual(await snapshot(),before);assert.equal(predicted.damageById[ids.guard],3);assert.equal(predicted.state.units.find(u=>u.id===ids.target)?.hp,royal?undefined:3);
        await observePassiveNotifications();await page.locator(`[data-unit-id="${ids.target}"]`).click();await stage(interrupt);
        if(interrupt==='attack')await bumpDirection(ids.actor,before.units.find(u=>u.id===ids.target));
