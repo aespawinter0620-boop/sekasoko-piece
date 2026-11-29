@@ -10,7 +10,7 @@ const MASTER = Object.freeze({
   golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1, cost: 4 }),
   hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1, cost: 1 }),
   dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, cost: 6 }),
-  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 7, move: 5, range: 1, cost: 9, number:'00001', species:'HUM', speciesNumber:'HUM-0001' })
+  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, cost: 9, number:'00001', species:'HUM', speciesNumber:'HUM-0001' })
 });
 
 const CHARACTER_MEDIA = Object.freeze({
@@ -20,7 +20,7 @@ const BUFFS = Object.freeze({
   meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡止水',icon:'🪞',maxStacks:5,evasionPerStack:.2})
 });
 const SKILLS = Object.freeze({
-  absoluteDomain:Object.freeze({id:'absoluteDomain',name:'絶対領域展開',kind:'unique',ct:5,duration:3,hits:2,description:'自己強化。発動手番を含む3自軍手番、通常攻撃・支援攻撃が2Hit。CT5。'}),
+  absoluteDomain:Object.freeze({id:'absoluteDomain',name:'絶対領域展開',kind:'unique',ct:5,duration:2,hits:2,description:'自己強化。発動手番を含む2自軍手番、通常攻撃・支援攻撃・カウンターが2Hit。CT5。'}),
   absoluteRelease:Object.freeze({id:'absoluteRelease',name:'絶対領域解放',kind:'ultimate',unlockTurns:5,range:2,hits:3,description:'自軍5ターン経過かつ展開中に使用。射程2、ATK100%×3Hit。展開を解除し、味方支援なし。'})
 });
 const SKILL_LOADOUTS = Object.freeze({mikoto:Object.freeze({unique:'absoluteDomain',ultimate:'absoluteRelease'})});
@@ -48,7 +48,11 @@ const ARMY_RULES = Object.freeze({
 const PASSIVES = Object.freeze({
   meikyoShisui: Object.freeze({
     id:'meikyoShisui',archiveId:'PAS-00001',name:'明鏡止水',buffId:'meikyoShisui',
-    description:'通常・支援攻撃で実ダメージを与えるたび🪞+1（最大5）。1スタックにつき回避率20%。1Hitごとに判定し、成功で完全回避・1消費。失敗では消費せず、戦闘終了・陣営変更で全消滅。'
+    description:'実ダメージを与えたHitごとに🪞+1（最大5）。1スタックにつき回避率20%。1Hitごとに判定し、成功で完全回避・1消費。失敗では消費せず、戦闘終了・陣営変更で全消滅。'
+  }),
+  evasionCounter: Object.freeze({
+    id:'evasionCounter',name:'回避時カウンター',trigger:'evadedHit',
+    description:'回避の1消費後に🪞が1以上残り、攻撃者が自身の射程内なら追加で🪞1消費し、補正後ATK100%で反撃。展開中は2Hit。ダメージHitごとに🪞+1。反撃も回避可能だが、カウンター連鎖・支援攻撃・行動消費なし。'
   }),
   supportAttack: Object.freeze({
     id: 'supportAttack', name: '支援攻撃', trigger: 'allyNormalAttack', damageMultiplier: 0.5,
@@ -64,7 +68,7 @@ const PASSIVES = Object.freeze({
   })
 });
 const PASSIVE_LOADOUTS = Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type =>
-  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : type === 'mikoto' ? ['meikyoShisui'] : [])])]
+  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : type === 'mikoto' ? ['meikyoShisui','evasionCounter'] : [])])]
 )));
 
 /* Individual growth is separate from the unchanged base character master. */
@@ -138,9 +142,11 @@ const Engine = (() => {
     const piece=find(state,unitId),loadout=piece&&SKILL_LOADOUTS[piece.type];
     if(!loadout)return {};
     const elapsed=elapsedTurns(state,piece.side),domain=piece.skills?.[loadout.unique]||{};
-    const ct=Math.max(0,(domain.cooldownUntil||0)-elapsed),remaining=Math.max(0,(domain.effectUntil||0)-elapsed);
-    const turnReason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':'';
     const unique=SKILLS[loadout.unique],ultimate=SKILLS[loadout.ultimate];
+    // Apply the current duration to an in-progress save without changing its cast turn or CT.
+    const effectUntil=Math.min(domain.effectUntil||0,(domain.cooldownUntil||0)-unique.ct+unique.duration);
+    const ct=Math.max(0,(domain.cooldownUntil||0)-elapsed),remaining=Math.max(0,effectUntil-elapsed);
+    const turnReason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':'';
     const uniqueReason=turnReason||(ct?`CT あと${ct}`:'');
     const ultimateReason=turnReason||(elapsed<ultimate.unlockTurns?`あと${ultimate.unlockTurns-elapsed}自軍手番`:!remaining?'展開効果が必要':'');
     return {unique:{...unique,ct,remaining,elapsed,usable:!uniqueReason,reason:uniqueReason},
@@ -663,9 +669,9 @@ const Engine = (() => {
   }
 
   // Each strike uses the current board. Redirect only once; excess never reaches the original target.
-  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw, evadeDraw) {
+  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw, evadeDraw, counter=false) {
     const actor = find(state, actorId), original = find(state, originalTargetId);
-    if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0) return;
+    if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0 || actor.side===original.side) return;
     const multiplier = followUp ? PASSIVES.supportAttack.damageMultiplier : 1;
     const damage = Math.max(1, Math.floor(combatInfo(state, actor.id).atk * multiplier));
     const guard = guardsFor(state, original)[0];
@@ -678,8 +684,13 @@ const Engine = (() => {
     const chance=evasionChance(target),dodged=chance>0&&(chance>=1||evadeDraw()<chance);
     if(dodged) {
       target.buffs.meikyoShisui=buffStacks(target)-1;
-      events.push({type:'attack',unitId:actor.id,targetId:target.id,originalTargetId:original.id,damage:0,followUp,hpBefore,hpAfter:hpBefore,dodged:true});
+      events.push({type:'attack',unitId:actor.id,targetId:target.id,originalTargetId:original.id,damage:0,followUp,...(counter?{counter:true}:{}),hpBefore,hpAfter:hpBefore,dodged:true});
       append(state,`${MASTER[target.type].name}は明鏡止水で回避！ 🪞${buffStacks(target)}`);
+      if(!counter&&hasPassive(target,'evasionCounter')&&buffStacks(target)>=1&&actor.hp>0&&actor.side!==target.side&&distance(target,actor)<=MASTER[target.type].range) {
+        target.buffs.meikyoShisui=buffStacks(target)-1;
+        append(state,`${MASTER[target.type].name}の回避時カウンター！ 🪞追加1消費（残り${buffStacks(target)}）。`);
+        resolveHits(state,target.id,actor.id,false,events,draw,evadeDraw,skillInfo(state,target.id).unique?.remaining?SKILLS.absoluteDomain.hits:1,true);
+      }
       return;
     }
     state.damageContributors ||= {};
@@ -691,29 +702,31 @@ const Engine = (() => {
     }
     events.push({
       type: 'attack', unitId: actor.id, targetId: target.id, originalTargetId: original.id,
-      damage, followUp, hpBefore, hpAfter: target.hp
+      damage, followUp, ...(counter?{counter:true}:{}), hpBefore, hpAfter: target.hp
     });
-    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
+    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${counter?'の反撃':followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
     if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
   }
 
   function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
-    const actor = find(state, actorId);
+    const actorSide = find(state, actorId).side;
     resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,skillInfo(state,actorId).unique?.remaining?SKILLS.absoluteDomain.hits:1);
     if (!active(state) || !find(state, targetId)) return;
-    const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actor.side
+    const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actorSide
       && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
     for (const id of supporters) {
       const supporter = find(state, id), original = find(state, targetId);
-      if (!active(state) || !original || original.hp <= 0) break;
-      if (!supporter || supporter.hp <= 0 || distance(supporter, original) > MASTER[supporter.type].range) continue;
+      if (!active(state) || !original || original.hp <= 0 || original.side===actorSide) break;
+      if (!supporter || supporter.hp <= 0 || supporter.side!==actorSide || distance(supporter, original) > MASTER[supporter.type].range) continue;
       resolveHits(state,supporter.id,targetId,true,events,draw,evadeDraw,skillInfo(state,supporter.id).unique?.remaining?SKILLS.absoluteDomain.hits:1);
     }
   }
-  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count) {
+  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,counter=false) {
+    const side=find(state,actorId)?.side,targetSide=find(state,targetId)?.side;
     for(let hit=0;hit<count;hit++) {
-      if(!active(state)||!find(state,actorId)||!find(state,targetId))break;
-      resolveStrike(state,actorId,targetId,followUp,events,draw,evadeDraw);
+      const actor=find(state,actorId),target=find(state,targetId);
+      if(!active(state)||!actor||actor.hp<=0||actor.side!==side||!target||target.hp<=0||target.side!==targetSide||actor.side===target.side)break;
+      resolveStrike(state,actorId,targetId,followUp,events,draw,evadeDraw,counter);
     }
   }
 

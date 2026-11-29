@@ -58,7 +58,7 @@ test('All eleven master characters match their approved values', () => {
   const expected = {
     king:[12,2,1,1,0], knight:[8,3,2,1,3], archer:[5,2,1,3,2],
     mage:[4,4,1,3,4], slime:[4,1,1,1,1], goblin:[5,2,2,1,2],
-    orc:[9,3,1,1,3], golem:[14,2,1,1,4], hamster:[3,2,3,1,1], dragon:[12,5,2,2,6], mikoto:[15,7,5,1,9]
+    orc:[9,3,1,1,3], golem:[14,2,1,1,4], hamster:[3,2,3,1,1], dragon:[12,5,2,2,6], mikoto:[15,4,5,1,9]
   };
   assert.equal(Object.keys(MASTER).length, 11);
   for (const [type, stats] of Object.entries(expected)) {
@@ -442,7 +442,7 @@ test('Floors 2–10 use exactly eleven unchanged weighted draws with fixed encou
   }
 });
 
-test('Unchanged master, army, movement, targeting, and encounter rules retain their baseline source', () => {
+test('Approved master, army, movement, targeting, and encounter rules retain their baseline source', () => {
   // Capture/redeploy changes resolution, while these established rules stay unchanged. No Git dependency in shallow CI.
   const expected={
     moves:'6246ca1e52a3bcc23db2312c55cdd5ab016f7162bdcbe95e75616d65b5a2ff06',
@@ -451,7 +451,7 @@ test('Unchanged master, army, movement, targeting, and encounter rules retain th
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'b2d47686aed95e9e8f8fd494f91e57379010b4557a13fe830592097eb067a198',ARMY_RULES:'d14e0174ca1082bb8c0fb19ed1cac8e15a269cc728d03e2fc7f9dc0a4c9b8746'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'a0eb53ce0df7d3e3483150f2e09460351597fd008a7e03853aff2f9531f78bcd',ARMY_RULES:'d14e0174ca1082bb8c0fb19ed1cac8e15a269cc728d03e2fc7f9dc0a4c9b8746'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end)),fingerprint,name);
   }
@@ -489,11 +489,11 @@ function predictMatchesAct(s,actorId,targetId) {
   return prediction;
 }
 
-test('Exactly four passive descriptors and character loadouts are immutable common data', () => {
-  assert.deepEqual(Object.keys(PASSIVES).sort(),['inspiration','meikyoShisui','stoneWall','supportAttack']);
-  assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(type==='knight'?['inspiration']:type==='golem'?['stoneWall']:type==='mikoto'?['meikyoShisui']:[])]])));
+test('Exactly five passive descriptors and character loadouts are immutable common data', () => {
+  assert.deepEqual(Object.keys(PASSIVES).sort(),['evasionCounter','inspiration','meikyoShisui','stoneWall','supportAttack']);
+  assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(type==='knight'?['inspiration']:type==='golem'?['stoneWall']:type==='mikoto'?['meikyoShisui','evasionCounter']:[])]])));
   assert.ok(Object.isFrozen(PASSIVES)); assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));
-  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護の石壁',meikyoShisui:'明鏡止水'};
+  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護の石壁',meikyoShisui:'明鏡止水',evasionCounter:'回避時カウンター'};
   for(const [id,descriptor] of Object.entries(PASSIVES)) {
     assert.equal(descriptor.id,id); assert.equal(descriptor.name,names[id]);
     assert.ok(descriptor.description); assert.ok(Object.isFrozen(descriptor));

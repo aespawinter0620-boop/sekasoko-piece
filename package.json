@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.020 crisp portrait HUD and foot-anchored larger landscape art",
+  "description": "セカソコ！～手駒編～ VER.020 Mikoto final ATK, evasion counter and two-turn domain",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
