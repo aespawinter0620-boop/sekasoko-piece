@@ -177,7 +177,7 @@ function configureSkillButton(button,kind,info,canUse) {
   button.firstChild.textContent=inBar?(kind==='unique'?'固有':'必殺'):info?.name||(kind==='unique'?'固有技':'必殺技');
   const noTarget=info?.range&&info.usable&&!Engine.skillTargets(state,selectedId,kind).length;
   button.disabled=!canUse||!info?.usable||noTarget;
-  const note=!info?'未設定':noTarget?'射程内に対象なし':info.reason||(info.usesLeft!=null?`残り${info.usesLeft}回 · 射程${info.range}`:kind==='unique'?`${info.ct?`CT ${info.ct}`:'CTなし'}${info.duration?` · 残り${info.remaining}`:''}`:`射程${info.range} · ${info.hits||1}Hit`);
+  const note=!info?'未設定':noTarget?'射程内に対象なし':info.reason||(info.effect==='merge'&&kind==='ultimate'?`射程${info.range} · 味方対象`:info.usesLeft!=null?`残り${info.usesLeft}回 · 射程${info.range}`:kind==='unique'?`${info.ct?`CT ${info.ct}`:'CTなし'}${info.duration?` · 残り${info.remaining}`:''}`:`射程${info.range} · ${info.hits||1}Hit`);
   button.querySelector('small').textContent=note;
   button.setAttribute('aria-label',`${info?.name||(kind==='unique'?'固有技':'必殺技')} ${note}`);
   button.title=info?`${info.description} ${info.reason}`:'この個体の技は未設定';
