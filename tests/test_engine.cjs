@@ -327,7 +327,7 @@ test('AI returns legal actions across a reproducible sample of fight sequences',
   }
 });
 
-test('All ten floors can be cleared consecutively with valid twelve-unit deployment and capped progression', () => {
+test('First ten floors can be cleared consecutively with valid twelve-unit deployment and continued progression', () => {
   const s=E.createRun();
   for(let floor=1;floor<=10;floor++) {
     assert.equal(s.floor,floor);
@@ -340,15 +340,15 @@ test('All ten floors can be cleared consecutively with valid twelve-unit deploym
     s.units=s.units.filter(u=>!(u.side==='enemy'&&u.type==='golem'));
     actor.x=3;actor.y=2;king.hp=1;
     action(s,{type:'attack',unitId:actor.id,targetId:king.id});
-    assert.equal(s.phase,floor===10?'clear':'victory');
+    assert.equal(s.phase,'victory');
     if(floor<10) { assert.equal(E.setFormation(s,json(s.formation)).ok,true);assert.equal(E.advance(s).ok,true); }
   }
-  assert.equal(E.advance(s).ok,false);assert.equal(s.floor,10);
+  assert.equal(E.advance(s).ok,true);assert.equal(s.floor,11);
 });
 
-test('10F victory clears the prototype and a new run fully resets it', () => {
+test('100F victory clears the prototype and a new run fully resets it', () => {
   const s=setup([unit('k','king','player',0,2),unit('a','archer','player',3,2),unit('ek','king','enemy',6,2,1)]);
-  s.floor=10; hand(s,'held-dragon','dragon','player');
+  s.floor=100; hand(s,'held-dragon','dragon','player');
   action(s,{type:'attack',unitId:'a',targetId:'ek'});
   assert.equal(s.phase,'clear'); assert.deepEqual(json(s.lastRewards),['dragon']);
   assert.equal(E.advance(s).ok,false);
@@ -645,11 +645,11 @@ function guardedKingFinish(side='player',floor=1) {
   s.floor=floor; hand(s,'held-orc1','orc','player'); hand(s,'held-orc2','orc','player'); return s;
 }
 
-test('Guard death permits support to finish the king, then victory/10F rewards commit once and remaining support stops', () => {
-  for(const floor of [1,10]) {
+test('Guard death permits support to finish the king, then victory/100F rewards commit once and remaining support stops', () => {
+  for(const floor of [1,100]) {
     const s=guardedKingFinish('player',floor), count=s.roster.length, turn=s.turn;
     const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
-    assert.equal(s.phase,floor===10?'clear':'victory');
+    assert.equal(s.phase,floor===100?'clear':'victory');
     assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.targetId])),[['actor','guard'],['a','target']]);
     assert.deepEqual(json(s.lastRewards).sort(),['golem','orc','orc']); assert.equal(s.candidates.length,0);
     assert.equal(s.roster.length,count+1); assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
@@ -668,7 +668,7 @@ test('A follow-up killing the friendly king retains owned captures and completes
 });
 
 test('Full attack prediction matches ordered events, actual HP loss, rewards, counters and outcome without mutation', () => {
-  for(const side of ['player','enemy']) for(const floor of [1,10]) {
+  for(const side of ['player','enemy']) for(const floor of [1,100]) {
     const s=guardedKingFinish(side,floor); s.history={actor:[{x:1,y:2}]}; s.log=['prediction sentinel'];
     const p=predictMatchesAct(s,'actor','target');
     assert.equal(p.damageById.guard,1); assert.equal(p.damageById.target,1);
@@ -972,7 +972,7 @@ test('Owned captures survive hostile recapture and victory never duplicates regi
 });
 
 test('Original player ownership IDs return without reacquisition in every location, result and final floor', () => {
-  for(const floor of [1,10]) for(const win of [true,false]) for(const mode of ['player-board','player-hand','enemy-board','enemy-hand']) {
+  for(const floor of [1,100]) for(const win of [true,false]) for(const mode of ['player-board','player-hand','enemy-board','enemy-hand']) {
     const s=setup([unit('pk','king','player',0,4),unit('owned','knight','player',2,2),
       unit('enemyActor','dragon','enemy',3,2),unit('ek','king','enemy',6,4)],'player'); s.floor=floor;
     const u=s.units.find(p=>p.id==='owned'), rosterBefore=json(s.roster), rid=u.rosterId;
@@ -985,7 +985,7 @@ test('Original player ownership IDs return without reacquisition in every locati
       const king=s.units.find(p=>p.id==='pk'); king.x=3; king.y=3; king.hp=1;
       action(s,{type:'wait'}); action(s,{type:'attack',unitId:'enemyActor',targetId:'pk'});
     }
-    assert.equal(s.phase,win?(floor===10?'clear':'victory'):'defeat'); assert.deepEqual(json(s.roster),rosterBefore);
+    assert.equal(s.phase,win?(floor===100?'clear':'victory'):'defeat'); assert.deepEqual(json(s.roster),rosterBefore);
     assert.equal(s.roster.filter(r=>r.id===rid).length,1); assert.equal(s.lastRewards.length,0);
     assert.deepEqual(json(s.lastReturns.map(r=>[r.unitId,r.rosterId,r.fromSide,r.fromLocation])),[['owned',rid,side,location]]);
     const returned=allPieces(s).find(p=>p.id==='owned'); assert.equal(returned.originSide,'player'); assert.equal(returned.rosterId,rid);

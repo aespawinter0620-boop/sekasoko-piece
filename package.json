@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.26",
+  "version": "0.0.27",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.026 guaranteed capture and rank-weighted encounters",
+  "description": "セカソコ！～手駒編～ VER.027 hundred-floor exploration and permanent checkpoints",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, Growth, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -27,7 +27,7 @@ function load() {
       || !Array.isArray(c.formation) || !s || !Array.isArray(s.units) || !Array.isArray(s.roster)
       || !Array.isArray(s.hands?.player) || !Array.isArray(s.hands?.enemy)
       || !['preparation','placement','player','enemy','victory','defeat','clear','returned'].includes(s.phase)
-      || !Number.isInteger(s.floor) || s.floor < 1 || s.floor > 10
+      || !Number.isInteger(s.floor) || s.floor < 1 || s.floor > EXPLORATION_RULES.maxFloor
       || !Number.isInteger(c.nextId) || c.nextId < 1 || s.nextId !== c.nextId
       || s.kingId !== c.king.id) throw Error('Invalid save');
     const owned = [c.king, ...c.roster];
@@ -43,6 +43,10 @@ function load() {
       || new Set(s.units.map(p => `${p.x},${p.y}`)).size !== s.units.length
       || (['victory','clear','defeat','returned'].includes(s.phase) && !s.battleFinalized)) throw Error('Invalid battle');
     data.exploration = Engine.restoreRun(s);
+    const restoredProgress=data.exploration;
+    const unlocked=Engine.availableStarts({records:{maxClearedFloor:Math.max(c.records?.maxClearedFloor||0,restoredProgress.records?.maxClearedFloor||0)},unlockedStarts:[...(c.unlockedStarts||[]),...(restoredProgress.unlockedStarts||[])]});
+    c.unlockedStarts=restoredProgress.unlockedStarts=unlocked;
+    c.startFloor=restoredProgress.startFloor;
     if(!c.grants?.mikoto017) {
       const restored=data.exploration;
       if(!c.roster.some(p=>p.type==='mikoto')) {
@@ -68,6 +72,9 @@ function sync(collection, state) {
   collection.records={maxDepth:Math.max(collection.records?.maxDepth||0,state.records?.maxDepth||0),
     maxClearedFloor:Math.max(collection.records?.maxClearedFloor||0,state.records?.maxClearedFloor||0)};
   state.records={...collection.records};
+  collection.unlockedStarts=Engine.availableStarts({...collection,unlockedStarts:[...(collection.unlockedStarts||[]),...(state.unlockedStarts||[])]});
+  state.unlockedStarts=collection.unlockedStarts.slice();
+  collection.startFloor=state.startFloor||1;
   collection.deploymentLayout = clone(state.deploymentLayout || {});
   state.roster = collection.roster.map(p => ({ ...p }));
   collection.formation = state.formation.slice();
