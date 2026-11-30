@@ -5,7 +5,7 @@ const artifacts=path.join(__dirname,'..','artifacts');fs.mkdirSync(artifacts,{re
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 // Only the in-memory test document exposes a mutable state fixture; production stays untouched.
 const armyCollection=require('./army_fixture.cjs');
-const qaHTML=html.replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};let state = (globalThis.__qaState = Engine.createRun(${JSON.stringify(armyCollection())})), selectedId`)
+const qaHTML=html.replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
   .replace('function saveState() {',"function saveState() { collection={king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;");

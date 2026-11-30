@@ -34,10 +34,6 @@ const SKILL_LOADOUTS = Object.freeze({mikoto:Object.freeze({unique:'absoluteDoma
 const ARMY_RULES = Object.freeze({
   maxHandPieces: 11,
   startingTypes: Object.freeze(['knight', 'archer', 'mikoto']),
-  firstFloorEnemyTypes: Object.freeze([
-    'slime', 'slime', 'slime', 'slime', 'slime', 'slime', 'slime',
-    'heavyKnight', 'goblin', 'goblin', 'goblin'
-  ]),
   playerSlots: Object.freeze([
     [2,0], [2,1], [2,2], [2,3], [2,4], [1,1], [1,3],
     [0,0], [0,1], [0,3], [0,4]
@@ -107,7 +103,9 @@ const Growth = (() => {
   return Object.freeze({ coefficients, ranks, level, rank, required, stats, ensure, addEXP });
 })();
 
-const CAPTURE_RATES = Object.freeze({ S:.05, A:.10, B:.15, C:.20, D:.30, E:.40, F:.50 });
+const ENCOUNTER_RULES = Object.freeze({stepFloors:10,maxSteps:9,ranks:Object.freeze([
+  ['S',1,.5],['A',2,.5],['B',5,1],['C',10,1],['D',17,0],['E',25,-1],['F',40,-2]
+].map(([rank,base,step])=>Object.freeze({rank,base,step})))});
 
 /* Pure battle rules. UI and animation are deliberately outside this module. */
 const Engine = (() => {
@@ -235,19 +233,17 @@ const Engine = (() => {
     return null;
   }
 
+  function encounterWeights(depth) {
+    const n=Math.min(ENCOUNTER_RULES.maxSteps,Math.max(0,Math.floor((depth-1)/ENCOUNTER_RULES.stepFloors)));
+    return ENCOUNTER_RULES.ranks.map(({rank,base,step})=>({rank,weight:base+n*step,
+      types:Object.keys(MASTER).filter(type=>type!=='king'&&Growth.rank(type)===rank)
+    })).filter(entry=>entry.types.length>0&&entry.weight>0);
+  }
   function weightedEnemy(floor) {
-    // No level scaling: deeper floors change the encounter pool, not master values.
-    const depth = (floor - 2) / 8;
-    const entries = [
-      ['slime', 30 - depth * 25], ['goblin', 25 - depth * 9],
-      ['hamster', 16 - depth * 9], ['archer', 12 + depth * 3],
-      ['knight', 8 + depth * 12], ['orc', 5 + depth * 15],
-      ['mage', 2 + depth * 15], ['golem', 2 + depth * 13],
-      ['dragon', floor < 4 ? 0 : 0.6 + depth * 3.4]
-    ];
-    let roll = Math.random() * entries.reduce((sum, entry) => sum + entry[1], 0);
-    for (const [type, weight] of entries) { roll -= weight; if (roll < 0) return type; }
-    return 'goblin';
+    const entries=encounterWeights(floor);
+    let roll=Math.random()*entries.reduce((sum,e)=>sum+e.weight,0),chosen=entries[entries.length-1];
+    for(const entry of entries){roll-=entry.weight;if(roll<0){chosen=entry;break;}}
+    return chosen.types[Math.floor(Math.random()*chosen.types.length)];
   }
 
   function startBattle(state) {
@@ -268,8 +264,7 @@ const Engine = (() => {
     });
     const enemyProgress = { level: Math.floor((state.floor - 1) / 3) + 1, exp: 0 };
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, enemyProgress));
-    const enemies = state.floor === 1 ? [...ARMY_RULES.firstFloorEnemyTypes] : Array.from({ length: ARMY_RULES.maxHandPieces }, () => weightedEnemy(state.floor));
-    if(!enemies.includes('heavyKnight')){const i=enemies.indexOf('goblin');enemies[i<0?enemies.length-1:i]='heavyKnight';}
+    const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor));
     enemies.forEach((type, index) => {
       const {x,y} = ARMY_RULES.enemySlots[index];
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
@@ -398,10 +393,7 @@ const Engine = (() => {
   }
 
   function captureChance(state, piece, captorSide = 'player') {
-    if (!piece || piece.type==='king') return 0;
-    if (piece.capturedOnce || state.captureResults?.[piece.id]?.success
-      || captorSide==='player' && playerOwnedId(state,piece)) return 1;
-    return CAPTURE_RATES[Growth.rank(piece)];
+    return piece&&piece.type!=='king'?1:0;
   }
 
   function registerCaptureOwnership(state, piece) {
@@ -1068,7 +1060,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, CAPTURE_RATES, Growth, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, Growth, Engine };

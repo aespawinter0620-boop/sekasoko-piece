@@ -9,7 +9,7 @@ const context = vm.createContext({console, Math, setTimeout, clearTimeout});
 vm.runInContext(source, context);
 const {MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Engine: Core} = context.Sekasoko;
 const armyCollection = require('./army_fixture.cjs');
-const E = Object.freeze({...Core, createRun: () => Core.createRun(armyCollection()), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0);}});
+const E = Object.freeze({...Core, createRun: () => armyCollection.seedEnemies(Core.createRun(armyCollection()),MASTER), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0);}});
 const tests = [];
 function test(name, fn) { tests.push([name, fn]); }
 function unit(id, type, side, x, y, hp = MASTER[type].hp, meta = {}) {
@@ -383,7 +383,7 @@ test('Eleven captured enemies register immediately once, with duplicate types an
 
 test('Defeat retains eleven already owned captured individuals', () => {
   const s=setup([unit('pk','king','player',0,2,1),unit('a','archer','enemy',3,2),unit('ek','king','enemy',6,2)],'enemy');
-  ARMY_RULES.firstFloorEnemyTypes.forEach((type,i)=>hand(s,`held${i}`,type,'player')); const ids=json(s.roster);
+  armyCollection.enemyTypes.forEach((type,i)=>hand(s,`held${i}`,type,'player')); const ids=json(s.roster);
   action(s,{type:'attack',unitId:'a',targetId:'pk'});
   assert.equal(s.phase,'defeat'); assert.deepEqual(json(s.roster),ids);
   assert.equal(s.candidates.length,0); assert.equal(s.lastRewards.length,11);
@@ -412,30 +412,19 @@ test('Dense initial-board BFS paths avoid all 23 blockers and freed squares beco
   assert.ok(E.moves(fixture,'n').some(m=>m.x===2&&m.y===2));
 });
 
-test('Floors 2–10 use exactly eleven unchanged weighted draws with fixed encounter samples', () => {
-  // These samples were recorded from v0.0.4 weightedEnemy with the same rolls.
-  const expected={
-    2:['slime','slime','slime','slime','goblin','goblin','hamster','hamster','archer','knight','golem'],
-    3:['slime','slime','slime','slime','goblin','hamster','hamster','archer','knight','orc','golem'],
-    4:['slime','slime','slime','goblin','goblin','hamster','archer','knight','orc','mage','dragon'],
-    5:['slime','slime','slime','goblin','hamster','hamster','archer','knight','orc','mage','dragon'],
-    6:['slime','slime','slime','goblin','hamster','archer','knight','knight','orc','mage','dragon'],
-    7:['slime','slime','slime','goblin','archer','archer','knight','orc','mage','golem','dragon'],
-    8:['slime','slime','goblin','goblin','archer','knight','knight','orc','mage','golem','dragon'],
-    9:['slime','slime','goblin','hamster','archer','knight','orc','orc','mage','golem','dragon'],
-    10:['slime','slime','goblin','archer','knight','knight','orc','mage','mage','golem','dragon']
-  };
-  const rolls=[0,.01,.1,.25,.4,.5,.6,.7,.8,.9,.999999];
-  for(let floor=2;floor<=10;floor++) {
-    let calls=0; const math=Object.create(Math); math.random=()=>rolls[calls++];
-    const c=vm.createContext({Math:math}); vm.runInContext(source,c);
-    const e=c.Sekasoko.Engine, s=e.createRun(armyCollection()); assert.equal(calls,0);
-    s.floor=floor; assert.equal(e.startBattle(s).ok,true); assert.equal(calls,11);
-    const army=s.units.filter(u=>u.side==='enemy'); assert.equal(army.length,12);
-    assert.deepEqual(json(army.slice(1).map(u=>u.type)),expected[floor].map((type,index)=>index===(expected[floor].indexOf('goblin')<0?10:expected[floor].indexOf('goblin'))?'heavyKnight':type));
+test('Floors 1–10 independently draw rank then character with unchanged army size and slots', () => {
+  const rankRolls=[0,.01,.1,.25,.4,.5,.6,.7,.8,.9,.999999];
+  const expected=['dragon','dragon','mage','knight','goblin','goblin','slime','slime','slime','slime','slime'];
+  for(let floor=1;floor<=10;floor++) {
+    let calls=0;const math=Object.create(Math);math.random=()=>{const call=calls++;return call%2?0:rankRolls[(call/2)%11];};
+    const c=vm.createContext({Math:math});vm.runInContext(source,c);
+    const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,22);
+    calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,22);
+    const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,12);
+    assert.deepEqual(json(army.slice(1).map(u=>u.type)),expected);
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots));
     assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);
-    assert.equal(new Set(s.units.map(u=>u.id)).size,24); assert.ok(s.units.every(u=>u.x!==3));
+    assert.equal(new Set(s.units.map(u=>u.id)).size,24);assert.ok(s.units.every(u=>u.x!==3));
   }
 });
 
@@ -448,12 +437,12 @@ test('Approved master, army, movement, targeting, and encounter rules retain the
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'d424d79e4f49aabecb37822e57ecb81a8d0823c92ee7ceba41866d52071aa499',ARMY_RULES:'6b0a267eb0bea305393f0ba9716b4f1fddc691ed38c2f312c7f18b44187e0907'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'d424d79e4f49aabecb37822e57ecb81a8d0823c92ee7ceba41866d52071aa499',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end)),fingerprint,name);
   }
   const privateFunctions=[
-    ['weightedEnemy','startBattle','3af526ced85b06af60cd0a581b506c3e0b0fdded31f757b2fd05a8503c6d89c1']
+    ['weightedEnemy','startBattle','fe765b1666c0bb3e74bd9dbcd28ae19b92f7fbdcb87b6b21bfcb2a22dddaf4dd']
   ];
   for(const [name,next,fingerprint] of privateFunctions) {
     const start=source.indexOf(`  function ${name}(`), end=source.indexOf(`  function ${next}(`,start);

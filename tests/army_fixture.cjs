@@ -19,3 +19,13 @@ module.exports.seedCaptures = function seedCaptures(s) {
     s.expeditionVitals[id]={hp:p.side==='player'?(p.location==='hand'?p.maxHp:p.hp):0,unavailable:p.side!=='player'};
   }
 };
+
+// Fixed interaction fixtures stay independent from the production encounter lottery.
+module.exports.enemyTypes = Object.freeze(['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin']);
+module.exports.seedEnemies = function seedEnemies(s,master) {
+  const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
+  s.units.filter(p=>p.side==='enemy'&&p.type!=='king').forEach((p,i)=>{
+    p.type=types[i];p.hp=p.maxHp=master[p.type].hp*(p.level||1);
+  });
+  return s;
+};
