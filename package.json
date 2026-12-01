@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.27",
+  "version": "0.0.28",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.027 hundred-floor exploration and permanent checkpoints",
+  "description": "セカソコ！～手駒編～ VER.028 individual collection management",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

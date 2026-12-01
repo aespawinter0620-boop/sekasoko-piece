@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -16,6 +16,7 @@ function load() {
     if (c && s && Array.isArray(c.roster) && Array.isArray(s.roster)) {
       Growth.ensure(c.king); c.roster.forEach(Growth.ensure); s.roster.forEach(Growth.ensure);
       s.king = Growth.ensure(s.king || { ...c.king });
+      OwnedData.ensureAll([c.king,...c.roster]);OwnedData.ensureAll([s.king,...s.roster]);
       c.crystals ??= 0; s.crystals ??= c.crystals;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
@@ -58,6 +59,7 @@ function load() {
       }
       c.grants={...c.grants,mikoto017:true};
     }
+    OwnedData.ensureAll([c.king,...c.roster]);OwnedData.ensureAll([restoredProgress.king,...restoredProgress.roster]);
     return data;
   } catch (_) { readError = true; return null; }
 }
@@ -76,7 +78,8 @@ function sync(collection, state) {
   state.unlockedStarts=collection.unlockedStarts.slice();
   collection.startFloor=state.startFloor||1;
   collection.deploymentLayout = clone(state.deploymentLayout || {});
-  state.roster = collection.roster.map(p => ({ ...p }));
+  OwnedData.ensureAll([collection.king,...collection.roster]);
+  state.king={...collection.king};state.roster=collection.roster.map(p=>({...p}));
   collection.formation = state.formation.slice();
   collection.nextId = Math.max(collection.nextId, state.nextId);
   state.nextId = collection.nextId;

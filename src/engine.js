@@ -103,6 +103,18 @@ const Growth = (() => {
   return Object.freeze({ coefficients, ranks, level, rank, required, stats, ensure, addEXP });
 })();
 
+/* Permanent individual metadata; never duplicated into character or skill definitions. */
+const OwnedData = Object.freeze({
+  ensureAll(pieces) {
+    let order=pieces.reduce((max,p)=>Number.isSafeInteger(p.acquiredOrder)&&p.acquiredOrder>0?Math.max(max,p.acquiredOrder):max,0);
+    for(const piece of pieces) {
+      piece.favorite=piece.favorite===true;piece.locked=piece.locked===true;piece.isNew=piece.isNew===true;
+      if(!Number.isSafeInteger(piece.acquiredOrder)||piece.acquiredOrder<1)piece.acquiredOrder=++order;
+    }
+  },
+  species:type=>MASTER[type].species||'UNSET'
+});
+
 const EXPLORATION_RULES = Object.freeze({maxFloor:100,checkpointFloors:Object.freeze([5,10,20,30,40,50,60,70,80,90,100])});
 
 const ENCOUNTER_RULES = Object.freeze({stepFloors:10,maxSteps:9,ranks:Object.freeze([
@@ -302,6 +314,7 @@ const Engine = (() => {
     const ids = { nextId: 1 };
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
+    OwnedData.ensureAll([king,...roster]);
     return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
   }
 
@@ -418,6 +431,7 @@ const Engine = (() => {
     const existing = playerOwnedId(state,piece);
     if (existing) return {id:existing,added:false};
     const owned = rosterPiece(state,piece.type,piece);
+    OwnedData.ensureAll([state.king,...state.roster,owned]);owned.isNew=true;
     state.roster.push(owned); state.ownershipByUnit ||= {}; state.ownershipByUnit[piece.id] = owned.id;
     const progress=ensureJourney(state);if(!progress.newOwnedIds.includes(owned.id))progress.newOwnedIds.push(owned.id);
     state.lastRewards ||= []; state.lastRewardDetails ||= [];
@@ -1082,4 +1096,4 @@ const Engine = (() => {
   return Object.freeze({ createCollection, createRun, restoreRun, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, OwnedData, Engine };
