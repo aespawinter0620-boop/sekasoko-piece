@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.028 individual collection management",
+  "description": "セカソコ！～手駒編～ VER.029 player rank progression and rewards",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

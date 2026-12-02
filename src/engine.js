@@ -121,6 +121,21 @@ const ENCOUNTER_RULES = Object.freeze({stepFloors:10,maxSteps:9,ranks:Object.fre
   ['S',1,.5],['A',2,.5],['B',5,1],['C',10,1],['D',17,0],['E',25,-1],['F',40,-2]
 ].map(([rank,base,step])=>Object.freeze({rank,base,step})))});
 
+/* Player progress is permanent and independent from individual character growth. */
+const PlayerProgress = Object.freeze({
+  fresh(maxClearedFloor=0) { return {rank:1,exp:0,rewardedRank:1,firstClearedFloors:Array.from({length:Math.min(100,Math.max(0,maxClearedFloor))},(_,i)=>i+1),pendingRewards:[]}; },
+  ensure(source,maxClearedFloor=source.records?.maxClearedFloor||0) {
+    source.player ||= this.fresh(maxClearedFloor);
+    const p=source.player;p.rank=Number.isSafeInteger(p.rank)&&p.rank>0?p.rank:1;
+    p.exp=Number.isSafeInteger(p.exp)&&p.exp>=0?p.exp:0;p.rewardedRank??=p.rank;
+    p.firstClearedFloors ||= [];p.pendingRewards ||= [];return p;
+  },
+  capacity:rank=>Math.min(12,3+Math.floor(rank/5)),
+  nextUnlock:rank=>rank>=45?null:(Math.floor(rank/5)+1)*5,
+  required:rank=>rank*100,
+  crystalReward:(floor,rank)=>floor*(rank+99)
+});
+
 /* Pure battle rules. UI and animation are deliberately outside this module. */
 const Engine = (() => {
   const WIDTH = 7, HEIGHT = 5;
@@ -253,8 +268,10 @@ const Engine = (() => {
     return {ok:true};
   }
 
-  function formationError(state, ids) {
-    if (!Array.isArray(ids) || ids.length > ARMY_RULES.maxHandPieces) return `手駒は最大${ARMY_RULES.maxHandPieces}体まで編成できるよ。`;
+  const formationLimit=state=>state.formationLimit??12;
+  function formationError(state, ids,adjusting=false) {
+    const maximum=formationLimit(state)-1;
+    if (!Array.isArray(ids) || (ids.length>maximum&&!(adjusting&&ids.length<state.formation.length&&ids.every(id=>state.formation.includes(id))))) return `手駒は最大${maximum}体まで編成できるよ。`;
     if (new Set(ids).size !== ids.length) return '同じ個体は2回選べないよ。';
     const pieces = ids.map(id => state.roster.find(piece => piece.id === id));
     if (pieces.some(piece => !piece || !MASTER[piece.type] || piece.type === 'king')) return '持っている手駒を選んでね。';
@@ -262,17 +279,35 @@ const Engine = (() => {
     return null;
   }
 
-  function encounterWeights(depth) {
-    const n=Math.min(ENCOUNTER_RULES.maxSteps,Math.max(0,Math.floor((depth-1)/ENCOUNTER_RULES.stepFloors)));
-    return ENCOUNTER_RULES.ranks.map(({rank,base,step})=>({rank,weight:base+n*step,
+  function encounterWeights(depth,playerRank=1) {
+    const n=Math.min(ENCOUNTER_RULES.maxSteps,Math.max(0,Math.floor((depth-1)/ENCOUNTER_RULES.stepFloors))),b=Math.min(100,Math.max(0,playerRank-1));
+    return ENCOUNTER_RULES.ranks.map(({rank,base,step})=>({rank,weight:base+n*step+(rank==='S'?.01*b:rank==='A'?.02*b:rank==='F'?-.03*b:0),
       types:Object.keys(MASTER).filter(type=>type!=='king'&&Growth.rank(type)===rank)
     })).filter(entry=>entry.types.length>0&&entry.weight>0);
   }
-  function weightedEnemy(floor) {
-    const entries=encounterWeights(floor);
-    let roll=Math.random()*entries.reduce((sum,e)=>sum+e.weight,0),chosen=entries[entries.length-1];
+  function drawCharacter(entries,draw=Math.random) {
+    let roll=draw()*entries.reduce((sum,e)=>sum+e.weight,0),chosen=entries[entries.length-1];
     for(const entry of entries){roll-=entry.weight;if(roll<0){chosen=entry;break;}}
-    return chosen.types[Math.floor(Math.random()*chosen.types.length)];
+    return chosen.types[Math.floor(draw()*chosen.types.length)];
+  }
+  function weightedEnemy(floor,rank) {
+    return drawCharacter(encounterWeights(floor,rank));
+  }
+
+  function awardPlayerEXP(state,amount,draw) {
+    const player=PlayerProgress.ensure(state);player.exp+=amount;
+    while(player.exp>=PlayerProgress.required(player.rank)) {
+      player.exp-=PlayerProgress.required(player.rank);player.rank++;
+      if(player.rank<=player.rewardedRank)continue;
+      const entries=encounterWeights(1).filter(e=>player.rank%10!==0||['S','A','B'].includes(e.rank));
+      const type=drawCharacter(entries,draw),piece=rosterPiece(state,type,{level:1,exp:0}),crystals=player.rank*100;
+      OwnedData.ensureAll([state.king,...state.roster,piece]);piece.isNew=true;state.roster.push(piece);
+      state.expeditionVitals ||= {};state.expeditionVitals[piece.id]={hp:Growth.stats(piece).hp,unavailable:false};
+      state.crystals=(state.crystals||0)+crystals;
+      const progress=ensureJourney(state);progress.newOwnedIds.push(piece.id);progress.crystalsEarned+=crystals;
+      player.pendingRewards.push({rank:player.rank,crystals,rosterId:piece.id,type,guaranteedB:player.rank%10===0});
+      player.rewardedRank=player.rank;
+    }
   }
 
   function startBattle(state) {
@@ -293,7 +328,7 @@ const Engine = (() => {
     });
     const enemyProgress = { level: Math.floor((state.floor - 1) / 3) + 1, exp: 0 };
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, enemyProgress));
-    const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor));
+    const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor,PlayerProgress.ensure(state).rank));
     enemies.forEach((type, index) => {
       const {x,y} = ARMY_RULES.enemySlots[index];
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
@@ -315,13 +350,14 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
-    return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    return { king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
   }
 
   function createRun(collection = createCollection(), preparation = false) {
+    const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      floor:startFloor,startFloor,unlockedStarts, turn:1,totalActions:0,phase:'player',units:[],
+      floor:startFloor,startFloor,unlockedStarts,player,formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
       hands: { player: [], enemy: [] }, battleFinalized: false,
@@ -334,6 +370,7 @@ const Engine = (() => {
       expeditionVitals: Object.fromEntries([collection.king,...collection.roster].map(p=>[p.id,{hp:Growth.stats(p).hp,unavailable:false}]))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
+    OwnedData.ensureAll([state.king,...state.roster]);
     state.formation = collection.formation.slice();
     if (preparation) state.phase = 'preparation';
     else startBattle(state);
@@ -342,6 +379,8 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    const player=PlayerProgress.ensure(state);
+    state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
     state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
     state.sideStarted ||= {player:true,enemy:state.turn>=2};
     if (!state.journey) {
@@ -373,7 +412,7 @@ const Engine = (() => {
         state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
       }
     }
-    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.originSide==='enemy'&&p.capturedOnce)) registerCaptureOwnership(state,piece);
+    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.originSide==='enemy'&&p.capturedOnce)) registerCaptureOwnership(state,piece,()=>0,false);
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
@@ -427,7 +466,7 @@ const Engine = (() => {
     return piece&&piece.type!=='king'?1:0;
   }
 
-  function registerCaptureOwnership(state, piece) {
+  function registerCaptureOwnership(state, piece,draw=Math.random,grantPlayerEXP=true) {
     const existing = playerOwnedId(state,piece);
     if (existing) return {id:existing,added:false};
     const owned = rosterPiece(state,piece.type,piece);
@@ -437,6 +476,7 @@ const Engine = (() => {
     state.lastRewards ||= []; state.lastRewardDetails ||= [];
     state.lastRewards.push(piece.type); state.lastRewardDetails.push({unitId:piece.id,type:piece.type,rosterId:owned.id});
     state.expeditionVitals ||= {}; state.expeditionVitals[owned.id] = carriedStatus(piece);
+    if(grantPlayerEXP)awardPlayerEXP(state,10,draw);
     return {id:owned.id,added:true};
   }
 
@@ -595,7 +635,7 @@ const Engine = (() => {
     state.candidates = active(state) ? rewardPreview(state).map(piece => piece.type) : [];
   }
 
-  function finalizeBattle(state, events) {
+  function finalizeBattle(state, events,draw) {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
     allBattleUnits(state).forEach(clearBattleBonus);
@@ -625,7 +665,10 @@ const Engine = (() => {
     state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     state.candidates = [];
     if (won) {
-      state.lastCrystalReward = state.floor * 100;
+      const player=PlayerProgress.ensure(state),first=!player.firstClearedFloors.includes(state.floor);
+      if(first)player.firstClearedFloors.push(state.floor);
+      awardPlayerEXP(state,state.floor*100*(first?2:1),draw);
+      state.lastCrystalReward = PlayerProgress.crystalReward(state.floor,player.rank);
       state.crystals = (state.crystals || 0) + state.lastCrystalReward;
       const progress=ensureJourney(state);progress.crystalsEarned+=state.lastCrystalReward;progress.clearedFloors++;progress.maxClearedFloor=Math.max(progress.maxClearedFloor,state.floor);ensureJourney(state);
       for(const floor of state.unlockedStarts)if(!previousStarts.has(floor))append(state,`チェックポイント ${floor}F 解放。新しい探索で開始可能。`);
@@ -647,10 +690,11 @@ const Engine = (() => {
     if (owned) { owned.level = Growth.level(piece); owned.exp = piece.exp || 0; }
   }
 
-  function awardDefeatEXP(state, target, killer, events) {
+  function awardDefeatEXP(state, target, killer, events,draw) {
     state.defeatedForEXP ||= [];
     if (state.defeatedForEXP.includes(target.id)) return;
     state.defeatedForEXP.push(target.id);
+    if(target.side==='enemy'&&killer.side==='player')awardPlayerEXP(state,Growth.level(target)*10,draw);
     const participants = new Set(state.damageContributors?.[target.id] || []);
     participants.add(killer.id);
     const base = Growth.level(target) * 50;
@@ -710,14 +754,14 @@ const Engine = (() => {
       clearBuffs(target);
       clearSkills(target);
       state.hands[captorSide].push(target);
-      const ownership = captorSide==='player' ? registerCaptureOwnership(state,target) : null;
+      const ownership = captorSide==='player' ? registerCaptureOwnership(state,target,draw) : null;
       events.push({ type: 'capture', unitId: target.id, unitType: target.type, side: captorSide,
         fromSide, originSide: target.originSide, rosterId: target.rosterId, from, rank:Growth.rank(target), chance, newlyOwned:!!ownership?.added });
       append(state, `${captorSide === 'player' ? '味方' : '敵'}が${Growth.rank(target)}ランク ${MASTER[target.type].name}を捕獲（${Math.round(chance*100)}%）${ownership?.added?'、永続所有が確定':''}。`);
       return;
     }
     state.phase = target.side === 'enemy' ? (state.floor === EXPLORATION_RULES.maxFloor ? 'clear' : 'victory') : 'defeat';
-    finalizeBattle(state, events);
+    finalizeBattle(state, events,draw);
   }
 
   function deploymentSquares(state, unitId) {
@@ -775,7 +819,7 @@ const Engine = (() => {
       damage, followUp, ...(counter?{counter:true}:{}), hpBefore, hpAfter: target.hp
     });
     append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${counter?'の反撃':followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
-    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
+    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events,draw); defeated(state, target, events, actor.side, draw); }
   }
 
   function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
@@ -1076,7 +1120,7 @@ const Engine = (() => {
 
   function setFormation(state, ids) {
     if (!['victory', 'preparation'].includes(state.phase)) return { ok: false, error: '探索前か階層クリア後に編成できるよ。' };
-    const error = formationError(state, ids);
+    const error = formationError(state, ids,true);
     if (error) return { ok: false, error };
     state.formation = ids.slice();
     return { ok: true };
@@ -1093,7 +1137,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, OwnedData, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine };

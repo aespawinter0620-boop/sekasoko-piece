@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -17,6 +17,9 @@ function load() {
       Growth.ensure(c.king); c.roster.forEach(Growth.ensure); s.roster.forEach(Growth.ensure);
       s.king = Growth.ensure(s.king || { ...c.king });
       OwnedData.ensureAll([c.king,...c.roster]);OwnedData.ensureAll([s.king,...s.roster]);
+      const legacyCleared=Math.max(c.records?.maxClearedFloor||0,s.records?.maxClearedFloor||0);
+      if(!c.player&&s.player)c.player=clone(s.player);
+      PlayerProgress.ensure(c,legacyCleared);s.player ||= clone(c.player);PlayerProgress.ensure(s,legacyCleared);
       c.crystals ??= 0; s.crystals ??= c.crystals;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
@@ -71,6 +74,7 @@ function sync(collection, state) {
   collection.roster = [...owned.values()];
   collection.king = { ...Growth.ensure(state.king || collection.king) };
   collection.crystals = state.crystals || 0;
+  collection.player=clone(PlayerProgress.ensure(state));
   collection.records={maxDepth:Math.max(collection.records?.maxDepth||0,state.records?.maxDepth||0),
     maxClearedFloor:Math.max(collection.records?.maxClearedFloor||0,state.records?.maxClearedFloor||0)};
   state.records={...collection.records};

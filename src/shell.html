@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.028">
-<meta name="application-name" content="セカソコ！VER.028">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.029">
+<meta name="application-name" content="セカソコ！VER.029">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.028</title>
+<title>セカソコ！～手駒編～ | VER.029</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,7 +108,7 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
-/* VER.028: a figure on the board and a full-body character in the command panel. */
+/* VER.029: a figure on the board and a full-body character in the command panel. */
 .command-region{height:clamp(230px,46cqh,420px);gap:7px}
 .topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
 .topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -169,7 +169,7 @@
 .toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
 @media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
 
-/* VER.028: HUD text is painted without shadow/filter rasterization or panel compositing. */
+/* VER.029: HUD text is painted without shadow/filter rasterization or panel compositing. */
 @media(orientation:portrait){
 .command-region{isolation:auto;z-index:auto;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #hud{isolation:isolate;contain:paint;z-index:5;background:#14232b}
@@ -187,7 +187,7 @@ html.ios-home-app.hud-position-corrected .flyout{top:max(68px,calc(env(safe-area
 html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
 }
 
-/* VER.028: maximize a fixed board first; status uses the remaining space. */
+/* VER.029: maximize a fixed board first; status uses the remaining space. */
 :root{--edge:4px;--gap:6px}
 .command-region{min-height:0}
 .inspector{padding:7px 8px;min-height:0}
@@ -227,7 +227,7 @@ html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-
 .inspector-scroll{width:100%;margin-left:0;margin-top:calc(46cqh + 14px)}
 }
 
-/* VER.028: portrait commands share the same fixed slot in every battle phase. */
+/* VER.029: portrait commands share the same fixed slot in every battle phase. */
 .portrait-controls-slot{display:none}
 @media(orientation:portrait){
 :root{--command-bottom:14px}
@@ -261,6 +261,9 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 @media(orientation:portrait) and (max-width:370px){:root{--command-bottom:12px}}
 .start-floor{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:12px;color:var(--gold)}.start-floor select{min-height:36px;max-width:100%;padding:6px 10px;font:inherit;color:var(--ink);background:#14272b;border:1px solid var(--line);border-radius:5px}
 /* Collection styles are scoped to the independent management and owned-detail screens. */
+.player-rank-card{flex:none;padding:10px 12px;border:1px solid #cdb16b66;border-radius:7px;background:#12242c;margin:10px 0}.player-rank-card>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.player-rank-card strong{color:#f6d990;font-size:19px}.player-exp{font-size:11px;color:var(--muted)}.player-rank-card progress{display:block;width:100%;height:6px;margin:7px 0;accent-color:#d8ba76}.player-rank-card p,.collection-modal .player-rank-card p{font-size:11px;line-height:1.6;margin:0}.collection-modal .player-rank-card{margin:0;padding:7px 10px}.collection-modal .player-rank-card strong{font-size:16px}.formation-warning{padding:10px;color:#ffe3a2;border:1px solid #d9b56c;background:#4a3528;font-size:12px}
+@media(max-height:600px){.modal.collection-modal{overflow:auto}.collection-modal .collection-grid{flex:none;min-height:150px;max-height:240px}}
+.rank-rewards{margin:12px 0;padding:13px;border:1px solid #ebcc81;border-radius:7px;background:linear-gradient(120deg,#4d4431,#172c32);animation:rank-arrival .4s ease-out}.rank-rewards h3{color:#ffe7aa;margin:5px 0;font-size:22px}.rank-rewards p{font-size:11px;line-height:1.6;margin:5px 0}.rank-reward-items{display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow:auto;margin:9px 0}.rank-gift{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;background:#17282d;border:1px solid #d2b87366;border-radius:4px;font-size:11px}.rank-gift img{width:24px;height:24px;object-fit:contain}@keyframes rank-arrival{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.rank-rewards{animation:none}}
 .modal.collection-modal{max-width:1060px;height:100%;max-height:860px;display:flex;flex-direction:column;gap:12px;padding:18px;overflow:hidden}
 .collection-modal .modal-title{flex:none;align-items:center}.collection-modal h2{font-size:22px;margin:4px 0}.collection-modal p{font-size:11px;margin:0}.collection-modal button{font-size:12px;min-height:36px}.collection-modal label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px;min-width:0}
 .collection-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:none}.collection-modes{display:flex;gap:5px;grid-column:1/-1}.collection-modes button{flex:1}.collection-modal button[aria-pressed="true"],.owned-actions button[aria-pressed="true"]{border-color:var(--gold);color:#ffdf95;background:#3a3c30}
@@ -280,7 +283,7 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.028</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.029</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>

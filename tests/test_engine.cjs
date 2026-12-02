@@ -70,7 +70,7 @@ test('All twelve master characters match their approved values', () => {
 test('New ownership includes Mikoto; the full-army fixture still deploys 24 pieces without a cost limit', () => {
   const fresh = Core.createRun(), collection = Core.createCollection();
   assert.equal(collection.king.type,'king'); assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','archer','mikoto']);
-  assert.equal(fresh.units.filter(p=>p.side==='player').length,4);
+  assert.equal(fresh.units.filter(p=>p.side==='player').length,3);
   // Extend this existing ownership case to the additive save migration, using an isolated in-memory record.
   const legacyCollection=Core.createCollection();delete legacyCollection.grants;
   legacyCollection.roster=legacyCollection.roster.filter(p=>p.type!=='mikoto');
@@ -414,7 +414,7 @@ test('Dense initial-board BFS paths avoid all 23 blockers and freed squares beco
 
 test('Floors 1–10 independently draw rank then character with unchanged army size and slots', () => {
   const rankRolls=[0,.01,.1,.25,.4,.5,.6,.7,.8,.9,.999999];
-  const expected=['dragon','dragon','mage','knight','goblin','goblin','slime','slime','slime','slime','slime'];
+  const expected=['dragon','dragon','mage','knight','goblin','goblin','goblin','slime','slime','slime','slime'];
   for(let floor=1;floor<=10;floor++) {
     let calls=0;const math=Object.create(Math);math.random=()=>{const call=calls++;return call%2?0:rankRolls[(call/2)%11];};
     const c=vm.createContext({Math:math});vm.runInContext(source,c);
@@ -442,7 +442,7 @@ test('Approved master, army, movement, targeting, and encounter rules retain the
     assert.equal(hash(source.slice(start,end)),fingerprint,name);
   }
   const privateFunctions=[
-    ['weightedEnemy','startBattle','fe765b1666c0bb3e74bd9dbcd28ae19b92f7fbdcb87b6b21bfcb2a22dddaf4dd']
+    ['weightedEnemy','startBattle','0f084f881ebb5bceb52285c094345733ef9fc5d57ac41d35f87f08217501bbe6']
   ];
   for(const [name,next,fingerprint] of privateFunctions) {
     const start=source.indexOf(`  function ${name}(`), end=source.indexOf(`  function ${next}(`,start);
@@ -652,7 +652,7 @@ test('Guard death permits support to finish the king, then victory/100F rewards 
     assert.equal(s.phase,floor===100?'clear':'victory');
     assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.targetId])),[['actor','guard'],['a','target']]);
     assert.deepEqual(json(s.lastRewards).sort(),['golem','orc','orc']); assert.equal(s.candidates.length,0);
-    assert.equal(s.roster.length,count+1); assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
+    assert.equal(s.roster.length,count+1+s.player.pendingRewards.length); assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
     assert.equal(s.totalActions,1); assert.equal(s.turn,turn);
     assert.deepEqual(json(r.events.filter(e=>e.type==='death').map(e=>e.unitId)),['guard','target']);
     const before=json(s); assert.equal(E.act(s,{type:'attack',unitId:'z',targetId:'target'}).ok,false); assert.deepEqual(json(s),before);
@@ -985,7 +985,7 @@ test('Original player ownership IDs return without reacquisition in every locati
       const king=s.units.find(p=>p.id==='pk'); king.x=3; king.y=3; king.hp=1;
       action(s,{type:'wait'}); action(s,{type:'attack',unitId:'enemyActor',targetId:'pk'});
     }
-    assert.equal(s.phase,win?(floor===100?'clear':'victory'):'defeat'); assert.deepEqual(json(s.roster),rosterBefore);
+    assert.equal(s.phase,win?(floor===100?'clear':'victory'):'defeat'); assert.deepEqual(json(s.roster.filter(p=>rosterBefore.some(r=>r.id===p.id))),rosterBefore);assert.equal(s.roster.length,rosterBefore.length+s.player.pendingRewards.length);
     assert.equal(s.roster.filter(r=>r.id===rid).length,1); assert.equal(s.lastRewards.length,0);
     assert.deepEqual(json(s.lastReturns.map(r=>[r.unitId,r.rosterId,r.fromSide,r.fromLocation])),[['owned',rid,side,location]]);
     const returned=allPieces(s).find(p=>p.id==='owned'); assert.equal(returned.originSide,'player'); assert.equal(returned.rosterId,rid);

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.028">
-<meta name="application-name" content="セカソコ！VER.028">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.029">
+<meta name="application-name" content="セカソコ！VER.029">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.028</title>
+<title>セカソコ！～手駒編～ | VER.029</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,7 +108,7 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
-/* VER.028: a figure on the board and a full-body character in the command panel. */
+/* VER.029: a figure on the board and a full-body character in the command panel. */
 .command-region{height:clamp(230px,46cqh,420px);gap:7px}
 .topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
 .topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -169,7 +169,7 @@
 .toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
 @media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
 
-/* VER.028: HUD text is painted without shadow/filter rasterization or panel compositing. */
+/* VER.029: HUD text is painted without shadow/filter rasterization or panel compositing. */
 @media(orientation:portrait){
 .command-region{isolation:auto;z-index:auto;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #hud{isolation:isolate;contain:paint;z-index:5;background:#14232b}
@@ -187,7 +187,7 @@ html.ios-home-app.hud-position-corrected .flyout{top:max(68px,calc(env(safe-area
 html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
 }
 
-/* VER.028: maximize a fixed board first; status uses the remaining space. */
+/* VER.029: maximize a fixed board first; status uses the remaining space. */
 :root{--edge:4px;--gap:6px}
 .command-region{min-height:0}
 .inspector{padding:7px 8px;min-height:0}
@@ -227,7 +227,7 @@ html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-
 .inspector-scroll{width:100%;margin-left:0;margin-top:calc(46cqh + 14px)}
 }
 
-/* VER.028: portrait commands share the same fixed slot in every battle phase. */
+/* VER.029: portrait commands share the same fixed slot in every battle phase. */
 .portrait-controls-slot{display:none}
 @media(orientation:portrait){
 :root{--command-bottom:14px}
@@ -261,6 +261,9 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 @media(orientation:portrait) and (max-width:370px){:root{--command-bottom:12px}}
 .start-floor{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:12px;color:var(--gold)}.start-floor select{min-height:36px;max-width:100%;padding:6px 10px;font:inherit;color:var(--ink);background:#14272b;border:1px solid var(--line);border-radius:5px}
 /* Collection styles are scoped to the independent management and owned-detail screens. */
+.player-rank-card{flex:none;padding:10px 12px;border:1px solid #cdb16b66;border-radius:7px;background:#12242c;margin:10px 0}.player-rank-card>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.player-rank-card strong{color:#f6d990;font-size:19px}.player-exp{font-size:11px;color:var(--muted)}.player-rank-card progress{display:block;width:100%;height:6px;margin:7px 0;accent-color:#d8ba76}.player-rank-card p,.collection-modal .player-rank-card p{font-size:11px;line-height:1.6;margin:0}.collection-modal .player-rank-card{margin:0;padding:7px 10px}.collection-modal .player-rank-card strong{font-size:16px}.formation-warning{padding:10px;color:#ffe3a2;border:1px solid #d9b56c;background:#4a3528;font-size:12px}
+@media(max-height:600px){.modal.collection-modal{overflow:auto}.collection-modal .collection-grid{flex:none;min-height:150px;max-height:240px}}
+.rank-rewards{margin:12px 0;padding:13px;border:1px solid #ebcc81;border-radius:7px;background:linear-gradient(120deg,#4d4431,#172c32);animation:rank-arrival .4s ease-out}.rank-rewards h3{color:#ffe7aa;margin:5px 0;font-size:22px}.rank-rewards p{font-size:11px;line-height:1.6;margin:5px 0}.rank-reward-items{display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow:auto;margin:9px 0}.rank-gift{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;background:#17282d;border:1px solid #d2b87366;border-radius:4px;font-size:11px}.rank-gift img{width:24px;height:24px;object-fit:contain}@keyframes rank-arrival{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.rank-rewards{animation:none}}
 .modal.collection-modal{max-width:1060px;height:100%;max-height:860px;display:flex;flex-direction:column;gap:12px;padding:18px;overflow:hidden}
 .collection-modal .modal-title{flex:none;align-items:center}.collection-modal h2{font-size:22px;margin:4px 0}.collection-modal p{font-size:11px;margin:0}.collection-modal button{font-size:12px;min-height:36px}.collection-modal label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px;min-width:0}
 .collection-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:none}.collection-modes{display:flex;gap:5px;grid-column:1/-1}.collection-modes button{flex:1}.collection-modal button[aria-pressed="true"],.owned-actions button[aria-pressed="true"]{border-color:var(--gold);color:#ffdf95;background:#3a3c30}
@@ -280,7 +283,7 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.028</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.029</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>
@@ -418,6 +421,21 @@ const ENCOUNTER_RULES = Object.freeze({stepFloors:10,maxSteps:9,ranks:Object.fre
   ['S',1,.5],['A',2,.5],['B',5,1],['C',10,1],['D',17,0],['E',25,-1],['F',40,-2]
 ].map(([rank,base,step])=>Object.freeze({rank,base,step})))});
 
+/* Player progress is permanent and independent from individual character growth. */
+const PlayerProgress = Object.freeze({
+  fresh(maxClearedFloor=0) { return {rank:1,exp:0,rewardedRank:1,firstClearedFloors:Array.from({length:Math.min(100,Math.max(0,maxClearedFloor))},(_,i)=>i+1),pendingRewards:[]}; },
+  ensure(source,maxClearedFloor=source.records?.maxClearedFloor||0) {
+    source.player ||= this.fresh(maxClearedFloor);
+    const p=source.player;p.rank=Number.isSafeInteger(p.rank)&&p.rank>0?p.rank:1;
+    p.exp=Number.isSafeInteger(p.exp)&&p.exp>=0?p.exp:0;p.rewardedRank??=p.rank;
+    p.firstClearedFloors ||= [];p.pendingRewards ||= [];return p;
+  },
+  capacity:rank=>Math.min(12,3+Math.floor(rank/5)),
+  nextUnlock:rank=>rank>=45?null:(Math.floor(rank/5)+1)*5,
+  required:rank=>rank*100,
+  crystalReward:(floor,rank)=>floor*(rank+99)
+});
+
 /* Pure battle rules. UI and animation are deliberately outside this module. */
 const Engine = (() => {
   const WIDTH = 7, HEIGHT = 5;
@@ -550,8 +568,10 @@ const Engine = (() => {
     return {ok:true};
   }
 
-  function formationError(state, ids) {
-    if (!Array.isArray(ids) || ids.length > ARMY_RULES.maxHandPieces) return `手駒は最大${ARMY_RULES.maxHandPieces}体まで編成できるよ。`;
+  const formationLimit=state=>state.formationLimit??12;
+  function formationError(state, ids,adjusting=false) {
+    const maximum=formationLimit(state)-1;
+    if (!Array.isArray(ids) || (ids.length>maximum&&!(adjusting&&ids.length<state.formation.length&&ids.every(id=>state.formation.includes(id))))) return `手駒は最大${maximum}体まで編成できるよ。`;
     if (new Set(ids).size !== ids.length) return '同じ個体は2回選べないよ。';
     const pieces = ids.map(id => state.roster.find(piece => piece.id === id));
     if (pieces.some(piece => !piece || !MASTER[piece.type] || piece.type === 'king')) return '持っている手駒を選んでね。';
@@ -559,17 +579,35 @@ const Engine = (() => {
     return null;
   }
 
-  function encounterWeights(depth) {
-    const n=Math.min(ENCOUNTER_RULES.maxSteps,Math.max(0,Math.floor((depth-1)/ENCOUNTER_RULES.stepFloors)));
-    return ENCOUNTER_RULES.ranks.map(({rank,base,step})=>({rank,weight:base+n*step,
+  function encounterWeights(depth,playerRank=1) {
+    const n=Math.min(ENCOUNTER_RULES.maxSteps,Math.max(0,Math.floor((depth-1)/ENCOUNTER_RULES.stepFloors))),b=Math.min(100,Math.max(0,playerRank-1));
+    return ENCOUNTER_RULES.ranks.map(({rank,base,step})=>({rank,weight:base+n*step+(rank==='S'?.01*b:rank==='A'?.02*b:rank==='F'?-.03*b:0),
       types:Object.keys(MASTER).filter(type=>type!=='king'&&Growth.rank(type)===rank)
     })).filter(entry=>entry.types.length>0&&entry.weight>0);
   }
-  function weightedEnemy(floor) {
-    const entries=encounterWeights(floor);
-    let roll=Math.random()*entries.reduce((sum,e)=>sum+e.weight,0),chosen=entries[entries.length-1];
+  function drawCharacter(entries,draw=Math.random) {
+    let roll=draw()*entries.reduce((sum,e)=>sum+e.weight,0),chosen=entries[entries.length-1];
     for(const entry of entries){roll-=entry.weight;if(roll<0){chosen=entry;break;}}
-    return chosen.types[Math.floor(Math.random()*chosen.types.length)];
+    return chosen.types[Math.floor(draw()*chosen.types.length)];
+  }
+  function weightedEnemy(floor,rank) {
+    return drawCharacter(encounterWeights(floor,rank));
+  }
+
+  function awardPlayerEXP(state,amount,draw) {
+    const player=PlayerProgress.ensure(state);player.exp+=amount;
+    while(player.exp>=PlayerProgress.required(player.rank)) {
+      player.exp-=PlayerProgress.required(player.rank);player.rank++;
+      if(player.rank<=player.rewardedRank)continue;
+      const entries=encounterWeights(1).filter(e=>player.rank%10!==0||['S','A','B'].includes(e.rank));
+      const type=drawCharacter(entries,draw),piece=rosterPiece(state,type,{level:1,exp:0}),crystals=player.rank*100;
+      OwnedData.ensureAll([state.king,...state.roster,piece]);piece.isNew=true;state.roster.push(piece);
+      state.expeditionVitals ||= {};state.expeditionVitals[piece.id]={hp:Growth.stats(piece).hp,unavailable:false};
+      state.crystals=(state.crystals||0)+crystals;
+      const progress=ensureJourney(state);progress.newOwnedIds.push(piece.id);progress.crystalsEarned+=crystals;
+      player.pendingRewards.push({rank:player.rank,crystals,rosterId:piece.id,type,guaranteedB:player.rank%10===0});
+      player.rewardedRank=player.rank;
+    }
   }
 
   function startBattle(state) {
@@ -590,7 +628,7 @@ const Engine = (() => {
     });
     const enemyProgress = { level: Math.floor((state.floor - 1) / 3) + 1, exp: 0 };
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, enemyProgress));
-    const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor));
+    const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor,PlayerProgress.ensure(state).rank));
     enemies.forEach((type, index) => {
       const {x,y} = ARMY_RULES.enemySlots[index];
       state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
@@ -612,13 +650,14 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
-    return { king, roster, formation: roster.map(piece => piece.id), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    return { king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
   }
 
   function createRun(collection = createCollection(), preparation = false) {
+    const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      floor:startFloor,startFloor,unlockedStarts, turn:1,totalActions:0,phase:'player',units:[],
+      floor:startFloor,startFloor,unlockedStarts,player,formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
       hands: { player: [], enemy: [] }, battleFinalized: false,
@@ -631,6 +670,7 @@ const Engine = (() => {
       expeditionVitals: Object.fromEntries([collection.king,...collection.roster].map(p=>[p.id,{hp:Growth.stats(p).hp,unavailable:false}]))
     };
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
+    OwnedData.ensureAll([state.king,...state.roster]);
     state.formation = collection.formation.slice();
     if (preparation) state.phase = 'preparation';
     else startBattle(state);
@@ -639,6 +679,8 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    const player=PlayerProgress.ensure(state);
+    state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
     state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
     state.sideStarted ||= {player:true,enemy:state.turn>=2};
     if (!state.journey) {
@@ -670,7 +712,7 @@ const Engine = (() => {
         state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
       }
     }
-    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.originSide==='enemy'&&p.capturedOnce)) registerCaptureOwnership(state,piece);
+    if (legacyCaptures) for (const piece of allBattleUnits(state).filter(p=>p.originSide==='enemy'&&p.capturedOnce)) registerCaptureOwnership(state,piece,()=>0,false);
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
@@ -724,7 +766,7 @@ const Engine = (() => {
     return piece&&piece.type!=='king'?1:0;
   }
 
-  function registerCaptureOwnership(state, piece) {
+  function registerCaptureOwnership(state, piece,draw=Math.random,grantPlayerEXP=true) {
     const existing = playerOwnedId(state,piece);
     if (existing) return {id:existing,added:false};
     const owned = rosterPiece(state,piece.type,piece);
@@ -734,6 +776,7 @@ const Engine = (() => {
     state.lastRewards ||= []; state.lastRewardDetails ||= [];
     state.lastRewards.push(piece.type); state.lastRewardDetails.push({unitId:piece.id,type:piece.type,rosterId:owned.id});
     state.expeditionVitals ||= {}; state.expeditionVitals[owned.id] = carriedStatus(piece);
+    if(grantPlayerEXP)awardPlayerEXP(state,10,draw);
     return {id:owned.id,added:true};
   }
 
@@ -892,7 +935,7 @@ const Engine = (() => {
     state.candidates = active(state) ? rewardPreview(state).map(piece => piece.type) : [];
   }
 
-  function finalizeBattle(state, events) {
+  function finalizeBattle(state, events,draw) {
     if (state.battleFinalized) return;
     state.battleFinalized = true;
     allBattleUnits(state).forEach(clearBattleBonus);
@@ -922,7 +965,10 @@ const Engine = (() => {
     state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     state.candidates = [];
     if (won) {
-      state.lastCrystalReward = state.floor * 100;
+      const player=PlayerProgress.ensure(state),first=!player.firstClearedFloors.includes(state.floor);
+      if(first)player.firstClearedFloors.push(state.floor);
+      awardPlayerEXP(state,state.floor*100*(first?2:1),draw);
+      state.lastCrystalReward = PlayerProgress.crystalReward(state.floor,player.rank);
       state.crystals = (state.crystals || 0) + state.lastCrystalReward;
       const progress=ensureJourney(state);progress.crystalsEarned+=state.lastCrystalReward;progress.clearedFloors++;progress.maxClearedFloor=Math.max(progress.maxClearedFloor,state.floor);ensureJourney(state);
       for(const floor of state.unlockedStarts)if(!previousStarts.has(floor))append(state,`チェックポイント ${floor}F 解放。新しい探索で開始可能。`);
@@ -944,10 +990,11 @@ const Engine = (() => {
     if (owned) { owned.level = Growth.level(piece); owned.exp = piece.exp || 0; }
   }
 
-  function awardDefeatEXP(state, target, killer, events) {
+  function awardDefeatEXP(state, target, killer, events,draw) {
     state.defeatedForEXP ||= [];
     if (state.defeatedForEXP.includes(target.id)) return;
     state.defeatedForEXP.push(target.id);
+    if(target.side==='enemy'&&killer.side==='player')awardPlayerEXP(state,Growth.level(target)*10,draw);
     const participants = new Set(state.damageContributors?.[target.id] || []);
     participants.add(killer.id);
     const base = Growth.level(target) * 50;
@@ -1007,14 +1054,14 @@ const Engine = (() => {
       clearBuffs(target);
       clearSkills(target);
       state.hands[captorSide].push(target);
-      const ownership = captorSide==='player' ? registerCaptureOwnership(state,target) : null;
+      const ownership = captorSide==='player' ? registerCaptureOwnership(state,target,draw) : null;
       events.push({ type: 'capture', unitId: target.id, unitType: target.type, side: captorSide,
         fromSide, originSide: target.originSide, rosterId: target.rosterId, from, rank:Growth.rank(target), chance, newlyOwned:!!ownership?.added });
       append(state, `${captorSide === 'player' ? '味方' : '敵'}が${Growth.rank(target)}ランク ${MASTER[target.type].name}を捕獲（${Math.round(chance*100)}%）${ownership?.added?'、永続所有が確定':''}。`);
       return;
     }
     state.phase = target.side === 'enemy' ? (state.floor === EXPLORATION_RULES.maxFloor ? 'clear' : 'victory') : 'defeat';
-    finalizeBattle(state, events);
+    finalizeBattle(state, events,draw);
   }
 
   function deploymentSquares(state, unitId) {
@@ -1072,7 +1119,7 @@ const Engine = (() => {
       damage, followUp, ...(counter?{counter:true}:{}), hpBefore, hpAfter: target.hp
     });
     append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${counter?'の反撃':followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
-    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events); defeated(state, target, events, actor.side, draw); }
+    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events,draw); defeated(state, target, events, actor.side, draw); }
   }
 
   function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
@@ -1373,7 +1420,7 @@ const Engine = (() => {
 
   function setFormation(state, ids) {
     if (!['victory', 'preparation'].includes(state.phase)) return { ok: false, error: '探索前か階層クリア後に編成できるよ。' };
-    const error = formationError(state, ids);
+    const error = formationError(state, ids,true);
     if (error) return { ok: false, error };
     state.formation = ids.slice();
     return { ok: true };
@@ -1390,17 +1437,17 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, OwnedData, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine };
 
 </script>
 <script>
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -1416,6 +1463,9 @@ function load() {
       Growth.ensure(c.king); c.roster.forEach(Growth.ensure); s.roster.forEach(Growth.ensure);
       s.king = Growth.ensure(s.king || { ...c.king });
       OwnedData.ensureAll([c.king,...c.roster]);OwnedData.ensureAll([s.king,...s.roster]);
+      const legacyCleared=Math.max(c.records?.maxClearedFloor||0,s.records?.maxClearedFloor||0);
+      if(!c.player&&s.player)c.player=clone(s.player);
+      PlayerProgress.ensure(c,legacyCleared);s.player ||= clone(c.player);PlayerProgress.ensure(s,legacyCleared);
       c.crystals ??= 0; s.crystals ??= c.crystals;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
@@ -1470,6 +1520,7 @@ function sync(collection, state) {
   collection.roster = [...owned.values()];
   collection.king = { ...Growth.ensure(state.king || collection.king) };
   collection.crystals = state.crystals || 0;
+  collection.player=clone(PlayerProgress.ensure(state));
   collection.records={maxDepth:Math.max(collection.records?.maxDepth||0,state.records?.maxDepth||0),
     maxClearedFloor:Math.max(collection.records?.maxClearedFloor||0,state.records?.maxClearedFloor||0)};
   state.records={...collection.records};
@@ -1506,7 +1557,7 @@ globalThis.Sekasoko.Storage = Object.freeze({ load, save, sync, clear });
 /* UI adapter: no rule data here. All actions go through the pure Engine. */
 (() => {
 'use strict';
-const { MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, ARMY_RULES, Engine, Storage, Growth, OwnedData } = globalThis.Sekasoko;
+const { MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, ARMY_RULES, Engine, Storage, Growth, OwnedData, PlayerProgress } = globalThis.Sekasoko;
 const $ = id => document.getElementById(id);
 // Device names cannot identify the affected iOS builds. Keep this workaround opt-in.
 const hudCorrectionKey='sekasoko-piece.ui.hud-position-correction.v1';
@@ -2102,15 +2153,30 @@ $('waitBtn').addEventListener('click',()=>{
 function rewardsHTML() {
   return state.lastRewards.length?state.lastRewards.map(type=>`<span class="loot-chip">${characterHTML(type)} ${MASTER[type].name} × 1</span>`).join(''):'<p>今回は新しい所有獲得なし。所有している手駒は保持されるよ。</p>';
 }
+function playerRankHTML() {
+  const p=PlayerProgress.ensure(state),capacity=PlayerProgress.capacity(p.rank),next=PlayerProgress.nextUnlock(p.rank);
+  return `<section class="player-rank-card" aria-label="プレイヤーランク"><div><span class="eyebrow">PLAYER RANK</span><strong>Rank.${p.rank}</strong><span class="player-exp">EXP ${p.exp} / ${PlayerProgress.required(p.rank)}</span></div><progress value="${p.exp}" max="${PlayerProgress.required(p.rank)}" aria-label="プレイヤーEXP"></progress><p>初期編成上限 <b>${capacity}体</b>（王を含む） · ${next?`次の枠はRank.${next}`:'最大12体解放済み'}<br>勝利結晶 ＋${p.rank-1}%${Engine.formationLimit(state)!==capacity?` · この探索は${Engine.formationLimit(state)}体まで。新しい枠は次回から。`:''}</p></section>`;
+}
+function rankRewardsHTML() {
+  const rewards=state.player?.pendingRewards||[];if(!rewards.length)return '';
+  return `<section id="rankRewards" class="rank-rewards" aria-label="ランクアップ報酬"><span class="eyebrow">RANK UP · REWARDS RECEIVED</span><h3>Rank.${rewards[0].rank-1} → ${rewards.at(-1).rank}</h3><p>経験の結晶 ＋${rewards.reduce((sum,r)=>sum+r.crystals,0)} EXP · 手駒 ${rewards.length}体を獲得済み</p><div class="rank-reward-items">${rewards.map(r=>`<span class="rank-gift">${characterHTML(r.type)} ${MASTER[r.type].name} · ${Growth.rank(r.type)} · Lv.1${r.guaranteedB?'（B以上確定）':''}</span>`).join('')}</div><p>編成枠の解放は次の新規探索から。報酬手駒は所有一覧へ追加したよ。</p></section>`;
+}
+function acknowledgeRankRewards() {
+  const panel=$('rankRewards');if(!panel)return;
+  const token=generation,ranks=new Set(state.player.pendingRewards.map(r=>r.rank));
+  requestAnimationFrame(()=>{if(token!==generation||!panel.isConnected)return;state.player.pendingRewards=state.player.pendingRewards.filter(r=>!ranks.has(r.rank));saveState();});
+}
 function showFormation() {
   const preparing=state.phase==='preparation';
+  const limit=Engine.formationLimit(state),overLimit=state.formation.length+1>limit;
   const startSelector=preparing?`<label class="start-floor">探索開始地点<select id="startFloorSelect" aria-label="探索開始地点">${Engine.availableStarts(state).map(f=>`<option value="${f}" ${f===state.startFloor?'selected':''}>${f}F${f===1?' · 最初から':' · チェックポイント'}</option>`).join('')}</select></label>`:'';
   const rosterCards=state.roster.map((p,i)=>{
     const m={...MASTER[p.type],...Growth.stats(p)},health=Engine.expeditionStatus(state,p.id),chosen=state.formation.includes(p.id);
     const isNew=p.isNew;
     return `<button class="roster-card ${chosen?'chosen':''} ${health.unavailable?'unavailable':''}" ${health.unavailable?'disabled':''} data-roster="${p.id}" aria-pressed="${chosen}" aria-label="${m.name} 個体${i+1} ${health.unavailable?'この探索では出撃不可':chosen?'出撃中':'控え'}"><span class="roster-icon" aria-hidden="true">${characterHTML(p.type)}</span><span class="check">${health.unavailable?'出撃不可':chosen?'✓ 出撃':isNew?'NEW':''}</span><span class="name">${m.name} <small style="color:var(--muted)">#${i+1}</small></span><span class="mini-stat">Lv.${Growth.level(p)} · ${Growth.rank(p)} · EXP ${p.exp||0}/${Growth.required(p)}<br>HP ${health.hp} / ${m.hp}　ATK ${m.atk}<br>移動 ${m.move}　射程 ${m.range}</span></button>`;
   }).join('');
-  openModal('formation',`<div class="modal-title"><div><div class="eyebrow">${preparing?'EXPEDITION PREPARATION':`FLOOR ${String(state.floor).padStart(2,'0')} — VICTORY`}</div><h2 id="modalTitle">${preparing?'所有駒を選んで、世界の底へ。':'手駒を迎えて、さらに深く。'}</h2><p>${preparing?`最高到達 ${state.records?.maxDepth||0}F · 最高突破 ${state.records?.maxClearedFloor||0}F<br>所有 ${state.roster.length+1}体（王を含む） · ${saveWarningShown?'自動保存できていないため、ブラウザーの保存設定を確認してね。':'この端末に自動保存。'}<br>王は必須。手駒を選んで探索を始めよう。`:`正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。<br>HP・出撃可否を引き継ぐ。出撃できる仲間を選ぼう。`}</p></div><span style="color:var(--gold);font-size:27px">✦</span></div>${startSelector}<div class="rewards" aria-label="獲得した手駒">${preparing?'':rewardsHTML()}</div><div class="divider"></div><div class="formation-bar"><span>結晶 <b id="crystalBalance">${state.crystals||0}</b> EXP · 次の出撃メンバー <small>タップで入れ替え</small></span><span class="formation-count">手駒 ${state.formation.length}/${ARMY_RULES.maxHandPieces}</span></div><div class="roster"><div class="roster-card fixed"><span class="roster-icon">${MASTER.king.icon}</span><span class="check" style="color:var(--gold)">必須</span><span class="name">王 <small>#${state.kingId}</small></span><span class="mini-stat">Lv.${Growth.level(state.king)} · F · EXP ${state.king.exp||0}/${Growth.required(state.king)}<br>HP ${Engine.expeditionStatus(state,state.kingId).hp} / ${Growth.stats(state.king).hp}　ATK ${Growth.stats(state.king).atk}<br>移動 1　射程 1</span></div>${rosterCards}</div><div class="modal-actions" id="formationActions"><span class="modal-note">王1体だけでも続行OK。出撃不可の個体も所有は失わず、新規探索で復帰するよ。</span>${preparing?'':'<button id="returnHomeBtn">帰還する</button>'}<button id="trainBtn">経験の結晶で育成</button><button class="primary" id="nextFloorBtn">${preparing?'配置へ進む →':`${state.floor+1}Fの配置へ →`}</button></div>`);
+  openModal('formation',`<div class="modal-title"><div><div class="eyebrow">${preparing?'EXPEDITION PREPARATION':`FLOOR ${String(state.floor).padStart(2,'0')} — VICTORY`}</div><h2 id="modalTitle">${preparing?'所有駒を選んで、世界の底へ。':'手駒を迎えて、さらに深く。'}</h2><p>${preparing?`最高到達 ${state.records?.maxDepth||0}F · 最高突破 ${state.records?.maxClearedFloor||0}F<br>所有 ${state.roster.length+1}体（王を含む） · ${saveWarningShown?'自動保存できていないため、ブラウザーの保存設定を確認してね。':'この端末に自動保存。'}<br>王は必須。手駒を選んで探索を始めよう。`:`正式獲得 ${state.lastRewards.length}体 · 元の所有手駒 ${state.lastReturns?.length||0}体を返還。<br>HP・出撃可否を引き継ぐ。出撃できる仲間を選ぼう。`}</p></div><span style="color:var(--gold);font-size:27px">✦</span></div>${preparing?playerRankHTML():''}${rankRewardsHTML()}${startSelector}${overLimit?`<p class="formation-warning">今回の編成上限は王込み${limit}体。所有駒はそのまま保持し、出撃メンバーを${state.formation.length+1-limit}体外して調整してね。</p>`:''}<div class="rewards" aria-label="獲得した手駒">${preparing?'':rewardsHTML()}</div><div class="divider"></div><div class="formation-bar"><span>結晶 <b id="crystalBalance">${state.crystals||0}</b> EXP · 次の出撃メンバー <small>タップで入れ替え</small></span><span class="formation-count">手駒 ${state.formation.length}/${limit-1}</span></div><div class="roster"><div class="roster-card fixed"><span class="roster-icon">${MASTER.king.icon}</span><span class="check" style="color:var(--gold)">必須</span><span class="name">王 <small>#${state.kingId}</small></span><span class="mini-stat">Lv.${Growth.level(state.king)} · F · EXP ${state.king.exp||0}/${Growth.required(state.king)}<br>HP ${Engine.expeditionStatus(state,state.kingId).hp} / ${Growth.stats(state.king).hp}　ATK ${Growth.stats(state.king).atk}<br>移動 1　射程 1</span></div>${rosterCards}</div><div class="modal-actions" id="formationActions"><span class="modal-note">王1体だけでも続行OK。出撃不可の個体も所有は失わず、新規探索で復帰するよ。</span>${preparing?'':'<button id="returnHomeBtn">帰還する</button>'}<button id="trainBtn">経験の結晶で育成</button><button class="primary" id="nextFloorBtn" ${overLimit?'disabled':''}>${preparing?'配置へ進む →':`${state.floor+1}Fの配置へ →`}</button></div>`);
+  acknowledgeRankRewards();
   $('startFloorSelect')?.addEventListener('change',()=>{const result=Engine.setStartFloor(state,Number($('startFloorSelect').value));if(!result.ok){toast(result.error);return;}saveState();render();});
   modal.querySelectorAll('[data-roster]').forEach(button=>button.addEventListener('click',()=>{
     const id=button.dataset.roster;
@@ -2205,7 +2271,7 @@ function showCollection(reset=false) {
   if(busy||!['preparation','victory'].includes(state.phase))return;
   if(reset)collectionView=freshCollectionView();
   const v=collectionView,species=[...new Set([state.king,...state.roster].map(p=>OwnedData.species(p.type)))];
-  openModal('collection',`<div class="modal-title"><div><div class="eyebrow">YOUR COMPANIONS · COLLECTION</div><h2 id="modalTitle">手駒管理</h2><p>所有 ${state.roster.length+1}体 · 所有上限なし</p></div><button id="collectionClose" class="quiet">編成へ戻る</button></div><div class="collection-toolbar"><div class="collection-modes"><button id="collectionModegroup" aria-pressed="${v.mode==='group'}">同種集約</button><button id="collectionModeindividual" aria-pressed="${v.mode==='individual'}">個体一覧</button></div><label class="collection-search">名前で検索<input id="collectionSearch" type="search" placeholder="キャラクター名" autocomplete="off"></label><div class="collection-sort"><label>並び替え<select id="collectionSort">${[['rank','ランク'],['level','Lv'],['hp','HP'],['atk','ATK'],['move','MOV'],['range','RNG'],['acquiredOrder','入手順']].map(([key,label])=>`<option value="${key}" ${v.sort===key?'selected':''}>${label}</option>`).join('')}</select></label><button id="collectionDirection">${v.direction==='desc'?'降順 ↓':'昇順 ↑'}</button></div><div class="collection-filters"><label>ランク<select id="collectionRank"><option value="">すべて</option>${['S','A','B','C','D','E','F'].map(r=>`<option ${v.rank===r?'selected':''}>${r}</option>`).join('')}</select></label><label>種族<select id="collectionSpecies"><option value="">すべて</option>${species.map(s=>`<option value="${s}" ${v.species===s?'selected':''}>${speciesName(s)}</option>`).join('')}</select></label>${[['favorite','お気に入り'],['formation','編成中'],['isNew','NEW']].map(([key,label])=>`<label class="collection-check"><input type="checkbox" data-collection-filter="${key}" ${v[key]?'checked':''}>${label}</label>`).join('')}</div></div><div class="collection-list-head"><span id="collectionSummary" role="status"></span><button id="collectionTypeBack" class="quiet" hidden>種類一覧へ</button></div><div id="collectionList" class="collection-grid"></div><div class="collection-pagination"><button id="collectionPrevious">前へ</button><button id="collectionNext">次へ</button></div>`);
+  openModal('collection',`<div class="modal-title"><div><div class="eyebrow">YOUR COMPANIONS · COLLECTION</div><h2 id="modalTitle">手駒管理</h2><p>所有 ${state.roster.length+1}体 · 所有上限なし</p></div><button id="collectionClose" class="quiet">編成へ戻る</button></div>${playerRankHTML()}<div class="collection-toolbar"><div class="collection-modes"><button id="collectionModegroup" aria-pressed="${v.mode==='group'}">同種集約</button><button id="collectionModeindividual" aria-pressed="${v.mode==='individual'}">個体一覧</button></div><label class="collection-search">名前で検索<input id="collectionSearch" type="search" placeholder="キャラクター名" autocomplete="off"></label><div class="collection-sort"><label>並び替え<select id="collectionSort">${[['rank','ランク'],['level','Lv'],['hp','HP'],['atk','ATK'],['move','MOV'],['range','RNG'],['acquiredOrder','入手順']].map(([key,label])=>`<option value="${key}" ${v.sort===key?'selected':''}>${label}</option>`).join('')}</select></label><button id="collectionDirection">${v.direction==='desc'?'降順 ↓':'昇順 ↑'}</button></div><div class="collection-filters"><label>ランク<select id="collectionRank"><option value="">すべて</option>${['S','A','B','C','D','E','F'].map(r=>`<option ${v.rank===r?'selected':''}>${r}</option>`).join('')}</select></label><label>種族<select id="collectionSpecies"><option value="">すべて</option>${species.map(s=>`<option value="${s}" ${v.species===s?'selected':''}>${speciesName(s)}</option>`).join('')}</select></label>${[['favorite','お気に入り'],['formation','編成中'],['isNew','NEW']].map(([key,label])=>`<label class="collection-check"><input type="checkbox" data-collection-filter="${key}" ${v[key]?'checked':''}>${label}</label>`).join('')}</div></div><div class="collection-list-head"><span id="collectionSummary" role="status"></span><button id="collectionTypeBack" class="quiet" hidden>種類一覧へ</button></div><div id="collectionList" class="collection-grid"></div><div class="collection-pagination"><button id="collectionPrevious">前へ</button><button id="collectionNext">次へ</button></div>`);
   $('collectionClose').addEventListener('click',showFormation);
   $('collectionSearch').value=v.query;
   const refresh=()=>{v.page=0;paintCollectionList();};
@@ -2248,7 +2314,8 @@ function showResult() {
   const rankOrder=['S','A','B','C','D','E','F'];
   const acquired=result.acquired.slice().sort((a,b)=>rankOrder.indexOf(Growth.rank(a))-rankOrder.indexOf(Growth.rank(b))||MASTER[a.type].name.localeCompare(MASTER[b.type].name,'ja')||a.id.localeCompare(b.id));
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${MASTER[p.type].name} · ${Growth.rank(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
-  openModal('ending',`<div class="ending"><div class="eyebrow">EXPEDITION RESULTS · VER.028</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.029</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  acknowledgeRankRewards();
   $('retryBtn').addEventListener('click',resetRun);
 }
 function resetRun() {
@@ -2283,7 +2350,7 @@ function showPieceDetails() {
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
   const passiveRules=[...Engine.passivesFor('king').map(p=>`全キャラクター「${p.name}」：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.028</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では上部のボタンから。縦の戦闘中は下部に固有・必殺・待機・メニュー、ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>王1体＋手駒最大${ARMY_RULES.maxHandPieces}体。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援・カウンター2Hit（CT5、発動を含む2自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.029</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では上部のボタンから。縦の戦闘中は下部に固有・必殺・待機・メニュー、ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援・カウンター2Hit（CT5、発動を含む2自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);
