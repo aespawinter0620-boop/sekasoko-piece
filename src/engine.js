@@ -15,8 +15,20 @@ const MASTER = Object.freeze({
 });
 
 const CHARACTER_MEDIA = Object.freeze({
-  mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp'})
+  mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp',face:null,attack:null})
 });
+/* Presentation-only masters; skill timing and combat parameters stay in SKILLS. */
+const SKILL_EFFECT_TYPES=Object.freeze(['slash','impact','projectile','magic','selfBuff','allyBuff','merge']);
+const SKILL_PRESENTATION=Object.freeze({normal:Object.freeze({unique:1000,ultimate:1500}),fast:Object.freeze({unique:500,ultimate:750}),off:Object.freeze({unique:0,ultimate:0})});
+const SKILL_IMAGE_ROLES=Object.freeze({face:'face',intro:'art',action:'attack'});
+const SKILL_VISUALS=Object.freeze(Object.fromEntries([
+  ['absoluteDomain','selfBuff','#d6f5ff','mirrors','◇'],
+  ['absoluteRelease','slash','#d6f5ff','triple','✦'],
+  ['ironWall','selfBuff','#b9d9f1','shield','🛡️'],
+  ['indomitableStrike','impact','#ff675c','heavy','✹'],
+  ['merge','merge','#8dedca','fusion','●'],
+  ['royalAspiration','merge','#ffdf81','royal','♛']
+].map(([id,type,color,variant,glyph])=>[id,Object.freeze({type,color,variant,glyph,images:SKILL_IMAGE_ROLES,sound:null})])));
 const BUFFS = Object.freeze({
   meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡止水',icon:'🪞',maxStacks:5,evasionPerStack:.2})
 });
@@ -1175,4 +1187,4 @@ const Engine = (() => {
   return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Engine };

@@ -1,0 +1,11 @@
+# 共通素材参照
+
+キャラクターのPiece（盤面）、Art（全身立ち絵）、Face（顔）、Attack（技発動立ち絵）は `CHARACTER_MEDIA` の独立した参照で管理する。既存の採用Piece／Artは変更しない。
+
+- 原本：透過PNG。ゲーム用：軽量WebP。顔の原本は512×512、背景透過、頭から肩、目の高さは上端から約40%を目安とする。非人型は特徴の視認性を優先する。背景・枠・ランク装飾はゲーム側で合成する。
+- 命の原本名：`00001名切命_piece.png`／`00001名切命_art.png`／`00001名切命_face.png`／`00001名切命_attack.png`。
+- 制作と原本保存はatelier、画像・スキルマスター管理はarchive、boardは素材参照・演出・表示制御を担当する。
+- VER.031の専用Face／Attack参照は未登録。Face→Art→Piece→絵文字、Attack→Art→Piece→絵文字の順で代替する。Face代替のArtは表示上で顔付近を拡大する。画像原本を改変・生成しない。
+- 正式Face／Attackは素材完成後にマスターの参照先を更新する。欠損・読込失敗は次候補へ移り、演出や戦闘を停止させない。
+
+技演出は `SKILL_VISUALS` にタイプ・色・素材役割・効果音参照を持つ。共通7タイプはslash／impact／projectile／magic／selfBuff／allyBuff／merge。音源は未制作で再生しない。確定ダメージや技性能を素材・演出側で変更しない。

@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.030 awakening and deep awakened enemies",
+  "description": "セカソコ！～手駒編～ VER.031 skill cut-ins, shared effects and portrait faces",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

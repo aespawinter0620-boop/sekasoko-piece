@@ -1,7 +1,7 @@
 /* UI adapter: no rule data here. All actions go through the pure Engine. */
 (() => {
 'use strict';
-const { MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, ARMY_RULES, Engine, Storage, Growth, Awakening, OwnedData, PlayerProgress } = globalThis.Sekasoko;
+const { MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, OwnedData, PlayerProgress } = globalThis.Sekasoko;
 const $ = id => document.getElementById(id);
 // Device names cannot identify the affected iOS builds. Keep this workaround opt-in.
 const hudCorrectionKey='sekasoko-piece.ui.hud-position-correction.v1';
@@ -25,8 +25,26 @@ $('hudCorrectionBtn').addEventListener('click',()=>{
   catch{toast('HUD位置補正は今回の起動中だけ適用するよ。端末の保存設定を確認してね。');}
   syncHudCorrection();
 });
-const characterHTML=(type,kind='piece')=>CHARACTER_MEDIA[type]?.[kind]?`<img class="character-image ${kind}" src="${CHARACTER_MEDIA[type][kind]}" alt="" draggable="false">`:MASTER[type].icon;
-const faceHTML=type=>characterHTML(type,CHARACTER_MEDIA[type]?.face?'face':'piece');
+const mediaOptions=(type,kind)=>[...new Set(kind==='face'?['face','art','piece']:kind==='attack'?['attack','art','piece']:kind==='art'?['art','piece']:['piece'])].filter(role=>CHARACTER_MEDIA[type]?.[role]).map(role=>({role,src:CHARACTER_MEDIA[type][role]}));
+const characterHTML=(type,kind='piece')=>{
+  const media=mediaOptions(type,kind)[0];
+  return media?`<img class="character-image ${kind}" data-character-type="${type}" data-media-kind="${kind}" data-media-index="0" data-media-asset="${media.role}" src="${media.src}" alt="" draggable="false">`:MASTER[type].icon;
+};
+const faceHTML=type=>characterHTML(type,'face');
+document.addEventListener('error',event=>{
+  const img=event.target;if(!(img instanceof HTMLImageElement)||!img.dataset.characterType)return;
+  const type=img.dataset.characterType,index=Number(img.dataset.mediaIndex)+1,option=mediaOptions(type,img.dataset.mediaKind)[index];
+  if(option){img.dataset.mediaIndex=index;img.dataset.mediaAsset=option.role;img.src=option.src;}
+  else img.replaceWith(document.createTextNode(MASTER[type].icon));
+},true);
+const skillEffectsKey='sekasoko-piece.ui.skill-effects.v1';
+let skillEffectsMode='normal',activeSkillFinish=null,skipClickUntil=0;
+try{const saved=localStorage.getItem(skillEffectsKey);if(Object.hasOwn(SKILL_PRESENTATION,saved))skillEffectsMode=saved;}catch{}
+function syncSkillEffectsSetting(){ $('skillEffectsBtn').textContent=`技演出：${{normal:'通常',fast:'高速',off:'OFF'}[skillEffectsMode]}`; }
+$('skillEffectsBtn').onclick=()=>{skillEffectsMode={normal:'fast',fast:'off',off:'normal'}[skillEffectsMode];try{localStorage.setItem(skillEffectsKey,skillEffectsMode);}catch{toast('技演出設定は今回の起動中だけ適用するよ。');}syncSkillEffectsSetting();};
+syncSkillEffectsSetting();
+document.addEventListener('click',event=>{if(performance.now()<skipClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
+window.addEventListener('pagehide',()=>activeSkillFinish?.());
 const starText=p=>p?.type==='king'?'覚醒対象外':`★${Growth.stars(p)}`;
 const mirrorInfo=piece=>piece&&Engine.passivesFor(piece.type).some(p=>p.id==='meikyoShisui')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece)*100)}%`:'';
 const board = $('board'), pieceLayer = $('pieceLayer'), cells = $('cells'), overlay = $('overlay'), modal = $('modal');
@@ -99,6 +117,7 @@ function refreshPresentation() {
   const signature=viewportSignature();
   if(signature===lastViewportSignature)return;
   lastViewportSignature=signature;portraitView=orientationMedia.matches;projectionRevision++;
+  activeSkillFinish?.();
   // Engine.act has already committed. Reconcile only presentation, never actions or AI.
   if(presentationContext)presentationContext.skipVisual=true;
   for(const animation of activeAnimations)animation.cancel();
@@ -231,7 +250,7 @@ function paintHands() {
       button.classList.toggle('is-hand-selected',u.id===selectedHandId);
       button.setAttribute('aria-pressed',u.id===selectedHandId?'true':'false');
       button.setAttribute('aria-label',`${side==='player'?'味方':'敵'}の捕獲手駒 ${m.name} 個体${u.id} 出撃時HP${u.maxHp} ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}${side==='enemy'?' 確認のみ':''}`);
-      button.innerHTML=`<span class="hand-icon" aria-hidden="true">${characterHTML(u.type)}</span><span>${m.name}</span><small>#${u.id} · ${starText(u)}</small>`;
+      button.innerHTML=`<span class="hand-icon" aria-hidden="true">${faceHTML(u.type)}</span><span>${m.name}</span><small>#${u.id} · ${starText(u)}</small>`;
       button.disabled=busy||state.phase!=='player';
       button.addEventListener('click',()=>handTap(u.id));fragment.appendChild(button);
     }
@@ -274,6 +293,7 @@ const portraitBounds=new Map();
 function fitNormalPortrait() {
   const portrait=$('normalPortrait'),content=portrait?.querySelector('.portrait-content');
   if(!portrait||!content||!selected())return;
+  if(portraitView){content.style.cssText='';return;}
   const image=content.querySelector('img'),box=portrait.getBoundingClientRect();
   let sourceWidth,sourceHeight,bounds;
   if(image) {
@@ -319,7 +339,8 @@ function paintInspector() {
   const attackText=info?`<span class="effective-atk">${info.atk}</span><small class="atk-breakdown">基礎 ${info.baseAtk} ＋ ${info.bonusAtk}</small>`:'—';
   $('normalPortrait').hidden=!u;
   $('normalPortrait').classList.toggle('empty',!u);
-  $('normalPortrait').innerHTML=`<span class="portrait-content">${m?(CHARACTER_MEDIA[u.type]?.art?characterHTML(u.type,'art'):`<span class="portrait-glyph">${m.icon}</span>`):'♟'}</span>`;
+  $('normalPortrait').classList.toggle('is-face',portraitView);
+  $('normalPortrait').innerHTML=`<span class="portrait-content">${m?(portraitView?faceHTML(u.type):CHARACTER_MEDIA[u.type]?.art?characterHTML(u.type,'art'):`<span class="portrait-glyph">${m.icon}</span>`):'♟'}</span>`;
   $('inspectorBody').innerHTML=`<div class="status-copy" data-detail-id="${u?.id||''}" tabindex="${u?'0':'-1'}" role="region" aria-label="能力とパッシブ。詳細ボタンでも確認できる"><div class="identity"><h2 class="unit-title ${u?'':'status-empty'}">${m?m.name:'手駒を選択'}</h2>${u?`<div class="unit-meta"><span class="rank-label" data-rank="${Growth.rank(u)}">${Growth.rank(u)} RANK</span><span>Lv.${Growth.level(u)} · ${starText(u)}</span></div>`:''}<span class="hp-overview">${inHand?'出撃時 ':''}HP ${hp}/${u?.maxHp||'—'}</span>${passiveText}<div class="side-tag ${u?.side||''}">${u?(ally?'YOUR COMPANION':'DEPTHS ENEMY'):'PIECE CHRONICLES'}</div></div><div class="stats">${stat('HP',u?`${hp} <small>/ ${u.maxHp}</small>`:'— <small>/ —</small>',true)}<div class="health-line"><i style="width:${u?hp/u.maxHp*100:0}%"></i></div>${stat('ATK',attackText)}${stat('MOV',m?m.move:'—')}${stat('RNG',m?m.range:'—')}</div><div class="protection-info" id="protectionInfo">${inHand?'再出撃は満HP。捕獲手駒内ではパッシブは発動しない。':guard?`守護の石壁：${MASTER[guard.type].name}が肩代わり <span>HP ${guard.hp}／${guard.maxHp}</span>`:'守護の石壁：保護なし'}</div><div class="passive-info" id="passiveInfo">${info?.knightIds.length?`<p class="inspiration-info">鼓舞：隣接する騎士 ${info.knightIds.length}体で強化中</p>`:""}${mirrorInfo(u)?`<p class="buff-status">${mirrorInfo(u)}</p>`:''}</div></div>`;
   $('inspectorScroll').scrollTop=detailScroll;
   fitNormalPortrait();
@@ -405,6 +426,46 @@ function cellTap(x,y) {
     else toast('青く光るマスへ移動できるよ。');
   } else {attackMode=false;selectedId=null;render();}
 }
+const preloadedSkillMedia=new Set();
+function preloadSkillMedia(type,visual,kind) {
+  const roles=kind==='unique'?[visual.images.face]:[visual.images.intro,visual.images.action];if(visual.type==='merge')roles.push('piece');
+  for(const role of roles){const src=mediaOptions(type,role)[0]?.src;if(!src||preloadedSkillMedia.has(src))continue;preloadedSkillMedia.add(src);const img=new Image();img.onload=img.onerror=()=>{};img.src=src;}
+}
+function skillScreenPoint(id,context) {
+  const point=context.positions.get(id);if(!point)return{x:innerWidth/2,y:innerHeight/2};
+  const {col,row}=Display.toDisplay(point,portraitView),{cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
+  return{x:rect.left+(col+.5)/cols*rect.width,y:rect.top+(row+.5)/rows*rect.height};
+}
+async function playSkillPresentation(event,context) {
+  const actor=context.actor,kind=SKILLS[event.skillId]?.kind,visual=SKILL_VISUALS[event.skillId];
+  if(!actor||!visual||!kind||!canAnimate(context)||skillEffectsMode==='off')return false;
+  const duration=SKILL_PRESENTATION[skillEffectsMode][kind],type=SKILL_EFFECT_TYPES.includes(visual.type)?visual.type:'magic';
+  preloadSkillMedia(actor.type,visual,kind);
+  const from=skillScreenPoint(actor.id,context),to=skillScreenPoint(context.targetId||actor.id,context);
+  const layer=document.createElement('div');layer.id='skillPresentation';layer.className=`skill-presentation ${kind} variant-${visual.variant}`;layer.dataset.stage='intro';layer.dataset.effect=type;layer.dataset.skillId=event.skillId;layer.tabIndex=0;layer.setAttribute('role','button');layer.setAttribute('aria-label',`${MASTER[actor.type].name}、${event.name}。タップで演出をスキップ`);
+  for(const [key,value]of Object.entries({'--fx-color':visual.color,'--effect-time':`${duration*(kind==='unique'?.2:.5)}ms`,'--from-x':`${from.x}px`,'--from-y':`${from.y}px`,'--target-x':`${to.x}px`,'--target-y':`${to.y}px`}))layer.style.setProperty(key,value);
+  const caption=`<div class="skill-caption"><small>${kind==='unique'?'UNIQUE SKILL':'ULTIMATE SKILL'}</small><span>${MASTER[actor.type].name}</span><h2>${event.name}</h2></div>`;
+  layer.innerHTML=kind==='unique'?`<div class="unique-strip"><div class="skill-face">${characterHTML(actor.type,visual.images.face)}</div>${caption}</div>`:`<div class="skill-hero intro">${characterHTML(actor.type,visual.images.intro)}</div><div class="skill-hero action">${characterHTML(actor.type,visual.images.action)}</div>${caption}`;
+  layer.insertAdjacentHTML('beforeend',`<div class="skill-flash"></div><div class="skill-board-fx fx-${type}"><span>${visual.glyph}</span><i></i><i></i><i></i></div>${type==='merge'?`<div class="skill-flying-piece">${characterHTML(actor.type,'piece')}</div>`:''}<small class="skill-skip-label">タップでスキップ</small>`);
+  document.body.append(layer);layer.focus({preventScroll:true});
+  await new Promise(resolve=>{
+    let settled=false,stageTimer,endTimer;
+    const finish=()=>{if(settled)return;settled=true;clearTimeout(stageTimer);clearTimeout(endTimer);layer.remove();if(activeSkillFinish===finish)activeSkillFinish=null;resolve();};
+    activeSkillFinish=finish;
+    const skip=event=>{event.preventDefault();event.stopImmediatePropagation();context.skillSkipped=true;skipClickUntil=performance.now()+400;finish();};
+    layer.addEventListener('pointerdown',skip);layer.addEventListener('click',skip);
+    layer.addEventListener('keydown',event=>{if(['Enter',' ','Escape'].includes(event.key))skip(event);});
+    stageTimer=setTimeout(()=>{if(layer.isConnected)layer.dataset.stage='effect';},duration*(kind==='unique'?.8:.5));
+    endTimer=setTimeout(finish,duration);
+  });
+  return !context.skillSkipped&&canAnimate(context);
+}
+function showSkillDamage(events,context) {
+  const totals=new Map();
+  for(const e of events.filter(e=>e.type==='attack')){let t=totals.get(e.targetId);if(!t){t={damage:0,hits:0,dodges:0};totals.set(e.targetId,t);}t.damage+=e.damage;t.hits++;if(e.dodged)t.dodges++;}
+  for(const [id,t]of totals){const point=context.positions.get(id);if(!point)continue;const el=document.createElement('span');el.className='floating-damage';el.dataset.recipientId=id;el.textContent=`${t.damage?`−${t.damage}`:t.dodges?'回避':'0'}${t.hits>1?` · ${t.hits} HIT`:''}`;Object.assign(el.style,displayPosition(point,.5,.3));pieceLayer.append(el);setTimeout(()=>el.remove(),700);}
+}
+
 function canAnimate(context) {
   return !context.skipVisual && context.revision===projectionRevision && context.generation===generation;
 }
@@ -427,7 +488,7 @@ async function animateEvents(events, context) {
   for(const e of events) {
     if(context.generation!==generation)return;
     if(e.type==='consume'){paintUnits();continue;}
-    if(e.type==='skill'){toast(`《${e.name}》発動`);continue;}
+    if(e.type==='skill'){if(!context.skillAction)toast(`《${e.name}》発動`);continue;}
     if(e.type==='capture') {
       toast(`${['S','A'].includes(e.rank)?'✦ ':''}${e.rank}ランク ${e.side==='player'?'捕獲！':'敵が捕獲！'} ${MASTER[e.unitType].icon} ${MASTER[e.unitType].name}${e.newlyOwned?' · 永続所有が確定':'（戦闘中の手駒）'}`,e.rank);
       continue;
@@ -502,7 +563,7 @@ function showPassiveCue(text,point) {
 async function doAction(action) {
   if(busy||!['player','enemy'].includes(state.phase))return;
   const token=generation;
-  const context={generation:token,revision:projectionRevision,skipVisual:false,positions:new Map(state.units.map(u=>[u.id,{x:u.x,y:u.y}])),maxHp:new Map(state.units.map(u=>[u.id,u.maxHp]))};
+  const context={generation:token,revision:projectionRevision,skipVisual:false,positions:new Map(state.units.map(u=>[u.id,{x:u.x,y:u.y}])),maxHp:new Map(state.units.map(u=>[u.id,u.maxHp])),actor:state.units.find(u=>u.id===action.unitId)?{...state.units.find(u=>u.id===action.unitId)}:null,targetId:action.targetId};
   const result=Engine.act(state,action);
   if(!result.ok){toast(result.error);return;}
   saveState(); // Save the committed action and settlement before any animation or enemy timer.
@@ -511,7 +572,11 @@ async function doAction(action) {
   context.guardDuration=Math.max(25,Math.min(90,220/Math.max(1,result.events.filter(e=>e.type==='guard').length)));
   context.deathDuration=Math.max(45,Math.min(230,460/Math.max(1,result.events.filter(e=>e.type==='death').length)));
   presentationContext=context;attackMode=false;busy=true;render(true);
-  try {await animateEvents(result.events,context);} catch(error) {console.error(error);}
+  try {
+    const skill=result.events.find(e=>e.type==='skill');
+    if(skill){context.skillAction=true;const shown=await playSkillPresentation(skill,context);if(shown)showSkillDamage(result.events,context);context.skipVisual=true;}
+    await animateEvents(result.events,context);
+  } catch(error) {console.error(error);}
   finally {if(presentationContext===context)presentationContext=null;delete board.dataset.animation;}
   if(token!==generation)return;
   busy=false;selectedId=null;selectedHandId=null;render();
@@ -787,7 +852,7 @@ function showResult() {
   const rankOrder=['S','A','B','C','D','E','F'];
   const acquired=result.acquired.slice().sort((a,b)=>rankOrder.indexOf(Growth.rank(a))-rankOrder.indexOf(Growth.rank(b))||MASTER[a.type].name.localeCompare(MASTER[b.type].name,'ja')||a.id.localeCompare(b.id));
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${MASTER[p.type].name} · ${Growth.rank(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
-  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.030</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.031</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
   acknowledgeRankRewards();
   $('retryBtn').addEventListener('click',resetRun);
 }
@@ -823,7 +888,7 @@ function showPieceDetails() {
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
   const passiveRules=[...Engine.passivesFor('king').map(p=>`全キャラクター「${p.name}」：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.030</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では上部のボタンから。縦の戦闘中は下部に固有・必殺・待機・メニュー、ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援・カウンター2Hit（CT5、発動を含む2自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.031</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では上部のボタンから。縦の戦闘中は下部に固有・必殺・待機・メニュー、ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>味方が未所有個体を捕獲した瞬間に永続所有が確定。敗北や再捕獲でも所有を失わず、同じ個体を重複登録しない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>同じ種類も複数編成OK。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援・カウンター2Hit（CT5、発動を含む2自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。横スクロールで全個体を選べるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);

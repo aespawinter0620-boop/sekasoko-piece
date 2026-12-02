@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.030">
-<meta name="application-name" content="セカソコ！VER.030">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.031">
+<meta name="application-name" content="セカソコ！VER.031">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.030</title>
+<title>セカソコ！～手駒編～ | VER.031</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,7 +108,7 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
-/* VER.030: a figure on the board and a full-body character in the command panel. */
+/* VER.031: a figure on the board and a full-body character in the command panel. */
 .command-region{height:clamp(230px,46cqh,420px);gap:7px}
 .topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
 .topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -169,7 +169,7 @@
 .toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
 @media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
 
-/* VER.030: HUD text is painted without shadow/filter rasterization or panel compositing. */
+/* VER.031: HUD text is painted without shadow/filter rasterization or panel compositing. */
 @media(orientation:portrait){
 .command-region{isolation:auto;z-index:auto;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #hud{isolation:isolate;contain:paint;z-index:5;background:#14232b}
@@ -187,7 +187,7 @@ html.ios-home-app.hud-position-corrected .flyout{top:max(68px,calc(env(safe-area
 html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
 }
 
-/* VER.030: maximize a fixed board first; status uses the remaining space. */
+/* VER.031: maximize a fixed board first; status uses the remaining space. */
 :root{--edge:4px;--gap:6px}
 .command-region{min-height:0}
 .inspector{padding:7px 8px;min-height:0}
@@ -227,7 +227,7 @@ html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-
 .inspector-scroll{width:100%;margin-left:0;margin-top:calc(46cqh + 14px)}
 }
 
-/* VER.030: portrait commands share the same fixed slot in every battle phase. */
+/* VER.031: portrait commands share the same fixed slot in every battle phase. */
 .portrait-controls-slot{display:none}
 @media(orientation:portrait){
 :root{--command-bottom:14px}
@@ -275,6 +275,20 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 @media(orientation:landscape){.collection-toolbar{grid-template-columns:1fr 1fr 1fr}.collection-modes{grid-column:auto;align-items:end}.modal.collection-modal{gap:9px;padding:14px}.collection-filters{gap:6px 12px}.collection-grid{grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}}
 @media(max-width:450px){.modal.collection-modal{padding:13px;gap:9px}.collection-grid{grid-template-columns:1fr}.collection-filters{gap:4px 8px}.collection-modal .collection-check{font-size:10px}.collection-modal .modal-title>.quiet{padding:5px 7px;font-size:10px}}
 .unit-awakening{position:absolute;bottom:8%;left:5%;z-index:5;font-size:6px;color:#ffe6a5;line-height:1;background:#17262cc9;padding:1px 2px;border-radius:2px;pointer-events:none}.awakening-preview{white-space:pre-line;font-size:12px;line-height:1.8;color:var(--gold);padding:12px 0}.awakening-materials{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;margin:12px 0}.awakening-materials button{font-size:11px;text-align:left}.awakening-materials img{width:30px;height:30px;object-fit:contain;vertical-align:middle}.awakening-materials [aria-pressed="true"]{border-color:#ffe19c;background:#4b4731}.awakening-glow{animation:awakening-light .5s ease-out}@keyframes awakening-light{50%{box-shadow:0 0 45px #ffe1a599}}
+/* Presentation is an independent overlay; HUD filters and battle geometry stay separate. */
+.character-image.face{width:100%;height:100%;object-fit:contain}.collection-face,.hand-icon,.skill-face{overflow:hidden}.character-image.face[data-media-asset="art"]{object-fit:cover;object-position:50% 0;transform:scale(2.4);transform-origin:50% 12%}
+.skill-presentation{position:fixed;inset:0;z-index:100;overflow:hidden;background:#05111baf;color:#fff6df;touch-action:none;user-select:none;cursor:pointer;outline:none;isolation:isolate}
+.skill-presentation.ultimate{background:radial-gradient(ellipse at 50% 35%,#243e4ce8,#07121bec 75%)}.unique-strip{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:24px;padding:22px max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#101b2a,#28424bea,#101b2a);border-block:1px solid var(--fx-color);box-shadow:0 0 35px #0009;animation:skill-arrival .18s ease-out}.skill-face{width:92px;height:92px;flex:none;border:1px solid var(--fx-color);border-radius:8px;background:#1b2b34;font-size:58px;display:flex;align-items:center;justify-content:center}
+.skill-caption{position:relative;z-index:5;text-shadow:0 2px 5px #000;max-width:90vw}.skill-caption small{display:block;letter-spacing:.22em;color:var(--fx-color);font-size:11px}.skill-caption>span{display:block;font-size:15px;margin:6px 0}.skill-caption h2{font-family:serif;font-size:clamp(25px,4vw,44px);margin:4px 0;color:#fff6df}.ultimate>.skill-caption{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(38px,calc(env(safe-area-inset-bottom) + 20px));padding:12px 20px;border-left:3px solid var(--fx-color);background:#081722bb}
+.skill-hero{position:absolute;inset:3% 5% 9%;display:flex;align-items:center;justify-content:center;font-size:clamp(110px,40vmin,280px)}.skill-hero img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 20px #b9e9ff55)}.skill-hero.action{visibility:hidden}.skill-presentation[data-stage="effect"] .skill-hero.intro{visibility:hidden}.skill-presentation[data-stage="effect"] .skill-hero.action{visibility:visible}.skill-hero.action img[data-media-asset="art"],.skill-hero.action img[data-media-asset="piece"]{animation:skill-surrogate .3s ease-out;filter:drop-shadow(0 0 23px var(--fx-color))}
+.skill-flash{position:absolute;inset:0;z-index:6;background:var(--fx-color);opacity:0;pointer-events:none}.skill-presentation[data-stage="effect"] .skill-flash{animation:skill-flash .13s ease-out}.skill-board-fx{position:absolute;z-index:7;left:var(--target-x);top:var(--target-y);width:180px;height:180px;transform:translate(-50%,-50%);color:var(--fx-color);display:none;pointer-events:none}.skill-presentation[data-stage="effect"] .skill-board-fx{display:block;animation:skill-burst var(--effect-time) ease-out both}.skill-board-fx>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:78px;text-shadow:0 0 22px var(--fx-color)}.skill-board-fx>i{position:absolute;inset:20%;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 15px currentColor}.skill-board-fx>i:nth-of-type(2){inset:8%;opacity:.65}.skill-board-fx>i:nth-of-type(3){inset:0;opacity:.3}
+.fx-slash>span{display:none}.fx-slash>i{inset:auto;left:0;top:50%;width:180px;height:4px;border:0;border-radius:50%;background:currentColor;transform:rotate(-35deg);box-shadow:0 0 18px currentColor}.fx-slash>i:nth-of-type(2){left:12px;top:42%;transform:rotate(-48deg)}.fx-slash>i:nth-of-type(3){left:-10px;top:58%;transform:rotate(-22deg)}
+.fx-impact>i{border-radius:4%;transform:rotate(45deg);border-width:7px}.fx-impact>i:nth-of-type(2){transform:rotate(70deg);border-width:3px}.fx-projectile>i{inset:auto;left:-40px;top:50%;width:220px;height:3px;background:currentColor;transform:rotate(-20deg);border:0}.fx-projectile>i:nth-of-type(2){top:42%;width:160px}.fx-projectile>i:nth-of-type(3){top:58%;width:120px}.fx-magic>i{border-style:dashed;transform:rotate(30deg)}.fx-magic>i:nth-of-type(2){transform:rotate(-15deg)}.fx-selfBuff>i{border-radius:35% 35% 8% 8%}.fx-allyBuff>i{border-radius:4%;transform:rotate(45deg)}.fx-merge>i{background:radial-gradient(circle,currentColor,transparent 68%);border:0}
+.variant-mirrors .skill-board-fx>i{border-radius:4%;transform:rotate(45deg);background:#b3ecff18}.variant-mirrors .skill-board-fx>i:nth-of-type(2){transform:rotate(15deg)}.variant-shield .skill-board-fx{filter:drop-shadow(0 0 12px #b9d9f1)}.variant-heavy[data-stage="effect"]{animation:skill-heavy .18s steps(2,end)}.skill-flying-piece{display:none;position:absolute;z-index:8;left:var(--from-x);top:var(--from-y);transform:translate(-50%,-50%);width:46px;height:46px;font-size:38px}.skill-flying-piece img{width:100%;height:100%;object-fit:contain}.skill-presentation[data-stage="effect"] .skill-flying-piece{display:block;animation:skill-fusion var(--effect-time) ease-in forwards}.skill-skip-label{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));font-size:10px;color:#e4e6de;z-index:10}
+@keyframes skill-arrival{from{opacity:0;margin-left:40px}to{opacity:1;margin-left:0}}@keyframes skill-flash{from{opacity:.85}to{opacity:0}}@keyframes skill-burst{0%{opacity:0;scale:.5}35%{opacity:1;scale:1}100%{opacity:0;scale:1.35}}@keyframes skill-fusion{from{left:var(--from-x);top:var(--from-y);scale:1}to{left:var(--target-x);top:var(--target-y);scale:.1}}@keyframes skill-surrogate{from{translate:24px 0;scale:.9}to{translate:0 0;scale:1}}@keyframes skill-heavy{25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 0}100%{translate:0 0}}
+@media(orientation:portrait){.command-region{min-height:142px}.arena{height:min(calc((100cqw - 2 * var(--frame) - 2px) * 63 / 50 + 2 * var(--frame) + 2px + var(--depth)),calc(100cqh - 142px - 52px - 12px))}.inspector>#normalPortrait{top:24px;bottom:auto;left:8px;width:72px;height:72px;font-size:44px;border:1px solid #b99e6444;border-radius:7px;overflow:hidden}.inspector-scroll{width:calc(100% - 88px);margin-left:88px}#normalPortrait.is-face .portrait-content{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}#normalPortrait.is-face .portrait-content img{width:100%;height:100%}.unique-strip{gap:13px;padding:18px 12px}.skill-face{width:76px;height:76px;font-size:48px}.skill-caption h2{font-size:26px}.skill-caption>span{font-size:13px}.skill-caption small{font-size:9px}.ultimate>.skill-caption{left:14px;right:14px;padding:10px 14px}.skill-hero{inset:2% 2% 13%}}
+@media(prefers-reduced-motion:reduce){.skill-presentation *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -284,7 +298,7 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.030</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.031</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="capture-trays" id="captureTrays" aria-label="戦闘中の捕獲手駒"><div class="hand-row player"><span class="hand-label">味方 <b id="playerHandCount">0</b></span><div class="hand-list" id="playerHandList" role="group" aria-label="味方の捕獲手駒"></div></div><div class="hand-row enemy"><span class="hand-label">敵 <b id="enemyHandCount">0</b></span><div class="hand-list" id="enemyHandList" role="group" aria-label="敵の捕獲手駒・確認のみ"></div></div></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>
@@ -293,7 +307,7 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
  <div class="portrait-controls-slot" id="portraitControlsSlot"><div class="portrait-controls" id="portraitControls"><button id="autoPlaceBtn" hidden>自動配置</button></div></div>
 </main>
 </div>
-<div class="flyout" id="menuPanel" hidden role="group" aria-label="メニュー"><div class="panel-head"><span>MENU</span><button class="close-flyout" id="closeMenuBtn" aria-label="メニューを閉じる">×</button></div><div class="menu-options" id="menuOptions"><button id="helpBtn">遊び方・手駒一覧</button><button id="hudCorrectionBtn" hidden aria-pressed="false">縦画面HUD位置補正：OFF</button><button id="restartBtn">新しい探索へ（所有駒は保持）</button><button id="clearSaveBtn">全セーブデータ初期化</button></div></div>
+<div class="flyout" id="menuPanel" hidden role="group" aria-label="メニュー"><div class="panel-head"><span>MENU</span><button class="close-flyout" id="closeMenuBtn" aria-label="メニューを閉じる">×</button></div><div class="menu-options" id="menuOptions"><button id="helpBtn">遊び方・手駒一覧</button><button id="hudCorrectionBtn" hidden aria-pressed="false">縦画面HUD位置補正：OFF</button><button id="skillEffectsBtn">技演出：通常</button><button id="restartBtn">新しい探索へ（所有駒は保持）</button><button id="clearSaveBtn">全セーブデータ初期化</button></div></div>
 <section class="flyout" id="logPanel" hidden aria-label="戦闘ログ"><div class="panel-head"><span>BATTLE LOG</span><button class="close-flyout" id="closeLogBtn" aria-label="ログを閉じる">×</button></div><ol class="log-list" id="logList" aria-live="polite"></ol></section>
 <div id="toast" class="toast" role="status"></div>
 <div id="overlay" class="overlay" hidden><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"></section></div>
