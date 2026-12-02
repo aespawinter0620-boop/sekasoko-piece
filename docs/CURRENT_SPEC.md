@@ -1,7 +1,7 @@
 # セカソコ！～手駒編～ 現行仕様
 
 - 対応バージョン：VER.038（v0.0.38）
-- 対応コードコミット：`88d49868c7a2a5a33ca53f8d8cf6e576666abcde`
+- 対応コードコミット：`6106fed7131ffadfb02b62adf562c085e2f56716`
 - 更新日：2026年12月2日（UTC）
 - 作品名：『お気に入りの手駒と、世界の底へ。』
 - 公開リポジトリ：https://github.com/aespawinter0620-boop/sekasoko-piece
