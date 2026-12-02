@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.32",
+  "version": "0.0.33",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.032 independent trays and 黄金の王盤",
+  "description": "セカソコ！～手駒編～ VER.033 victory recruitment lottery",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

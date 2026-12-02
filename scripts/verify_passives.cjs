@@ -97,6 +97,7 @@ function reference(source, actorId, targetId) {
       s.units = s.units.filter(p => p.id !== target.id);
       if (target.type === 'king') ended = true;
       else {
+        if(attacker.side==='player'&&target.originSide==='enemy'){s.playerCapturedIds ||= [];if(!s.playerCapturedIds.includes(target.id))s.playerCapturedIds.push(target.id);}
         captures.push([target.id,target.type,attacker.side,target.side,target.originSide,target.rosterId,{x:target.x,y:target.y}]);
         target.side=attacker.side; target.currentSide=attacker.side; target.location='hand'; target.x=null; target.y=null;
         s.hands[attacker.side].push(target);
@@ -116,6 +117,12 @@ function reference(source, actorId, targetId) {
     s.units=s.units.filter(u=>u.id!==p.id);
     s.hands.player=s.hands.player.filter(u=>u.id!==p.id); s.hands.enemy=s.hands.enemy.filter(u=>u.id!==p.id);
     p.side='player'; p.currentSide='player'; p.location='hand'; p.x=null; p.y=null; s.hands.player.push(p);
+  }
+  if(ended) {
+    const all=[...s.units,...s.hands.player,...s.hands.enemy];
+    const temporary=p=>p.originSide==='enemy'&&s.playerCapturedIds?.includes(p.id)&&!p.rosterId&&!s.ownershipByUnit?.[p.id];
+    const eligible=all.filter(p=>temporary(p)&&p.currentSide==='player');
+    if(origin.side==='enemy'||!eligible.length){s.units=s.units.filter(p=>!temporary(p));for(const side of ['player','enemy'])s.hands[side]=s.hands[side].filter(p=>!temporary(p));}
   }
   return { hits, deaths, captures, hp: s.units.map(p => [p.id, p.hp]).sort(), individuals: individualState(s) };
 }

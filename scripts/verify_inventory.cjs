@@ -112,7 +112,8 @@ for (let game = 0; game < 80; game++) {
       assert.ok(s.units.length <= 35);
     }
     for (const id of roster) assert.equal(s.roster.filter(p => p.id === id).length, 1);
-    assert.equal(all.length, 24 - (terminal ? 1 : 0) - Object.values(s.captureResults).filter(r=>!r.success).length);
+    const discarded=terminal?s.playerCapturedIds.filter(id=>!all.some(p=>p.id===id)).length:0;
+    assert.equal(all.length,24-(terminal?1:0)-discarded);
     if (action.type === 'deploy') {
       const deployed = s.units.find(p => p.id === action.unitId);
       assert.equal(deployed.hp, deployed.maxHp);
@@ -121,9 +122,9 @@ for (let game = 0; game < 80; game++) {
       ends++;
       const gained = all.filter(p => p.type !== 'king' && p.originSide === 'enemy'
         && p.currentSide === 'player').map(p => p.id).sort();
-      const expected = gained;
-      assert.deepEqual(Array.from(s.lastRewardDetails, p => p.unitId).sort(), expected);
-      assert.equal(s.roster.length, 11 + expected.length);
+      assert.deepEqual(Array.from(s.acquisition.candidates,p=>p.unitId).sort(),s.phase==='defeat'?[]:gained);
+      assert.equal(s.lastRewardDetails.length,0);assert.equal(s.roster.length,11);
+      assert.equal(s.acquisition.remaining,s.phase==='defeat'?0:Math.min(5,1+Math.floor(s.acquisition.referenceRank/25)));
       for (const p of all.filter(p => p.originSide === 'player' && p.type !== 'king')) {
         assert.equal(p.currentSide, 'player');
       }

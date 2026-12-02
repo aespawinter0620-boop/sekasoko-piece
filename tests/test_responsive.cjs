@@ -8,7 +8,7 @@ const artifacts=path.join(__dirname,'..','artifacts','responsive');
 fs.mkdirSync(artifacts,{recursive:true});
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const armyCollection=require('./army_fixture.cjs');
-const qaHTML=html.replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
+const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
   .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;");
@@ -36,7 +36,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    if(changed){const ids=pieces.filter(u=>u.originSide==='player'&&u.type!=='king').map(u=>u.rosterId);if(ids.length<=11)s.formation=ids;}__qaSeedCaptures(s);
  });}
  async function holdCaptured(types,side='player'){
-   await normaliseBattle();await page.evaluate(({types,side})=>{const s=__qaState;for(let i=0;i<types.length;i++){const type=types[i],source=s.units.find(u=>u.side!==side&&u.type===type&&u.type!=='king')||s.units.find(u=>u.side!==side&&u.type!=='king');const piece=source||{id:`qa-held-${side}-${s.nextId++}`,originSide:side==='player'?'enemy':'player',rosterId:null};if(source)s.units=s.units.filter(u=>u.id!==source.id);piece.type=type;piece.side=side;piece.currentSide=side;piece.location='hand';piece.hp=0;piece.maxHp=Sekasoko.MASTER[type].hp;piece.x=null;piece.y=null;s.hands[side].push(piece);}s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);__qaSeedCaptures(s);},{types,side});
+   await normaliseBattle();await page.evaluate(({types,side})=>{const s=__qaState;for(let i=0;i<types.length;i++){const type=types[i],source=s.units.find(u=>u.side!==side&&u.type===type&&u.type!=='king')||s.units.find(u=>u.side!==side&&u.type!=='king');const piece=source||{id:`qa-held-${side}-${s.nextId++}`,originSide:side==='player'?'enemy':'player',rosterId:null};if(source)s.units=s.units.filter(u=>u.id!==source.id);piece.type=type;piece.side=side;piece.currentSide=side;piece.location='hand';piece.hp=0;piece.maxHp=Sekasoko.MASTER[type].hp;piece.x=null;piece.y=null;s.hands[side].push(piece);}s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);__qaSeedCaptures(s,true);},{types,side});
  }
  async function sparseBattle(){
    const anchor=await page.evaluate(()=>{
@@ -46,6 +46,14 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    });await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();
  }
  async function snapshot(){return await page.evaluate(()=>Sekasoko.inspect());}
+ async function finishRecruitment(){
+   await page.waitForSelector('#acquireBtn,#nextFloorBtn,#retryBtn');
+   for(let i=0;i<5&&await page.locator('#acquireBtn').count();i++){
+     await page.waitForFunction(()=>!document.querySelector('#acquireBtn')||!document.querySelector('#acquireBtn').disabled);
+     if(!await page.locator('#acquireBtn').count())break;
+     await page.locator('#acquireBtn').click();await page.waitForFunction(()=>Sekasoko.inspect().acquisition?.pendingResult==null);
+   }
+ }
  async function ready(){if(await page.evaluate(()=>Sekasoko.inspect().phase==='placement'))await page.locator('#waitBtn').click();await page.waitForFunction(()=>Sekasoko.inspect().phase==='player'&&!document.querySelector('#waitBtn').disabled);}
  async function select(type='knight'){
    await normaliseBattle();const id=await page.evaluate(type=>__qaState.units.find(u=>u.type===type&&u.side==='player').id,type);
@@ -243,7 +251,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      for(const viewport of [LANDSCAPE,PORTRAIT]){
        await resize(viewport);await assertLayout();
        assert.deepEqual(await snapshot(),before);assert.deepEqual(await selectedPresentation(),presentation);
-       assert.deepEqual((await snapshot()).candidates.slice().sort(),['slime','goblin','slime'].sort());
+       assert.deepEqual((await snapshot()).candidates.slice().sort(),[]);
      }
    });
    await check('Ranged red targets survive rotation and a real target click deals damage followed by one AI response',async()=>{
@@ -299,7 +307,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          await resize(LANDSCAPE);assert.deepEqual(await snapshot(),inFlight);await projectedUnits();if(lethal)await effectAnchors(target.id,target);
          await page.screenshot({path:path.join(artifacts,`${lethal?'death':'attack'}-rotation.png`)});
        }
-       await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+2);assert.equal(after.roster.length,before.roster.length+(lethal?1:0));await projectedUnits();
+       await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+2);assert.equal(after.roster.length,before.roster.length);await projectedUnits();
        if(lethal){const captured=after.hands.player.find(u=>u.id===target.id);assert.ok(captured);assert.equal(captured.location,'hand');assert.equal(captured.originSide,'enemy');assert.equal(captured.hp,0);assert.deepEqual(after.candidates,['goblin']);assert.equal(await page.locator(`[data-unit-id="${target.id}"]`).count(),0);const notifications=await page.evaluate(()=>__qaCandidateNotifications);assert.equal(notifications.length,1);assert.match(notifications[0],/ゴブリン/);}else assert.equal(after.units.find(u=>u.id===target.id).hp,target.hp-2);
        await page.waitForTimeout(750);assert.deepEqual(await snapshot(),after);return after;
      }
@@ -331,10 +339,10 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          const cue=page.locator(`.passive-cue[data-effect="${interrupt}"]`).first();assert.equal(await cue.isVisible(),true);const source=await cue.getAttribute('data-source-id');assert.ok(interrupt==='guard'?source===ids.guard:['qa-chain-a1','qa-chain-a2'].includes(source));
        }
        if(rotating){const inFlight=await snapshot();assert.deepEqual(inFlight,predicted.state);await resize(LANDSCAPE);assert.deepEqual(await snapshot(),inFlight);await projectedUnits();if(interrupt==='death')await effectAnchors(ids.guard,before.units.find(u=>u.id===ids.guard));await page.screenshot({path:path.join(artifacts,`ver006-${interrupt}-chain-rotation.png`)});}
-       if(royal)await page.waitForSelector('#nextFloorBtn');else await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+(royal?1:2));assert.equal(after.turn,before.turn+(royal?0:2));assert.ok(!after.units.some(u=>u.id===ids.guard));
+       if(royal){await finishRecruitment();await page.waitForSelector('#nextFloorBtn');}else await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+(royal?1:2));assert.equal(after.turn,before.turn+(royal?0:2));assert.ok(!after.units.some(u=>u.id===ids.guard));
        const notices=await page.evaluate(()=>__qaPassiveNotifications);assert.equal(notices.length,1);assert.match(notices[0],/ゴーレム/);assert.equal(await page.locator('#board .passive-cue').count(),0);
        if(royal){assert.equal(after.phase,'victory');assert.equal(after.roster.length,before.roster.length+1);assert.deepEqual(after.lastRewards,['golem']);assert.deepEqual(after.candidates,[]);assert.equal(await page.locator('.rewards .loot-chip').count(),1);const cues=await page.evaluate(()=>__qaPassiveCues);assert.ok(!cues.some(c=>c.source==='qa-chain-a3'));await assertCTA('#nextFloorBtn');}
-       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,3);assert.equal(after.units.find(u=>u.id===ids.actor).hp,7);assert.equal(after.roster.length,before.roster.length+1);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
+       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,3);assert.equal(after.units.find(u=>u.id===ids.actor).hp,7);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
        await page.waitForTimeout(750);assert.deepEqual(await snapshot(),after);return after;
      }
      const control=await perform(false),rotated=await perform(true);assert.deepEqual(rotated,control);
@@ -363,7 +371,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          const captured=s.units.filter(u=>u.side==='enemy'&&u.type!=='king');s.units=s.units.filter(u=>u.side==='player'||u.type==='king');captured.forEach((u,i)=>{u.type=types[i%types.length];u.maxHp=Sekasoko.MASTER[u.type].hp;u.side='player';u.currentSide='player';u.location='hand';u.x=null;u.y=null;u.hp=0;});s.hands.player=captured;s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);__qaSeedCaptures(s);
          const a=s.units.find(u=>u.type==='archer'&&u.side==='player');a.x=3;a.y=2;s.units.find(u=>u.type==='king'&&u.side==='enemy').hp=1;return a.id;
        });
-       await page.locator(`[data-unit-id="${anchor}"]`).click();const king=(await snapshot()).units.find(u=>u.side==='enemy'&&u.type==='king');await page.locator(`[data-unit-id="${king.id}"]`).click();await page.waitForSelector('#nextFloorBtn');
+       await page.locator(`[data-unit-id="${anchor}"]`).click();const king=(await snapshot()).units.find(u=>u.side==='enemy'&&u.type==='king');await page.locator(`[data-unit-id="${king.id}"]`).click();await finishRecruitment();await page.waitForSelector('#nextFloorBtn');
        const won=await snapshot();assert.equal(won.phase,'victory');assert.equal(won.lastRewards.length,11);assert.equal(won.roster.length,102);assert.equal(await page.locator('.rewards .loot-chip').count(),11);assert.equal(await page.locator('[data-roster]').count(),102);
        for(const chip of await page.locator('.rewards .loot-chip').all()){await chip.scrollIntoViewIfNeeded();assert.ok(await chip.isVisible());const r=await chip.boundingBox();assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=viewport.width+1&&r.y+r.height<=viewport.height+1);}
        for(const card of await page.locator('[data-roster]').all())await assertCTAForOwned(card);
@@ -380,9 +388,9 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    });
    await check('100F clear exposes all11 rewards, survives both orientations and retries to a fresh24-unit army',async()=>{
      await load(PORTRAIT,false);const anchor=await page.evaluate(()=>{const s=__qaState,types=['dragon','mage','hamster','golem','knight','archer','slime','goblin','orc'];s.floor=100;const captured=s.units.filter(u=>u.side==='enemy'&&u.type!=='king');s.units=s.units.filter(u=>u.side==='player'||u.type==='king');captured.forEach((u,i)=>{u.type=types[i%types.length];u.maxHp=Sekasoko.MASTER[u.type].hp;u.side='player';u.currentSide='player';u.location='hand';u.x=null;u.y=null;u.hp=0;});s.hands.player=captured;s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);__qaSeedCaptures(s);const a=s.units.find(u=>u.type==='archer'&&u.side==='player');a.x=3;a.y=2;s.units.find(u=>u.type==='king'&&u.side==='enemy').hp=1;return a.id;});
-     await page.locator(`[data-unit-id="${anchor}"]`).click();const king=(await snapshot()).units.find(u=>u.side==='enemy'&&u.type==='king');await page.locator(`[data-unit-id="${king.id}"]`).click();await page.waitForSelector('#retryBtn');assert.equal((await snapshot()).phase,'clear');assert.equal((await snapshot()).lastRewards.length,11);assert.equal(await page.locator('.rewards .loot-chip').count(),11+(await snapshot()).player.rank-45);
+     await page.locator(`[data-unit-id="${anchor}"]`).click();const king=(await snapshot()).units.find(u=>u.side==='enemy'&&u.type==='king');await page.locator(`[data-unit-id="${king.id}"]`).click();await page.waitForSelector('#retryBtn');assert.equal((await snapshot()).phase,'clear');assert.equal((await snapshot()).lastRewards.length,11);assert.equal(await page.locator('.rewards .loot-chip').count(),11);
      for(const viewport of [{width:320,height:568},LANDSCAPE,{width:844,height:330}]){await resize(viewport);for(const chip of await page.locator('.rewards .loot-chip').all()){await chip.scrollIntoViewIfNeeded();const r=await chip.boundingBox();assert.ok(r.y>=0&&r.y+r.height<=viewport.height+1);}await assertCTA('#retryBtn');}
-     await page.screenshot({path:path.join(artifacts,'ver005-clear11-rewards.png')});await page.locator('#retryBtn').click();await page.locator('#nextFloorBtn').click();await ready();const reset=await snapshot();assert.equal(reset.floor,1);assert.equal(reset.roster.length,22+(await snapshot()).player.rank-45);assert.equal(reset.units.length,24);
+     await page.screenshot({path:path.join(artifacts,'ver005-clear11-rewards.png')});await page.locator('#retryBtn').click();await page.locator('#nextFloorBtn').click();await ready();const reset=await snapshot();assert.equal(reset.floor,1);assert.equal(reset.roster.length,22);assert.equal(reset.units.length,24);
    });
    await check('Chromium safe-area override keeps controls, board, HP and hit targets clear of side notches and home indicator',async()=>{
      await load(LANDSCAPE,false);await select();const before=await snapshot();assert.equal(before.units.length,24);

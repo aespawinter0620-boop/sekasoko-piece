@@ -30,7 +30,7 @@ function setup(units, phase = 'player') {
 }
 function hand(s,id,type,side,meta={}) {
   const u=unit(id,type,side,null,null,0,{originSide:'enemy',location:'hand',...meta});
-  s.hands[side].push(u); armyCollection.seedCaptures(s); return u;
+  s.hands[side].push(u); armyCollection.seedCaptures(s,true); return u;
 }
 function allPieces(s) { return [...s.units,...s.hands.player,...s.hands.enemy]; }
 function assertInventory(s, expectedIds) {
@@ -191,15 +191,16 @@ test('Wait ends a turn even when the selected piece has no legal moves or attack
   action(s,{type:'wait',unitId:'k'}); assert.equal(s.phase,'enemy');
 });
 
-test('Captured nonking enemies become owned immediately and victory never registers them twice', () => {
+test('Captured enemies remain temporary until a saved victory draw succeeds exactly once', () => {
   const s=setup([unit('k','king','player',0,4),unit('a','archer','player',0,2),unit('s1','slime','enemy',1,2,1),unit('s2','slime','enemy',2,2,1),unit('ek','king','enemy',3,2,2),unit('survivor','goblin','enemy',6,4)]);
   const original=s.roster.length;
   action(s,{type:'attack',unitId:'a',targetId:'s1'});
-  assert.deepEqual(json(s.candidates),['slime']); assert.equal(s.roster.length,original+1);
+  assert.deepEqual(json(s.candidates),['slime']); assert.equal(s.roster.length,original);
   s.phase='player'; action(s,{type:'attack',unitId:'a',targetId:'s2'});
   assert.deepEqual(json(s.candidates),['slime','slime']);
   s.phase='player'; action(s,{type:'attack',unitId:'a',targetId:'ek'});
-  assert.equal(s.phase,'victory');
+  assert.equal(s.phase,'victory');assert.equal(s.roster.length,original);
+  for(const id of ['s1','s2']){assert.equal(Core.acquire(s,id,()=>0).result.success,true);const pending=json(s);assert.equal(Core.acquire(s,id,()=>0).ok,false);assert.deepEqual(json(s),pending);Core.acknowledgeAcquisition(s);}
   assert.equal(s.roster.length,original+2);
   assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
   assert.deepEqual(json(s.lastRewards),['slime','slime']);
@@ -356,7 +357,7 @@ test('100F victory clears the prototype and a new run fully resets it', () => {
 });
 
 
-test('Eleven captured enemies register immediately once, with duplicate types and unique owned IDs', () => {
+test('Victory recruitment fixes rates, consumes failed retries and restores without duplicate ownership', () => {
   const positions=[];
   for(let y=0;y<5;y++) for(let x=0;x<7;x++) if(Math.abs(x-3)+Math.abs(y-2)<=2&&!(x===3&&y===2)) positions.push({x,y});
   const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
@@ -364,21 +365,23 @@ test('Eleven captured enemies register immediately once, with duplicate types an
   const s=setup([unit('pk','king','player',0,4),unit('dragon','dragon','player',3,2),...defeated,
     unit('ek','king','enemy',6,2,1)]);
   const initial=s.roster.length;
-  for(const [index,enemy] of defeated.entries()) {
-    s.phase='player'; action(s,{type:'attack',unitId:'dragon',targetId:enemy.id});
-    assert.equal(s.roster.length,initial+index+1);
-  }
-  assert.deepEqual(json(s.candidates).sort(),types.slice().sort()); assert.equal(s.candidates.length,11);
-  assert.deepEqual(json(s.hands.player.map(u=>u.id)).sort(),defeated.map(u=>u.id).sort());
-  const actor=s.units.find(u=>u.id==='dragon'); actor.x=4; actor.y=2; s.phase='player';
+  for(const enemy of defeated){s.phase='player';action(s,{type:'attack',unitId:'dragon',targetId:enemy.id});assert.equal(s.roster.length,initial);}
+  assert.equal(s.candidates.length,11);const actor=s.units.find(u=>u.id==='dragon');actor.x=4;actor.y=2;s.phase='player';
   action(s,{type:'attack',unitId:'dragon',targetId:'ek'});
-  assert.equal(s.phase,'victory'); assert.deepEqual(json(s.lastRewards).sort(),types.slice().sort());
-  assert.equal(s.roster.length,initial+11); assert.equal(s.candidates.length,0);
-  assert.deepEqual(json(s.roster.slice(initial).map(r=>r.type)).sort(),types.slice().sort());
-  assert.deepEqual(json(s.lastRewardDetails.map(r=>r.unitId)).sort(),defeated.map(u=>u.id).sort());
-  assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
-  assert.equal(s.roster.slice(initial).some(r=>r.type==='king'||r.type==='mage'),false);
-  const before=json(s); assert.equal(E.act(s,{type:'wait'}).ok,false); assert.deepEqual(json(s),before);
+  const q=s.acquisition,A=context.Sekasoko.Acquisition;
+  assert.equal(q.candidates.length,11);assert.equal(q.total,2);assert.equal(s.roster.length,initial);
+  assert.deepEqual([1,24,25,49,50,74,75,99,100,500].map(A.attempts),[1,1,2,2,3,3,4,4,5,5]);
+  assert.equal(A.chance({type:'mikoto',awakening:1},1),.05);assert.equal(A.chance({type:'mikoto',awakening:5},10000),.5/11);
+  const target=q.candidates.find(p=>p.type==='heavyKnight');assert.equal(target.chance,A.chance(target,q.referenceRank));
+  const rankBefore=s.player.rank,expBefore=s.player.exp;
+  assert.equal(Core.acquire(s,target.unitId,()=>.999999).result.success,false);assert.equal(q.remaining,1);assert.equal(s.roster.length,initial);
+  Core.acknowledgeAcquisition(s);assert.equal(Core.acquire(s,target.unitId,()=>0).result.success,true);assert.equal(q.remaining,0);assert.equal(q.done,true);
+  const restored=Core.restoreRun(json(s));assert.equal(restored.acquisition.remaining,0);assert.equal(restored.acquisition.pendingResult,1);
+  const before=json(restored);assert.equal(Core.acquire(restored,target.unitId,()=>0).ok,false);assert.deepEqual(json(restored),before);
+  Core.acknowledgeAcquisition(restored);assert.equal(Core.acquisitionPending(restored),false);
+  assert.equal(restored.roster.length,initial+1);assert.deepEqual(json(restored.lastRewards),['heavyKnight']);
+  assert.equal(restored.player.rank,rankBefore);assert.equal(restored.player.exp,expBefore);
+  assert.equal(new Set(restored.roster.map(r=>r.id)).size,restored.roster.length);assert.equal(restored.hands.player.length,1);
 });
 
 test('Defeat retains eleven already owned captured individuals', () => {
@@ -442,7 +445,7 @@ test('Approved master, army, movement, targeting, and encounter rules retain the
     assert.equal(hash(source.slice(start,end)),fingerprint,name);
   }
   const privateFunctions=[
-    ['weightedEnemy','startBattle','0f084f881ebb5bceb52285c094345733ef9fc5d57ac41d35f87f08217501bbe6']
+    ['weightedEnemy','awardPlayerEXP','2adc5a4ae06fe8f27dc5cc248208bc3d027bc1fdb7b4bba7d709a5360951bcca']
   ];
   for(const [name,next,fingerprint] of privateFunctions) {
     const start=source.indexOf(`  function ${name}(`), end=source.indexOf(`  function ${next}(`,start);
@@ -651,8 +654,8 @@ test('Guard death permits support to finish the king, then victory/100F rewards 
     const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
     assert.equal(s.phase,floor===100?'clear':'victory');
     assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.targetId])),[['actor','guard'],['a','target']]);
-    assert.deepEqual(json(s.lastRewards).sort(),['golem','orc','orc']); assert.equal(s.candidates.length,0);
-    assert.equal(s.roster.length,count+1+s.player.pendingRewards.length); assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
+    assert.deepEqual(json(s.lastRewards).sort(),['orc','orc']);assert.equal(s.acquisition.candidates.length,1);if(floor===100)assert.equal(s.expeditionResult,null);Core.acquire(s,'guard',()=>0);Core.acknowledgeAcquisition(s);assert.deepEqual(json(s.lastRewards).sort(),['golem','orc','orc']);assert.equal(s.candidates.length,0);
+    assert.equal(s.roster.length,count+1); assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
     assert.equal(s.totalActions,1); assert.equal(s.turn,turn);
     assert.deepEqual(json(r.events.filter(e=>e.type==='death').map(e=>e.unitId)),['guard','target']);
     const before=json(s); assert.equal(E.act(s,{type:'attack',unitId:'z',targetId:'target'}).ok,false); assert.deepEqual(json(s),before);
@@ -837,7 +840,7 @@ test('Normal captures on either side preserve the real individual and change onl
     assert.deepEqual([captive.side,captive.currentSide,captive.location,captive.hp,captive.x,captive.y],[side,side,'hand',0,null,null]);
     assert.deepEqual(json(result.events.filter(e=>e.type==='capture').map(e=>({unitId:e.unitId,unitType:e.unitType,side:e.side,fromSide:e.fromSide,originSide:e.originSide,rosterId:e.rosterId,from:e.from}))),
       [{unitId:original.id,unitType:original.type,side,fromSide:original.side,originSide:original.originSide,rosterId:original.rosterId,from:{x:original.x,y:original.y}}]);
-    assert.equal(result.events.some(e=>e.type==='candidate'),false); assert.equal(s.lastRewards.length,side==='player'?1:0);
+    assert.equal(result.events.some(e=>e.type==='candidate'),false); assert.equal(s.lastRewards.length,0);
     assertInventory(s); assert.equal(s.roster.filter(r=>r.id===original.rosterId).length,original.originSide==='player'?1:0);
   }
 });
@@ -952,7 +955,7 @@ test('A captured golem in hand cannot guard, and redeployment protects its new k
   action(s,{type:'attack',unitId:'a',targetId:'pk'}); assert.equal(hp(s,'pk'),1); assert.equal(hp(s,'g'),12);
 });
 
-test('Owned captures survive hostile recapture and victory never duplicates registration', () => {
+test('Victory draws exclude enemy-held temporary captures and commit eligible individuals once', () => {
   const held=cycleFixture(), deployed=json(held); action(deployed,{type:'wait'}); action(deployed,{type:'deploy',unitId:'captured',x:5,y:2});
   const enemyHeld=json(deployed); action(enemyHeld,{type:'attack',unitId:'enemyDragon',targetId:'captured'});
   const enemyBoard=json(enemyHeld); action(enemyBoard,{type:'wait'}); action(enemyBoard,{type:'deploy',unitId:'captured',x:3,y:2});
@@ -962,9 +965,9 @@ test('Owned captures survive hostile recapture and victory never duplicates regi
     assert.equal(E.rewardPreview(s).some(r=>r.unitId==='captured'),acquired);
     const actor=s.units.find(u=>u.id==='actor'); actor.x=5; actor.y=4;
     action(s,{type:'attack',unitId:'actor',targetId:'ek'});
-    assert.equal(s.phase,'victory'); assert.equal(s.roster.length,originalCount);
-    assert.deepEqual(json(s.lastRewardDetails.map(r=>r.unitId)),['captured']);
-    assert.deepEqual(json(s.lastRewards),['slime']);
+    assert.equal(s.phase,'victory');assert.equal(s.roster.length,originalCount);if(acquired){assert.equal(Core.acquire(s,'captured',()=>0).result.success,true);Core.acknowledgeAcquisition(s);}
+    assert.deepEqual(json(s.lastRewardDetails.map(r=>r.unitId)),acquired?['captured']:[]);
+    assert.deepEqual(json(s.lastRewards),acquired?['slime']:[]);
     assert.equal(s.lastRewardDetails.some(r=>['enemyDragon','ek'].includes(r.unitId)),false);
     if(acquired) assert.equal(s.roster.find(r=>r.id===s.lastRewardDetails[0].rosterId)?.type,'slime');
     const after=json(s); assert.equal(E.act(s,{type:'wait'}).ok,false); assert.deepEqual(json(s),after); assertInventory(s);
@@ -985,7 +988,7 @@ test('Original player ownership IDs return without reacquisition in every locati
       const king=s.units.find(p=>p.id==='pk'); king.x=3; king.y=3; king.hp=1;
       action(s,{type:'wait'}); action(s,{type:'attack',unitId:'enemyActor',targetId:'pk'});
     }
-    assert.equal(s.phase,win?(floor===100?'clear':'victory'):'defeat'); assert.deepEqual(json(s.roster.filter(p=>rosterBefore.some(r=>r.id===p.id))),rosterBefore);assert.equal(s.roster.length,rosterBefore.length+s.player.pendingRewards.length);
+    assert.equal(s.phase,win?(floor===100?'clear':'victory'):'defeat'); assert.deepEqual(json(s.roster.filter(p=>rosterBefore.some(r=>r.id===p.id))),rosterBefore);assert.equal(s.roster.length,rosterBefore.length);
     assert.equal(s.roster.filter(r=>r.id===rid).length,1); assert.equal(s.lastRewards.length,0);
     assert.deepEqual(json(s.lastReturns.map(r=>[r.unitId,r.rosterId,r.fromSide,r.fromLocation])),[['owned',rid,side,location]]);
     const returned=allPieces(s).find(p=>p.id==='owned'); assert.equal(returned.originSide,'player'); assert.equal(returned.rosterId,rid);
@@ -998,7 +1001,7 @@ test('Original player ownership IDs return without reacquisition in every locati
 test('The next battle clears both hands and treats acquired ownership as player origin with its new roster ID', () => {
   const s=cycleFixture(); action(s,{type:'wait'});
   const actor=s.units.find(u=>u.id==='actor'); actor.x=5; actor.y=4;
-  action(s,{type:'attack',unitId:'actor',targetId:'ek'}); const acquired=s.lastRewardDetails[0];
+  action(s,{type:'attack',unitId:'actor',targetId:'ek'});Core.acquire(s,'captured',()=>0);Core.acknowledgeAcquisition(s);const acquired=s.lastRewardDetails[0];
   assert.equal(s.hands.player.some(u=>u.id==='captured'),true);
   assert.equal(E.setFormation(s,[acquired.rosterId]).ok,true); assert.equal(E.advance(s).ok,true);
   assert.equal(s.floor,2); assert.deepEqual(json(s.hands),{player:[],enemy:[]}); assert.equal(s.battleFinalized,false);
