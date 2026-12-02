@@ -61,10 +61,10 @@ assert.notEqual(qaHTML,html);
     assert.equal(await page.locator('.cell').count(),35);assert.equal(await page.locator('.unit').count(),24);const s=await state();assert.equal(s.floor,1);assert.equal(s.phase,'player');assert.equal(s.roster.length,11);assert.equal(s.formation.length,11);assert.equal(s.roster.reduce((sum,p)=>sum+({knight:3,archer:2,slime:1}[p.type]),0),23);assert.equal(s.units.filter(u=>u.side==='player').length,12);assert.equal(s.units.filter(u=>u.side==='enemy').length,12);assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);assert.equal(s.roster.filter(p=>p.type==='knight').length,4);assert.equal(s.roster.filter(p=>p.type==='archer').length,4);assert.equal(s.roster.filter(p=>p.type==='slime').length,3);assert.equal(s.units.filter(u=>u.side==='enemy'&&u.type==='slime').length,7);assert.equal(s.units.filter(u=>u.side==='enemy'&&u.type==='goblin').length,3);assert.ok(s.units.every(u=>u.hp===u.maxHp));
     assert.equal(await page.locator('#board .unit-name').evaluateAll(es=>es.every(e=>!e.checkVisibility({checkVisibilityCSS:true}))),true);assert.match(await page.locator('.unit.player').first().getAttribute('aria-label'),/王/);assert.equal(await page.locator('#menuPanel').isVisible(),false);assert.equal(await page.locator('#logPanel').isVisible(),false);assert.equal(await page.locator('#lootList,#lootCount').count(),0);assert.deepEqual(s.hands,{player:[],enemy:[]});assert.equal(await page.locator('#playerHandCount').textContent(),'0');assert.equal(await page.locator('#enemyHandCount').textContent(),'0');
   });
-  await check('Ally selection shows art, stats and three action buttons without moving the board',async()=>{
+  await check('Ally selection shows art, stats and fixed skill commands without moving the board',async()=>{
     await load();const b=await rect();await select();await fixed(b);assert.match(await page.locator('#inspectorBody').textContent(),/騎士/);
-    assert.ok(await page.locator('#normalPortrait').isVisible());assert.equal(await page.locator('#skillActions button').count(),3);
-    assert.equal(await page.locator('#normalAttackBtn').isVisible(),true);assert.equal(await page.locator('#uniqueSkillBtn').isDisabled(),true);assert.equal(await page.locator('#ultimateSkillBtn').isDisabled(),true);
+    assert.ok(await page.locator('#normalPortrait').isVisible());assert.equal(await page.locator('#skillActions button').count(),1);
+    assert.equal(await page.locator('#normalAttackBtn').isVisible(),false);assert.equal(await page.locator('#uniqueSkillBtn').isDisabled(),true);assert.equal(await page.locator('#ultimateSkillBtn').isDisabled(),true);
     const id=await page.locator('.unit.is-selected').getAttribute('data-unit-id');
     const expected=await page.evaluate(id=>Sekasoko.Engine.moves(__qaState,id).map(p=>`${p.x},${p.y}`).sort(),id);
     assert.deepEqual(await page.locator('.cell.legal').evaluateAll(es=>es.map(e=>`${e.dataset.x},${e.dataset.y}`).sort()),expected);
@@ -77,15 +77,15 @@ assert.notEqual(qaHTML,html);
   });
   await check('Normal attack is disabled without targets and unimplemented skills cannot consume a turn',async()=>{
     await select();assert.equal(await page.locator('#normalAttackBtn').isDisabled(),true);const before=await state();
-    for(const [id,label] of [['uniqueSkillBtn','固有技'],['ultimateSkillBtn','必殺技']]){assert.equal(await page.locator(`#${id}`).evaluate(e=>e.firstChild.textContent.trim()),label);assert.equal(await page.locator(`#${id}`).isDisabled(),true);assert.match(await page.locator(`#${id}`).textContent(),/未設定/);await page.locator(`#${id}`).evaluate(e=>e.click());}
+    for(const [id,label] of [['uniqueSkillBtn','固有'],['ultimateSkillBtn','必殺']]){assert.equal(await page.locator(`#${id}`).evaluate(e=>e.firstChild.textContent.trim()),label);assert.equal(await page.locator(`#${id}`).isDisabled(),true);assert.match(await page.locator(`#${id}`).textContent(),/未設定/);await page.locator(`#${id}`).evaluate(e=>e.click());}
     assert.deepEqual(await state(),before);assert.equal(await mode(),false);
   });
-  await check('Attack-target mode costs no action, cancels explicitly and clears on selection changes',async()=>{
-    await load();await ranged();await select('archer');const b=await rect(),before=await state();assert.equal(await page.locator('#normalAttackBtn').isDisabled(),false);
-    await page.locator('#normalAttackBtn').click();assert.equal(await mode(),true);await fixed(b);assert.deepEqual(await state(),before);
-    await page.locator('#cancelAttackBtn').click();assert.equal(await mode(),false);assert.deepEqual(await state(),before);await fixed(b);
-    await page.locator('#normalAttackBtn').click();await select('knight');assert.equal(await mode(),false);assert.deepEqual(await state(),before);await fixed(b);
-    await select('archer');await page.locator('#normalAttackBtn').click();await select('goblin','enemy');assert.equal(await mode(),false);assert.deepEqual(await state(),before);await fixed(b);await select('archer');await page.locator('#detailsBtn').click();assert.equal(await page.locator('#detailAttackBtn').isDisabled(),false);await page.locator('#detailAttackBtn').click();assert.equal(await page.locator('#overlay').isVisible(),false);assert.equal(await mode(),true);assert.deepEqual(await state(),before);await page.locator('#cancelAttackBtn').click();await fixed(b);
+  await check('Direct targeting and detail inspection cost no action and selection changes keep the board fixed',async()=>{
+    await load();await ranged();await select('archer');const b=await rect(),before=await state();
+    assert.equal(await page.locator('#normalAttackBtn').isVisible(),false);assert.equal(await mode(),false);await fixed(b);assert.deepEqual(await state(),before);
+    await select('knight');await fixed(b);assert.deepEqual(await state(),before);
+    await select('goblin','enemy');assert.equal(await mode(),false);assert.deepEqual(await state(),before);await fixed(b);
+    await select('archer');await page.locator('#detailsBtn').click();assert.equal(await page.locator('#detailAttackBtn').isVisible(),false);await page.locator('#backFromDetailsBtn').click();assert.equal(await page.locator('#overlay').isVisible(),false);assert.deepEqual(await state(),before);await fixed(b);
   });
   await check('Direct blue movement still consumes one action and gets exactly one AI response',async()=>{
     await load();const b=await rect();await select();const before=await state();await page.locator('.cell[data-x="2"][data-y="1"]').click();await ready();
@@ -94,12 +94,12 @@ assert.notEqual(qaHTML,html);
   });
   await check('Wait works unselected and clears attack mode without adding extra actions',async()=>{
     const before=await state();assert.equal(await page.locator('.unit.is-selected').count(),0);await page.locator('#waitBtn').click();await ready();assert.equal((await state()).totalActions,before.totalActions+2);
-    await load();await ranged();await select('archer');await page.locator('#normalAttackBtn').click();const attacking=await state();await page.locator('#waitBtn').click();await ready();assert.equal(await mode(),false);assert.equal((await state()).totalActions,attacking.totalActions+2);
+    await load();await ranged();await select('archer');const attacking=await state();await page.locator('#waitBtn').click();await ready();assert.equal(await mode(),false);assert.equal((await state()).totalActions,attacking.totalActions+2);
   });
   await check('Battle log opens existing history, closes by Escape/outside, and permits board selection without resizing',async()=>{
-    await load();await page.evaluate(()=>{__qaState.log=Array.from({length:60},(_,i)=>`保存ログ ${60-i}`);});const painted=await select();await page.locator(`[data-unit-id="${painted}"]`).click();const before=await state(),b=await rect();await page.locator('#logBtn').click();assert.equal(await page.locator('#logPanel').isVisible(),true);assert.ok((await page.locator('#logList').textContent()).includes(before.log[0]));assert.equal(await page.locator('#logList li').count(),60);await fixed(b);
+    await load();await page.evaluate(()=>{__qaState.log=Array.from({length:60},(_,i)=>`保存ログ ${60-i}`);});const painted=await select();await page.locator(`[data-unit-id="${painted}"]`).click();const before=await state(),b=await rect();await openMenu();await page.locator('#logBtn').click();assert.equal(await page.locator('#logPanel').isVisible(),true);assert.ok((await page.locator('#logList').textContent()).includes(before.log[0]));assert.equal(await page.locator('#logList li').count(),60);await fixed(b);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#logPanel').isVisible(),false);await fixed(b);
-    await page.locator('#logBtn').click();await select();assert.equal(await page.locator('.unit.is-selected').count(),1);assert.equal(await page.locator('#logPanel').isVisible(),false);await fixed(b);assert.deepEqual(await state(),before);
+    await openMenu();await page.locator('#logBtn').click();await select();assert.equal(await page.locator('.unit.is-selected').count(),1);assert.equal(await page.locator('#logPanel').isVisible(),false);await fixed(b);assert.deepEqual(await state(),before);
   });
   await check('Menu exposes help and restart; help lists all ten master characters and returns to the board',async()=>{
     const b=await rect();await openMenu();await fixed(b);assert.equal(await page.locator('#helpBtn').isVisible(),true);assert.equal(await page.locator('#restartBtn').isVisible(),true);
@@ -119,7 +119,7 @@ assert.notEqual(qaHTML,html);
     await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'),null,{timeout:5000});await fixed(b);assert.deepEqual((await state()).candidates,['slime']);
   });
   await check('Two distinct captured slimes remain in hand and are formally acquired once on king victory',async()=>{
-    await select('archer');await page.locator('#normalAttackBtn').click();assert.equal(await mode(),true);const slime=await page.evaluate(()=>__qaState.units.find(u=>u.side==='enemy'&&u.type==='slime').id);await page.locator(`[data-unit-id="${slime}"]`).click();await ready();assert.deepEqual((await state()).candidates,['slime','slime']);assert.equal((await state()).roster.length,7);
+    await select('archer');assert.equal(await page.locator('#normalAttackBtn').isVisible(),false);const slime=await page.evaluate(()=>__qaState.units.find(u=>u.side==='enemy'&&u.type==='slime').id);await page.locator(`[data-unit-id="${slime}"]`).click();await ready();assert.deepEqual((await state()).candidates,['slime','slime']);assert.equal((await state()).roster.length,7);
     // Controlled king HP/position makes the result transition deterministic after the real captures.
     await page.evaluate(()=>{const k=__qaState.units.find(u=>u.type==='king'&&u.side==='enemy');k.x=6;k.y=2;k.hp=1;});await select('archer');const k=await page.evaluate(()=>__qaState.units.find(u=>u.type==='king'&&u.side==='enemy').id);await page.locator(`[data-unit-id="${k}"]`).click();await page.waitForSelector('#nextFloorBtn');
     const s=await state();assert.equal(s.phase,'victory');assert.deepEqual(s.lastRewards,['slime','slime']);assert.equal(s.roster.length,7);assert.equal(s.roster.filter(u=>u.type==='king').length,0);assert.equal(s.roster.filter(u=>u.type==='goblin').length,0);assert.equal(s.lastReturns.length,5);assert.ok((await page.locator('#modal').textContent()).includes('返還'));assert.equal(s.lastRewardDetails.length,2);assert.equal(await mode(),false);

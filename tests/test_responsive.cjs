@@ -100,7 +100,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      const hud=rect(document.querySelector('#hud')||document.querySelector('.topbar')),status=rect(document.querySelector('.inspector'));
      if(!inside(hud)||!inside(status))issues.push('HUD/status outside viewport');
      if(portrait?status.bottom>b.top+1:(status.left<b.right-1||hud.left<b.right-1||hud.bottom>status.top+1))issues.push('portrait-above / landscape-right HUD and status layout');
-     for(const selector of ['#floorNum','#turnNum','#phaseBadge','#waitBtn']){const e=document.querySelector(selector),r=rect(e),region=selector==='#waitBtn'&&portrait?rect(document.querySelector('#portraitControls')):hud;if(!e.checkVisibility({checkVisibilityCSS:true})||!inside(r)||!contained(r,region))issues.push(`HUD/action control not visible ${selector}`);}
+     for(const selector of ['#floorNum','#turnNum','#phaseBadge','#waitBtn']){const e=document.querySelector(selector),r=rect(e),region=selector==='#waitBtn'?rect(document.querySelector('#portraitControls')):hud;if(!e.checkVisibility({checkVisibilityCSS:true})||!inside(r)||!contained(r,region))issues.push(`HUD/action control not visible ${selector}`);}
      const body=document.querySelector('#inspectorBody'),bodyRect=rect(document.querySelector('#inspectorScroll')),hasSelection=!!document.querySelector('.unit.is-selected,.hand-piece.is-hand-selected');
      if(hasSelection?(!body.checkVisibility({checkVisibilityCSS:true})||!inside(bodyRect)||!contained(bodyRect,status)):body.checkVisibility({checkVisibilityCSS:true}))issues.push('selected details visibility does not match selection');
      const upright=e=>{let m=new DOMMatrix();for(let n=e;n&&n!==document.body;n=n.parentElement){const t=getComputedStyle(n).transform;if(t!=='none')m=new DOMMatrix(t).multiply(m);}return Math.abs(m.b)<.001&&Math.abs(m.c)<.001&&m.a>0&&m.d>0;};
@@ -152,15 +152,8 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      for(const e of document.querySelectorAll('.floating-damage')){const r=e.getBoundingClientRect();if(Math.abs(r.left+r.width/2-cx)>b.width/cols||Math.abs(r.top+r.height/2-cy)>b.height/rows)out.push('damage popup retained old projection');}return out;
    },{targetId,target});assert.deepEqual(report,[]);
  }
- async function selectNormalAttack(){
-   // Portrait attacks use the already highlighted enemy; landscape retains its explicit mode.
-   if((page.viewportSize().height>page.viewportSize().width))assert.equal(await page.locator('#normalAttackBtn').isVisible(),false);
-   else await page.locator('#normalAttackBtn').click();
- }
- async function openLog(){
-   if(page.viewportSize().height>page.viewportSize().width)await page.locator('#menuBtn').click();
-   await page.locator('#logBtn').click();
- }
+ async function selectNormalAttack(){assert.equal(await page.locator('#normalAttackBtn').isVisible(),false);}
+ async function openLog(){await page.locator('#menuBtn').click();await page.locator('#logBtn').click();}
  async function assertCTA(selector){
    const button=page.locator(selector);await button.scrollIntoViewIfNeeded();
    const report=await button.evaluate(e=>{
@@ -231,21 +224,16 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        await page.screenshot({path:path.join(artifacts,`asymmetric-${viewport.width}x${viewport.height}.png`)});
      }
    });
-   await check('Computed team gradient is red north / blue south in portrait and blue west / red east in landscape',async()=>{
+   await check('Battle floors are neutral and placement-only logical camps retain 15 / 5 / 15 cells',async()=>{
      for(const viewport of [PORTRAIT,LANDSCAPE]){
-       await load(viewport);const portrait=viewport.height>=viewport.width;
-       const gradients=await page.evaluate(()=>{
-         const out=[];for(const e of [document.querySelector('#board'),document.querySelector('.board-skin')].filter(Boolean))for(const pseudo of [null,'::before','::after']){
-           const text=getComputedStyle(e,pseudo).backgroundImage;let start=0;
-           while((start=text.indexOf('linear-gradient(',start))!==-1){let depth=1,end=start+16;for(;end<text.length&&depth;end++){if(text[end]==='(')depth++;else if(text[end]===')')depth--;}out.push(text.slice(start,end));start=end;}
-         }return out;
-       });
-       const correct=gradients.some(g=>{
-         const angleMatch=g.match(/^linear-gradient\(([-\d.]+)deg/),angle=angleMatch?+angleMatch[1]:180,colors=[...g.matchAll(/rgba?\(([^)]+)\)/g)].map(m=>m[1].split(',').map(Number));if(colors.length<2)return false;
-         let first=colors[0],last=colors.at(-1);const red=c=>c[0]>c[2]+5,blue=c=>c[2]>c[0]+5;
-         if(portrait){if(angle===0)[first,last]=[last,first];else if(angle!==180)return false;return red(first)&&blue(last);}
-         if(angle===270)[first,last]=[last,first];else if(angle!==90)return false;return blue(first)&&red(last);
-       });assert.ok(correct,`team gradient did not match physical orientation: ${JSON.stringify(gradients)}`);
+       await load(viewport);
+       const result=await page.evaluate(()=>{
+         const b=document.querySelector('#board'),cell=x=>document.querySelector(`.cell[data-x="${x}"]`);
+         const neutral=getComputedStyle(cell(0)).backgroundColor===getComputedStyle(cell(6)).backgroundColor;
+         b.dataset.phase='placement';const different=getComputedStyle(cell(0)).backgroundColor!==getComputedStyle(cell(6)).backgroundColor;
+         const counts=['player','neutral','enemy'].map(c=>document.querySelectorAll(`.cell[data-camp="${c}"]`).length);
+         b.dataset.phase=Sekasoko.inspect().phase;return{neutral,different,counts};
+       });assert.deepEqual(result,{neutral:true,different:true,counts:[15,5,15]});
      }
    });
    await check('Portrait→landscape→portrait retains selected stats, exact highlights, damaged HP, candidates and full state',async()=>{
@@ -449,12 +437,12 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        assert.deepEqual(violations,[]);await assertLayout(34);assert.deepEqual(await snapshot(),before);await page.screenshot({path:path.join(artifacts,'390x844-safe-area.png')});
      }finally{await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,left:0,bottom:0,right:0}});await cdp.detach();}
    });
-   await check('All22 natural captured individuals are horizontally reachable, scroll gestures do not select, and hand selection survives both orientations',async()=>{
+   await check('All22 natural captured individuals are reachable on their orientation axis, scroll gestures do not select, and hand selection survives both orientations',async()=>{
      for(const viewport of [PORTRAIT,LANDSCAPE])for(const side of ['player','enemy']){
        await load(viewport,false);const anchor=await page.evaluate(side=>{const s=__qaState,id=s.units.find(u=>u.side==='player'&&u.type==='king').id,pieces=s.units.filter(u=>u.type!=='king');s.units=s.units.filter(u=>u.type==='king');for(const u of pieces)Object.assign(u,{side,currentSide:side,location:'hand',x:null,y:null,hp:0});s.hands={player:[],enemy:[]};s.hands[side]=pieces;s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);return id;},side);await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();const before=await snapshot(),b=await boardRect(),ids=before.hands[side].map(u=>u.id),list=page.locator(`#${side}HandList`);assert.equal(ids.length,22);assert.equal(await page.locator(`#${side}HandCount`).textContent(),'22');assert.equal(await list.locator('[data-hand-id]').count(),22);assert.equal(new Set(ids).size,22);await assertLayout();
        for(const id of ids){const card=list.locator(`[data-hand-id="${id}"]`);await card.scrollIntoViewIfNeeded();const r=await card.boundingBox(),lr=await list.boundingBox();assert.ok(r.x>=lr.x-1&&r.x+r.width<=lr.x+lr.width+1&&r.y>=0&&r.y+r.height<=viewport.height+1);const hit=await card.evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('[data-hand-id]')===e;});assert.equal(hit,true);await card.click();assert.equal(await card.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.unit.is-selected').count(),0);assert.equal(await page.locator('.cell.deployable').count(),side==='player'?33:0);await card.click();assert.equal(await page.locator('.hand-piece.is-hand-selected').count(),0);assert.deepEqual(await snapshot(),before);await fixed(b);}
-       await list.evaluate(e=>e.scrollLeft=0);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));const first=list.locator('[data-hand-id]').first(),fr=await first.boundingBox();await page.mouse.move(fr.x+8,fr.y+fr.height/2);await page.mouse.down();await page.mouse.move(fr.x+Math.min(fr.width-5,28),fr.y+fr.height/2,{steps:4});await page.mouse.up();assert.equal(await page.locator('.hand-piece.is-hand-selected').count(),0);assert.deepEqual(await snapshot(),before);
-       await list.hover();await page.mouse.wheel(350,0);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.ok(await list.evaluate(e=>e.scrollLeft)>0);const chosen=list.locator(`[data-hand-id="${ids.at(-1)}"]`);await chosen.scrollIntoViewIfNeeded();await chosen.click();const shown={text:await page.locator('#inspectorBody').textContent(),id:await chosen.getAttribute('data-hand-id'),squares:await page.locator('.cell.deployable').evaluateAll(es=>es.map(e=>`${e.dataset.x},${e.dataset.y}`).sort())};assert.equal(await chosen.getAttribute('aria-pressed'),'true');await assertLayout();
+       await list.evaluate(e=>{e.scrollLeft=0;e.scrollTop=0;});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));const first=list.locator('[data-hand-id]').first(),fr=await first.boundingBox();await page.mouse.move(fr.x+8,fr.y+fr.height/2);await page.mouse.down();await page.mouse.move(fr.x+Math.min(fr.width-5,28),fr.y+fr.height/2,{steps:4});await page.mouse.up();assert.equal(await page.locator('.hand-piece.is-hand-selected').count(),0);assert.deepEqual(await snapshot(),before);
+       await list.hover();await page.mouse.wheel(viewport.width>viewport.height?0:350,viewport.width>viewport.height?350:0);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.ok(await list.evaluate(e=>e.scrollLeft+e.scrollTop)>0);const chosen=list.locator(`[data-hand-id="${ids.at(-1)}"]`);await chosen.scrollIntoViewIfNeeded();await chosen.click();const shown={text:await page.locator('#inspectorBody').textContent(),id:await chosen.getAttribute('data-hand-id'),squares:await page.locator('.cell.deployable').evaluateAll(es=>es.map(e=>`${e.dataset.x},${e.dataset.y}`).sort())};assert.equal(await chosen.getAttribute('aria-pressed'),'true');await assertLayout();
        await resize(viewport.height>viewport.width?LANDSCAPE:PORTRAIT);assert.deepEqual(await snapshot(),before);assert.equal(await page.locator(`[data-hand-id="${shown.id}"]`).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#inspectorBody').textContent(),shown.text);assert.deepEqual(await page.locator('.cell.deployable').evaluateAll(es=>es.map(e=>`${e.dataset.x},${e.dataset.y}`).sort()),shown.squares);await assertLayout();await resize(viewport);await fixed(b);await page.screenshot({path:path.join(artifacts,`ver007-${side}-hand22-${viewport.width}x${viewport.height}.png`)});await page.keyboard.press('Escape');assert.equal(await page.locator('.hand-piece.is-hand-selected').count(),0);assert.deepEqual(await snapshot(),before);
      }
    });

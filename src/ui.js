@@ -1,7 +1,7 @@
 /* UI adapter: no rule data here. All actions go through the pure Engine. */
 (() => {
 'use strict';
-const { MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, OwnedData, PlayerProgress } = globalThis.Sekasoko;
+const { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, OwnedData, PlayerProgress } = globalThis.Sekasoko;
 const $ = id => document.getElementById(id);
 // Device names cannot identify the affected iOS builds. Keep this workaround opt-in.
 const hudCorrectionKey='sekasoko-piece.ui.hud-position-correction.v1';
@@ -25,12 +25,13 @@ $('hudCorrectionBtn').addEventListener('click',()=>{
   catch{toast('HUD位置補正は今回の起動中だけ適用するよ。端末の保存設定を確認してね。');}
   syncHudCorrection();
 });
-const mediaOptions=(type,kind)=>[...new Set(kind==='face'?['face','art','piece']:kind==='attack'?['attack','art','piece']:kind==='art'?['art','piece']:['piece'])].filter(role=>CHARACTER_MEDIA[type]?.[role]).map(role=>({role,src:CHARACTER_MEDIA[type][role]}));
+const mediaOptions=(type,kind)=>[...new Set(kind==='handFace'?['face','piece']:kind==='face'?['face','art','piece']:kind==='attack'?['attack','art','piece']:kind==='art'?['art','piece']:['piece'])].filter(role=>CHARACTER_MEDIA[type]?.[role]).map(role=>({role,src:CHARACTER_MEDIA[type][role]}));
 const characterHTML=(type,kind='piece')=>{
   const media=mediaOptions(type,kind)[0];
   return media?`<img class="character-image ${kind}" data-character-type="${type}" data-media-kind="${kind}" data-media-index="0" data-media-asset="${media.role}" src="${media.src}" alt="" draggable="false">`:MASTER[type].icon;
 };
 const faceHTML=type=>characterHTML(type,'face');
+const handFaceHTML=type=>characterHTML(type,'handFace');
 document.addEventListener('error',event=>{
   const img=event.target;if(!(img instanceof HTMLImageElement)||!img.dataset.characterType)return;
   const type=img.dataset.characterType,index=Number(img.dataset.mediaIndex)+1,option=mediaOptions(type,img.dataset.mediaKind)[index];
@@ -104,7 +105,7 @@ function paintProjection() {
   const ordered=[...cells.children];
   for(const cell of ordered) {
     const point={x:+cell.dataset.x,y:+cell.dataset.y}, {col,row}=Display.toDisplay(point,portraitView);
-    cell.dataset.col=col;cell.dataset.row=row;
+    cell.dataset.col=col;cell.dataset.row=row;cell.dataset.camp=point.x<3?'player':point.x>3?'enemy':'neutral';
     cell.style.gridColumn=col+1;cell.style.gridRow=row+1;
     cell.classList.toggle('edge-east',col===cols-1);cell.classList.toggle('edge-south',row===rows-1);
     cell.classList.toggle('is-dark',(col+row)%2===1);
@@ -113,6 +114,17 @@ function paintProjection() {
   ordered.sort((a,b)=>(+a.dataset.row*cols + +a.dataset.col)-(+b.dataset.row*cols + +b.dataset.col));
   cells.append(...ordered);
 }
+function fitBattleLayout() {
+  const root=document.querySelector('.battle-layout'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
+  const portrait=orientationMedia.matches,frame=14,trays=100;
+  let bw,bh,aw,ah,arenaW,arenaH;
+  if(portrait){bh=Math.max(20,Math.min((w-frame)*63/50,h-92-52-12-trays-frame));bw=bh*50/63;aw=bw+frame;ah=bh+frame+trays;arenaW=w;arenaH=ah;}
+  else{bw=Math.max(20,Math.min(w-190-6-trays-frame,(h-frame)*14/9));bh=bw*9/14;aw=bw+frame+trays;ah=bh+frame;arenaW=aw;arenaH=h;}
+  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--command-left':(rect.left+(portrait?0:arenaW+6))+'px','--command-width':(portrait?w:w-arenaW-6)+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
+  for(const [key,value]of Object.entries(vars))document.documentElement.style.setProperty(key,value);
+}
+for(const role of ['corner','edge','floor','emblem','tray'])if(BOARD_SKIN[role]){document.documentElement.style.setProperty('--skin-'+role,`url("${BOARD_SKIN[role]}")`);document.documentElement.dataset['skin'+role[0].toUpperCase()+role.slice(1)]='on';}
+new ResizeObserver(fitBattleLayout).observe(document.querySelector('.battle-layout'));
 function refreshPresentation() {
   const signature=viewportSignature();
   if(signature===lastViewportSignature)return;
@@ -122,7 +134,7 @@ function refreshPresentation() {
   if(presentationContext)presentationContext.skipVisual=true;
   for(const animation of activeAnimations)animation.cancel();
   pieceLayer.querySelectorAll('.floating-damage,.passive-cue').forEach(el=>el.remove());
-  syncPrimaryControls();paintProjection();paintUnits();paintHands();paintInspector();paintHighlights();
+  fitBattleLayout();syncPrimaryControls();paintProjection();paintUnits();paintHands();paintInspector();paintHighlights();
 }
 window.addEventListener('resize',refreshPresentation);
 orientationMedia.addEventListener('change',refreshPresentation);
@@ -158,7 +170,7 @@ function toggleFlyout(name) {
 function openModal(mode, html) {
   if (overlay.hidden) {
     const source=document.activeElement;
-    returnFocus=source?.closest('#menuPanel')?$('menuBtn'):source?.closest('#logPanel')?(portraitView?$('menuBtn'):$('logBtn')):source;
+    returnFocus=source?.closest('#menuPanel')?$('menuBtn'):source?.closest('#logPanel')?$('menuBtn'):source;
   }
   restoreFormationActions();
   closeFlyouts();
@@ -194,7 +206,7 @@ function skillsHTML(u) {
   return Object.values(info).map(p=>`<div class="skill-description"><b>${p.name}</b><p>${p.description}<br>${p.ct?`CT ${p.ct}`:'CTなし'}${p.duration?` · 残り${p.remaining}自軍手番`:''}${p.usesLeft!=null?` · 残り${p.usesLeft}回`:''} · ${p.reason||'使用可能'}</p></div>`).join('');
 }
 function configureSkillButton(button,kind,info,canUse) {
-  const inBar=portraitView&&button.parentElement===$('portraitControls');
+  const inBar=button.parentElement===$('portraitControls');
   button.firstChild.textContent=inBar?(kind==='unique'?'固有':'必殺'):info?.name||(kind==='unique'?'固有技':'必殺技');
   const noTarget=info?.range&&info.usable&&!Engine.skillTargets(state,selectedId,kind).length;
   button.disabled=!canUse||!info?.usable||noTarget;
@@ -239,31 +251,42 @@ function paintHighlights() {
     if (piece) el.setAttribute('aria-label',`${piece.side==='player'?'味方':'敵'}の${MASTER[piece.type].name} ランク${Growth.rank(piece)} HP ${piece.hp}/${piece.maxHp} ${displayLabel(piece)}${targets.some(t=>t.id===id)?' 攻撃可能':''}`);
   }
 }
+function handButton(u,side,expanded=false) {
+  const m=MASTER[u.type],button=document.createElement('button');
+  button.className='hand-piece';button.dataset.handId=u.id;button.dataset.handSide=side;button.dataset.rank=Growth.rank(u);
+  button.classList.toggle('is-hand-selected',u.id===selectedHandId);
+  button.setAttribute('aria-pressed',String(u.id===selectedHandId));
+  button.setAttribute('aria-label',`${side==='player'?'味方':'敵'}の捕獲手駒 ${m.name} 個体${u.id} ${Growth.rank(u)}ランク Lv.${Growth.level(u)} ${starText(u)} 出撃時HP${u.maxHp}${side==='enemy'?' 確認のみ':''}`);
+  button.innerHTML=`<span class="hand-icon" aria-hidden="true">${handFaceHTML(u.type)}</span><span class="hand-name">${m.name}</span><small>Lv.${Growth.level(u)} ${starText(u)}</small><span class="hand-id">#${u.id}</span>`;
+  button.disabled=busy||state.phase!=='player';
+  button.onclick=()=>{if(expanded)closeModal();handTap(u.id);};return button;
+}
 function paintHands() {
   for(const side of ['player','enemy']) {
-    const list=$(side+'HandList'),scroll=list.scrollLeft,pieces=hands(side);
+    const list=$(side+'HandList'),left=list.scrollLeft,top=list.scrollTop,pieces=hands(side);
     $(side+'HandCount').textContent=pieces.length;
+    $(side+'HandExpand').disabled=busy;
     const fragment=document.createDocumentFragment();
-    for(const u of pieces) {
-      const m=MASTER[u.type],button=document.createElement('button');
-      button.className='hand-piece';button.dataset.handId=u.id;button.dataset.handSide=side;
-      button.classList.toggle('is-hand-selected',u.id===selectedHandId);
-      button.setAttribute('aria-pressed',u.id===selectedHandId?'true':'false');
-      button.setAttribute('aria-label',`${side==='player'?'味方':'敵'}の捕獲手駒 ${m.name} 個体${u.id} 出撃時HP${u.maxHp} ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}${side==='enemy'?' 確認のみ':''}`);
-      button.innerHTML=`<span class="hand-icon" aria-hidden="true">${faceHTML(u.type)}</span><span>${m.name}</span><small>#${u.id} · ${starText(u)}</small>`;
-      button.disabled=busy||state.phase!=='player';
-      button.addEventListener('click',()=>handTap(u.id));fragment.appendChild(button);
-    }
-    if(!pieces.length){const empty=document.createElement('span');empty.className='hand-empty';empty.textContent='捕獲手駒なし';fragment.appendChild(empty);}
-    list.replaceChildren(fragment);list.scrollLeft=scroll;
+    for(const u of pieces)fragment.append(handButton(u,side));
+    if(!pieces.length){const empty=document.createElement('span');empty.className='hand-empty';empty.textContent='捕獲手駒なし';fragment.append(empty);}
+    list.replaceChildren(fragment);list.scrollLeft=left;list.scrollTop=top;
   }
 }
-for(const side of ['player','enemy']) {
-  const list=$(side+'HandList');let gesture=null;
-  list.addEventListener('pointerdown',event=>{gesture={x:event.clientX,y:event.clientY,scroll:list.scrollLeft,moved:false};},{passive:true});
+function suppressScrollTap(list) {
+  let gesture=null;
+  list.addEventListener('pointerdown',event=>{gesture={x:event.clientX,y:event.clientY,left:list.scrollLeft,top:list.scrollTop,moved:false};},{passive:true});
   list.addEventListener('pointermove',event=>{if(gesture&&(Math.abs(event.clientX-gesture.x)>8||Math.abs(event.clientY-gesture.y)>8))gesture.moved=true;},{passive:true});
   list.addEventListener('pointercancel',()=>{if(gesture)gesture.moved=true;},{passive:true});
-  list.addEventListener('click',event=>{if(event.detail&&gesture&&(gesture.moved||Math.abs(list.scrollLeft-gesture.scroll)>6)){event.preventDefault();event.stopImmediatePropagation();}},true);
+  list.addEventListener('click',event=>{if(event.detail&&gesture&&(gesture.moved||Math.abs(list.scrollLeft-gesture.left)>6||Math.abs(list.scrollTop-gesture.top)>6)){event.preventDefault();event.stopImmediatePropagation();}},true);
+}
+for(const side of ['player','enemy']) {
+  suppressScrollTap($(side+'HandList'));
+  $(side+'HandExpand').onclick=()=>{
+    openModal('hands',`<div class="modal-title"><h2 id="modalTitle">${side==='player'?'味方':'敵'}の駒台 · ${hands(side).length}体</h2><button id="closeHandsBtn">閉じる</button></div><p>${side==='player'?'個体を選んで、空きマスへ出撃。':'敵の手駒は確認のみ。'}</p><div class="hand-expanded" id="expandedHands"></div>`);
+    const list=$('expandedHands');for(const u of hands(side))list.append(handButton(u,side,true));
+    if(!hands(side).length)list.textContent='捕獲手駒なし';
+    suppressScrollTap(list);$('closeHandsBtn').onclick=closeModal;
+  };
 }
 function handTap(id) {
   if(busy||!overlay.hidden||state.phase!=='player'||!findHand(id))return;
@@ -369,6 +392,7 @@ function render(skipUnits=false) {
   $('turnNum').textContent=`TURN ${String(state.turn).padStart(2,'0')}`;
   $('phaseBadge').textContent=phaseLabel();$('phaseBadge').classList.toggle('enemy',state.phase==='enemy');
   const placing=state.phase==='placement';
+  board.dataset.phase=state.phase;
   $('commandRegion').classList.toggle('is-placement',placing);
   $('waitBtn').textContent=placing?'戦闘開始':'待機';$('waitBtn').setAttribute('aria-label',placing?'配置を確定して戦闘開始':'待機');
   syncPrimaryControls();
@@ -510,12 +534,38 @@ async function playVisual(element, frames, options, context) {
     activeAnimations.delete(animation);animation.cancel();
   }
 }
+function playCaptureVisuals(events,context) {
+  const duration={normal:350,fast:175,off:0}[skillEffectsMode];
+  if(!duration||context.generation!==generation||context.revision!==projectionRevision||context.skillSkipped)return Promise.resolve();
+  const captures=events.filter(e=>e.type==='capture');if(!captures.length)return Promise.resolve();
+  const layer=document.createElement('div');layer.className='capture-effects';layer.setAttribute('aria-label','捕獲演出。タップでスキップ');document.body.append(layer);
+  const animations=[],glowing=new Set();let finish;
+  const done=new Promise(resolve=>finish=resolve);
+  const stop=()=>{for(const animation of animations)animation.cancel();finish();};
+  layer.onpointerdown=event=>{event.preventDefault();event.stopPropagation();context.skipVisual=true;skipClickUntil=performance.now()+400;stop();};
+  const rect=board.getBoundingClientRect(),dims=Display.dimensions(portraitView);
+  for(const e of captures){
+    const point=context.positions.get(e.unitId);if(!point)continue;
+    const p=Display.toDisplay(point,portraitView),tray=$(e.side+'Tray'),list=$(e.side+'HandList');
+    const icon=[...list.querySelectorAll('[data-hand-id]')].find(b=>b.dataset.handId===e.unitId),tr=tray.getBoundingClientRect(),ir=icon?.getBoundingClientRect();
+    const visible=ir&&ir.left>=tr.left&&ir.right<=tr.right&&ir.top>=tr.top&&ir.bottom<=tr.bottom;
+    const target=visible?ir:$(e.side+'HandExpand').getBoundingClientRect();
+    const x=rect.left+(p.col+.5)*rect.width/dims.cols,y=rect.top+(p.row+.5)*rect.height/dims.rows;
+    const flight=document.createElement('span');flight.className='capture-flight';flight.innerHTML=`<span class="hand-icon">${handFaceHTML(e.unitType)}</span>`;Object.assign(flight.style,{left:x-19+'px',top:y-19+'px'});layer.append(flight);
+    for(const el of [tray,icon].filter(Boolean)){glowing.add(el);el.classList.add('is-capture-glow');}
+    const animation=flight.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${reducedMotion?0:target.left+target.width/2-x}px,${reducedMotion?0:target.top+target.height/2-y}px) scale(.35)`,opacity:0}],{duration,easing:'ease-in',fill:'forwards'});
+    activeAnimations.add(animation);animations.push(animation);
+  }
+  Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(finish);
+  return done.finally(()=>{for(const a of animations)activeAnimations.delete(a);for(const el of glowing)el.classList.remove('is-capture-glow');layer.remove();});
+}
 async function animateEvents(events, context) {
   for(const e of events) {
     if(context.generation!==generation)return;
     if(e.type==='consume'){paintUnits();continue;}
     if(e.type==='skill'){if(!context.skillAction)toast(`《${e.name}》発動`);continue;}
     if(e.type==='capture') {
+      context.captureVisuals??=playCaptureVisuals(events,context);
       toast(`${['S','A'].includes(e.rank)?'✦ ':''}${e.rank}ランク ${e.side==='player'?'捕獲！':'敵が捕獲！'} ${MASTER[e.unitType].icon} ${MASTER[e.unitType].name}${e.newlyOwned?' · 永続所有が確定':'（戦闘中の手駒）'}`,e.rank);
       continue;
     }
@@ -602,6 +652,7 @@ async function doAction(action) {
     const skill=result.events.find(e=>e.type==='skill');
     if(skill){context.skillAction=true;const shown=await playSkillPresentation(skill,context);if(shown)showSkillDamage(result.events,context);context.skipVisual=true;}
     await animateEvents(result.events,context);
+    await context.captureVisuals;
   } catch(error) {console.error(error);}
   finally {if(presentationContext===context)presentationContext=null;delete board.dataset.animation;}
   if(token!==generation)return;
@@ -635,24 +686,17 @@ function syncPrimaryControls() {
   restoreFormationActions();
   const placing=state.phase==='placement',victory=state.phase==='victory';
   const inBattle=['player','enemy'].includes(state.phase),bar=$('portraitControls'),header=$('utilityActions');
-  const victoryCommands=portraitView&&victory&&modalMode==='formation'&&!overlay.hidden;
+  const victoryCommands=victory&&modalMode==='formation'&&!overlay.hidden;
   document.body.classList.toggle('victory-commands',victoryCommands);
   const barParent=victoryCommands?document.body:$('portraitControlsSlot');
   if(bar.parentElement!==barParent)barParent.append(bar);
   const place=(id,parent,before=null)=>{const button=$(id);if(button.parentElement!==parent)parent.insertBefore(button,before);};
-  if(portraitView) {
-    for(const id of ['uniqueSkillBtn','ultimateSkillBtn','waitBtn','menuBtn'])place(id,bar);
-    place('logBtn',$('menuOptions'),$('helpBtn'));
-  } else {
-    place('waitBtn',header,header.firstChild);place('menuBtn',header);place('logBtn',header,$('menuBtn'));
-    for(const id of ['uniqueSkillBtn','ultimateSkillBtn'])place(id,$('skillActions'));
-  }
-  $('waitBtn').hidden=portraitView&&victory;
-  $('menuBtn').hidden=portraitView&&victory;
-  $('autoPlaceBtn').hidden=!(portraitView&&placing);$('autoPlaceBtn').disabled=busy;
-  for(const id of ['uniqueSkillBtn','ultimateSkillBtn'])$(id).hidden=portraitView&&!inBattle;
-  $('logBtn').textContent=placing&&!portraitView?'自動配置':portraitView?'戦闘ログ':'ログ';
-  $('logBtn').setAttribute('aria-label',placing&&!portraitView?'従来の自動配置へ戻す':'戦闘ログ');
+  for(const id of ['uniqueSkillBtn','ultimateSkillBtn','waitBtn','menuBtn'])place(id,bar);
+  place('logBtn',$('menuOptions'),$('helpBtn'));
+  $('waitBtn').hidden=victory;$('menuBtn').hidden=victory;
+  $('autoPlaceBtn').hidden=!placing;$('autoPlaceBtn').disabled=busy;
+  for(const id of ['uniqueSkillBtn','ultimateSkillBtn'])$(id).hidden=!inBattle;
+  $('logBtn').textContent='戦闘ログ';$('logBtn').setAttribute('aria-label','戦闘ログ');
   if(victoryCommands)for(const [id,label]of [['returnHomeBtn','帰還'],['nextFloorBtn','次の階層へ']]) {
     const button=$(id);if(!button)continue;
     button.dataset.originalLabel=button.textContent;bar.append(button);button.textContent=label;
@@ -667,11 +711,10 @@ $('autoPlaceBtn').addEventListener('click',autoPlace);
 new ResizeObserver(fitNormalPortrait).observe($('normalPortrait'));
 for(const name of ['menu','log']) {
   $(name+'Btn').addEventListener('click',()=>{
-    if(name==='log'&&state.phase==='placement'&&!portraitView){autoPlace();return;}
     toggleFlyout(name);
   });
   $('close'+(name==='menu'?'Menu':'Log')+'Btn').addEventListener('click',()=>{
-    closeFlyouts();$(portraitView?'menuBtn':name+'Btn').focus();
+    closeFlyouts();$('menuBtn').focus();
   });
 }
 document.addEventListener('click',event=>{
@@ -940,7 +983,7 @@ document.addEventListener('keydown',event=>{
   if(overlay.hidden) {
     if(event.key==='Escape') {
       if(!$('menuPanel').hidden||!$('logPanel').hidden) {
-        const focus=portraitView?'menuBtn':$('menuPanel').hidden?'logBtn':'menuBtn';closeFlyouts();$(focus).focus();
+        const focus='menuBtn';closeFlyouts();$(focus).focus();
       } else if(attackMode) {attackMode=false;render();}
       else if(selectedHandId){selectedHandId=null;render();}
     }
@@ -950,7 +993,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&['awakening','awakeningConfirm'].includes(modalMode)){showCollection();return;}
   if(event.key==='Escape'&&modalMode==='collection'){showFormation();return;}
   if(event.key==='Escape'&&modalMode==='ownedPiece'){showCollection();return;}
-  if(event.key==='Escape'&&['rules','restart','piece','clearSave','passive'].includes(modalMode)) {closeModal();return;}
+  if(event.key==='Escape'&&['rules','restart','piece','clearSave','passive','hands'].includes(modalMode)) {closeModal();return;}
   if(event.key!=='Tab')return;
   const items=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]'),...(document.body.classList.contains('victory-commands')?[...$('portraitControls').querySelectorAll('button:not(:disabled):not([hidden])')]:[])].filter(el=>el.getClientRects().length);
   if(!items.length){event.preventDefault();return;}
@@ -958,7 +1001,7 @@ document.addEventListener('keydown',event=>{
   if(event.shiftKey&&(document.activeElement===first||document.activeElement===modal)){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&(document.activeElement===last||document.activeElement===modal)){event.preventDefault();first.focus();}
 });
-paintProjection();render();saveState();
+fitBattleLayout();paintProjection();render();saveState();
 if(state.phase==='preparation')showFormation();
 else if(['victory','defeat','clear','returned'].includes(state.phase))showResult();
 else if(state.phase==='enemy')scheduleEnemy();

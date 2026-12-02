@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.31",
+  "version": "0.0.32-stage1",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.031 skill cut-ins, shared effects and portrait faces",
+  "description": "セカソコ！～手駒編～ VER.032 stage 1 working build",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

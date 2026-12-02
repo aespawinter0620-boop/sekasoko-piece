@@ -17,6 +17,8 @@ const MASTER = Object.freeze({
 const CHARACTER_MEDIA = Object.freeze({
   mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp',face:'assets/characters/00001/00001_mikoto_face.webp',attack:'assets/characters/00001/00001_mikoto_attack.webp',heroBounds:Object.freeze({"art":{"width":512,"height":807,"bounds":[0.013672,0.0,0.990234,0.996283]},"attack":{"width":725,"height":850,"bounds":[0.051034,0.0,0.990345,0.995294]}})})
 });
+// Independent artwork roles. Null means the existing temporary CSS treatment, not approved art.
+const BOARD_SKIN=Object.freeze({id:'ver032-working',status:'placeholder',corner:null,edge:null,floor:null,emblem:null,tray:null});
 /* Presentation-only masters; skill timing and combat parameters stay in SKILLS. */
 const SKILL_EFFECT_TYPES=Object.freeze(['slash','impact','projectile','magic','selfBuff','allyBuff','merge']);
 const SKILL_PRESENTATION=Object.freeze({normal:Object.freeze({unique:1000,ultimate:1500}),fast:Object.freeze({unique:500,ultimate:750}),off:Object.freeze({unique:0,ultimate:0})});
@@ -1187,4 +1189,4 @@ const Engine = (() => {
   return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Engine };
+globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Engine };
