@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.35",
+  "version": "0.0.36",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.035 royal ornaments and responsive battle presentation",
+  "description": "セカソコ！～手駒編～ VER.036 rank fusion and between-floor awakening",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

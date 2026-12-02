@@ -132,6 +132,12 @@ const Awakening=Object.freeze({
   roll(depth,draw=Math.random){if(depth<=10)return 1;let r=draw()*100;const weights=this.depthWeights.find(row=>depth<=row[0])||this.depthWeights.at(-1);for(let i=1;i<=5;i++){r-=weights[i];if(r<0)return i;}return 5;}
 });
 
+const RankFusion=Object.freeze({
+  ranks:Object.freeze(['F','E','D','C','B','A','S']),required:10,
+  next(rank){return this.ranks[this.ranks.indexOf(rank)+1]||null;},
+  types(rank){return Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false&&Growth.rank(type)===rank);}
+});
+
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
 const OwnedData = Object.freeze({
   ensureAll(pieces) {
@@ -469,6 +475,7 @@ const Engine = (() => {
         state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
       }
     }
+    for(const returned of state.lastReturns||[])if(returned.fromSide==='enemy'&&state.expeditionVitals[returned.rosterId]?.unavailable)state.expeditionVitals[returned.rosterId].enemyHeld=true;
     // Old confirmed ownership is authoritative; never reroll or confiscate it.
     state.playerCapturedIds ||= allBattleUnits(state).filter(p=>p.originSide==='enemy'&&(p.capturedOnce||p.currentSide==='player'||playerOwnedId(state,p))).map(p=>p.id);
     state.captureEXPGranted ||= allBattleUnits(state).filter(p=>p.originSide==='enemy'&&playerOwnedId(state,p)).map(p=>p.id);
@@ -496,7 +503,7 @@ const Engine = (() => {
   }
 
   function carriedStatus(piece) {
-    if (piece.currentSide !== 'player') return {hp:0,unavailable:true};
+    if (piece.currentSide !== 'player') return {hp:0,unavailable:true,enemyHeld:true};
     if (piece.location === 'hand') return {hp:Growth.stats(piece).hp,unavailable:false};
     const hp=Math.max(0,piece.hp-(piece.battleBonus?.currentHp||0));
     return {hp,unavailable:hp<=0};
@@ -820,7 +827,7 @@ const Engine = (() => {
     const change = Growth.addEXP(piece, amount);
     if(state.phase==='victory')ensureJourney(state).levelUps+=change.to-change.from;
     state.expeditionVitals ||= {};
-    state.expeditionVitals[ownedId] = previous.unavailable ? {hp:0,unavailable:true}
+    state.expeditionVitals[ownedId] = previous.unavailable ? {...state.expeditionVitals[ownedId],hp:0,unavailable:true}
       : {hp:previous.hp+Growth.stats(piece).hp-previous.maxHp,unavailable:false};
     state.crystals -= amount;
     for (const current of allBattleUnits(state).filter(p => playerOwnedId(state,p) === ownedId)) {
@@ -831,13 +838,67 @@ const Engine = (() => {
     return { ok:true, ...change };
   }
 
+  function developmentAvailable(state) {
+    return ['preparation','victory'].includes(state.phase)&&!acquisitionPending(state)&&!state.rankFusionResult?.pending;
+  }
+  function materialError(state,id) {
+    if(!developmentAvailable(state))return '探索前か獲得抽選後の階層間で利用できるよ。';
+    const piece=state.roster.find(p=>p.id===id);
+    if(!piece||piece.type==='king')return '永久所有している王以外の個体を選んでね。';
+    if(piece.favorite||piece.locked||state.formation.includes(id))return 'お気に入り・ロック・編成中の個体は素材にできないよ。';
+    const hostile=state.expeditionVitals?.[id]?.enemyHeld||allBattleUnits(state).some(p=>playerOwnedId(state,p)===id&&p.currentSide==='enemy')
+      ||state.phase==='victory'&&state.lastReturns?.some(p=>p.rosterId===id&&p.fromSide==='enemy');
+    return hostile?'この探索で敵に奪われた所有個体は素材にできないよ。':'';
+  }
+  function retireMaterials(state,ids) {
+    const consumed=new Set(ids),battleIds=new Set(allBattleUnits(state).filter(p=>consumed.has(playerOwnedId(state,p))).map(p=>p.id));
+    state.roster=state.roster.filter(p=>!consumed.has(p.id));
+    state.retiredOwnedIds=[...new Set([...(state.retiredOwnedIds||[]),...ids])];
+    state.formation=state.formation.filter(id=>!consumed.has(id));
+    state.units=state.units.filter(p=>!battleIds.has(p.id));
+    for(const side of ['player','enemy'])state.hands[side]=handFor(state,side).filter(p=>!battleIds.has(p.id));
+    state.consumedUnits=(state.consumedUnits||[]).filter(p=>!battleIds.has(p.id));
+    for(const [unitId,ownedId]of Object.entries(state.ownershipByUnit||{}))if(consumed.has(ownedId))delete state.ownershipByUnit[unitId];
+    for(const id of ids){delete state.expeditionVitals?.[id];delete state.deploymentLayout?.[id];}
+    state.lastRewardDetails=(state.lastRewardDetails||[]).filter(p=>!consumed.has(p.rosterId));state.lastRewards=state.lastRewardDetails.map(p=>p.type);
+    state.lastReturns=(state.lastReturns||[]).filter(p=>!consumed.has(p.rosterId));
+    if(state.journey)state.journey.newOwnedIds=state.journey.newOwnedIds.filter(id=>!consumed.has(id));
+    if(state.acquisition){state.acquisition.candidates=state.acquisition.candidates.filter(p=>!consumed.has(p.acquiredId)&&!battleIds.has(p.unitId));state.acquisition.results=state.acquisition.results.filter(p=>!consumed.has(p.rosterId)&&!battleIds.has(p.unitId));}
+  }
+  function fusionPreview(state,rank,materialIds=[]) {
+    const fail=error=>({ok:false,error});
+    if(!developmentAvailable(state))return fail('探索前か獲得抽選後の階層間で合成できるよ。');
+    if(!RankFusion.ranks.includes(rank)||rank==='S')return fail('素材ランクはF～Aを選んでね。');
+    if(!Array.isArray(materialIds)||new Set(materialIds).size!==materialIds.length)return fail('同じ個体は2回選べないよ。');
+    for(const id of materialIds){const error=materialError(state,id);if(error)return fail(error);if(Growth.rank(state.roster.find(p=>p.id===id))!==rank)return fail('同じランクの個体だけを選んでね。');}
+    const total=materialIds.reduce((n,id)=>n+Awakening.value(state.roster.find(p=>p.id===id)),0),toRank=RankFusion.next(rank),types=RankFusion.types(toRank);
+    return {ok:true,rank,toRank,materialIds:materialIds.slice(),total,discarded:Math.max(0,total-RankFusion.required),types,ready:total>=RankFusion.required&&types.length>0};
+  }
+  function fusionAutoSelect(state,rank) {
+    const eligible=state.roster.map((p,index)=>({p,index})).filter(({p})=>Growth.rank(p)===rank&&!materialError(state,p.id));
+    eligible.sort((a,b)=>Growth.level(a.p)-Growth.level(b.p)||Growth.stars(a.p)-Growth.stars(b.p)||(a.p.exp||0)-(b.p.exp||0)||a.index-b.index);
+    const ids=[];let total=0;for(const {p}of eligible){if(total>=RankFusion.required)break;ids.push(p.id);total+=Awakening.value(p);}return ids;
+  }
+  function fuseRank(state,rank,materialIds,confirmOverflow=false,draw=Math.random) {
+    const result=fusionPreview(state,rank,materialIds);if(!result.ok)return result;
+    if(!result.types.length)return {ok:false,error:'次のランクに実装済みキャラクターがいないため合成できないよ。'};
+    if(!result.ready)return {ok:false,error:'素材は合計10体分以上必要だよ。'};
+    if(result.discarded&&!confirmOverflow)return {ok:false,error:`超過${result.discarded}体分は消滅するよ。確認してから合成してね。`};
+    const type=result.types[Math.min(result.types.length-1,Math.floor(draw()*result.types.length))],owned=rosterPiece(state,type);
+    // The UI saves this whole synchronous transaction before showing any presentation.
+    retireMaterials(state,materialIds);OwnedData.ensureAll([state.king,...state.roster,owned]);owned.isNew=true;state.roster.push(owned);
+    state.expeditionVitals ||= {};state.expeditionVitals[owned.id]={hp:Growth.stats(owned).hp,unavailable:false};
+    if(state.phase==='victory')ensureJourney(state).newOwnedIds.push(owned.id);
+    state.rankFusionResult={rank,toRank:result.toRank,materialIds:materialIds.slice(),total:result.total,discarded:result.discarded,rosterId:owned.id,type,pending:true};
+    return {ok:true,...state.rankFusionResult};
+  }
   function awakeningPreview(state,baseId,materialIds=[]) {
     const fail=error=>({ok:false,error}),base=state.roster.find(p=>p.id===baseId);
-    if(state.phase!=='preparation')return fail('覚醒は新規探索の出撃前だけで行えるよ。');
+    if(!developmentAvailable(state))return fail('覚醒は探索前か獲得抽選後の階層間で行えるよ。');
     if(!base||base.type==='king')return fail('王以外の所有個体をベースに選んでね。');
     if(!Array.isArray(materialIds)||new Set(materialIds).size!==materialIds.length||materialIds.includes(baseId))return fail('同じ素材やベース自身は選べないよ。');
     const materials=materialIds.map(id=>state.roster.find(p=>p.id===id));
-    if(materials.some(p=>!p||p.type!==base.type||p.favorite||p.locked||state.formation.includes(p.id)))return fail('同種の、保護されていない控え個体を選んでね。');
+    if(materials.some(p=>!p||p.type!==base.type||materialError(state,p.id)))return fail('同種の、保護されていない味方の控え個体を選んでね。');
     const total=Awakening.value(base)+materials.reduce((sum,p)=>sum+Awakening.value(p),0);
     const star=Awakening.thresholds.reduce((value,n,i)=>total>=n?i+1:value,1),future={...base,awakening:star,awakeningCarry:star===5?0:total-Awakening.thresholds[star-1]};
     const inheritedEXP=materials.reduce((sum,p)=>sum+Growth.totalEXP(p),0);Growth.addEXP(future,inheritedEXP);
@@ -848,11 +909,16 @@ const Engine = (() => {
     if(!result.ok)return result;
     if(!materialIds.length)return {ok:false,error:'素材を1体以上選んでね。'};
     if(result.discarded&&!confirmOverflow)return {ok:false,error:'★5を超える素材は失われるよ。確認してから消費してね。'};
-    const consumed=new Set(materialIds),base=state.roster.find(p=>p.id===baseId);
-    Object.assign(base,result.future);state.roster=state.roster.filter(p=>!consumed.has(p.id));
-    state.retiredOwnedIds=[...new Set([...(state.retiredOwnedIds||[]),...materialIds])];
-    for(const id of materialIds){delete state.expeditionVitals[id];delete state.deploymentLayout[id];}
-    state.expeditionVitals[baseId]={hp:Growth.stats(base).hp,unavailable:false};
+    const base=state.roster.find(p=>p.id===baseId),previous=expeditionStatus(state,baseId),oldLevel=Growth.level(base);
+    Object.assign(base,result.future);retireMaterials(state,materialIds);
+    const maximum=Growth.stats(base).hp;state.expeditionVitals ||= {};
+    state.expeditionVitals[baseId]=previous.unavailable?{...state.expeditionVitals[baseId],hp:0,unavailable:true}
+      :{hp:Math.min(maximum,previous.hp+maximum-previous.maxHp),unavailable:false};
+    for(const current of allBattleUnits(state).filter(p=>playerOwnedId(state,p)===baseId)){
+      const oldMax=current.maxHp;Object.assign(current,{level:base.level,exp:base.exp,awakening:base.awakening,awakeningCarry:base.awakeningCarry});current.maxHp=battleStats(current).hp;
+      if(current.hp>0)current.hp=Math.min(current.maxHp,current.hp+current.maxHp-oldMax);
+    }
+    if(state.phase==='victory')ensureJourney(state).levelUps+=Growth.level(base)-oldLevel;
     return result;
   }
 
@@ -1274,7 +1340,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition, Engine };
