@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.037">
-<meta name="application-name" content="セカソコ！VER.037">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.038">
+<meta name="application-name" content="セカソコ！VER.038">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.037</title>
+<title>セカソコ！～手駒編～ | VER.038</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,7 +108,7 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
-/* VER.037: a figure on the board and a full-body character in the command panel. */
+/* VER.038: a figure on the board and a full-body character in the command panel. */
 .command-region{height:clamp(230px,46cqh,420px);gap:7px}
 .topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
 .topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -169,7 +169,7 @@
 .toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
 @media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
 
-/* VER.037: HUD text is painted without shadow/filter rasterization or panel compositing. */
+/* VER.038: HUD text is painted without shadow/filter rasterization or panel compositing. */
 @media(orientation:portrait){
 .command-region{isolation:auto;z-index:auto;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #hud{isolation:isolate;contain:paint;z-index:5;background:#14232b}
@@ -187,7 +187,7 @@ html.ios-home-app.hud-position-corrected .flyout{top:max(68px,calc(env(safe-area
 html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
 }
 
-/* VER.037: maximize a fixed board first; status uses the remaining space. */
+/* VER.038: maximize a fixed board first; status uses the remaining space. */
 :root{--edge:4px;--gap:6px}
 .command-region{min-height:0}
 .inspector{padding:7px 8px;min-height:0}
@@ -227,7 +227,7 @@ html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-
 .inspector-scroll{width:100%;margin-left:0;margin-top:calc(46cqh + 14px)}
 }
 
-/* VER.037: portrait commands share the same fixed slot in every battle phase. */
+/* VER.038: portrait commands share the same fixed slot in every battle phase. */
 .portrait-controls-slot{display:none}
 @media(orientation:portrait){
 :root{--command-bottom:14px}
@@ -290,7 +290,7 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 @media(prefers-reduced-motion:reduce){.skill-presentation,.skill-presentation *{animation:none!important}}
 
 
-/* VER.037 stage 1: fixed independent trays; final atelier skin assets are pending. */
+/* VER.038 stage 1: fixed independent trays; final atelier skin assets are pending. */
 .battle-layout{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(92px,1fr) var(--arena-height) 52px}
 .command-region{grid-area:1/1;min-height:0;height:100%;width:auto;gap:3px}
 .arena{grid-area:2/1;position:relative;width:100%;height:100%;min-width:0;min-height:0}
@@ -326,7 +326,7 @@ body>.portrait-controls{position:fixed;left:var(--command-left);right:auto;botto
 }
 
 
-/* VER.037: approved 00001 黄金の王盤. All decoration is input-transparent. */
+/* VER.038: approved 00001 黄金の王盤. All decoration is input-transparent. */
 .board-assembly>.board-wrap,.board-assembly>.hand-row{border-image:none;border-color:#a78646;background-color:#111c29;box-shadow:inset 0 0 0 1px #e1bc6a44}
 .board-assembly>.board-wrap{background-image:none}
 .board-assembly>.board-wrap>.corner,.board-assembly>.board-wrap:before{display:none}
@@ -337,7 +337,7 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 .board-assembly .hand-empty{color:#d8dfeb;background:#07111aca;border-radius:2px;padding:3px}
 
 
-/* VER.037 victory-only recruitment; the battle layout and skin are unchanged. */
+/* VER.038 victory-only recruitment; the battle layout and skin are unchanged. */
 .modal.acquisition-modal{display:flex;flex-direction:column;gap:12px;width:min(920px,100%);max-height:100%;overflow:auto;background:linear-gradient(#101c2bee,#101c2bf7),var(--skin-tray);border:1px solid #e3c078;box-shadow:inset 0 0 0 4px #7e632b55,0 0 45px #d4aa4d33}
 .acquisition-modal h2{margin:7px 0;color:#ffe2a1;font-size:25px}.acquisition-modal p{font-size:12px;line-height:1.7}.acquisition-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;overflow:auto;min-height:100px;max-height:55dvh;padding:3px}
 .acquisition-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px 5px;border:1px solid #b59b68;background:linear-gradient(140deg,#304154,#111c2d);color:#edf0ed}.acquisition-card .hand-icon{width:62px;height:62px;font-size:45px}.acquisition-card b{font-size:13px}.acquisition-card>span:not(.hand-icon){font-size:10px}.acquisition-card>strong{font-size:22px;color:#ffe2a1}.acquisition-card small{font-size:9px;overflow-wrap:anywhere}.acquisition-card[aria-pressed="true"]{border:2px solid #ffe29e;box-shadow:0 0 13px #ffe29e66}.acquisition-card.is-acquired{border-color:#a9debb;background:#1a3632;opacity:.65}
@@ -354,7 +354,7 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 .named-label{display:inline-block;vertical-align:middle;font:600 9px/1.5 sans-serif;letter-spacing:.06em;color:#ffe3a1;padding:1px 4px;border:1px solid #c8a66b;border-radius:3px;background:#302c23}.roster-card .named-label{font-size:7px;padding:0 2px}
 .hand-piece.is-deploy-blocked{filter:grayscale(1);opacity:.55}.hand-expanded .hand-piece.is-deploy-blocked{height:auto;min-height:113px}
 
-/* VER.037: compute the board first; independent ornament and interior layers share the skin. */
+/* VER.038: compute the board first; independent ornament and interior layers share the skin. */
 .battle-layout{gap:4px;grid-template-rows:minmax(var(--status-min),1fr) var(--arena-height) 52px}
 .board-assembly{grid-template-rows:var(--tray-size) minmax(0,1fr) var(--tray-size);isolation:isolate;overflow:visible}
 .board-assembly>.board-wrap,.board-assembly>.hand-row{z-index:1;background:none;border-color:transparent;box-shadow:none;overflow:visible}
@@ -385,7 +385,7 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 }
 @media(orientation:landscape){
  .app{padding:max(2px,env(safe-area-inset-top)) max(2px,env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left))}
- .battle-layout{gap:4px;grid-template-columns:var(--arena-width) minmax(156px,1fr);grid-template-rows:minmax(0,1fr) 52px}
+ .battle-layout{gap:4px;grid-template-columns:var(--arena-width) minmax(148px,1fr);grid-template-rows:minmax(0,1fr) 52px}
  .board-assembly{grid-template-columns:var(--tray-size) minmax(0,1fr) var(--tray-size);grid-template-rows:minmax(0,1fr)}
  .board-assembly>.hand-row{align-items:stretch}.board-assembly .hand-label{flex-direction:row;width:100%;height:28px;min-height:28px;gap:3px;justify-content:center;border-right:0;border-bottom:1px solid #b9a47755}.board-assembly .hand-list{width:100%;height:auto;flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}.board-assembly .hand-empty{white-space:normal}
  .topbar{gap:2px}.topline{min-height:16px}.topbar .journey{min-height:14px;padding:0}.phase{min-height:14px}.phase-pill{padding:2px 5px;font-size:7px}.turn{font-size:7px}
@@ -396,10 +396,11 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
  .portrait-controls>button,.portrait-controls #waitBtn{font-size:10px;padding:3px 2px}.portrait-controls #menuBtn{flex:1.25;font-size:9px;padding:2px 0}.portrait-controls #autoPlaceBtn{font-size:9px;padding:3px 1px}.flyout{min-width:156px}
 }
 
-/* VER.037 ownership development uses the existing modal and gold acquisition presentation. */
+/* VER.038 ownership development uses the existing modal and gold acquisition presentation. */
 .collection-modes{flex-wrap:wrap}.fusion-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fusion-toolbar select{margin-left:8px;min-width:65px}.fusion-toolbar button{font-size:11px}.fusion-consumed{font-size:12px;line-height:1.8;padding-left:20px}.fusion-reward{display:block;text-align:center;padding:18px;border-color:#c8a66b;background:radial-gradient(ellipse at 50% 25%,#66502c88,#172c3b 75%)}.fusion-reward .hand-icon{width:96px;height:96px;display:flex;margin:0 auto;font-size:64px}.fusion-reward .hand-icon img{width:100%;height:100%;object-fit:contain}.fusion-reward h3{color:var(--gold);font-size:22px;margin:10px 0}.fusion-reward p{font-size:12px;line-height:1.8}
-/* VER.037: one v2 outer frame, exactly four corners and two independent dividers. */
+/* VER.038: one v2 outer frame, exactly four corners and two independent dividers. */
 .royal-outer-frame,.royal-divider{position:absolute;display:block;overflow:visible;pointer-events:none}.royal-outer-frame *,.royal-divider *{pointer-events:none}
+@media(orientation:landscape){.board-assembly>.board-wrap{padding:4px}}
 </style>
 </head>
 <body>
@@ -409,7 +410,7 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.037</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.038</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" hidden aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>
@@ -571,6 +572,41 @@ const RankFusion=Object.freeze({
   next(rank){return this.ranks[this.ranks.indexOf(rank)+1]||null;},
   types(rank){return Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false&&Growth.rank(type)===rank);}
 });
+
+/* Permanent species records; the key mapping is separate from unit IDs, growth and combat. */
+const Discovery=(()=>{
+  const typeKeys=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type=>[type,type])));
+  const keyForType=value=>{const type=typeof value==='string'?value:value?.type;return Object.hasOwn(typeKeys,type)?typeKeys[type]:null;};
+  const valid=list=>Array.isArray(list)?list.filter(key=>typeof key==='string'&&Object.hasOwn(typeKeys,key)):[];
+  function merge(...records){
+    const acquired=new Set(records.flatMap(r=>valid(r?.acquired))),encountered=new Set([...records.flatMap(r=>valid(r?.encountered)),...acquired]);
+    const order=Object.values(typeKeys);return {version:1,encountered:order.filter(k=>encountered.has(k)),acquired:order.filter(k=>acquired.has(k))};
+  }
+  function encounter(source,...types){source.catalog=merge(source.catalog,{encountered:types.map(keyForType).filter(Boolean)});return source.catalog;}
+  function acquire(source,...types){source.catalog=merge(source.catalog,{acquired:types.map(keyForType).filter(Boolean)});return source.catalog;}
+  function migrate(source){
+    const legacy=source.catalog?.version!==1;
+    source.catalog=merge(source.catalog);
+    // Currently owned individuals and explicit grants are authoritative evidence.
+    acquire(source,...[source.king,...(source.roster||[])]);
+    if(source.grants?.mikoto017===true)acquire(source,'mikoto');
+    if(legacy){
+      for(const reward of [...(source.lastRewardDetails||[]),...(source.player?.pendingRewards||[])])if(typeof reward.rosterId==='string'&&reward.rosterId)acquire(source,reward.type);
+      for(const piece of source.expeditionResult?.acquired||[])if(typeof piece.id==='string'&&piece.id)acquire(source,piece.type);
+      const q=source.acquisition;
+      for(const result of q?.results||[])if(result.success===true&&typeof result.rosterId==='string'&&result.rosterId){const candidate=q.candidates?.find(p=>p.unitId===result.unitId&&p.acquiredId===result.rosterId);if(candidate)acquire(source,candidate.type);}
+      const f=source.rankFusionResult;
+      if(f&&typeof f.rosterId==='string'&&f.rosterId&&Array.isArray(f.materialIds)&&f.total>=RankFusion.required&&RankFusion.next(f.rank)===f.toRank&&Growth.rank(f.type)===f.toRank)acquire(source,f.type);
+      if(source.phase&&source.phase!=='preparation'){
+        const pieces=[...(source.units||[]),...(source.hands?.player||[]),...(source.hands?.enemy||[]),...(source.consumedUnits||[])];
+        encounter(source,...pieces.filter(p=>p.originSide==='enemy'||p.originSide==null&&p.side==='enemy'));
+      }
+    }
+    return source.catalog;
+  }
+  const status=(source,type)=>{const key=keyForType(type),record=merge(source.catalog);return record.acquired.includes(key)?'acquired':record.encountered.includes(key)?'encountered':'unseen';};
+  return Object.freeze({typeKeys,keyForType,merge,migrate,encounter,acquire,status});
+})();
 
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
 const OwnedData = Object.freeze({
@@ -805,6 +841,7 @@ const Engine = (() => {
   function startBattle(state) {
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
+    Discovery.migrate(state);
     state.namedFormationVersion=1;
     state.hands = { player: [], enemy: [] };state.consumedUnits=[];
     state.battleFinalized = false;
@@ -832,6 +869,7 @@ const Engine = (() => {
     });
     applyDeploymentLayout(state);
     for (const piece of state.units.filter(p=>p.side==='player')) state.ownershipByUnit[piece.id] = piece.rosterId;
+    Discovery.encounter(state,...state.units.filter(piece=>piece.originSide==='enemy'));
     state.phase = 'player';
     const progress=ensureJourney(state);progress.maxDepth=Math.max(progress.maxDepth,state.floor);ensureJourney(state);
     state.turn = 1;
@@ -847,13 +885,16 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
-    return { king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    const collection = { king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    Discovery.migrate(collection);return collection;
   }
 
   function createRun(collection = createCollection(), preparation = false) {
+    Discovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
+      catalog:Discovery.merge(collection.catalog),
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
@@ -922,7 +963,7 @@ const Engine = (() => {
       if(!active(state)){clearBattleBonus(piece);clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
-    ensureJourney(state);
+    ensureJourney(state);Discovery.migrate(state);
     if (['defeat','clear'].includes(state.phase)&&!acquisitionPending(state)) finishExpedition(state,state.phase);
     return state;
   }
@@ -968,6 +1009,7 @@ const Engine = (() => {
   }
 
   function registerCaptureOwnership(state, piece) {
+    Discovery.acquire(state,piece.type);
     const existing = playerOwnedId(state,piece);
     if (existing) return {id:existing,added:false};
     const owned = rosterPiece(state,piece.type,piece);
@@ -1320,7 +1362,7 @@ const Engine = (() => {
     if(result.discarded&&!confirmOverflow)return {ok:false,error:`超過${result.discarded}体分は消滅するよ。確認してから合成してね。`};
     const type=result.types[Math.min(result.types.length-1,Math.floor(draw()*result.types.length))],owned=rosterPiece(state,type);
     // The UI saves this whole synchronous transaction before showing any presentation.
-    retireMaterials(state,materialIds);OwnedData.ensureAll([state.king,...state.roster,owned]);owned.isNew=true;state.roster.push(owned);
+    Discovery.migrate(state);retireMaterials(state,materialIds);OwnedData.ensureAll([state.king,...state.roster,owned]);owned.isNew=true;state.roster.push(owned);Discovery.acquire(state,type);
     state.expeditionVitals ||= {};state.expeditionVitals[owned.id]={hp:Growth.stats(owned).hp,unavailable:false};
     if(state.phase==='victory')ensureJourney(state).newOwnedIds.push(owned.id);
     state.rankFusionResult={rank,toRank:result.toRank,materialIds:materialIds.slice(),total:result.total,discarded:result.discarded,rosterId:owned.id,type,pending:true};
@@ -1344,7 +1386,7 @@ const Engine = (() => {
     if(!materialIds.length)return {ok:false,error:'素材を1体以上選んでね。'};
     if(result.discarded&&!confirmOverflow)return {ok:false,error:'★5を超える素材は失われるよ。確認してから消費してね。'};
     const base=state.roster.find(p=>p.id===baseId),previous=expeditionStatus(state,baseId),oldLevel=Growth.level(base);
-    Object.assign(base,result.future);retireMaterials(state,materialIds);
+    Discovery.migrate(state);Object.assign(base,result.future);retireMaterials(state,materialIds);
     const maximum=Growth.stats(base).hp;state.expeditionVitals ||= {};
     state.expeditionVitals[baseId]=previous.unavailable?{...state.expeditionVitals[baseId],hp:0,unavailable:true}
       :{hp:Math.min(maximum,previous.hp+maximum-previous.maxHp),unavailable:false};
@@ -1777,14 +1819,14 @@ const Engine = (() => {
   return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, OwnedData, PlayerProgress, Acquisition, Engine };
 
 </script>
 <script>
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -1846,11 +1888,14 @@ function load() {
       c.grants={...c.grants,mikoto017:true};
     }
     OwnedData.ensureAll([c.king,...c.roster]);OwnedData.ensureAll([restoredProgress.king,...restoredProgress.roster]);
+    const catalog=Discovery.merge(Discovery.migrate(c),Discovery.migrate(restoredProgress));
+    c.catalog=clone(catalog);restoredProgress.catalog=clone(catalog);
     return data;
   } catch (_) { readError = true; return null; }
 }
 
 function sync(collection, state) {
+  const catalog=Discovery.merge(Discovery.migrate(collection),Discovery.migrate(state));
   // Ownership never disappears when an individual changes side in battle.
   const retired=new Set([...(collection.retiredOwnedIds||[]),...(state.retiredOwnedIds||[])]);
   collection.retiredOwnedIds=state.retiredOwnedIds=[...retired];
@@ -1870,6 +1915,7 @@ function sync(collection, state) {
   OwnedData.ensureAll([collection.king,...collection.roster]);
   state.king={...collection.king};state.roster=collection.roster.map(p=>({...p}));
   collection.formation = state.formation.slice();
+  collection.catalog=clone(catalog);state.catalog=clone(catalog);
   collection.nextId = Math.max(collection.nextId, state.nextId);
   state.nextId = collection.nextId;
 }
@@ -2013,11 +2059,11 @@ function paintProjection() {
 // Presentation dimensions are independent of board rules and selected-piece content.
 const BOARD_VIEW=Object.freeze({
   portrait:Object.freeze({tray:52,outerX:18,outerY:16,status:120}),
-  landscape:Object.freeze({tray:56,outerX:8,outerY:16,status:156})
+  landscape:Object.freeze({tray:50,outerX:8,outerY:12,status:148})
 });
 function fitBattleLayout() {
   const root=document.querySelector('.battle-layout'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
-  const portrait=orientationMedia.matches,view=BOARD_VIEW[portrait?'portrait':'landscape'],frame=14,gap=4,controls=52;
+  const portrait=orientationMedia.matches,view=BOARD_VIEW[portrait?'portrait':'landscape'],frame=portrait?14:10,gap=4,controls=52;
   let bw,bh,aw,ah,arenaW,arenaH;
   if(portrait){bh=Math.max(20,Math.min((w-2*view.outerX-frame)*63/50,h-view.status-controls-2*gap-2*view.outerY-2*view.tray-frame));bw=bh*50/63;aw=bw+frame;ah=bh+frame+2*view.tray;arenaW=w;arenaH=ah+2*view.outerY;}
   else{bw=Math.max(20,Math.min(w-view.status-gap-2*view.outerX-2*view.tray-frame,(h-2*view.outerY-frame)*14/9));bh=bw*9/14;aw=bw+frame+2*view.tray;ah=bh+frame;arenaW=aw+2*view.outerX;arenaH=h;}
@@ -2046,9 +2092,9 @@ function paintRoyalFrame(){
   const parts=corner('cornerTL',0,0)+corner('cornerTR',width-cw,0)+corner('cornerBL',0,height-ch)+corner('cornerBR',width-cw,height-ch)+image('edgeTop',cw,0,width-2*cw,end)+image('edgeBottom',cw,height-end,width-2*cw,end)+sideEdge('edgeLeft',0)+sideEdge('edgeRight',width-side);
   const outerWidth=portrait?width:height,outerHeight=portrait?height:width,transform=portrait?'':`translate(0 ${width}) rotate(-90)`;
   const thickness=19*scale,divider=(which,x,y,length)=>`<svg class="royal-divider ${which}" style="left:${x}px;top:${y}px;width:${portrait?length:thickness}px;height:${portrait?thickness:length}px" viewBox="0 0 ${portrait?length:thickness} ${portrait?thickness:length}"><g transform="${portrait?(which==='second'?`translate(0 ${thickness}) scale(1 -1)`:''):(which==='second'?`translate(${thickness} 0) scale(-1 1) `:'')+`translate(0 ${length}) rotate(-90)`}">${image('divider',0,0,length,thickness)}</g></svg>`;
-  const bx=b.left-r.left,by=b.top-r.top;
+  const bx=b.left-r.left,by=b.top-r.top,boardRect=board.getBoundingClientRect(),gx=(b.width-boardRect.width)/4,gy=(b.height-boardRect.height)/4;
   decorationLayer.innerHTML=`<svg class="royal-outer-frame" style="left:${-(portrait?side:end)}px;top:${-(portrait?end:side)}px;width:${outerWidth}px;height:${outerHeight}px" viewBox="0 0 ${outerWidth} ${outerHeight}">${mask}<g transform="${transform}"><g mask="url(#royal-v2-ring)">${parts}</g></g></svg>`+
-    (portrait?divider('first',0,by+3.5-thickness/2,r.width)+divider('second',0,by+b.height-3.5-thickness/2,r.width):divider('first',bx+3.5-thickness/2,0,r.height)+divider('second',bx+b.width-3.5-thickness/2,0,r.height));
+    (portrait?divider('first',0,by+gy-thickness/2,r.width)+divider('second',0,by+b.height-gy-thickness/2,r.width):divider('first',bx+gx-thickness/2,0,r.height)+divider('second',bx+b.width-gx-thickness/2,0,r.height));
 }
 new ResizeObserver(paintRoyalFrame).observe($('boardAssembly'));
 new ResizeObserver(fitBattleLayout).observe(document.querySelector('.battle-layout'));
@@ -2928,7 +2974,7 @@ function showResult() {
   const rankOrder=['S','A','B','C','D','E','F'];
   const acquired=result.acquired.slice().sort((a,b)=>rankOrder.indexOf(Growth.rank(a))-rankOrder.indexOf(Growth.rank(b))||MASTER[a.type].name.localeCompare(MASTER[b.type].name,'ja')||a.id.localeCompare(b.id));
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${MASTER[p.type].name} · ${Growth.rank(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
-  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.037</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.038</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
   acknowledgeRankRewards();
   $('retryBtn').addEventListener('click',resetRun);
 }
@@ -2964,7 +3010,7 @@ function showPieceDetails() {
 $('detailsBtn').addEventListener('click',showPieceDetails);
 function showRules() {
   const passiveRules=[...Engine.passivesFor('king').map(p=>`全キャラクター「${p.name}」：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.037</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では右下から。戦闘中は固有・必殺・待機・メニューを同じバーへ集約し、ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>戦闘中の捕獲では永久所有は確定しない。勝利後に味方側へ保持した未所有個体を選び、獲得抽選で成功すると永久所有になる。抽選権はRank1～24で1回、25・50・75・100で各1回増え最大5回。失敗後は残り権利で再挑戦できる。敗北は抽選なし。過去に確定した所有は失わない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>通常種は同種複数OK。NAMEDは同じ陣営の初期編成・盤上に同種1体まで。所有・捕獲・覚醒素材には個数制限なし。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。敵数は生成時Rankで王込みmin(12,5+floor(Rank/5))体。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援・カウンター2Hit（CT5、発動を含む2自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。駒台は縦画面で横スクロール、横画面で縦スクロール。見出しから拡大一覧も開けるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.038</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では右下から。戦闘中は固有・必殺・待機・メニューを同じバーへ集約し、ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>戦闘中の捕獲では永久所有は確定しない。勝利後に味方側へ保持した未所有個体を選び、獲得抽選で成功すると永久所有になる。抽選権はRank1～24で1回、25・50・75・100で各1回増え最大5回。失敗後は残り権利で再挑戦できる。敗北は抽選なし。過去に確定した所有は失わない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>通常種は同種複数OK。NAMEDは同じ陣営の初期編成・盤上に同種1体まで。所有・捕獲・覚醒素材には個数制限なし。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。敵数は生成時Rankで王込みmin(12,5+floor(Rank/5))体。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。命の固有技は自己強化で通常・支援・カウンター2Hit（CT5、発動を含む2自軍手番）。必殺技は自軍5ターン経過かつ展開中に射程2・3Hit、展開解除・味方支援なし。どちらも1行動。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。追撃からの追撃や、肩代わりの連鎖は起きないよ。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。駒台は縦画面で横スクロール、横画面で縦スクロール。見出しから拡大一覧も開けるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);

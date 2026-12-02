@@ -146,6 +146,41 @@ const RankFusion=Object.freeze({
   types(rank){return Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false&&Growth.rank(type)===rank);}
 });
 
+/* Permanent species records; the key mapping is separate from unit IDs, growth and combat. */
+const Discovery=(()=>{
+  const typeKeys=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type=>[type,type])));
+  const keyForType=value=>{const type=typeof value==='string'?value:value?.type;return Object.hasOwn(typeKeys,type)?typeKeys[type]:null;};
+  const valid=list=>Array.isArray(list)?list.filter(key=>typeof key==='string'&&Object.hasOwn(typeKeys,key)):[];
+  function merge(...records){
+    const acquired=new Set(records.flatMap(r=>valid(r?.acquired))),encountered=new Set([...records.flatMap(r=>valid(r?.encountered)),...acquired]);
+    const order=Object.values(typeKeys);return {version:1,encountered:order.filter(k=>encountered.has(k)),acquired:order.filter(k=>acquired.has(k))};
+  }
+  function encounter(source,...types){source.catalog=merge(source.catalog,{encountered:types.map(keyForType).filter(Boolean)});return source.catalog;}
+  function acquire(source,...types){source.catalog=merge(source.catalog,{acquired:types.map(keyForType).filter(Boolean)});return source.catalog;}
+  function migrate(source){
+    const legacy=source.catalog?.version!==1;
+    source.catalog=merge(source.catalog);
+    // Currently owned individuals and explicit grants are authoritative evidence.
+    acquire(source,...[source.king,...(source.roster||[])]);
+    if(source.grants?.mikoto017===true)acquire(source,'mikoto');
+    if(legacy){
+      for(const reward of [...(source.lastRewardDetails||[]),...(source.player?.pendingRewards||[])])if(typeof reward.rosterId==='string'&&reward.rosterId)acquire(source,reward.type);
+      for(const piece of source.expeditionResult?.acquired||[])if(typeof piece.id==='string'&&piece.id)acquire(source,piece.type);
+      const q=source.acquisition;
+      for(const result of q?.results||[])if(result.success===true&&typeof result.rosterId==='string'&&result.rosterId){const candidate=q.candidates?.find(p=>p.unitId===result.unitId&&p.acquiredId===result.rosterId);if(candidate)acquire(source,candidate.type);}
+      const f=source.rankFusionResult;
+      if(f&&typeof f.rosterId==='string'&&f.rosterId&&Array.isArray(f.materialIds)&&f.total>=RankFusion.required&&RankFusion.next(f.rank)===f.toRank&&Growth.rank(f.type)===f.toRank)acquire(source,f.type);
+      if(source.phase&&source.phase!=='preparation'){
+        const pieces=[...(source.units||[]),...(source.hands?.player||[]),...(source.hands?.enemy||[]),...(source.consumedUnits||[])];
+        encounter(source,...pieces.filter(p=>p.originSide==='enemy'||p.originSide==null&&p.side==='enemy'));
+      }
+    }
+    return source.catalog;
+  }
+  const status=(source,type)=>{const key=keyForType(type),record=merge(source.catalog);return record.acquired.includes(key)?'acquired':record.encountered.includes(key)?'encountered':'unseen';};
+  return Object.freeze({typeKeys,keyForType,merge,migrate,encounter,acquire,status});
+})();
+
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
 const OwnedData = Object.freeze({
   ensureAll(pieces) {
@@ -379,6 +414,7 @@ const Engine = (() => {
   function startBattle(state) {
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
+    Discovery.migrate(state);
     state.namedFormationVersion=1;
     state.hands = { player: [], enemy: [] };state.consumedUnits=[];
     state.battleFinalized = false;
@@ -406,6 +442,7 @@ const Engine = (() => {
     });
     applyDeploymentLayout(state);
     for (const piece of state.units.filter(p=>p.side==='player')) state.ownershipByUnit[piece.id] = piece.rosterId;
+    Discovery.encounter(state,...state.units.filter(piece=>piece.originSide==='enemy'));
     state.phase = 'player';
     const progress=ensureJourney(state);progress.maxDepth=Math.max(progress.maxDepth,state.floor);ensureJourney(state);
     state.turn = 1;
@@ -421,13 +458,16 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
-    return { king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    const collection = { king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    Discovery.migrate(collection);return collection;
   }
 
   function createRun(collection = createCollection(), preparation = false) {
+    Discovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
+      catalog:Discovery.merge(collection.catalog),
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
@@ -496,7 +536,7 @@ const Engine = (() => {
       if(!active(state)){clearBattleBonus(piece);clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
-    ensureJourney(state);
+    ensureJourney(state);Discovery.migrate(state);
     if (['defeat','clear'].includes(state.phase)&&!acquisitionPending(state)) finishExpedition(state,state.phase);
     return state;
   }
@@ -542,6 +582,7 @@ const Engine = (() => {
   }
 
   function registerCaptureOwnership(state, piece) {
+    Discovery.acquire(state,piece.type);
     const existing = playerOwnedId(state,piece);
     if (existing) return {id:existing,added:false};
     const owned = rosterPiece(state,piece.type,piece);
@@ -894,7 +935,7 @@ const Engine = (() => {
     if(result.discarded&&!confirmOverflow)return {ok:false,error:`超過${result.discarded}体分は消滅するよ。確認してから合成してね。`};
     const type=result.types[Math.min(result.types.length-1,Math.floor(draw()*result.types.length))],owned=rosterPiece(state,type);
     // The UI saves this whole synchronous transaction before showing any presentation.
-    retireMaterials(state,materialIds);OwnedData.ensureAll([state.king,...state.roster,owned]);owned.isNew=true;state.roster.push(owned);
+    Discovery.migrate(state);retireMaterials(state,materialIds);OwnedData.ensureAll([state.king,...state.roster,owned]);owned.isNew=true;state.roster.push(owned);Discovery.acquire(state,type);
     state.expeditionVitals ||= {};state.expeditionVitals[owned.id]={hp:Growth.stats(owned).hp,unavailable:false};
     if(state.phase==='victory')ensureJourney(state).newOwnedIds.push(owned.id);
     state.rankFusionResult={rank,toRank:result.toRank,materialIds:materialIds.slice(),total:result.total,discarded:result.discarded,rosterId:owned.id,type,pending:true};
@@ -918,7 +959,7 @@ const Engine = (() => {
     if(!materialIds.length)return {ok:false,error:'素材を1体以上選んでね。'};
     if(result.discarded&&!confirmOverflow)return {ok:false,error:'★5を超える素材は失われるよ。確認してから消費してね。'};
     const base=state.roster.find(p=>p.id===baseId),previous=expeditionStatus(state,baseId),oldLevel=Growth.level(base);
-    Object.assign(base,result.future);retireMaterials(state,materialIds);
+    Discovery.migrate(state);Object.assign(base,result.future);retireMaterials(state,materialIds);
     const maximum=Growth.stats(base).hp;state.expeditionVitals ||= {};
     state.expeditionVitals[baseId]=previous.unavailable?{...state.expeditionVitals[baseId],hp:0,unavailable:true}
       :{hp:Math.min(maximum,previous.hp+maximum-previous.maxHp),unavailable:false};
@@ -1351,4 +1392,4 @@ const Engine = (() => {
   return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, OwnedData, PlayerProgress, Acquisition, Engine };

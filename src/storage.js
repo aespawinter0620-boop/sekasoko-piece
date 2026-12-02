@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -63,11 +63,14 @@ function load() {
       c.grants={...c.grants,mikoto017:true};
     }
     OwnedData.ensureAll([c.king,...c.roster]);OwnedData.ensureAll([restoredProgress.king,...restoredProgress.roster]);
+    const catalog=Discovery.merge(Discovery.migrate(c),Discovery.migrate(restoredProgress));
+    c.catalog=clone(catalog);restoredProgress.catalog=clone(catalog);
     return data;
   } catch (_) { readError = true; return null; }
 }
 
 function sync(collection, state) {
+  const catalog=Discovery.merge(Discovery.migrate(collection),Discovery.migrate(state));
   // Ownership never disappears when an individual changes side in battle.
   const retired=new Set([...(collection.retiredOwnedIds||[]),...(state.retiredOwnedIds||[])]);
   collection.retiredOwnedIds=state.retiredOwnedIds=[...retired];
@@ -87,6 +90,7 @@ function sync(collection, state) {
   OwnedData.ensureAll([collection.king,...collection.roster]);
   state.king={...collection.king};state.roster=collection.roster.map(p=>({...p}));
   collection.formation = state.formation.slice();
+  collection.catalog=clone(catalog);state.catalog=clone(catalog);
   collection.nextId = Math.max(collection.nextId, state.nextId);
   state.nextId = collection.nextId;
 }

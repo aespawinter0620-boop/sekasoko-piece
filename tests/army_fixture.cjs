@@ -30,5 +30,7 @@ module.exports.seedEnemies = function seedEnemies(s,master) {
   s.units.filter(p=>p.side==='enemy'&&p.type!=='king').forEach((p,i)=>{
     p.type=types[i];p.hp=p.maxHp=master[p.type].hp*(p.level||1);
   });
+  // This fresh fixture discards the generated enemies; its receipts must use the fixed enemies too.
+  if(globalThis.Sekasoko?.Discovery){delete s.catalog;globalThis.Sekasoko.Discovery.migrate(s);}
   return s;
 };
