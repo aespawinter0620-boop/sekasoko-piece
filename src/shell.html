@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.033">
-<meta name="application-name" content="セカソコ！VER.033">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.034">
+<meta name="application-name" content="セカソコ！VER.034">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>セカソコ！～手駒編～ | VER.033</title>
+<title>セカソコ！～手駒編～ | VER.034</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -108,7 +108,7 @@
 .detail-art .character-image{width:100%;height:100%}
 .master-table .character-image{width:22px;height:25px}.loot-chip .character-image{width:24px;height:26px}
 .skill-description{margin-top:7px;font-size:9px;line-height:1.6;color:var(--muted)}.skill-description b{color:var(--gold)}.skill-btn[aria-pressed="true"]{border-color:#e5b5a1;background:#a56f5633;color:#ffe2d1}
-/* VER.033: a figure on the board and a full-body character in the command panel. */
+/* VER.034: a figure on the board and a full-body character in the command panel. */
 .command-region{height:clamp(230px,46cqh,420px);gap:7px}
 .topbar{gap:4px;background:transparent;position:relative;isolation:isolate}
 .topline{min-height:28px;gap:7px}.run-marker{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -169,7 +169,7 @@
 .toast{top:auto;bottom:max(17px,calc(env(safe-area-inset-bottom) + 10px));max-width:min(86vw,440px);padding:9px 14px;font-size:11px}
 @media(orientation:portrait) and (max-width:370px){.command-region{height:clamp(280px,46cqh,420px)}}
 
-/* VER.033: HUD text is painted without shadow/filter rasterization or panel compositing. */
+/* VER.034: HUD text is painted without shadow/filter rasterization or panel compositing. */
 @media(orientation:portrait){
 .command-region{isolation:auto;z-index:auto;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #hud{isolation:isolate;contain:paint;z-index:5;background:#14232b}
@@ -187,7 +187,7 @@ html.ios-home-app.hud-position-corrected .flyout{top:max(68px,calc(env(safe-area
 html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
 }
 
-/* VER.033: maximize a fixed board first; status uses the remaining space. */
+/* VER.034: maximize a fixed board first; status uses the remaining space. */
 :root{--edge:4px;--gap:6px}
 .command-region{min-height:0}
 .inspector{padding:7px 8px;min-height:0}
@@ -227,7 +227,7 @@ html.ios-home-app.hud-position-corrected .app{padding-top:calc(max(6px,env(safe-
 .inspector-scroll{width:100%;margin-left:0;margin-top:calc(46cqh + 14px)}
 }
 
-/* VER.033: portrait commands share the same fixed slot in every battle phase. */
+/* VER.034: portrait commands share the same fixed slot in every battle phase. */
 .portrait-controls-slot{display:none}
 @media(orientation:portrait){
 :root{--command-bottom:14px}
@@ -290,7 +290,7 @@ body.victory-commands #overlay{padding-bottom:calc(max(var(--command-bottom),env
 @media(prefers-reduced-motion:reduce){.skill-presentation,.skill-presentation *{animation:none!important}}
 
 
-/* VER.033 stage 1: fixed independent trays; final atelier skin assets are pending. */
+/* VER.034 stage 1: fixed independent trays; final atelier skin assets are pending. */
 .battle-layout{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(92px,1fr) var(--arena-height) 52px}
 .command-region{grid-area:1/1;min-height:0;height:100%;width:auto;gap:3px}
 .arena{grid-area:2/1;position:relative;width:100%;height:100%;min-width:0;min-height:0}
@@ -326,7 +326,7 @@ body>.portrait-controls{position:fixed;left:var(--command-left);right:auto;botto
 }
 
 
-/* VER.033: approved 00001 黄金の王盤. All decoration is input-transparent. */
+/* VER.034: approved 00001 黄金の王盤. All decoration is input-transparent. */
 .board-assembly>.board-wrap,.board-assembly>.hand-row{border-image:none;border-color:#a78646;background-color:#111c29;box-shadow:inset 0 0 0 1px #e1bc6a44}
 .board-assembly>.board-wrap{background-image:none}
 .board-assembly>.board-wrap>.corner,.board-assembly>.board-wrap:before{display:none}
@@ -346,7 +346,7 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 .skin-corner.nw{top:0;left:0}.skin-corner.ne{top:0;right:0;transform:scaleX(-1)}.skin-corner.sw{bottom:0;left:0;transform:scaleY(-1)}.skin-corner.se{bottom:0;right:0;transform:scale(-1)}
 
 
-/* VER.033 victory-only recruitment; the battle layout and skin are unchanged. */
+/* VER.034 victory-only recruitment; the battle layout and skin are unchanged. */
 .modal.acquisition-modal{display:flex;flex-direction:column;gap:12px;width:min(920px,100%);max-height:100%;overflow:auto;background:linear-gradient(#101c2bee,#101c2bf7),var(--skin-tray);border:1px solid #e3c078;box-shadow:inset 0 0 0 4px #7e632b55,0 0 45px #d4aa4d33}
 .acquisition-modal h2{margin:7px 0;color:#ffe2a1;font-size:25px}.acquisition-modal p{font-size:12px;line-height:1.7}.acquisition-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;overflow:auto;min-height:100px;max-height:55dvh;padding:3px}
 .acquisition-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px 5px;border:1px solid #b59b68;background:linear-gradient(140deg,#304154,#111c2d);color:#edf0ed}.acquisition-card .hand-icon{width:62px;height:62px;font-size:45px}.acquisition-card b{font-size:13px}.acquisition-card>span:not(.hand-icon){font-size:10px}.acquisition-card>strong{font-size:22px;color:#ffe2a1}.acquisition-card small{font-size:9px;overflow-wrap:anywhere}.acquisition-card[aria-pressed="true"]{border:2px solid #ffe29e;box-shadow:0 0 13px #ffe29e66}.acquisition-card.is-acquired{border-color:#a9debb;background:#1a3632;opacity:.65}
@@ -359,6 +359,9 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 @media(orientation:landscape) and (max-height:600px){
 .modal.acquisition-modal{padding:14px 18px;gap:8px}.acquisition-modal h2{font-size:21px;margin:3px 0}.acquisition-modal p{font-size:11px;line-height:1.4;margin:3px 0}.acquisition-feedback{min-height:36px;padding:6px}.acquisition-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));flex:1;max-height:none;min-height:88px;align-content:start}.acquisition-card{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto auto;text-align:left;min-height:84px;gap:3px 8px;padding:8px}.acquisition-card .hand-icon{grid-area:1/1/4/2;width:46px;height:46px;font-size:35px}.acquisition-card b{grid-area:1/2;font-size:12px}.acquisition-card>span:not(.hand-icon){grid-area:2/2}.acquisition-card>strong{grid-area:1/3/3/4;font-size:20px}.acquisition-card small{grid-area:3/2/4/4}
 }
+/* NAMED is a master attribute, independent of rank and UNIQUE SKILL. */
+.named-label{display:inline-block;vertical-align:middle;font:600 9px/1.5 sans-serif;letter-spacing:.06em;color:#ffe3a1;padding:1px 4px;border:1px solid #c8a66b;border-radius:3px;background:#302c23}.roster-card .named-label{font-size:7px;padding:0 2px}
+.hand-piece.is-deploy-blocked{filter:grayscale(1);opacity:.55}.hand-expanded .hand-piece.is-deploy-blocked{height:auto;min-height:113px}
 </style>
 </head>
 <body>
@@ -368,7 +371,7 @@ html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-embl
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.033</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.034</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">あなたの手番</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><button id="detailsBtn" class="details-btn" disabled>詳細</button></div></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" hidden aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>

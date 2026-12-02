@@ -1,17 +1,17 @@
 /* セカソコ！ 手駒編 VER.001 — common character master (all prototype values). */
 const MASTER = Object.freeze({
-  king: Object.freeze({ name: '王', icon: '♚︎', hp: 12, atk: 2, move: 1, range: 1 }),
-  knight: Object.freeze({ name: '騎士', icon: '♞︎', hp: 8, atk: 3, move: 2, range: 1 }),
-  archer: Object.freeze({ name: '弓兵', icon: '🏹', hp: 5, atk: 2, move: 1, range: 3 }),
-  mage: Object.freeze({ name: '魔法使い', icon: '🔮', hp: 4, atk: 4, move: 1, range: 3 }),
-  slime: Object.freeze({ name: 'スライム', icon: '💧', hp: 4, atk: 1, move: 1, range: 1 }),
-  goblin: Object.freeze({ name: 'ゴブリン', icon: '👺', hp: 5, atk: 2, move: 2, range: 1 }),
-  orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1 }),
-  golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1 }),
-  hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1 }),
-  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2 }),
-  heavyKnight: Object.freeze({name:'重騎士',icon:'🛡️',hp:22,atk:2,move:1,range:1,species:'HUM'}),
-  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, number:'00001', species:'HUM', speciesNumber:'HUM-0001' })
+  king: Object.freeze({ name: '王', icon: '♚︎', hp: 12, atk: 2, move: 1, range: 1, named: false }),
+  knight: Object.freeze({ name: '騎士', icon: '♞︎', hp: 8, atk: 3, move: 2, range: 1, named: false }),
+  archer: Object.freeze({ name: '弓兵', icon: '🏹', hp: 5, atk: 2, move: 1, range: 3, named: false }),
+  mage: Object.freeze({ name: '魔法使い', icon: '🔮', hp: 4, atk: 4, move: 1, range: 3, named: false }),
+  slime: Object.freeze({ name: 'スライム', icon: '💧', hp: 4, atk: 1, move: 1, range: 1, named: false }),
+  goblin: Object.freeze({ name: 'ゴブリン', icon: '👺', hp: 5, atk: 2, move: 2, range: 1, named: false }),
+  orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1, named: false }),
+  golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1, named: false }),
+  hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1, named: false }),
+  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, named: false }),
+  heavyKnight: Object.freeze({name:'重騎士',icon:'🛡️',hp:22,atk:2,move:1,range:1,species:'HUM', named: false}),
+  mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, number:'00001', species:'HUM', speciesNumber:'HUM-0001', named: true })
 });
 
 const CHARACTER_MEDIA = Object.freeze({
@@ -308,12 +308,27 @@ const Engine = (() => {
   }
 
   const formationLimit=state=>state.formationLimit??12;
-  function formationError(state, ids,adjusting=false) {
+  const enemyFormationSize=rank=>Math.min(ARMY_RULES.maxHandPieces+1,5+Math.floor(rank/5));
+  function namedFormationError(state,ids=state.formation) {
+    const seen=new Set();
+    for(const id of ids){const piece=state.roster.find(p=>p.id===id);if(!MASTER[piece?.type]?.named)continue;
+      if(seen.has(piece.type))return `NAMED：${MASTER[piece.type].name}は同じ陣営に1体まで。編成を調整してね。`;
+      seen.add(piece.type);
+    }
+    return '';
+  }
+  function namedDeploymentError(state,piece) {
+    return piece&&MASTER[piece.type].named&&state.units.some(p=>p.side===piece.side&&p.type===piece.type&&p.hp>0)
+      ?`NAMED：${piece.side==='player'?'味方':'敵'}陣営に同じ${MASTER[piece.type].name}が盤上にいるため再出撃できない。`:'';
+  }
+  function formationError(state, ids,adjusting=false,allowLegacyNamed=false) {
     const maximum=formationLimit(state)-1;
     if (!Array.isArray(ids) || (ids.length>maximum&&!(adjusting&&ids.length<state.formation.length&&ids.every(id=>state.formation.includes(id))))) return `手駒は最大${maximum}体まで編成できるよ。`;
     if (new Set(ids).size !== ids.length) return '同じ個体は2回選べないよ。';
     const pieces = ids.map(id => state.roster.find(piece => piece.id === id));
     if (pieces.some(piece => !piece || !MASTER[piece.type] || piece.type === 'king')) return '持っている手駒を選んでね。';
+    const namedError=namedFormationError(state,ids);
+    if(namedError&&!allowLegacyNamed&&!(adjusting&&ids.length<state.formation.length&&ids.every(id=>state.formation.includes(id))))return namedError;
     if (expeditionStatus(state,state.kingId).unavailable || ids.some(id=>expeditionStatus(state,id).unavailable)) return 'この探索で出撃できる個体を選んでね。';
     return null;
   }
@@ -329,8 +344,9 @@ const Engine = (() => {
     for(const entry of entries){roll-=entry.weight;if(roll<0){chosen=entry;break;}}
     return chosen.types[Math.floor(draw()*chosen.types.length)];
   }
-  function weightedEnemy(floor,rank) {
-    return drawCharacter(encounterWeights(floor,rank));
+  function weightedEnemy(floor,rank,selectedNamed) {
+    const entries=encounterWeights(floor,rank).map(entry=>({...entry,types:entry.types.filter(type=>!selectedNamed.has(type))})).filter(entry=>entry.types.length);
+    return drawCharacter(entries);
   }
 
   function awardPlayerEXP(state,amount,draw) {
@@ -349,6 +365,7 @@ const Engine = (() => {
   function startBattle(state) {
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
+    state.namedFormationVersion=1;
     state.hands = { player: [], enemy: [] };state.consumedUnits=[];
     state.battleFinalized = false;
     state.lastRewardDetails = [];
@@ -365,7 +382,10 @@ const Engine = (() => {
     });
     const enemyProgress = { level: Math.floor((state.floor - 1) / 3) + 1, exp: 0 };
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, enemyProgress));
-    const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor,PlayerProgress.ensure(state).rank));
+    const rank=PlayerProgress.ensure(state).rank,selectedNamed=new Set();
+    const enemies=Array.from({length:enemyFormationSize(rank)-1},()=>{
+      const type=weightedEnemy(state.floor,rank,selectedNamed);if(MASTER[type].named)selectedNamed.add(type);return type;
+    });
     enemies.forEach((type, index) => {
       const {x,y} = ARMY_RULES.enemySlots[index];
       state.units.push(unit(state, type, 'enemy', x, y, null,{...enemyProgress,awakening:Awakening.roll(state.floor)}));
@@ -591,7 +611,7 @@ const Engine = (() => {
 
   function confirmPlacement(state) {
     if (state.phase !== 'placement') return {ok:false,error:'配置を終えてから戦闘を始めてね。'};
-    const error = formationError(state,state.formation);
+    const error = formationError(state,state.formation,false,state.namedFormationVersion!==1);
     if (error) return {ok:false,error};
     const selected = [state.king || {id:state.kingId,type:'king'}, ...state.formation.map(id=>state.roster.find(p=>p.id===id))];
     for (const owned of selected) {
@@ -883,6 +903,7 @@ const Engine = (() => {
     if (!active(state)) return [];
     const piece = handFor(state, state.phase).find(other => other.id === unitId);
     if (!piece || piece.type === 'king' || piece.location !== 'hand' || piece.side !== state.phase || piece.currentSide !== state.phase) return [];
+    if(namedDeploymentError(state,piece))return [];
     const occupied = new Set(state.units.map(other => `${other.x},${other.y}`));
     const squares = [];
     for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
@@ -982,6 +1003,7 @@ const Engine = (() => {
       if(info.effect==='merge')mergeInto(state,actor,find(state,action.targetId),events);
       else if(info.hits&&info.range)resolveHits(state,actor.id,action.targetId,false,events,draw,evadeDraw,info.hits,false,info.effect==='missingHp'?actor.maxHp-actor.hp:null);
     } else if (action.type === 'deploy') {
+      const reason=namedDeploymentError(state,handFor(state,state.phase).find(p=>p.id===action.unitId));if(reason)return invalid(reason);
       if (!inside(action.x, action.y) || !deploymentSquares(state, action.unitId).some(square => square.x === action.x && square.y === action.y)) return invalid('その手駒はそこへ再出撃できないよ。');
       const side = state.phase;
       const piece = handFor(state, side).find(other => other.id === action.unitId);
@@ -1252,7 +1274,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Acquisition, Engine };

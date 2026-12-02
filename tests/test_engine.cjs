@@ -62,7 +62,7 @@ test('All twelve master characters match their approved values', () => {
   assert.equal(Object.keys(MASTER).length, 12);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
-    assert.ok(m.name && m.icon);
+    assert.ok(m.name && m.icon);assert.equal(m.named,type==='mikoto');
     assert.deepEqual([m.hp,m.atk,m.move,m.range], stats);
   }
 });
@@ -442,10 +442,10 @@ test('Approved master, army, movement, targeting, and encounter rules retain the
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
   for(const [name,fingerprint] of Object.entries({MASTER:'d424d79e4f49aabecb37822e57ecb81a8d0823c92ee7ceba41866d52071aa499',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
-    assert.equal(hash(source.slice(start,end)),fingerprint,name);
+    assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
   const privateFunctions=[
-    ['weightedEnemy','awardPlayerEXP','2adc5a4ae06fe8f27dc5cc248208bc3d027bc1fdb7b4bba7d709a5360951bcca']
+    ['encounterWeights','drawCharacter','bcf767f7b00615a42677da68d3a68c74ac5988de55cbe19c707f6aa6cbea70b8']
   ];
   for(const [name,next,fingerprint] of privateFunctions) {
     const start=source.indexOf(`  function ${name}(`), end=source.indexOf(`  function ${next}(`,start);
