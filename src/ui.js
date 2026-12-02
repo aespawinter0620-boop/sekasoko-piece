@@ -124,6 +124,14 @@ function fitBattleLayout() {
   for(const [key,value]of Object.entries(vars))document.documentElement.style.setProperty(key,value);
 }
 for(const role of ['corner','edge','floor','emblem','tray'])if(BOARD_SKIN[role]){document.documentElement.style.setProperty('--skin-'+role,`url("${BOARD_SKIN[role]}")`);document.documentElement.dataset['skin'+role[0].toUpperCase()+role.slice(1)]='on';}
+// One noninteractive frame renderer is shared by the board and both trays.
+for(const panel of [document.querySelector('.board-wrap'),$('playerTray'),$('enemyTray')]){
+  const frame=document.createElement('div');frame.className='skin-frame';frame.setAttribute('aria-hidden','true');
+  frame.innerHTML='<i class="skin-edge north"></i><i class="skin-edge south"></i><span class="skin-edge-vertical west"><i></i></span><span class="skin-edge-vertical east"><i></i></span>'+['nw','ne','sw','se'].map(c=>`<i class="skin-corner ${c}"></i>`).join('');
+  panel.append(frame);
+  const size=()=>frame.style.setProperty('--frame-height',panel.clientHeight+'px');
+  new ResizeObserver(size).observe(panel);size();
+}
 new ResizeObserver(fitBattleLayout).observe(document.querySelector('.battle-layout'));
 function refreshPresentation() {
   const signature=viewportSignature();

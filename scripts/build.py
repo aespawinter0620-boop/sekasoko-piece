@@ -22,7 +22,7 @@ def render():
         if not asset.is_file():
             return match.group(0)  # Optional future media can fall back at runtime.
         return "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
-    html = re.sub(r"assets/characters/[^\s'\"<>]+\.webp", embed, html)
+    html = re.sub(r"assets/(?:characters|board-skins)/[^\s'\"<>]+\.webp", embed, html)
     return html.encode("utf-8")
 
 

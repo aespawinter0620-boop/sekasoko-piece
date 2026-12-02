@@ -1,0 +1,58 @@
+{
+  "id": "00001",
+  "name": "黄金の王盤",
+  "status": "approved",
+  "palette": "gold-sapphire",
+  "assets": [
+    {
+      "role": "corner",
+      "original": "originals/00001_royal_gold_corner.png",
+      "sha256": "228d1fd2ffa4d38c2c2d211b6238dca6d4aaf0cf6bc9f32c73d1beb0193f7594",
+      "width": 480,
+      "height": 480,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_corner.webp",
+      "gameBytes": 38068
+    },
+    {
+      "role": "edge",
+      "original": "originals/00001_royal_gold_edge.png",
+      "sha256": "ca6287e86f45a849de6465ca843748ba0af3f58dd097541df8d0e2c431b1b0c5",
+      "width": 574,
+      "height": 97,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_edge.webp",
+      "gameBytes": 17450
+    },
+    {
+      "role": "floor",
+      "original": "originals/00001_royal_gold_floor.png",
+      "sha256": "5a02ad33f35cc08491a8dac1c538c8f9c11ced5fab1aee33b930b46516731c63",
+      "width": 600,
+      "height": 600,
+      "mode": "RGB",
+      "game": "00001_royal_gold_floor.webp",
+      "gameBytes": 38352
+    },
+    {
+      "role": "emblem",
+      "original": "originals/00001_royal_gold_emblem.png",
+      "sha256": "7da7d59af94e6f3324fad46f7b739a508ffd8f04dee152db4e29d35f051e8a89",
+      "width": 578,
+      "height": 586,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_emblem.webp",
+      "gameBytes": 91680
+    },
+    {
+      "role": "tray",
+      "original": "originals/00001_royal_gold_tray.png",
+      "sha256": "7e13d7f000cfa27baf40a0e7043a2374fa851f018093982f7391d4e76ab08774",
+      "width": 1272,
+      "height": 176,
+      "mode": "RGB",
+      "game": "00001_royal_gold_tray.webp",
+      "gameBytes": 23034
+    }
+  ]
+}

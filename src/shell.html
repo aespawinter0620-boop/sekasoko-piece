@@ -325,6 +325,26 @@ body>.portrait-controls{position:fixed;left:var(--command-left);right:auto;botto
  .battle-layout{grid-template-columns:var(--arena-width) minmax(190px,1fr);grid-template-rows:minmax(0,1fr) 52px;gap:6px}.arena{grid-area:1/1/3/2;width:100%;height:100%}.command-region{grid-area:1/2;width:100%;height:100%;min-width:0}.portrait-controls-slot{grid-area:2/2}.board-assembly{grid-template-columns:50px minmax(0,1fr) 50px;grid-template-rows:minmax(0,1fr)}.board-assembly>.board-wrap{grid-area:1/2}#playerTray{grid-area:1/1}#enemyTray{grid-area:1/3}.board-assembly>.hand-row{flex-direction:column;gap:2px}.board-assembly .hand-label{flex-direction:row;width:44px;height:25px;min-height:25px;border-right:0;border-bottom:1px solid #b9a47755;font-size:8px;gap:2px}.board-assembly .hand-list{flex-direction:column;width:46px;height:auto;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}.portrait-controls{gap:4px}.portrait-controls>button,.portrait-controls #waitBtn,.portrait-controls #menuBtn{flex:1;white-space:nowrap;font-size:10px;padding:4px 2px}.topbar{gap:3px}.topline{min-height:25px}#utilityActions{display:none}.flyout{right:max(4px,env(safe-area-inset-right));width:var(--command-width);min-width:190px}.inspector>.portrait{top:28px;bottom:8px;left:2%;width:41%;height:auto}.inspector-scroll{width:56%;margin-left:44%;margin-top:0}
 }
 
+
+/* VER.032: approved 00001 黄金の王盤. All decoration is input-transparent. */
+.board-assembly>.board-wrap,.board-assembly>.hand-row{border-image:none;border-color:#a78646;background-color:#111c29;box-shadow:inset 0 0 0 1px #e1bc6a44}
+.board-assembly>.board-wrap{background-image:none}
+.board-assembly>.board-wrap>.corner,.board-assembly>.board-wrap:before{display:none}
+.board-assembly>.hand-row{background-image:var(--skin-tray);background-size:cover;background-position:center}
+#board>.board-skin{background-image:var(--skin-floor);background-position:center;background-size:cover}
+#board>.board-skin:before{display:none}
+html[data-skin-emblem] #board>.board-skin:after{background-image:var(--skin-emblem);background-position:center;inset:16%;background-size:contain;background-repeat:no-repeat;opacity:.2;box-shadow:none}
+.skin-frame{position:absolute;inset:0;z-index:4;pointer-events:none;--skin-band:6px;--skin-corner-size:27px}
+.hand-row>.skin-frame{--skin-band:3px;--skin-corner-size:15px}
+.board-assembly .hand-empty{color:#d8dfeb;background:#07111aca;border-radius:2px;padding:3px}
+.skin-frame *{pointer-events:none}
+.skin-edge,.skin-edge-vertical>i{position:absolute;display:block;background-image:var(--skin-edge);background-repeat:repeat-x;background-size:auto 100%;height:var(--skin-band)}
+.skin-edge{left:0;right:0}.skin-edge.north{top:0}.skin-edge.south{bottom:0;transform:scaleY(-1)}
+.skin-edge-vertical{position:absolute;top:0;bottom:0;width:var(--skin-band);overflow:hidden}.skin-edge-vertical.west{left:0}.skin-edge-vertical.east{right:0;transform:scaleX(-1)}
+.skin-edge-vertical>i{top:0;left:var(--skin-band);width:var(--frame-height);transform:rotate(90deg);transform-origin:0 0}
+.skin-corner{position:absolute;width:var(--skin-corner-size);height:var(--skin-corner-size);background-image:var(--skin-corner);background-size:contain;background-repeat:no-repeat}
+.skin-corner.nw{top:0;left:0}.skin-corner.ne{top:0;right:0;transform:scaleX(-1)}.skin-corner.sw{bottom:0;left:0;transform:scaleY(-1)}.skin-corner.se{bottom:0;right:0;transform:scale(-1)}
+
 </style>
 </head>
 <body>
