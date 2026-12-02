@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.29",
+  "version": "0.0.30",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.029 player rank progression and rewards",
+  "description": "セカソコ！～手駒編～ VER.030 awakening and deep awakened enemies",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

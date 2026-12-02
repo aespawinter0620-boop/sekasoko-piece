@@ -69,8 +69,10 @@ function load() {
 
 function sync(collection, state) {
   // Ownership never disappears when an individual changes side in battle.
-  const owned = new Map(collection.roster.map(p => [p.id, { ...p }]));
-  for (const piece of state.roster) owned.set(piece.id, { ...Growth.ensure(piece) });
+  const retired=new Set([...(collection.retiredOwnedIds||[]),...(state.retiredOwnedIds||[])]);
+  collection.retiredOwnedIds=state.retiredOwnedIds=[...retired];
+  const owned = new Map(collection.roster.filter(p=>!retired.has(p.id)).map(p => [p.id, { ...p }]));
+  for (const piece of state.roster.filter(p=>!retired.has(p.id))) owned.set(piece.id, { ...Growth.ensure(piece) });
   collection.roster = [...owned.values()];
   collection.king = { ...Growth.ensure(state.king || collection.king) };
   collection.crystals = state.crystals || 0;

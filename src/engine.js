@@ -79,9 +79,11 @@ const Growth = (() => {
   const level = piece => Number.isSafeInteger(piece.level) && piece.level > 0 ? piece.level : 1;
   const rank = piece => ranks[typeof piece === 'string' ? piece : piece.type];
   const required = piece => level(piece) * 100 * coefficients[rank(piece)];
-  const stats = piece => ({ hp:MASTER[piece.type].hp * level(piece), atk:MASTER[piece.type].atk * level(piece) });
+  const stars=piece=>piece.type==='king'?1:Number.isInteger(piece.awakening)&&piece.awakening>=1&&piece.awakening<=5?piece.awakening:1;
+  const stats = piece => ({hp:Math.floor(MASTER[piece.type].hp*level(piece)*(9+stars(piece))/10),atk:Math.floor(MASTER[piece.type].atk*level(piece)*(9+stars(piece))/10)});
   function ensure(piece) {
     piece.level = level(piece);
+    piece.awakening=stars(piece);piece.awakeningCarry=Number.isSafeInteger(piece.awakeningCarry)&&piece.awakeningCarry>=0&&piece.type!=='king'?piece.awakeningCarry:0;
     if (!Number.isSafeInteger(piece.exp) || piece.exp < 0) piece.exp = 0;
     return piece;
   }
@@ -100,8 +102,16 @@ const Growth = (() => {
     }
     return { from, to:piece.level };
   }
-  return Object.freeze({ coefficients, ranks, level, rank, required, stats, ensure, addEXP });
+  const totalEXP=piece=>100*coefficients[rank(piece)]*level(piece)*(level(piece)-1)/2+(piece.exp||0);
+  return Object.freeze({ coefficients, ranks, level, rank, required, stats, ensure, addEXP,stars,totalEXP });
 })();
+
+const Awakening=Object.freeze({
+  thresholds:Object.freeze([1,2,4,7,11]),
+  depthWeights:Object.freeze([[10,100,0,0,0,0],[30,90,10,0,0,0],[50,75,20,5,0,0],[70,60,25,12,3,0],[90,45,30,15,8,2],[100,30,35,20,10,5]].map(Object.freeze)),
+  value(piece){return this.thresholds[Growth.stars(piece)-1]+(piece.awakeningCarry||0);},
+  roll(depth,draw=Math.random){if(depth<=10)return 1;let r=draw()*100;const weights=this.depthWeights.find(row=>depth<=row[0])||this.depthWeights.at(-1);for(let i=1;i<=5;i++){r-=weights[i];if(r<0)return i;}return 5;}
+});
 
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
 const OwnedData = Object.freeze({
@@ -148,9 +158,9 @@ const Engine = (() => {
     state.log.length = Math.min(state.log.length, 60);
   };
   const nextID = (state, prefix) => prefix + state.nextId++;
-  const rosterPiece = (state, type, progress = {}) => Growth.ensure({ id: nextID(state, 'r'), type, level:progress.level, exp:progress.exp });
+  const rosterPiece = (state, type, progress = {}) => Growth.ensure({ id: nextID(state, 'r'), type, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
   const unit = (state, type, side, x, y, rosterId = null, progress = {}) => {
-    const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp });
+    const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
     piece.hp = piece.maxHp = Growth.stats(piece).hp;
     if (side === 'player' && rosterId && state.expeditionVitals?.[rosterId]) {
       const status = state.expeditionVitals[rosterId];
@@ -331,7 +341,7 @@ const Engine = (() => {
     const enemies = Array.from({length:ARMY_RULES.maxHandPieces},()=>weightedEnemy(state.floor,PlayerProgress.ensure(state).rank));
     enemies.forEach((type, index) => {
       const {x,y} = ARMY_RULES.enemySlots[index];
-      state.units.push(unit(state, type, 'enemy', x, y, null, enemyProgress));
+      state.units.push(unit(state, type, 'enemy', x, y, null,{...enemyProgress,awakening:Awakening.roll(state.floor)}));
     });
     applyDeploymentLayout(state);
     for (const piece of state.units.filter(p=>p.side==='player')) state.ownershipByUnit[piece.id] = piece.rosterId;
@@ -357,7 +367,7 @@ const Engine = (() => {
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      floor:startFloor,startFloor,unlockedStarts,player,formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
+      floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
       hands: { player: [], enemy: [] }, battleFinalized: false,
@@ -727,6 +737,31 @@ const Engine = (() => {
       if (current.hp > 0) current.hp += current.maxHp - oldMax;
     }
     return { ok:true, ...change };
+  }
+
+  function awakeningPreview(state,baseId,materialIds=[]) {
+    const fail=error=>({ok:false,error}),base=state.roster.find(p=>p.id===baseId);
+    if(state.phase!=='preparation')return fail('覚醒は新規探索の出撃前だけで行えるよ。');
+    if(!base||base.type==='king')return fail('王以外の所有個体をベースに選んでね。');
+    if(!Array.isArray(materialIds)||new Set(materialIds).size!==materialIds.length||materialIds.includes(baseId))return fail('同じ素材やベース自身は選べないよ。');
+    const materials=materialIds.map(id=>state.roster.find(p=>p.id===id));
+    if(materials.some(p=>!p||p.type!==base.type||p.favorite||p.locked||state.formation.includes(p.id)))return fail('同種の、保護されていない控え個体を選んでね。');
+    const total=Awakening.value(base)+materials.reduce((sum,p)=>sum+Awakening.value(p),0);
+    const star=Awakening.thresholds.reduce((value,n,i)=>total>=n?i+1:value,1),future={...base,awakening:star,awakeningCarry:star===5?0:total-Awakening.thresholds[star-1]};
+    const inheritedEXP=materials.reduce((sum,p)=>sum+Growth.totalEXP(p),0);Growth.addEXP(future,inheritedEXP);
+    return {ok:true,baseId,materialIds:materialIds.slice(),total,from:Growth.stars(base),to:star,carry:future.awakeningCarry,discarded:Math.max(0,total-11),inheritedEXP,future,before:Growth.stats(base),after:Growth.stats(future)};
+  }
+  function awaken(state,baseId,materialIds,confirmOverflow=false) {
+    const result=awakeningPreview(state,baseId,materialIds);
+    if(!result.ok)return result;
+    if(!materialIds.length)return {ok:false,error:'素材を1体以上選んでね。'};
+    if(result.discarded&&!confirmOverflow)return {ok:false,error:'★5を超える素材は失われるよ。確認してから消費してね。'};
+    const consumed=new Set(materialIds),base=state.roster.find(p=>p.id===baseId);
+    Object.assign(base,result.future);state.roster=state.roster.filter(p=>!consumed.has(p.id));
+    state.retiredOwnedIds=[...new Set([...(state.retiredOwnedIds||[]),...materialIds])];
+    for(const id of materialIds){delete state.expeditionVitals[id];delete state.deploymentLayout[id];}
+    state.expeditionVitals[baseId]={hp:Growth.stats(base).hp,unavailable:false};
+    return result;
   }
 
   function defeated(state, target, events, captorSide, draw) {
@@ -1137,7 +1172,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, availableStarts, setStartFloor, returnHome, expeditionStatus, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Engine };
+globalThis.Sekasoko = { MASTER, CHARACTER_MEDIA, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, OwnedData, PlayerProgress, Engine };
