@@ -19,11 +19,19 @@ const CHARACTER_MEDIA = Object.freeze({
 });
 // Approved skin art is independent of character media and combat rules.
 const BOARD_SKIN=Object.freeze({id:'00001',name:'黄金の王盤',status:'approved',
-  corner:'assets/board-skins/00001/00001_royal_gold_corner.webp',
-  edge:'assets/board-skins/00001/00001_royal_gold_edge.webp',
   floor:'assets/board-skins/00001/00001_royal_gold_floor.webp',
   emblem:'assets/board-skins/00001/00001_royal_gold_emblem.webp',
-  tray:'assets/board-skins/00001/00001_royal_gold_tray.webp'});
+  tray:'assets/board-skins/00001/00001_royal_gold_tray.webp',
+  frame:Object.freeze({version:2,
+    cornerTL:'assets/board-skins/00001/00001_royal_gold_v2_corner_tl.webp',
+    cornerTR:'assets/board-skins/00001/00001_royal_gold_v2_corner_tr.webp',
+    cornerBL:'assets/board-skins/00001/00001_royal_gold_v2_corner_bl.webp',
+    cornerBR:'assets/board-skins/00001/00001_royal_gold_v2_corner_br.webp',
+    edgeTop:'assets/board-skins/00001/00001_royal_gold_v2_edge_top.webp',
+    edgeBottom:'assets/board-skins/00001/00001_royal_gold_v2_edge_bottom.webp',
+    edgeLeft:'assets/board-skins/00001/00001_royal_gold_v2_edge_left.webp',
+    edgeRight:'assets/board-skins/00001/00001_royal_gold_v2_edge_right.webp',
+    divider:'assets/board-skins/00001/00001_royal_gold_v2_divider.webp'})});
 /* Presentation-only masters; skill timing and combat parameters stay in SKILLS. */
 const SKILL_EFFECT_TYPES=Object.freeze(['slash','impact','projectile','magic','selfBuff','allyBuff','merge']);
 const SKILL_PRESENTATION=Object.freeze({normal:Object.freeze({unique:1000,ultimate:1500}),fast:Object.freeze({unique:500,ultimate:750}),off:Object.freeze({unique:0,ultimate:0})});

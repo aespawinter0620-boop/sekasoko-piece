@@ -53,6 +53,111 @@
       "mode": "RGB",
       "game": "00001_royal_gold_tray.webp",
       "gameBytes": 23034
+    },
+    {
+      "role": "v2_corner_tl",
+      "original": "originals/00001_royal_gold_v2_corner_tl.png",
+      "sha256": "7385a2ee5f12da0b46952ba02aecfa6d129734aa0427ed963379c41277ba8042",
+      "width": 260,
+      "height": 350,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_corner_tl.webp",
+      "gameBytes": 18550
+    },
+    {
+      "role": "v2_corner_tr",
+      "original": "originals/00001_royal_gold_v2_corner_tr.png",
+      "sha256": "cae11161c14f8f929e9d1857877027379c8c825a4a745ca8fc14549ba471f71b",
+      "width": 260,
+      "height": 350,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_corner_tr.webp",
+      "gameBytes": 20302
+    },
+    {
+      "role": "v2_corner_bl",
+      "original": "originals/00001_royal_gold_v2_corner_bl.png",
+      "sha256": "67e3912938232362e1e056d2e61049af105dec511d4283507d22a65ca3e2492f",
+      "width": 260,
+      "height": 350,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_corner_bl.webp",
+      "gameBytes": 19218
+    },
+    {
+      "role": "v2_corner_br",
+      "original": "originals/00001_royal_gold_v2_corner_br.png",
+      "sha256": "d680b7c0c5fd38d27c9cd16de005664644ca0b6c592b9f8cba768b5c7e7f37d5",
+      "width": 260,
+      "height": 350,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_corner_br.webp",
+      "gameBytes": 19216
+    },
+    {
+      "role": "v2_edge_top",
+      "original": "originals/00001_royal_gold_v2_edge_top.png",
+      "sha256": "5fd86da58db8439986f1968c947d8fbdc9091f739420fbd5f9223dca2f58f584",
+      "width": 540,
+      "height": 52,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_edge_top.webp",
+      "gameBytes": 3788
+    },
+    {
+      "role": "v2_edge_bottom",
+      "original": "originals/00001_royal_gold_v2_edge_bottom.png",
+      "sha256": "6bfc520d6068919118b3d0f896b280e66d7afec18767315e12ab8d85abe58630",
+      "width": 540,
+      "height": 52,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_edge_bottom.webp",
+      "gameBytes": 3690
+    },
+    {
+      "role": "v2_edge_left",
+      "original": "originals/00001_royal_gold_v2_edge_left.png",
+      "sha256": "2094c5523506d039705660e100d8230a2cdb7823208aafd8e1d356ebfcaa00f8",
+      "width": 76,
+      "height": 784,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_edge_left.webp",
+      "gameBytes": 8038
+    },
+    {
+      "role": "v2_edge_right",
+      "original": "originals/00001_royal_gold_v2_edge_right.png",
+      "sha256": "38a6e8ca38507d47d86f3fc599ff51c10704e8836be17072847712fe61a2c3ae",
+      "width": 76,
+      "height": 784,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_edge_right.webp",
+      "gameBytes": 8710
+    },
+    {
+      "role": "v2_divider",
+      "original": "originals/00001_royal_gold_v2_divider.png",
+      "sha256": "b5efbeae42d29aeef8ca6b73e41b4f89841e233b036bd8a5aff7b4ef81ef8a1c",
+      "width": 890,
+      "height": 19,
+      "mode": "RGBA",
+      "game": "00001_royal_gold_v2_divider.webp",
+      "gameBytes": 3126
     }
+  ],
+  "frameVersion": 2,
+  "activeRoles": [
+    "floor",
+    "emblem",
+    "tray",
+    "v2_corner_tl",
+    "v2_corner_tr",
+    "v2_corner_bl",
+    "v2_corner_br",
+    "v2_edge_top",
+    "v2_edge_bottom",
+    "v2_edge_left",
+    "v2_edge_right",
+    "v2_divider"
   ]
 }
