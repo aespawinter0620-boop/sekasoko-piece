@@ -596,7 +596,7 @@ const Discovery=(()=>{
       const q=source.acquisition;
       for(const result of q?.results||[])if(result.success===true&&typeof result.rosterId==='string'&&result.rosterId){const candidate=q.candidates?.find(p=>p.unitId===result.unitId&&p.acquiredId===result.rosterId);if(candidate)acquire(source,candidate.type);}
       const f=source.rankFusionResult;
-      if(f&&typeof f.rosterId==='string'&&f.rosterId&&Array.isArray(f.materialIds)&&f.total>=RankFusion.required&&RankFusion.next(f.rank)===f.toRank&&Growth.rank(f.type)===f.toRank)acquire(source,f.type);
+      if(f&&typeof f.rosterId==='string'&&f.rosterId&&Array.isArray(f.materialIds)&&f.materialIds.length>0&&f.materialIds.every(id=>typeof id==='string'&&id)&&new Set(f.materialIds).size===f.materialIds.length&&Number.isSafeInteger(f.total)&&f.total>=RankFusion.required&&RankFusion.ranks.includes(f.rank)&&f.rank!=='S'&&keyForType(f.type)&&RankFusion.next(f.rank)===f.toRank&&Growth.rank(f.type)===f.toRank)acquire(source,f.type);
       if(source.phase&&source.phase!=='preparation'){
         const pieces=[...(source.units||[]),...(source.hands?.player||[]),...(source.hands?.enemy||[]),...(source.consumedUnits||[])];
         encounter(source,...pieces.filter(p=>p.originSide==='enemy'||p.originSide==null&&p.side==='enemy'));
