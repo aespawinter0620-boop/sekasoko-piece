@@ -436,6 +436,30 @@ function skillScreenPoint(id,context) {
   const {col,row}=Display.toDisplay(point,portraitView),{cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
   return{x:rect.left+(col+.5)/cols*rect.width,y:rect.top+(row+.5)/rows*rect.height};
 }
+function fitSkillHeroPair(layer,type) {
+  const heroes=[...layer.querySelectorAll('.skill-hero')],caption=layer.querySelector('.skill-caption');
+  if(heroes.length!==2||!layer.isConnected)return;
+  const root=layer.getBoundingClientRect();
+  if(!portraitView)caption.style.maxWidth='38%';
+  const text=caption.getBoundingClientRect();
+  for(const hero of heroes) {
+    if(portraitView)hero.style.bottom=`${root.bottom-text.top+12}px`;
+    else {hero.style.left=`${text.right-root.left+12}px`;hero.style.right='3%';hero.style.bottom='3%';}
+  }
+  const frames=heroes.map(hero=>{
+    const img=hero.querySelector('img');if(!img)return null;
+    const registered=CHARACTER_MEDIA[type]?.heroBounds?.[img.dataset.mediaAsset];
+    if(registered)return {hero,img,...registered};
+    return img.naturalWidth?{hero,img,width:img.naturalWidth,height:img.naturalHeight,bounds:[0,0,1,1]}:null;
+  });
+  if(frames.some(frame=>!frame))return;
+  const box=heroes[0].getBoundingClientRect();
+  const visibleHeight=Math.min(box.height,...frames.map(f=>box.width/((f.bounds[2]-f.bounds[0])*f.width/((f.bounds[3]-f.bounds[1])*f.height))));
+  for(const f of frames) {
+    const [left,top,right,bottom]=f.bounds,scale=visibleHeight/((bottom-top)*f.height),width=f.width*scale,height=f.height*scale;
+    Object.assign(f.img.style,{position:'absolute',width:`${width}px`,height:`${height}px`,left:`${(box.width-(right-left)*width)/2-left*width}px`,top:`${box.height-bottom*height}px`,maxWidth:'none',maxHeight:'none'});
+  }
+}
 async function playSkillPresentation(event,context) {
   const actor=context.actor,kind=SKILLS[event.skillId]?.kind,visual=SKILL_VISUALS[event.skillId];
   if(!actor||!visual||!kind||!canAnimate(context)||skillEffectsMode==='off')return false;
@@ -447,7 +471,9 @@ async function playSkillPresentation(event,context) {
   const caption=`<div class="skill-caption"><small>${kind==='unique'?'UNIQUE SKILL':'ULTIMATE SKILL'}</small><span>${MASTER[actor.type].name}</span><h2>${event.name}</h2></div>`;
   layer.innerHTML=kind==='unique'?`<div class="unique-strip"><div class="skill-face">${characterHTML(actor.type,visual.images.face)}</div>${caption}</div>`:`<div class="skill-hero intro">${characterHTML(actor.type,visual.images.intro)}</div><div class="skill-hero action">${characterHTML(actor.type,visual.images.action)}</div>${caption}`;
   layer.insertAdjacentHTML('beforeend',`<div class="skill-flash"></div><div class="skill-board-fx fx-${type}"><span>${visual.glyph}</span><i></i><i></i><i></i></div>${type==='merge'?`<div class="skill-flying-piece">${characterHTML(actor.type,'piece')}</div>`:''}<small class="skill-skip-label">タップでスキップ</small>`);
-  document.body.append(layer);layer.focus({preventScroll:true});
+  document.body.append(layer);fitSkillHeroPair(layer,actor.type);
+  layer.querySelectorAll('.skill-hero img').forEach(img=>img.addEventListener('load',()=>fitSkillHeroPair(layer,actor.type)));
+  layer.focus({preventScroll:true});
   await new Promise(resolve=>{
     let settled=false,stageTimer,endTimer;
     const finish=()=>{if(settled)return;settled=true;clearTimeout(stageTimer);clearTimeout(endTimer);layer.remove();if(activeSkillFinish===finish)activeSkillFinish=null;resolve();};

@@ -15,7 +15,7 @@ const MASTER = Object.freeze({
 });
 
 const CHARACTER_MEDIA = Object.freeze({
-  mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp',face:null,attack:null})
+  mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp',face:'assets/characters/00001/00001_mikoto_face.webp',attack:'assets/characters/00001/00001_mikoto_attack.webp',heroBounds:Object.freeze({"art":{"width":512,"height":807,"bounds":[0.013672,0.0,0.990234,0.996283]},"attack":{"width":725,"height":850,"bounds":[0.051034,0.0,0.990345,0.995294]}})})
 });
 /* Presentation-only masters; skill timing and combat parameters stay in SKILLS. */
 const SKILL_EFFECT_TYPES=Object.freeze(['slash','impact','projectile','magic','selfBuff','allyBuff','merge']);

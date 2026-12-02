@@ -4,16 +4,18 @@ from pathlib import Path
 from PIL import Image
 
 CHARACTERS = {'00001': 'mikoto'}
-SIZES = {'piece': (384, 384), 'art': (512, 850)}
+SIZES = {'piece': (384, 384), 'art': (512, 850), 'face': (512, 512), 'attack': (850, 850)}
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source_dir', type=Path)
+    parser.add_argument('--kinds', nargs='+', choices=SIZES, default=['piece', 'art'], help='Convert only selected roles; existing adopted assets stay untouched.')
     args = parser.parse_args()
     for number, key in CHARACTERS.items():
-        for kind, size in SIZES.items():
+        for kind in args.kinds:
+            size = SIZES[kind]
             sources = list(args.source_dir.glob(f'{number}*_{kind}.png'))
             if len(sources) != 1:
                 parser.error(f'Expected one {number}*_{kind}.png')
