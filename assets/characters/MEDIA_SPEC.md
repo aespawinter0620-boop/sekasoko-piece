@@ -9,3 +9,5 @@
 - 正式Face／Attackは素材完成後にマスターの参照先を更新する。欠損・読込失敗は次候補へ移り、演出や戦闘を停止させない。
 
 技演出は `SKILL_VISUALS` にタイプ・色・素材役割・効果音参照を持つ。共通7タイプはslash／impact／projectile／magic／selfBuff／allyBuff／merge。音源は未制作で再生しない。確定ダメージや技性能を素材・演出側で変更しない。
+
+VER.039：No.00002～00008は正式4素材を登録済み。寸法・原本とWebPのSHA-256は `ver039-manifest.json`、全公開パスと技キーは [archive連携](../../docs/VER039_ARCHIVE_HANDOFF.md)。変換時は `--characters 00002 00003 00004 00005 00006 00007 00008 --kinds piece art face attack` を指定し、既存命素材を再生成しない。原本キャッシュはGit管理外 `artifacts/originals/ver039/`。

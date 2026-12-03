@@ -53,13 +53,13 @@ function assertInventory(s, expectedIds) {
 function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error); return r; }
 function json(v) { return JSON.parse(JSON.stringify(v)); }
 
-test('All twelve master characters match their approved values', () => {
+test('All nineteen master characters match their approved values', () => {
   const expected = {
     king:[12,2,1,1], knight:[8,3,2,1], archer:[5,2,1,3],
     mage:[4,4,1,3], slime:[4,1,1,1], goblin:[5,2,2,1],
-    orc:[9,3,1,1], golem:[14,2,1,1], hamster:[3,2,3,1], dragon:[12,5,2,2], mikoto:[15,4,5,1], heavyKnight:[22,2,1,1]
+    orc:[9,3,1,1], golem:[14,2,1,1], hamster:[3,2,3,1], dragon:[12,5,2,2], mikoto:[15,4,5,1], heavyKnight:[22,2,1,1],adamantiteGolem:[80,3,1,1],goldenBehemoth:[60,4,1,1],ironGolem:[45,2,1,1],stoneTurtle:[35,1,1,1],shieldSoldier:[25,1,1,1],gargoyle:[18,1,1,1],royalGuard:[12,1,1,1]
   };
-  assert.equal(Object.keys(MASTER).length, 12);
+  assert.equal(Object.keys(MASTER).length, 19);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
     assert.ok(m.name && m.icon);assert.equal(m.named,type==='mikoto');
@@ -431,16 +431,16 @@ test('Floors 1–10 independently draw rank then character with unchanged army s
   }
 });
 
-test('Approved master, army, movement, targeting, and encounter rules retain their baseline source', () => {
-  // Capture/redeploy changes resolution, while these established rules stay unchanged. No Git dependency in shallow CI.
+test('Approved master, army, movement, targeting, and encounter rules match the current specification', () => {
+  // VER.039 adds master entries, root movement and taunt targeting; army and encounter weights stay unchanged. No Git dependency in shallow CI.
   const expected={
-    moves:'6246ca1e52a3bcc23db2312c55cdd5ab016f7162bdcbe95e75616d65b5a2ff06',
-    targets:'32f35fba40c33dccea6e79d212c2ea80393b446155b4dcff84e418bbcd799338',
+    moves:'2d615065201e636dddc9e1713f6451ae743a474d639ed9a626068fe1d57e187e',
+    targets:'3c0886d0e82f7dd40451d9491c6c63eee851bf3b09757230ea7d36af0c858c8e',
 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'d424d79e4f49aabecb37822e57ecb81a8d0823c92ee7ceba41866d52071aa499',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'f4b91c8e71606fc3254583ec92102730ea0275515be5b27f024230f2b03af339',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }

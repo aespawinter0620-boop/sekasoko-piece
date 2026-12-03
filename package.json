@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.38",
+  "version": "0.0.39",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.038 permanent discovery records and larger landscape board",
+  "description": "セカソコ！～手駒編～ VER.039 seven defensive characters and shared tactical ultimates",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

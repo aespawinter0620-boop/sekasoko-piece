@@ -46,7 +46,7 @@ const { Engine, MASTER } = context.Sekasoko;
 
 let seed = 6007;
 const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-const types = Object.keys(MASTER).filter(type=>type!=='mikoto'&&type!=='heavyKnight'); // Preserve the existing 500-board baseline; Mikoto is checked in the requested smoke flow.
+const types = ['king','knight','archer','mage','slime','goblin','orc','golem','hamster','dragon']; // Fixed legacy oracle sample; VER.039 is covered by targeted smoke checks.
 const clone = x => JSON.parse(JSON.stringify(x));
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const cmp = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;

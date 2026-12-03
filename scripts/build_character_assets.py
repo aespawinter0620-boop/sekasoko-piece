@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from PIL import Image
 
-CHARACTERS = {'00001': 'mikoto'}
+CHARACTERS = {'00001': 'mikoto', '00002': 'adamantiteGolem', '00003': 'goldenBehemoth', '00004': 'ironGolem', '00005': 'stoneTurtle', '00006': 'shieldSoldier', '00007': 'gargoyle', '00008': 'royalGuard'}
 SIZES = {'piece': (384, 384), 'art': (512, 850), 'face': (512, 512), 'attack': (850, 850)}
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,8 +12,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source_dir', type=Path)
     parser.add_argument('--kinds', nargs='+', choices=SIZES, default=['piece', 'art'], help='Convert only selected roles; existing adopted assets stay untouched.')
+    parser.add_argument('--characters', nargs='+', choices=CHARACTERS, default=['00001'])
     args = parser.parse_args()
-    for number, key in CHARACTERS.items():
+    for number in args.characters:
+        key = CHARACTERS[number]
         for kind in args.kinds:
             size = SIZES[kind]
             sources = list(args.source_dir.glob(f'{number}*_{kind}.png'))

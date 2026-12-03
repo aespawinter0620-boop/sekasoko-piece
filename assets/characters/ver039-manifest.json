@@ -1,0 +1,482 @@
+{
+  "version": "VER.039",
+  "status": "approved",
+  "assets": [
+    {
+      "number": "00002",
+      "type": "adamantiteGolem",
+      "role": "piece",
+      "path": "assets/characters/00002/00002_adamantiteGolem_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 40196,
+      "sha256": "015f1ae183437060d7ec875629d0e0e05cbe5134ccfae04bd5cd73fe4ce3d541",
+      "original": {
+        "filename": "00002_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "761b3187a4faeba4984c310fd41b5ef1e1dee782992414cb14f321b9488b5328",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00002",
+      "type": "adamantiteGolem",
+      "role": "art",
+      "path": "assets/characters/00002/00002_adamantiteGolem_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 92730,
+      "sha256": "c02aaa7c2b8706d44ce6255f526b44d99fcb9daf6b20a1ad7174b3ab7d1f53d4",
+      "original": {
+        "filename": "00002_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "743b8b925a03b6fee527b4e2ea9ed381019bc1fa8c43c97e0264d0e27f3024fd",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00002",
+      "type": "adamantiteGolem",
+      "role": "face",
+      "path": "assets/characters/00002/00002_adamantiteGolem_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 62056,
+      "sha256": "b8c2e5543198b35422f4a8a4d7f4f94e863f1cf62b996a1e45ab44363c77c584",
+      "original": {
+        "filename": "00002_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "aeec35b073ebf553e609989470aaa3a2033eb1a3c4823c460946efee852b7732",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00002",
+      "type": "adamantiteGolem",
+      "role": "attack",
+      "path": "assets/characters/00002/00002_adamantiteGolem_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 105388,
+      "sha256": "edb19009f248640392a620cc5a8b8fd18c3ea4cbc553c60fae68b71c01a91c9d",
+      "original": {
+        "filename": "00002_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "b6c73e81f81579654fbafb00cd86a10f8df0cfc7ccc55d8fbfdc4861275bd02b",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00003",
+      "type": "goldenBehemoth",
+      "role": "piece",
+      "path": "assets/characters/00003/00003_goldenBehemoth_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 62670,
+      "sha256": "4f08527650eccf51e9f125b971669f29691a73d208881fcf1878294c74e53f8e",
+      "original": {
+        "filename": "00003_piece.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "c10f80d3020ec7b3d0930496e434e3401e5378b404d1a11784fb489893d4aeb0",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00003",
+      "type": "goldenBehemoth",
+      "role": "art",
+      "path": "assets/characters/00003/00003_goldenBehemoth_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 88190,
+      "sha256": "760f528ca109375b3ae323ba55975cb7b8fc763ec82395144168ea1c752b4945",
+      "original": {
+        "filename": "00003_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "c31883b298f762a33bc58e99cd8de23f15e1612497b52b96e4617ff2d8fde1c9",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00003",
+      "type": "goldenBehemoth",
+      "role": "face",
+      "path": "assets/characters/00003/00003_goldenBehemoth_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 70618,
+      "sha256": "2de5013a1effef6e38013700b0835c1dda5f7549f8ee2cdb682b2f599bae9b1c",
+      "original": {
+        "filename": "00003_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "0b191e078fe3a3d3923d1ad2fef8671f74be32fe46292731973a432e9d72d845",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00003",
+      "type": "goldenBehemoth",
+      "role": "attack",
+      "path": "assets/characters/00003/00003_goldenBehemoth_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 109412,
+      "sha256": "5a5030ec3751f77dbc290b87cc196a204ac3eb92a2795a518f1809c7c57334ac",
+      "original": {
+        "filename": "00003_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "0ba003803cc5c6a16be8c612544f66de4040f98b19eb487bc7fd3c1d75061b34",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00004",
+      "type": "ironGolem",
+      "role": "piece",
+      "path": "assets/characters/00004/00004_ironGolem_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 49406,
+      "sha256": "147cf1dbe8a18f6cabae8be26342ffeba467e4d365acc328d31ca931b9c7c806",
+      "original": {
+        "filename": "00004_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "df32d8082d65c15488c11c56fc979fb6330020d5dae63235bd9973f4cbad4639",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00004",
+      "type": "ironGolem",
+      "role": "art",
+      "path": "assets/characters/00004/00004_ironGolem_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 87724,
+      "sha256": "2785b93c340b4d296086bd7d3b92260e0c79b21f5b1108761b5bcd1a2186b185",
+      "original": {
+        "filename": "00004_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "e37279ca92d43fa0d0a407c8b64e5916a6e63b01bcd4f803789a2d7ab5c133e0",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00004",
+      "type": "ironGolem",
+      "role": "face",
+      "path": "assets/characters/00004/00004_ironGolem_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 37724,
+      "sha256": "9483bfc59c97d3d0d66ddd80deca7033367f34ea074b76dff3bd942ebb80d6a5",
+      "original": {
+        "filename": "00004_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "79f4b0c128028948cc741dd6834225ca2b6eb4f2a4ce03dec66d2cbdefe67868",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00004",
+      "type": "ironGolem",
+      "role": "attack",
+      "path": "assets/characters/00004/00004_ironGolem_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 93968,
+      "sha256": "66225f557164911241bd9893e3e801f5d7b8aa911ed1dab74ac739397c235a6f",
+      "original": {
+        "filename": "00004_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "6b4932980a0b21d9d217c1d52652ecb023b435b04859f0b774bf561af504355d",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00005",
+      "type": "stoneTurtle",
+      "role": "piece",
+      "path": "assets/characters/00005/00005_stoneTurtle_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 54964,
+      "sha256": "1e37549ce1fb53bbfd33f6c85f3a80db063e864bad2fea7d5aa5b26410a9d410",
+      "original": {
+        "filename": "00005_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "0b5fc5bebae2626c6ed82231bf456039391c08d07d4e7dccf4d195aef8856422",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00005",
+      "type": "stoneTurtle",
+      "role": "art",
+      "path": "assets/characters/00005/00005_stoneTurtle_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 78398,
+      "sha256": "71dd70072a33129a2578d9731d11fb5fbaa354f7c43973e3dd79f3439d3aa92a",
+      "original": {
+        "filename": "00005_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "110a79c25dcb65bd2dfd8b59ab8eb5b19bcbfbf35bce1cd418d30d9828232c86",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00005",
+      "type": "stoneTurtle",
+      "role": "face",
+      "path": "assets/characters/00005/00005_stoneTurtle_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 55970,
+      "sha256": "584b3b986da1139e3e4ec59cabcf1b643b49162fdf5f817deb45c02911ac723a",
+      "original": {
+        "filename": "00005_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "ab559cac16457d2c42676fcad55b93869768e6899294ba4744f05fa7454719fe",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00005",
+      "type": "stoneTurtle",
+      "role": "attack",
+      "path": "assets/characters/00005/00005_stoneTurtle_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 82984,
+      "sha256": "f7fc88e1446580165afad1f815093d74bef2c1fa38ca9c4fd5c277918c653f1f",
+      "original": {
+        "filename": "00005_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "84e3b60560276a5295ae58c39434c83f2a3f04d3a6953cbd89cb4b17c3f27afd",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00006",
+      "type": "shieldSoldier",
+      "role": "piece",
+      "path": "assets/characters/00006/00006_shieldSoldier_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 50896,
+      "sha256": "b1b30c645e38a86388443332148774b3202a7e10bae6f1079e65051b393ed4ea",
+      "original": {
+        "filename": "00006_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "b0c87808b0cd599e692d54e6368cfc89b7ea549fbfa564fefd2caaf511dad233",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00006",
+      "type": "shieldSoldier",
+      "role": "art",
+      "path": "assets/characters/00006/00006_shieldSoldier_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 86398,
+      "sha256": "e17beccdfff29ef68cc4ab81fbc3fb22566f600edf70c82bc5bdf33f9744dd9b",
+      "original": {
+        "filename": "00006_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "8fcbd85ad8ab9dd8a0ebeaae871e1f5764782d968ce38ff04e4509fceca284a2",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00006",
+      "type": "shieldSoldier",
+      "role": "face",
+      "path": "assets/characters/00006/00006_shieldSoldier_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 52388,
+      "sha256": "568741783ccc1dc5e4fa2aff9161bf9a1d78bec5c7a6fe5dcaff2755149e3d24",
+      "original": {
+        "filename": "00006_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "1ffd4e5eb660b91b37671502ff7dbeb5cb5c83fd170143bccb872c8bffb4315e",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00006",
+      "type": "shieldSoldier",
+      "role": "attack",
+      "path": "assets/characters/00006/00006_shieldSoldier_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 106674,
+      "sha256": "60f31cee3d3a86281fc8ae1a5bd5292275877b5a9254749f9e7a6c6770e44faa",
+      "original": {
+        "filename": "00006_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "b4c710fc3a1053d9ee053616048faa90b4795b2a5c38d12c327d29b94f8472dc",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00007",
+      "type": "gargoyle",
+      "role": "piece",
+      "path": "assets/characters/00007/00007_gargoyle_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 45766,
+      "sha256": "d4e9b5696655b84cd1cd90629e6807791f7f744c64ddc3fcba636cb9edbf84ec",
+      "original": {
+        "filename": "00007_piece.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "1daabccd4090fdd080e94e38ae7235717534c15f6adf298cb1bdb8de7304178d",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00007",
+      "type": "gargoyle",
+      "role": "art",
+      "path": "assets/characters/00007/00007_gargoyle_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 95232,
+      "sha256": "bbb3de9a76a15c0e233c3009b45ce4cfafc03dae50fb5af094eea3db842f8b84",
+      "original": {
+        "filename": "00007_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "906a164644816ed07a58f039bb95128696f83032db6374f452a974c3399a18dd",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00007",
+      "type": "gargoyle",
+      "role": "face",
+      "path": "assets/characters/00007/00007_gargoyle_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 61224,
+      "sha256": "2709e12b1b85921cd9c2e2a18d3d70d1a7d7b3cb14fff37057ddfff4acc943f8",
+      "original": {
+        "filename": "00007_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "9f7ed6acf546bbaa489f476da353691dd434dc7aaef6b77b228ba64e86adc79d",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00007",
+      "type": "gargoyle",
+      "role": "attack",
+      "path": "assets/characters/00007/00007_gargoyle_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 115906,
+      "sha256": "40487cd45ad5af7a9f8833da74df00c2de61ed710771a57703ff8565fcddc89b",
+      "original": {
+        "filename": "00007_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "9318aef6c65e1f4d0b5a6ffb24bbb22a5bdacf873c951de28ecd5a8323bea99a",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00008",
+      "type": "royalGuard",
+      "role": "piece",
+      "path": "assets/characters/00008/00008_royalGuard_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37902,
+      "sha256": "ee39e160da3962c1545ba53fa80605d4c593095cfcd8aca30621ff74b8ab9788",
+      "original": {
+        "filename": "00008_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "608d407e88d2e2e72f617f85daf37bfe2431af8530a8c5068f92f11c14a83d9a",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00008",
+      "type": "royalGuard",
+      "role": "art",
+      "path": "assets/characters/00008/00008_royalGuard_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 64806,
+      "sha256": "b934bae0ccb435680e71b49180595788b03689a9bc6247cb8a2a9685cf4cc62d",
+      "original": {
+        "filename": "00008_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "9a222c4de9f809a92b414331375f4b8ac3aa51481ae7c3fc6aa3e51bd77c9726",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00008",
+      "type": "royalGuard",
+      "role": "face",
+      "path": "assets/characters/00008/00008_royalGuard_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 59006,
+      "sha256": "41192e711e82dac8ae2c7055e13c13d0f8d773439b1de77193f8da6a46b4db33",
+      "original": {
+        "filename": "00008_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "a3bd24be5d5c48dd220221bc2b75bad0ba1a5f7c10ab935ed98f3bcd38d3bc9b",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00008",
+      "type": "royalGuard",
+      "role": "attack",
+      "path": "assets/characters/00008/00008_royalGuard_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 102448,
+      "sha256": "1f421e5828b8f33b4433dfefcfb06c27b4d94cf491d0476f894d3487ef5c63e2",
+      "original": {
+        "filename": "00008_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "42de94f34cf6c1f4977afb81d0022cc50adc781d5c72f13107f81cdf17a6026a",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    }
+  ]
+}
