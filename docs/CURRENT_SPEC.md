@@ -744,7 +744,7 @@ iOS standaloneでの回転後に限り、等倍・入力要素の編集外で実
 
 VER.039.1はIssue #40指定の短い回転反復・HUD補正ON/OFF・メニューの戦闘ログ／遊び方・盤面／駒台／コマンドの実座標タップと状態保持、および既存必須CIに限定する。Chromiumの通常ブラウザ、iOS standaloneフラグを模擬したHUD補正OFF/ONの3条件で各2回の縦→横→縦、getBoundingClientRect／elementFromPoint／pointer・touch・click対象、viewport位置だけ変わるイベントを照合し、一致と状態保持・待機1行動を確認する。追加CIケース・大規模検証・独立監査・シミュレーション・サブエージェントなし。
 
-検証・公開結果は完了時に記録する。実機iPhone standaloneの現象はChromiumで再現できず、模擬フラグは実WebKit検証を意味しない。利用可能なWebKit／実機がなく、修正候補公開・ユーザー実機確認待ち。BL-00037は解決済みにしない。
+既存必須CIは全項目合格：戦闘73/73・操作25/25・表示32/32と既存独立計算・個体管理、verify／package_site／deploy成功（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47104524371）。公開HTML HTTP200・検証済み版完全一致、表示名・起動・縦→横→縦の状態保持を公開URLでも確認、例外0。実機iPhone standaloneの現象はChromiumで再現できず、模擬フラグは実WebKit検証を意味しない。利用可能なWebKit／実機がなく、修正候補公開・ユーザー実機確認待ち。BL-00037は解決済みにしない。
 
 039の新キャラ・共通技・素材・AI・性能・確率・保存形式と内容を維持し、表示名だけセカソコ！VER.039.1とする。保存版v0.0.39.1、既存v0.0.39タグは保持。現行仕様・累積履歴とDrive正本、BL-00037の変更・検証・未確認事項を同期する。
 
