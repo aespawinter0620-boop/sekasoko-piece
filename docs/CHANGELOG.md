@@ -413,3 +413,12 @@
 - 既存7共通FX・固有1.0秒／必殺1.5秒、高速半分・OFF・タップスキップ・等比全身・足元合わせを共用。状態・残り手番・回数・説明とログを表示。HUD／ホーム表示名はVER.039。
 - Issue指定の短い戦闘確認8項目、Chromiumの縦横・正式28素材・Face／Art／Attack・スキップ／回転・保存再開を確認、例外0。既存必須CI全項目合格：戦闘73/73・UI25/25・表示32/32と既存独立計算・個体管理。verify／package_site／deploy成功（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47039173242）。公開HTML HTTP200・検証済み版完全一致、正式28WebP HTTP200・ハッシュ一致、公開起動で例外0。追加の大規模検証・独立監査・シミュレーション・サブエージェントなし。iPhone実機・Safari未確認。
 - Drive現行仕様書・累積履歴、TASK-00013、BL-00004/06、archiveの実装状態・キー・素材公開パスを更新・読戻し確認。保存版v0.0.39。
+
+## VER.039.1 — 2026年12月3日（JST）
+
+- 保存版v0.0.39.1、対応コード：56e21fb0f98a52ca2c3e278a2abaf62b8fb093e1。Issue #40／BL-00037。公開済みVER.039・v0.0.39を継承し、回転後のタップずれに対する修正候補として単独公開する。040のUI刷新は対象外。
+- viewport検知へlayout寸法・visualViewportのoffset／page座標・scale・document scrollを追加。resize／orientation／visualViewport scrollをrAFへ集約し、180ms安定後にも再計測。コントロール移動後に固定位置を測り、セーフエリアのResizeObserver即時追従を維持。
+- iOS standalone回転後、等倍・非入力中・実際のdocument scrollありのときだけ非スクロールページの原点へ復帰。内部スクロール・キーボード・pinch・通常ブラウザは保護。座標定数補正・独自クリック転送・強制再読込なし。
+- 同寸法の最終レイアウト同期では進行や新しい演出を再実行しない。039の戦闘・AI・性能・新素材・確率・保存と既存アイコン・HUD補正設定を維持。表示名はセカソコ！VER.039.1。
+- Chromium通常／iOS standaloneフラグ模擬＋HUD補正OFF/ONの3条件で各2回の縦→横→縦、メニューのログ／遊び方・盤面・駒台・コマンドの実座標タップ、pointer/touch/clickとelementFromPoint、状態保持・待機1行動を確認。offsetだけ変わるイベントの検知、模擬document scrollのstandalone限定復帰・イベント重複抑制・入力／pinch保護も確認。
+- 必須CI・公開結果は確定後追記。iPhone standaloneの実現象はChromiumで再現できず、WebKit／実機環境なし。原因未確定、修正候補公開・ユーザー実機確認待ち。BL-00037は解決済みにしない。追加CIケース・大規模検証・独立監査・シミュレーション・サブエージェントなし。
