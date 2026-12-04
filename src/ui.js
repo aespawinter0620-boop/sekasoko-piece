@@ -62,7 +62,9 @@ function initialState() {
 let state = initialState(), selectedId = null, busy = false, generation = 0;
 let selectedHandId = null;
 let modalMode = '', returnFocus = null, toastTimer;
-let attackMode = false, attackKind = 'attack', ambushDestination=null;
+let attackMode = false, attackKind = 'attack', ambushDestination=null, areaPreviewStamp=null;
+const previewStamp=()=>JSON.stringify([selectedId,state.phase,state.totalActions,state.turn,state.units,state.hands,state.tacticalEffects]);
+const areaPreview=()=>attackMode&&attackKind==='ultimate'&&!!Engine.skillInfo(state,selectedId).ultimate?.area;
 let saveWarningShown = false;
 function saveState() {
   collection ||= Engine.createCollection();
@@ -123,16 +125,24 @@ function paintProjection() {
 // Presentation dimensions are independent of board rules and selected-piece content.
 const BOARD_VIEW=Object.freeze({
   portrait:Object.freeze({tray:52,outerX:18,outerY:16,status:120}),
-  landscape:Object.freeze({tray:50,outerX:8,outerY:12,status:148})
+  landscape:Object.freeze({tray:50,outerX:6,outerY:8})
 });
 function fitBattleLayout() {
   const root=document.querySelector('.battle-layout'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
-  const portrait=orientationMedia.matches,view=BOARD_VIEW[portrait?'portrait':'landscape'],frame=portrait?14:10,gap=4,controls=['player','enemy'].includes(state.phase)?0:52;
+  const portrait=orientationMedia.matches,view=BOARD_VIEW[portrait?'portrait':'landscape'],frame=portrait?14:6,gap=4,controls=['player','enemy'].includes(state.phase)?0:52;
   let bw,bh,aw,ah,arenaW,arenaH;
   if(portrait){bh=Math.max(20,Math.min((w-2*view.outerX-frame)*63/50,h-view.status-controls-(controls?2:1)*gap-2*view.outerY-2*view.tray-frame));bw=bh*50/63;aw=bw+frame;ah=bh+frame+2*view.tray;arenaW=w;arenaH=ah+2*view.outerY;}
-  else{bw=Math.max(20,Math.min(w-view.status-gap-2*view.outerX-2*view.tray-frame,(h-2*view.outerY-frame)*14/9));bh=bw*9/14;aw=bw+frame+2*view.tray;ah=bh+frame;arenaW=aw+2*view.outerX;arenaH=h;}
-  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--tray-size':view.tray+'px','--status-min':view.status+'px','--landscape-info-height':Math.max(62,Math.min(94,h*.21))+'px','--command-left':(rect.left+(portrait?0:arenaW+gap))+'px','--command-width':(portrait?w:w-arenaW-gap)+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
+  else{bw=Math.max(0,Math.min(w-2*view.outerX-2*view.tray-frame,(h-2*view.outerY-frame)*14/9));bh=bw*9/14;aw=bw+frame+2*view.tray;ah=bh+frame;arenaW=aw+2*view.outerX;arenaH=h;}
+  // No status-width reservation: a cramped residual uses the existing tray + modal/menu access.
+  const compact=!portrait&&w-arenaW-gap<80,compactChanged=document.body.classList.contains('compact-landscape')!==compact;
+  document.body.classList.toggle('compact-landscape',compact);
+  if($('hud').parentElement!==(compact?$('compactHud'):$('commandRegion'))){
+    (compact?$('compactHud'):$('commandRegion')).prepend($('hud'));
+    (compact?$('compactHud'):$('inspector').querySelector('.status-tools')).append($('detailsBtn'));
+  }
+  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--tray-size':view.tray+'px','--status-min':(portrait?view.status:0)+'px','--landscape-info-height':Math.max(62,Math.min(94,h*.21))+'px','--command-left':(rect.left+(portrait||compact?0:arenaW+gap))+'px','--command-width':(portrait||compact?w:Math.max(0,w-arenaW-gap))+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
   for(const [key,value]of Object.entries(vars))document.documentElement.style.setProperty(key,value);
+  if(compactChanged)syncPrimaryControls();
 }
 for(const role of ['floor','emblem','tray'])if(BOARD_SKIN[role]){document.documentElement.style.setProperty('--skin-'+role,`url("${BOARD_SKIN[role]}")`);document.documentElement.dataset['skin'+role[0].toUpperCase()+role.slice(1)]='on';}
 // One approved v2 outer ring for the entire assembly; interiors and two dividers are independent.
@@ -288,13 +298,14 @@ function paintPieceCommands() {
     let meter=el.querySelector('.ultimate-meter');
     if(hasUltimate&&!meter){meter=document.createElement('span');meter.className='ultimate-meter';meter.setAttribute('aria-hidden','true');meter.innerHTML='<i></i>'.repeat(5);el.querySelector('.token').append(meter);}
     if(meter){meter.hidden=!hasUltimate;meter.classList.toggle('max',Engine.gauge(u)===5);[...meter.children].forEach((part,i)=>part.classList.toggle('filled',i<Engine.gauge(u)));}
+    el.style.setProperty('--hp-number-width',el.querySelector('.hp').offsetWidth+'px');
     el.classList.toggle('ultimate-ready',!!info?.usable);el.dataset.gauge=Engine.gauge(u);
   }
   const u=selected();if(!u||selectedHand()||u.side!=='player'||state.phase!=='player'||busy||!overlay.hidden)return;
   const info=Engine.skillInfo(state,u.id).ultimate;if(!info?.usable&&u.type!=='king')return;
   const group=document.createElement('div');group.className='unit-commands'+(u.type==='king'?' has-wait':'');group.dataset.commandUnitId=u.id;Object.assign(group.style,displayPosition(u));
   if(info?.usable||u.type==='king'){
-    const button=document.createElement('button');button.id='pieceUltimateBtn';button.className='unit-command ultimate-command';button.textContent='必殺';button.disabled=!info?.usable;button.title=info?`${info.name} · ${info.reason||'発動可能'}`:'必殺技未設定';
+    const button=document.createElement('button');button.id='pieceUltimateBtn';button.className='unit-command ultimate-command';button.textContent=areaPreview()?'発動':'必殺';button.setAttribute('aria-pressed',String(areaPreview()));button.setAttribute('aria-label',info?`${info.name}${info.area?(areaPreview()?'を発動確定':'の範囲を確認'):'を発動'}`:'必殺技未設定');button.disabled=!info?.usable;button.title=info?`${info.name} · ${info.reason||'発動可能'}`:'必殺技未設定';
     button.addEventListener('click',e=>{e.stopPropagation();startUltimate();});group.append(button);
   }
   if(u.type==='king'){
@@ -305,7 +316,12 @@ function paintPieceCommands() {
 function startUltimate() {
   const u=selected(),info=u&&Engine.skillInfo(state,u.id).ultimate;
   if(busy||!overlay.hidden||u?.side!=='player'||!info?.usable)return;
-  if(!info.range){if(info.area&&!Engine.skillTargets(state,u.id).length)return;doAction({type:'ultimate',unitId:u.id});return;}
+  if(info.area){
+    if(!Engine.skillTargets(state,u.id).length)return;
+    if(areaPreview()){areaPreviewStamp=null;doAction({type:'ultimate',unitId:u.id});return;}
+    attackKind='ultimate';attackMode=true;areaPreviewStamp=previewStamp();render();return;
+  }
+  if(!info.range){doAction({type:'ultimate',unitId:u.id});return;}
   if(!Engine.skillTargets(state,u.id).length)return;
   attackKind='ultimate';attackMode=true;render();
 }
@@ -321,12 +337,13 @@ function paintHighlights() {
   for (const c of cells.children) {
     const x=+c.dataset.x, y=+c.dataset.y;
     const move = moves.some(m=>m.x===x&&m.y===y), target = targets.some(t=>t.x===x&&t.y===y);
-    const deployment=deployments.some(p=>p.x===x&&p.y===y);
+    const deployment=deployments.some(p=>p.x===x&&p.y===y),area=canAct&&areaPreview()&&Math.abs(u.x-x)+Math.abs(u.y-y)>=1&&Math.abs(u.x-x)+Math.abs(u.y-y)<=Engine.skillInfo(state,u.id).ultimate.area;
+    c.classList.toggle('ultimate-area',!!area);
     c.classList.toggle('ultimate-target',attackMode&&attackKind==='ultimate'&&target);c.classList.toggle('ambush-destination',!!ambushDestination&&ambushDestination.x===x&&ambushDestination.y===y);
     c.classList.toggle('placement-zone',placing&&x<3);c.classList.toggle('legal',move||deployment);c.classList.toggle('deployable',deployment); c.classList.toggle('attackable',target);
     c.classList.toggle('selected',!!u&&u.x===x&&u.y===y);
     c.disabled = busy || !['player','placement'].includes(state.phase);
-    c.setAttribute('aria-label',`${displayLabel({x,y})}${move?' 移動可能':''}${target?' 攻撃可能':''}${deployment?' 手駒を出撃可能':''}`);
+    c.setAttribute('aria-label',`${displayLabel({x,y})}${move?' 移動可能':''}${area?' 必殺範囲':''}${target?' 攻撃可能':''}${deployment?' 手駒を出撃可能':''}`);
   }
   for (const [id,el] of unitElements) {
     const piece=find(id);
@@ -474,6 +491,8 @@ function paintInspector() {
 }
 
 function render(skipUnits=false) {
+  if(areaPreviewStamp&&areaPreviewStamp!==previewStamp()){attackMode=false;areaPreviewStamp=null;}
+  if(!attackMode)areaPreviewStamp=null;
   if (!find(selectedId)) {selectedId=null;attackMode=false;ambushDestination=null;}
   if(state.phase!=='player')ambushDestination=null;
   if(!findHand(selectedHandId))selectedHandId=null;
@@ -489,7 +508,7 @@ function render(skipUnits=false) {
   $('restartBtn').disabled=busy||state.phase==='enemy';$('clearSaveBtn').disabled=busy||state.phase==='enemy';
   const u=selected();
   $('boardHint').dataset.mode=attackMode?'attack':'normal';
-  $('boardHint').textContent=busy?'一手の行方を見届けよう。':state.phase==='enemy'?'敵が次の一手を考えている…':state.phase==='placement'?'駒を選択 → 自陣の空きマスへ。味方をタップで交換。':state.phase==='preparation'?'所有駒から軍団を編成して出撃しよう。':state.phase!=='player'?'この階層の戦いは決着した。':selectedHand()?(u.side==='enemy'?(Engine.namedDeploymentError(state,u)||'敵の捕獲手駒を確認中。'):Engine.namedDeploymentError(state,u)||(deploySquares().length?'光る空きマスへ出撃。1手番を使う。':'空きマスがないため、今は出撃できない。')):ambushDestination?'仮移動：赤い敵で奇襲 ／ 同じ青マスで移動。':attackMode?(['ultimate'].includes(attackKind)?`光る対象をタップして${Engine.skillInfo(state,u?.id)[attackKind]?.name||'技'}。`:'赤い敵をタップして攻撃。'):u?(u.side==='enemy'?'敵の能力を確認中。':'青へ移動 ／ 赤い敵を攻撃。'):'';
+  $('boardHint').textContent=busy?'一手の行方を見届けよう。':state.phase==='enemy'?'敵が次の一手を考えている…':state.phase==='placement'?'駒を選択 → 自陣の空きマスへ。味方をタップで交換。':state.phase==='preparation'?'所有駒から軍団を編成して出撃しよう。':state.phase!=='player'?'この階層の戦いは決着した。':selectedHand()?(u.side==='enemy'?(Engine.namedDeploymentError(state,u)||'敵の捕獲手駒を確認中。'):Engine.namedDeploymentError(state,u)||(deploySquares().length?'光る空きマスへ出撃。1手番を使う。':'空きマスがないため、今は出撃できない。')):ambushDestination?'仮移動：赤い敵で奇襲 ／ 同じ青マスで移動。':areaPreview()?'薄紫：範囲 ／ 紫：合法対象。盤内の「発動」で確定。':attackMode?(['ultimate'].includes(attackKind)?`光る対象をタップして${Engine.skillInfo(state,u?.id)[attackKind]?.name||'技'}。`:'赤い敵をタップして攻撃。'):u?(u.side==='enemy'?'敵の能力を確認中。':'青へ移動 ／ 赤い敵を攻撃。'):'';
   $('logList').innerHTML=state.log.map(text=>`<li>${text}</li>`).join('');
   if(!skipUnits) paintUnits(); paintHands();paintInspector();paintHighlights();
 }
@@ -508,6 +527,7 @@ function unitTap(id) {
   if(busy||!overlay.hidden||state.phase!=='player')return;
   const actor=selected(),target=find(id);if(!target)return;
   if(attackMode&&attackKind==='ultimate'){
+    if(areaPreview()){if(target.side==='enemy'&&Math.abs(actor.x-target.x)+Math.abs(actor.y-target.y)<=Engine.skillInfo(state,actor.id).ultimate.area)return;attackMode=false;selectedId=target.side==='player'&&target.id!==actor.id?target.id:null;render();return;}
     if(actor&&currentTargets(actor).some(t=>t.id===id)){doAction({type:'ultimate',unitId:actor.id,targetId:id});return;}
     attackMode=false;ambushDestination=null;selectedHandId=null;selectedId=target.side==='player'&&target.id!==actor?.id?target.id:null;render();return;
   }
@@ -522,6 +542,7 @@ function cellTap(x,y) {
     if(target?.id===selectedId){selectedId=null;render();return;}if(selectedId){placeSelected(x,y);return;}if(target?.side==='player')unitTap(target.id);return;
   }
   if(busy||!overlay.hidden||state.phase!=='player')return;
+  if(areaPreview()){const actor=selected(),d=Math.abs(actor.x-x)+Math.abs(actor.y-y);if(d>=1&&d<=Engine.skillInfo(state,actor.id).ultimate.area){const target=state.units.find(u=>u.x===x&&u.y===y);if(target?.side==='player')unitTap(target.id);return;}cancelSelection();return;}
   if(attackMode&&attackKind==='ultimate'){const target=state.units.find(u=>u.x===x&&u.y===y);if(target){unitTap(target.id);return;}cancelSelection();return;}
   const occupied=state.units.find(u=>u.x===x&&u.y===y),hand=selectedHand();
   if(hand?.side==='player'){if(!occupied&&deploySquares().some(p=>p.x===x&&p.y===y))doAction({type:'deploy',unitId:hand.id,x,y});else cancelSelection();return;}
@@ -781,17 +802,17 @@ function restoreFormationActions() {
 function syncPrimaryControls() {
   restoreFormationActions();
   const placing=state.phase==='placement',victory=state.phase==='victory';
-  const inBattle=['player','enemy'].includes(state.phase),bar=$('portraitControls'),header=$('utilityActions');
+  const inBattle=['player','enemy'].includes(state.phase),compact=document.body.classList.contains('compact-landscape'),bar=$('portraitControls'),header=$('utilityActions');
   const victoryCommands=victory&&modalMode==='formation'&&!overlay.hidden;
   document.body.classList.toggle('victory-commands',victoryCommands);
-  const barParent=victoryCommands?document.body:$('portraitControlsSlot');
+  const barParent=victoryCommands?document.body:compact?$('menuPanel'):$('portraitControlsSlot');
   if(bar.parentElement!==barParent)barParent.append(bar);
   const place=(id,parent,before=null)=>{const button=$(id);if(button.parentElement!==parent)parent.insertBefore(button,before);};
   for(const id of ['uniqueSkillBtn','ultimateSkillBtn']){place(id,$('skillActions'));$(id).hidden=true;}
-  place('waitBtn',bar);place('menuBtn',inBattle?header:bar);
+  place('waitBtn',bar);place('menuBtn',inBattle||compact?header:bar);
   const layoutChanged=document.body.classList.contains('in-board-commands')!==inBattle;
   document.body.classList.toggle('in-board-commands',inBattle);bar.hidden=inBattle;
-  $('menuBtn').textContent=inBattle?'☰':'メニュー';$('menuBtn').setAttribute('aria-label','メニュー');
+  $('menuBtn').textContent=inBattle||compact?'☰':'メニュー';$('menuBtn').setAttribute('aria-label','メニュー');
   place('logBtn',$('menuOptions'),$('helpBtn'));
   $('waitBtn').hidden=victory||inBattle;$('menuBtn').hidden=victory;
   $('autoPlaceBtn').hidden=!placing;$('autoPlaceBtn').disabled=busy;
@@ -825,6 +846,7 @@ $('waitBtn').addEventListener('click',()=>{
   if(state.phase==='placement') {
     if(busy||!overlay.hidden)return;
     const result=Engine.confirmPlacement(state);if(!result.ok){toast(result.error);return;}
+    closeFlyouts();
     clearTimeout(toastTimer);$('toast').classList.remove('show');
     selectedId=null;selectedHandId=null;attackMode=false;saveState();render();return;
   }

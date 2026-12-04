@@ -106,12 +106,12 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        if(occupied?hit?.closest('[data-unit-id]')?.dataset.unitId!==occupied.id:hit?.closest('.cell')!==cell)issues.push(`wrong hit layer ${x},${y}`);
      }
      if(seen.size!==35)issues.push('display projection is not bijective');
-     const hud=rect(document.querySelector('#hud')||document.querySelector('.topbar')),status=rect(document.querySelector('.inspector'));
-     if(!inside(hud)||!inside(status))issues.push('HUD/status outside viewport');
-     if(portrait?status.bottom>b.top+1:(status.left<b.right-1||hud.left<b.right-1||hud.bottom>status.top+1))issues.push('portrait-above / landscape-right HUD and status layout');
+     const compact=document.body.classList.contains('compact-landscape'),hud=rect(document.querySelector('#hud')||document.querySelector('.topbar')),status=rect(document.querySelector('.inspector'));
+     if(!inside(hud)||(!compact&&!inside(status)))issues.push('HUD/status outside viewport');
+     if(compact?!contained(hud,rect(document.querySelector('#enemyTray'))):portrait?status.bottom>b.top+1:(status.left<b.right-1||hud.left<b.right-1||hud.bottom>status.top+1))issues.push('portrait-above / landscape-right HUD and status layout');
      for(const selector of ['#floorNum','#turnNum','#phaseBadge','#menuBtn']){const e=document.querySelector(selector),r=rect(e),region=hud;if(!e.checkVisibility({checkVisibilityCSS:true})||!inside(r)||!contained(r,region))issues.push(`HUD/action control not visible ${selector}`);}
      const body=document.querySelector('#inspectorBody'),bodyRect=rect(document.querySelector('#inspectorScroll')),hasSelection=!!document.querySelector('.unit.is-selected,.hand-piece.is-hand-selected');
-     if(hasSelection?(!body.checkVisibility({checkVisibilityCSS:true})||!inside(bodyRect)||!contained(bodyRect,status)):body.checkVisibility({checkVisibilityCSS:true}))issues.push('selected details visibility does not match selection');
+     if(compact?(!document.querySelector('#detailsBtn').checkVisibility({checkVisibilityCSS:true})||document.querySelector('#detailsBtn').disabled===hasSelection||body.checkVisibility({checkVisibilityCSS:true})):(hasSelection?(!body.checkVisibility({checkVisibilityCSS:true})||!inside(bodyRect)||!contained(bodyRect,status)):body.checkVisibility({checkVisibilityCSS:true})))issues.push('selected details visibility does not match selection');
      const upright=e=>{let m=new DOMMatrix();for(let n=e;n&&n!==document.body;n=n.parentElement){const t=getComputedStyle(n).transform;if(t!=='none')m=new DOMMatrix(t).multiply(m);}return Math.abs(m.b)<.001&&Math.abs(m.c)<.001&&m.a>0&&m.d>0;};
      const ink=[],intersects=(a,b)=>a.left<b.right-.1&&b.left<a.right-.1&&a.top<b.bottom-.1&&b.top<a.bottom-.1;
      for(const e of document.querySelectorAll('[data-unit-id]')){
@@ -127,7 +127,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        const range=document.createRange();range.selectNodeContents(hp);ink.push({id:u.id,rect:range.getBoundingClientRect()});
      }
      for(let i=0;i<ink.length;i++)for(let j=i+1;j<ink.length;j++)if(intersects(ink[i].rect,ink[j].rect))issues.push(`adjacent HP text overlap ${ink[i].id}/${ink[j].id}`);
-     return{issues,viewport:[innerWidth,innerHeight],board:b.toJSON(),frame:frame.toJSON(),hud:hud.toJSON(),status:status.toJSON(),cell:[first.width,first.height]};
+     return{issues,compact,viewport:[innerWidth,innerHeight],board:b.toJSON(),frame:frame.toJSON(),hud:hud.toJSON(),status:status.toJSON(),cell:[first.width,first.height]};
    },bottomInset);assert.deepEqual(report.issues,[],JSON.stringify(report));return report;
  }
  async function stage(name){await page.waitForFunction(name=>document.querySelector('#board').dataset.animation===name,name);}
@@ -189,7 +189,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
  }
  try{
    for(const viewport of viewports)await check(`${viewport.width}×${viewport.height}: true24 unit/HP taps, .90 projection and VER.024 fixed board and portrait commands`,async()=>{
-     await load(viewport,false);assert.equal((await snapshot()).units.length,24);const b=await boardRect(),initialKnight=await select();const metrics=await assertLayout();await fixed(b);const parity=BASELINE006[`${viewport.width}x${viewport.height}`];assert.ok(metrics.hud.height<parity.hud.height,'VER.019 compacts the HUD');assert.ok(metrics.status.height>0,'Status uses the remaining space');const old=BASELINE003[`${viewport.width}x${viewport.height}`];assert.ok(metrics.cell[0]>=28&&metrics.cell[1]>=25,'Projected cells remain readable and tappable');comparisons.push({viewport,old,actual:metrics,areaGrowth:b.width*b.height/(old.width*old.height)});await page.screenshot({path:path.join(artifacts,`${viewport.width}x${viewport.height}-ver007-24units.png`)});
+     await load(viewport,false);assert.equal((await snapshot()).units.length,24);const b=await boardRect(),initialKnight=await select();const metrics=await assertLayout();await fixed(b);const parity=BASELINE006[`${viewport.width}x${viewport.height}`];assert.ok(metrics.compact||metrics.hud.height<parity.hud.height,'Normal HUD stays compact; a zero-width residual uses the tray HUD');assert.ok(metrics.compact||metrics.status.height>0,'Status uses only the remaining space, with modal detail access at zero width');const old=BASELINE003[`${viewport.width}x${viewport.height}`];assert.ok(metrics.cell[0]>=28&&metrics.cell[1]>=25,'Projected cells remain readable and tappable');comparisons.push({viewport,old,actual:metrics,areaGrowth:b.width*b.height/(old.width*old.height)});await page.screenshot({path:path.join(artifacts,`${viewport.width}x${viewport.height}-ver007-24units.png`)});
      await page.locator(`[data-unit-id="${initialKnight}"]`).click();const fullArmy=await snapshot();
      for(const u of fullArmy.units){
        const target=page.locator(`[data-unit-id="${u.id}"]`);

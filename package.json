@@ -1,6 +1,6 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.40",
+  "version": "0.0.40.1",
   "private": true,
   "description": "セカソコ！～手駒編～ VER.040 traits, ultimate gauge and board commands",
   "scripts": {
