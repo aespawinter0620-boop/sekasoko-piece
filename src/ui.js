@@ -124,15 +124,32 @@ function paintProjection() {
 }
 // Presentation dimensions are independent of board rules and selected-piece content.
 const BOARD_VIEW=Object.freeze({
-  portrait:Object.freeze({tray:52,outerX:18,outerY:16,status:120}),
-  landscape:Object.freeze({tray:50,outerX:6,outerY:8})
+  portrait:Object.freeze({tray:52,outerX:18,outerY:16,status:120})
 });
+// Deterministic 040.1 portrait-battle reference, even on the first landscape load.
+// Neutral portrait safe areas; actual safe areas constrain the final common scale below.
+function portraitReference() {
+  const short=Math.min(innerWidth,innerHeight),long=Math.max(innerWidth,innerHeight),v=BOARD_VIEW.portrait;
+  const top=(short<=370?6:8)+(document.documentElement.classList.contains('hud-position-corrected')?20:0);
+  const width=short-8,height=long-top-6;
+  const b=Math.max(20,Math.min(width-2*v.outerX-14,(height-v.status-4-2*v.outerY-2*v.tray-14)*50/63));
+  return {board:b,outerWidth:b+14+2*v.outerX,outerHeight:b*63/50+14+2*v.tray+2*v.outerY};
+}
+let landscapeGeometry=null;
 function fitBattleLayout() {
   const root=document.querySelector('.battle-layout'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
-  const portrait=orientationMedia.matches,view=BOARD_VIEW[portrait?'portrait':'landscape'],frame=portrait?14:6,gap=4,controls=['player','enemy'].includes(state.phase)?0:52;
-  let bw,bh,aw,ah,arenaW,arenaH;
+  const portrait=orientationMedia.matches,view=BOARD_VIEW.portrait,frame=14,gap=4,controls=['player','enemy'].includes(state.phase)?0:52;
+  let bw,bh,aw,ah,arenaW,arenaH,scale=1,tray=view.tray;
+  const reference=portraitReference();
   if(portrait){bh=Math.max(20,Math.min((w-2*view.outerX-frame)*63/50,h-view.status-controls-(controls?2:1)*gap-2*view.outerY-2*view.tray-frame));bw=bh*50/63;aw=bw+frame;ah=bh+frame+2*view.tray;arenaW=w;arenaH=ah+2*view.outerY;}
-  else{bw=Math.max(0,Math.min(w-2*view.outerX-2*view.tray-frame,(h-2*view.outerY-frame)*14/9));bh=bw*9/14;aw=bw+frame+2*view.tray;ah=bh+frame;arenaW=aw+2*view.outerX;arenaH=h;}
+  else{
+    scale=Math.max(0,Math.min(w/reference.outerHeight,h/reference.outerWidth));
+    bw=reference.board*63/50*scale;bh=reference.board*scale;tray=view.tray*scale;
+    aw=(reference.board*63/50+frame+2*view.tray)*scale;ah=(reference.board+frame)*scale;
+    arenaW=reference.outerHeight*scale;arenaH=h;
+  }
+  landscapeGeometry=portrait?null:{...reference,scale};
+  Object.assign($('boardAssembly').dataset,{referenceBoard:String(reference.board),geometryScale:String(scale),referenceOuterWidth:String(reference.outerWidth),referenceOuterHeight:String(reference.outerHeight)});
   // No status-width reservation: a cramped residual uses the existing tray + modal/menu access.
   const compact=!portrait&&w-arenaW-gap<80,compactChanged=document.body.classList.contains('compact-landscape')!==compact;
   document.body.classList.toggle('compact-landscape',compact);
@@ -140,7 +157,7 @@ function fitBattleLayout() {
     (compact?$('compactHud'):$('commandRegion')).prepend($('hud'));
     (compact?$('compactHud'):$('inspector').querySelector('.status-tools')).append($('detailsBtn'));
   }
-  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--tray-size':view.tray+'px','--status-min':(portrait?view.status:0)+'px','--landscape-info-height':Math.max(62,Math.min(94,h*.21))+'px','--command-left':(rect.left+(portrait||compact?0:arenaW+gap))+'px','--command-width':(portrait||compact?w:Math.max(0,w-arenaW-gap))+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
+  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--tray-size':tray+'px','--rotated-wrap-inset':7*scale+'px','--rotated-tray-inset':3*scale+'px','--status-min':(portrait?view.status:0)+'px','--landscape-info-height':Math.max(62,Math.min(94,h*.21))+'px','--command-left':(rect.left+(portrait||compact?0:arenaW+gap))+'px','--command-width':(portrait||compact?w:Math.max(0,w-arenaW-gap))+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
   for(const [key,value]of Object.entries(vars))document.documentElement.style.setProperty(key,value);
   if(compactChanged)syncPrimaryControls();
 }
@@ -151,10 +168,10 @@ let royalFrameSignature='';
 function paintRoyalFrame(){
   const assembly=$('boardAssembly'),r=assembly.getBoundingClientRect(),b=document.querySelector('.board-wrap').getBoundingClientRect(),portrait=orientationMedia.matches;
   if(!r.width||!r.height)return;
-  const signature=[portrait,r.width,r.height,b.x-r.x,b.y-r.y,b.width,b.height].join(':');if(signature===royalFrameSignature)return;royalFrameSignature=signature;
-  const view=BOARD_VIEW[portrait?'portrait':'landscape'],skin=BOARD_SKIN.frame;
+  const signature=[portrait,r.width,r.height,b.x-r.x,b.y-r.y,b.width,b.height,landscapeGeometry?.scale].join(':');if(signature===royalFrameSignature)return;royalFrameSignature=signature;
+  const view=BOARD_VIEW.portrait,skin=BOARD_SKIN.frame;
   // Reserve existing bleed, never resize cells to match the reference artwork's aspect ratio.
-  const scale=Math.min((portrait?view.outerX:view.outerY)/76,(portrait?view.outerY:view.outerX)/52),side=76*scale,end=52*scale;
+  const scale=Math.min(view.outerX/76,view.outerY/52)*(portrait?1:landscapeGeometry.scale),side=76*scale,end=52*scale;
   const width=(portrait?r.width:r.height)+2*side,height=(portrait?r.height:r.width)+2*end,cw=260*scale,ch=350*scale;
   const image=(role,x,y,w,h)=>`<image data-skin-part="${role}" href="${skin[role]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
   const corner=(role,x,y)=>image(role,x,y,cw,ch);

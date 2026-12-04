@@ -93,8 +93,8 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      const frame=rect(document.querySelector('.board-wrap'));if(!inside(frame)||frame.bottom>innerHeight-bottomInset+1)issues.push('board frame clips viewport');
      if(cells.length!==35)issues.push(`cell count ${cells.length}`);
      const first=rect(cells[0]);
-     if(Math.abs(first.height/first.width-.90)>.002)issues.push(`cell H/W must equal .90 (${first.width}×${first.height})`);
-     if(Math.abs(b.width/b.height-(portrait?50/63:14/9))>.003)issues.push('board display aspect ratio');
+     if(Math.abs(first.height/first.width-(portrait?.90:10/9))>.002)issues.push(`cell H/W must equal portrait .90 / landscape 10/9 (${first.width}×${first.height})`);
+     if(Math.abs(b.width/b.height-(portrait?50/63:63/50))>.003)issues.push('board display aspect ratio');
      const seen=new Set();
      for(const cell of cells){
        const r=rect(cell),x=+cell.dataset.x,y=+cell.dataset.y,col=portrait?y:x,row=portrait?6-x:y;
@@ -188,7 +188,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    await page.locator(`[data-unit-id="${id}"]`).click();
  }
  try{
-   for(const viewport of viewports)await check(`${viewport.width}×${viewport.height}: true24 unit/HP taps, .90 projection and VER.024 fixed board and portrait commands`,async()=>{
+   for(const viewport of viewports)await check(`${viewport.width}×${viewport.height}: true24 unit/HP taps, portrait .90 / landscape 10/9 projection and VER.024 fixed board and portrait commands`,async()=>{
      await load(viewport,false);assert.equal((await snapshot()).units.length,24);const b=await boardRect(),initialKnight=await select();const metrics=await assertLayout();await fixed(b);const parity=BASELINE006[`${viewport.width}x${viewport.height}`];assert.ok(metrics.compact||metrics.hud.height<parity.hud.height,'Normal HUD stays compact; a zero-width residual uses the tray HUD');assert.ok(metrics.compact||metrics.status.height>0,'Status uses only the remaining space, with modal detail access at zero width');const old=BASELINE003[`${viewport.width}x${viewport.height}`];assert.ok(metrics.cell[0]>=28&&metrics.cell[1]>=25,'Projected cells remain readable and tappable');comparisons.push({viewport,old,actual:metrics,areaGrowth:b.width*b.height/(old.width*old.height)});await page.screenshot({path:path.join(artifacts,`${viewport.width}x${viewport.height}-ver007-24units.png`)});
      await page.locator(`[data-unit-id="${initialKnight}"]`).click();const fullArmy=await snapshot();
      for(const u of fullArmy.units){
