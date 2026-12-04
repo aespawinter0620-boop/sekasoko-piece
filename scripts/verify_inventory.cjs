@@ -84,7 +84,7 @@ for (let game = 0; game < 80; game++) {
     returns += out.events.filter(e => e.type === 'return').length;
 
     const terminal = !['player', 'enemy'].includes(s.phase);
-    const all = [...s.units, ...s.hands.player, ...s.hands.enemy];
+    const all = [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[])];
     assert.equal(new Set(all.map(p => p.id)).size, all.length);
     for (const p of all) {
       const orig = initial.get(p.id);
@@ -97,6 +97,8 @@ for (let game = 0; game < 80; game++) {
         assert.equal(p.location, 'board');
         assert.ok(p.hp > 0);
         assert.ok(p.x >= 0 && p.x < 7 && p.y >= 0 && p.y < 5);
+      } else if(p.location==='consumed'){
+        assert.ok(s.consumedUnits.includes(p));assert.equal(p.x,null);assert.equal(p.y,null);assert.notEqual(p.type,'king');
       } else {
         assert.equal(p.location, 'hand');
         assert.ok(p.hp >= 0 && p.hp <= p.maxHp);
@@ -121,7 +123,7 @@ for (let game = 0; game < 80; game++) {
     if (terminal) {
       ends++;
       const gained = all.filter(p => p.type !== 'king' && p.originSide === 'enemy'
-        && p.currentSide === 'player').map(p => p.id).sort();
+        && p.currentSide === 'player'&&p.location!=='consumed').map(p => p.id).sort();
       assert.deepEqual(Array.from(s.acquisition.candidates,p=>p.unitId).sort(),s.phase==='defeat'?[]:gained);
       assert.equal(s.lastRewardDetails.length,0);assert.equal(s.roster.length,11);
       assert.equal(s.acquisition.remaining,s.phase==='defeat'?0:Math.min(5,1+Math.floor(s.acquisition.referenceRank/25)));

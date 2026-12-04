@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.39-patch.1",
+  "version": "0.0.40",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.039.1 orientation viewport resynchronization",
+  "description": "セカソコ！～手駒編～ VER.040 traits, ultimate gauge and board commands",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

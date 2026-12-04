@@ -12,7 +12,7 @@ const MASTER = Object.freeze({
   dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, named: false }),
   heavyKnight: Object.freeze({name:'重騎士',icon:'🛡️',hp:22,atk:2,move:1,range:1,species:'HUM', named: false}),
   mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, number:'00001', species:'HUM', speciesNumber:'HUM-0001', named: true }),
-  adamantiteGolem: Object.freeze({name:'アダマンタイトゴーレム',icon:'🛡️',hp:80,atk:3,move:1,range:1,number:'00002',species:'GOL',speciesNumber:'GOL-0001',named:false}),
+  adamantiteGolem: Object.freeze({name:'アダマンタイトゴーレム',icon:'🛡️',hp:80,atk:3,move:1,range:2,number:'00002',species:'GOL',speciesNumber:'GOL-0001',named:false}),
   goldenBehemoth: Object.freeze({name:'ゴールデンベヒーモス',icon:'🦬',hp:60,atk:4,move:1,range:1,number:'00003',species:'BST',speciesNumber:'BST-0001',named:false}),
   ironGolem: Object.freeze({name:'アイアンゴーレム',icon:'🦾',hp:45,atk:2,move:1,range:1,number:'00004',species:'GOL',speciesNumber:'GOL-0002',named:false}),
   stoneTurtle: Object.freeze({name:'ストーンタートル',icon:'🐢',hp:35,atk:1,move:1,range:1,number:'00005',species:'BST',speciesNumber:'BST-0002',named:false}),
@@ -60,6 +60,7 @@ const SKILL_VISUALS=Object.freeze(Object.fromEntries([
   ['royalAspiration','merge','#ffdf81','royal','♛'],
   ['absoluteGuard','allyBuff','#ffda73','barrier','◇'],
   ['mightyBlow','impact','#ff675c','heavy','✹'],
+  ['heavyStrike','impact','#ffb166','heavy','✹'],
   ['taunt','magic','#ffa34d','roar','◉'],
   ['positionSwap','allyBuff','#73b8ff','exchange','⇄'],
   ['immobilize','magic','#c18cff','binding','⌘'],
@@ -74,24 +75,10 @@ const TACTICAL_EFFECTS = Object.freeze({
   unyieldingStance:Object.freeze({id:'BUF-00005',name:'仁王立ち',icon:'▰'})
 });
 const BUFFS = Object.freeze({
-  meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡止水',icon:'🪞',maxStacks:5,evasionPerStack:.2})
+  meikyoShisui:Object.freeze({id:'BUF-00001',name:'明鏡',icon:'🪞',maxStacks:10,evasionPerStack:.1})
 });
-const SKILLS = Object.freeze({
-  absoluteGuard:Object.freeze({id:'absoluteGuard',name:'絶対守護',kind:'ultimate',effect:'absoluteGuard',opposingTurns:3,usesPerBattle:1,description:'敵軍3手番終了まで、距離不問で味方の攻撃ダメージを肩代わり。王も対象。自身への攻撃は対象外。1戦闘1回。'}),
-  mightyBlow:Object.freeze({id:'mightyBlow',name:'豪腕',kind:'ultimate',range:1,hits:1,effect:'push',usesPerBattle:1,description:'隣接敵にATK100%の1Hit。元対象へ実ダメージを与え、生存時のみ攻撃方向へ最大2マス押出。支援・衝突ダメージなし。1戦闘1回。'}),
-  taunt:Object.freeze({id:'taunt',name:'挑発',kind:'ultimate',area:2,effect:'taunt',opposingTurns:3,usesPerBattle:1,description:'距離2以内の全敵を敵軍3手番終了まで挑発。直接攻撃・攻撃必殺は挑発者のみ。他の味方への支援Hitも肩代わり（絶対守護優先）。移動・非攻撃技・反撃は制限しない。1戦闘1回。'}),
-  positionSwap:Object.freeze({id:'positionSwap',name:'位置交換',kind:'ultimate',range:3,target:'ally',effect:'swap',usesPerBattle:1,description:'距離3以内の味方1体と位置交換。王も可、経路無視。自身が足止め中は発動不可。対象の足止めは交換を妨げない。支援なし。1戦闘1回。'}),
-  immobilize:Object.freeze({id:'immobilize',name:'足止め',kind:'ultimate',range:3,effect:'immobilize',opposingTurns:3,usesPerBattle:1,description:'距離3以内の敵1体を敵軍3手番終了まで足止め。自力移動・自発的な位置交換だけ禁止。攻撃・技・支援・外部からの強制移動は可能。重複は時間更新。1戦闘1回。'}),
-  escort:Object.freeze({id:'escort',name:'護衛',kind:'ultimate',range:1,target:'ally',effect:'escort',opposingTurns:3,usesPerBattle:1,description:'隣接味方1体への攻撃を敵軍3手番終了まで肩代わり。離れると一時停止し、再隣接で再開。王も可。支援なし。1戦闘1回。'}),
-  unyieldingStance:Object.freeze({id:'unyieldingStance',name:'仁王立ち',kind:'ultimate',effect:'unyieldingStance',opposingTurns:3,usesPerBattle:1,description:'敵軍3手番終了まで守護の石壁の範囲を距離1から2へ拡張。終了後は距離1。1戦闘1回。'}),
-  merge:Object.freeze({id:'merge',name:'合体',kind:'unique',ct:0,range:1,effect:'merge',target:'ally',targetType:'slime',description:'隣接する味方スライムへ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。CTなし。次戦闘に本来のHP残量で復帰。'}),
-  royalAspiration:Object.freeze({id:'royalAspiration',name:'王への憧れ',kind:'ultimate',range:1,effect:'merge',target:'ally',targetType:'king',description:'隣接する味方の王へ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。開始直後から使用可能。'}),
-  ironWall:Object.freeze({id:'ironWall',name:'鉄壁',kind:'unique',ct:6,duration:2,damageReduction:.5,description:'被ダメージ50%軽減。発動を含む2自軍手番、CT6。重装甲と加算し最大100%軽減。'}),
-  indomitableStrike:Object.freeze({id:'indomitableStrike',name:'不屈の一撃',kind:'ultimate',range:1,hits:1,effect:'missingHp',usesPerBattle:1,requiresMissingHp:true,description:'最大HP－現在HPの1Hit、射程1、支援なし。負傷時のみ1戦闘1回。捕獲・再出撃でも回数は戻らない。回避・軽減・身代わり可能。'}),
-  absoluteDomain:Object.freeze({id:'absoluteDomain',name:'絶対領域展開',kind:'unique',ct:5,duration:2,hits:2,attackHits:2,description:'自己強化。発動手番を含む2自軍手番、通常攻撃・支援攻撃・カウンターが2Hit。CT5。'}),
-  absoluteRelease:Object.freeze({id:'absoluteRelease',name:'絶対領域解放',kind:'ultimate',requiresEffect:'absoluteDomain',consumesEffect:'absoluteDomain',unlockTurns:5,range:2,hits:3,description:'自軍5ターン経過かつ展開中に使用。射程2、ATK100%×3Hit。展開を解除し、味方支援なし。'})
-});
-const SKILL_LOADOUTS = Object.freeze({golem:Object.freeze({unique:'ironWall',ultimate:'unyieldingStance'}),adamantiteGolem:Object.freeze({unique:'ironWall',ultimate:'absoluteGuard'}),goldenBehemoth:Object.freeze({unique:'ironWall',ultimate:'mightyBlow'}),ironGolem:Object.freeze({unique:'ironWall',ultimate:'indomitableStrike'}),stoneTurtle:Object.freeze({unique:'ironWall',ultimate:'taunt'}),shieldSoldier:Object.freeze({unique:'ironWall',ultimate:'positionSwap'}),gargoyle:Object.freeze({unique:'ironWall',ultimate:'immobilize'}),royalGuard:Object.freeze({unique:'ironWall',ultimate:'escort'}),mikoto:Object.freeze({unique:'absoluteDomain',ultimate:'absoluteRelease'}),slime:Object.freeze({unique:'merge',ultimate:'royalAspiration'}),heavyKnight:Object.freeze({unique:'ironWall',ultimate:'indomitableStrike'})});
+const SKILLS = Object.freeze(Object.fromEntries(Object.entries({"absoluteGuard":{"id":"absoluteGuard","name":"絶対守護","kind":"ultimate","effect":"absoluteGuard","opposingTurns":3,"description":"敵軍3手番終了まで、距離不問で味方の攻撃ダメージを肩代わり。王も対象。自身への攻撃は対象外。 必殺ゲージ5を消費。再充填で再使用可。"},"mightyBlow":{"id":"mightyBlow","name":"豪腕","kind":"ultimate","range":1,"hits":1,"effect":"push","description":"隣接敵にATK100%の1Hit。元対象へ実ダメージを与え、生存時のみ攻撃方向へ最大2マス押出。支援・衝突ダメージなし。 必殺ゲージ5を消費。再充填で再使用可。"},"taunt":{"id":"taunt","name":"挑発","kind":"ultimate","area":2,"effect":"taunt","opposingTurns":3,"usesPerBattle":1,"description":"距離2以内の全敵を敵軍3手番終了まで挑発。直接攻撃・攻撃必殺は挑発者のみ。他の味方への支援Hitも肩代わり（絶対守護優先）。移動・非攻撃技・反撃は制限しない。1戦闘1回。","deprecated":true},"positionSwap":{"id":"positionSwap","name":"位置交換","kind":"ultimate","range":3,"target":"ally","effect":"swap","description":"距離3以内の味方1体と位置交換。王も可、経路無視。自身が足止め中は発動不可。対象の足止めは交換を妨げない。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"immobilize":{"id":"immobilize","name":"足止め","kind":"ultimate","range":3,"effect":"immobilize","opposingTurns":3,"description":"距離3以内の敵1体を敵軍3手番終了まで足止め。自力移動・自発的な位置交換だけ禁止。攻撃・技・支援・外部からの強制移動は可能。重複は時間更新。 必殺ゲージ5を消費。再充填で再使用可。"},"escort":{"id":"escort","name":"護衛","kind":"ultimate","range":1,"target":"ally","effect":"escort","opposingTurns":3,"description":"隣接味方1体への攻撃を敵軍3手番終了まで肩代わり。離れると一時停止し、再隣接で再開。王も可。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"unyieldingStance":{"id":"unyieldingStance","name":"仁王立ち","kind":"ultimate","effect":"unyieldingStance","opposingTurns":3,"description":"敵軍3手番終了まで守護の石壁の範囲を距離1から2へ拡張。終了後は距離1。 必殺ゲージ5を消費。再充填で再使用可。"},"merge":{"id":"merge","name":"合体","kind":"unique","ct":0,"range":1,"effect":"merge","target":"ally","targetType":"slime","description":"隣接する味方スライムへ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。CTなし。次戦闘に本来のHP残量で復帰。","deprecated":true},"royalAspiration":{"id":"royalAspiration","name":"王への憧れ","kind":"ultimate","range":1,"effect":"merge","target":"ally","targetType":"king","description":"隣接する味方の王へ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。 必殺ゲージ5を消費。再充填で再使用可。"},"ironWall":{"id":"ironWall","name":"鉄壁","kind":"unique","ct":6,"duration":2,"damageReduction":0.5,"description":"被ダメージ50%軽減。発動を含む2自軍手番、CT6。重装甲と加算し最大100%軽減。","deprecated":true},"indomitableStrike":{"id":"indomitableStrike","name":"不屈の一撃","kind":"ultimate","range":1,"hits":1,"effect":"missingHp","requiresMissingHp":true,"description":"最大HP－現在HPの1Hit、射程1、支援なし。負傷時のみ回避・軽減・身代わり可能。 必殺ゲージ5を消費。再充填で再使用可。"},"absoluteDomain":{"id":"absoluteDomain","name":"絶対領域展開","kind":"unique","ct":5,"duration":2,"hits":2,"attackHits":2,"description":"自己強化。発動手番を含む2自軍手番、通常攻撃・支援攻撃・カウンターが2Hit。CT5。","deprecated":true},"absoluteRelease":{"id":"absoluteRelease","name":"絶対領域解放","kind":"ultimate","effect":"release","area":2,"hits":1,"damageMultiplier":3,"description":"ゲージ5と明鏡の全量（0可）を消費。距離1〜2の合法な敵全員へ実効ATK300%×1Hit。挑発中は挑発者のみ。支援・二刀・直接Hitの明鏡蓄積なし。"},"heavyStrike":{"id":"heavyStrike","name":"強撃","kind":"ultimate","effect":"damage","rangeFromUnit":true,"hits":1,"damageMultiplier":2,"description":"自身のRNG以内の敵1体へ実効ATK200%×1Hit。ゲージ5、支援・二刀なし。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
+const SKILL_LOADOUTS = Object.freeze(Object.fromEntries(Object.entries({"golem": "unyieldingStance", "adamantiteGolem": "absoluteGuard", "goldenBehemoth": "mightyBlow", "ironGolem": "indomitableStrike", "stoneTurtle": "heavyStrike", "shieldSoldier": "positionSwap", "gargoyle": "immobilize", "royalGuard": "escort", "mikoto": "absoluteRelease", "slime": "royalAspiration", "heavyKnight": "indomitableStrike"}).map(([type,id])=>[type,Object.freeze({ultimate:id})])));
 
 /* VER.005 army scale. Character values and battle algorithms stay independent. */
 const ARMY_RULES = Object.freeze({
@@ -108,32 +95,9 @@ const ARMY_RULES = Object.freeze({
 });
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
-const PASSIVES = Object.freeze({
-  heavyArmor:Object.freeze({id:'heavyArmor',name:'重装甲',minDistance:2,damageReduction:.5,description:'実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。'}),
-  meikyoShisui: Object.freeze({
-    id:'meikyoShisui',archiveId:'PAS-00001',name:'明鏡止水',buffId:'meikyoShisui',
-    description:'実ダメージを与えたHitごとに🪞+1（最大5）。1スタックにつき回避率20%。1Hitごとに判定し、成功で完全回避・1消費。失敗では消費せず、戦闘終了・陣営変更で全消滅。'
-  }),
-  evasionCounter: Object.freeze({
-    id:'evasionCounter',name:'回避時カウンター',trigger:'evadedHit',
-    description:'回避の1消費後に🪞が1以上残り、攻撃者が自身の射程内なら追加で🪞1消費し、補正後ATK100%で反撃。展開中は2Hit。ダメージHitごとに🪞+1。反撃も回避可能だが、カウンター連鎖・支援攻撃・行動消費なし。'
-  }),
-  supportAttack: Object.freeze({
-    id: 'supportAttack', name: '支援攻撃', trigger: 'allyNormalAttack', damageMultiplier: 0.5,
-    description: '味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。王を含む全個体共通。自身の攻撃と支援からは連鎖しない。'
-  }),
-  inspiration: Object.freeze({
-    id: 'inspiration', name: '鼓舞', trigger: 'adjacentAllyAttack', bonusMultiplier: 0.5,
-    description: '上下左右に隣接する味方のATKを基礎値の50%強化。複数の騎士の効果は加算し、最後に端数切り捨て。'
-  }),
-  stoneWall: Object.freeze({
-    id: 'stoneWall', name: '守護の石壁', trigger: 'adjacentAllyHit', damageShare: 1,
-    description: '上下左右に隣接する味方へのダメージを全て肩代わり。現在HP最大、同値なら個体ID順。超過ダメージや身代わりは連鎖しない。'
-  })
-});
-const PASSIVE_LOADOUTS = Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type =>
-  [type, Object.freeze(['supportAttack', ...(type === 'knight' ? ['inspiration'] : type === 'golem' ? ['stoneWall'] : type === 'mikoto' ? ['meikyoShisui','evasionCounter'] : type === 'heavyKnight' ? ['heavyArmor'] : [])])]
-)));
+const PASSIVES = Object.freeze(Object.fromEntries(Object.entries({"heavyArmor":{"id":"heavyArmor","name":"重装甲","minDistance":2,"damageReduction":0.5,"description":"実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。"},"meikyoShisui":{"id":"meikyoShisui","archiveId":"PAS-00001","name":"明鏡","buffId":"meikyoShisui","description":"実HP減少を与えたHitごとに＋1、最大10・各回避10%。回避成功で現在スタックの半分（切上げ）を消費。絶対領域解放の直接Hitでは蓄積しない。"},"evasionCounter":{"id":"evasionCounter","name":"見切","trigger":"evadedHit","description":"回避消費後に明鏡が1以上残り、攻撃者が生存敵対・射程内なら追加1消費でATK100%の見切。二刀で2Hit。反撃・見切由来Hitから見切は連鎖しない。支援・手番消費なし、発動でゲージ＋1。"},"supportAttack":{"id":"supportAttack","name":"支援攻撃","trigger":"allyNormalAttack","damageMultiplier":0.5,"description":"味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。王を含む全個体共通。自身の攻撃と支援からは連鎖しない。"},"inspiration":{"id":"inspiration","name":"鼓舞","trigger":"adjacentAllyAttack","bonusMultiplier":0.5,"description":"上下左右に隣接する味方のATKを基礎値の50%強化。複数の騎士の効果は加算し、最後に端数切り捨て。"},"stoneWall":{"id":"stoneWall","name":"守護","trigger":"adjacentAllyHit","damageShare":1,"description":"上下左右の生存味方へのダメージを全量肩代わり。仁王立ち中は距離2。絶対守護・挑発支援転送・護衛に次ぐ優先。現在HP最大→ID順、1Hit1回、連鎖・超過転送なし。"},"ironWall":{"id":"ironWall","name":"鉄壁","damageReduction":0.2,"description":"常時20%軽減。重装甲等と加算し最大100%。100%未満の正の攻撃は最低1ダメージ。"},"taunt":{"id":"taunt","name":"挑発","description":"周囲8マスの敵を常時挑発。直接攻撃・攻撃必殺は挑発者のみ。複数は現在HP最大→ID順。支援Hitも転送、範囲を離れると解除。"},"counter":{"id":"counter","name":"反撃","description":"実HP減少を受け生存し、攻撃者が生存敵対かつ射程内なら各Hit50%でATK100%反撃。二刀で2Hit。反撃への反撃も可能、支援・行動消費なし。"},"dualWield":{"id":"dualWield","name":"二刀","description":"通常・支援・反撃・見切を2Hitにする。必殺には適用しない。発動側ゲージ増加は各発動1回。"},"merge":{"id":"merge","name":"合体","description":"自力移動直後、上下左右の味方スライム全員を吸収。現在HP・最大HP・外部強化を除くATKを別々に加算。吸収側ゲージだけ維持、負傷分は回復しない。"},"ambush":{"id":"ambush","name":"奇襲","description":"自力移動＋移動後の合法通常攻撃を1行動で確定。通常支援あり。040は共通基盤のみ、割当なし。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
+const TRAIT_LOADOUTS=Object.freeze({"mikoto": ["meikyoShisui", "evasionCounter", "dualWield"], "adamantiteGolem": ["taunt", "ironWall", "stoneWall", "counter"], "goldenBehemoth": ["ironWall", "taunt", "counter"], "ironGolem": ["ironWall", "stoneWall"], "stoneTurtle": ["taunt", "ironWall"], "shieldSoldier": ["stoneWall"], "gargoyle": ["ironWall"], "royalGuard": ["ironWall"], "heavyKnight": ["heavyArmor", "ironWall"], "golem": ["stoneWall", "ironWall"], "knight": ["inspiration"], "slime": ["merge"]});
+const PASSIVE_LOADOUTS=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type=>[type,Object.freeze(['supportAttack',...(TRAIT_LOADOUTS[type]||[])])])));
 
 /* Individual growth is separate from the unchanged base character master. */
 const Growth = (() => {
@@ -276,6 +240,7 @@ const Engine = (() => {
   const unit = (state, type, side, x, y, rosterId = null, progress = {}) => {
     const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
     piece.hp = piece.maxHp = Growth.stats(piece).hp;
+    piece.ultimateGauge=rosterId?Math.max(0,Math.min(5,state.expeditionGauges?.[rosterId]||0)):0;
     if (side === 'player' && rosterId && state.expeditionVitals?.[rosterId]) {
       const status = state.expeditionVitals[rosterId];
       piece.hp = status.unavailable ? 0 : Math.min(piece.maxHp,status.hp);
@@ -306,7 +271,7 @@ const Engine = (() => {
     const live=id=>state.units.find(p=>p.id===id&&p.hp>0);
     return (state.tacticalEffects||[]).filter(e=>{
       const source=live(e.sourceId),target=e.targetId?live(e.targetId):null;
-      return TACTICAL_EFFECTS[e.kind]&&source&&source.side===e.sourceSide&&
+      return e.kind!=='taunt'&&TACTICAL_EFFECTS[e.kind]&&source&&source.side===e.sourceSide&&
         (!e.targetId||target&&target.side===(['taunt','immobilize'].includes(e.kind)?opposite(e.sourceSide):e.sourceSide))&&
         e.expiresSide===opposite(e.sourceSide)&&e.expiresAt>completedTurns(state,e.expiresSide);
     });
@@ -323,41 +288,49 @@ const Engine = (() => {
       ...TACTICAL_EFFECTS[e.kind],kind:e.kind,sourceId:e.sourceId,targetId:e.targetId,
       role:e.targetId===id?'target':'source',remaining:e.expiresAt-completedTurns(state,e.expiresSide)
     }));
-    const piece=find(state,id),remaining=piece?effectRemaining(state,piece,'ironWall'):0;
-    if(remaining)result.push({id:'BUF-00002',kind:'ironWall',name:'鉄壁',icon:'🛡',remaining,ownTurns:true});
+    const piece=find(state,id),taunter=piece&&taunterFor(state,piece);
+    if(taunter)result.push({id:'taunt',kind:'taunt',name:'挑発',icon:'◉',sourceId:taunter.id,role:'target',remaining:null});
     return result;
   }
-  const directTargetAllowed=(state,actor,target)=>{const taunt=affected(state,actor.id,'taunt');return !taunt||taunt.sourceId===target.id;};
+  const directTargetAllowed=(state,actor,target)=>{const taunt=taunterFor(state,actor);return !taunt||taunt.id===target.id;};
+  const gauge=piece=>Math.max(0,Math.min(5,Math.floor(Number(piece?.ultimateGauge)||0)));
+  const addGauge=(piece,n=1)=>{piece.ultimateGauge=Math.min(5,gauge(piece)+n);};
+  function rememberGauges(state) {
+    state.expeditionGauges ||= {};
+    for(const piece of allBattleUnits(state)){const id=playerOwnedId(state,piece);if(id)state.expeditionGauges[id]=gauge(piece);}
+  }
+  function taunterFor(state,piece) {
+    return state.units.filter(p=>p.hp>0&&p.side!==piece.side&&hasPassive(p,'taunt')&&Math.abs(p.x-piece.x)<=1&&Math.abs(p.y-piece.y)<=1).sort((a,b)=>b.hp-a.hp||byId(a,b))[0]||null;
+  }
+  function legalSkillTargets(state,piece,info) {
+    const range=info.rangeFromUnit?MASTER[piece.type].range:info.range||info.area;
+    if(!range)return [];
+    return state.units.filter(target=>target.id!==piece.id&&target.hp>0&&
+      (info.target==='ally'?target.side===piece.side:target.side!==piece.side)&&
+      (!info.targetType||target.type===info.targetType)&&distance(piece,target)<=range&&(!info.hits||directTargetAllowed(state,piece,target))).sort(byId);
+  }
   function effectRemaining(state,piece,id) {
     const info=SKILLS[id],saved=piece.skills?.[id]||{};
     if(!info?.duration)return 0;
     return Math.max(0,Math.min(saved.effectUntil||0,(saved.cooldownUntil||0)-(info.ct||0)+info.duration)-elapsedTurns(state,piece.side));
   }
-  function normalHitCount(state,id) {
-    const piece=find(state,id);
-    return Object.keys(piece?.skills||{}).reduce((n,key)=>effectRemaining(state,piece,key)>0?Math.max(n,SKILLS[key]?.attackHits||1):n,1);
-  }
+  function normalHitCount(state,id) {return hasPassive(find(state,id)||{},'dualWield')?2:1;}
   function skillInfo(state,unitId) {
-    const piece=find(state,unitId),loadout=piece&&SKILL_LOADOUTS[piece.type];
-    if(!loadout)return {};
-    const elapsed=elapsedTurns(state,piece.side),out={};
-    for(const [kind,id] of Object.entries(loadout)) {
-      const info=SKILLS[id],saved=piece.skills?.[id]||{},ct=Math.max(0,(saved.cooldownUntil||0)-elapsed);
-      const remaining=effectRemaining(state,piece,info.requiresEffect||id);
-      const usesLeft=info.usesPerBattle==null?null:Math.max(0,info.usesPerBattle-(piece.skillUses?.[id]||0));
-      const reason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':ct?`CT あと${ct}`:
-        usesLeft===0?'この戦闘では使用済み':info.effect==='swap'&&affected(state,piece.id,'immobilize')?'足止め中は位置交換不可':info.requiresMissingHp&&piece.hp>=piece.maxHp?'負傷時のみ使用':
-        elapsed<(info.unlockTurns||0)?`あと${info.unlockTurns-elapsed}自軍手番`:info.requiresEffect&&!remaining?'展開効果が必要':'';
-      out[kind]={...info,ct,remaining,elapsed,usesLeft,usable:!reason,reason};
-    }
-    return out;
+    const piece=find(state,unitId),id=piece&&SKILL_LOADOUTS[piece.type]?.ultimate;if(!id)return {};
+    const info=SKILLS[id],range=info.rangeFromUnit?MASTER[piece.type].range:info.range;
+    let reason=!active(state)||piece.side!==state.phase?'自軍の手番に使用':gauge(piece)<5?`必殺ゲージ ${gauge(piece)}/5`:info.effect==='swap'&&affected(state,piece.id,'immobilize')?'足止め中は位置交換不可':info.requiresMissingHp&&piece.hp>=piece.maxHp?'負傷時のみ使用':'';
+    if(!reason&&(range||info.area)&&!legalSkillTargets(state,piece,info).length)reason='合法な対象なし';
+    return {ultimate:{...info,range,gauge:gauge(piece),usable:!reason,reason}};
   }
   function skillTargets(state,unitId,kind='ultimate') {
     const piece=find(state,unitId),info=skillInfo(state,unitId)[kind];
-    if(!piece||!info?.usable||!(info.range||info.area))return [];
-    return state.units.filter(target=>target.id!==piece.id&&target.hp>0&&
-      (info.target==='ally'?target.side===piece.side:target.side!==piece.side)&&
-      (!info.targetType||target.type===info.targetType)&&distance(piece,target)<=(info.range||info.area)&&(!info.hits||directTargetAllowed(state,piece,target)));
+    return piece&&info?.usable?legalSkillTargets(state,piece,info):[];
+  }
+  function ambushTargets(state,unitId,x,y) {
+    const actor=find(state,unitId);
+    if(!actor||!hasPassive(actor,'ambush')||!moves(state,unitId).some(m=>m.x===x&&m.y===y))return [];
+    const simulated=JSON.parse(JSON.stringify(state)),piece=find(simulated,unitId);piece.x=x;piece.y=y;
+    return targets(simulated,unitId);
   }
   function mergeInto(state,actor,target,events) {
     const added={hp:actor.maxHp,currentHp:actor.hp,atk:battleStats(actor).atk};
@@ -478,6 +451,7 @@ const Engine = (() => {
   function startBattle(state) {
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
+    rememberGauges(state);
     Discovery.migrate(state);
     state.namedFormationVersion=1;
     state.hands = { player: [], enemy: [] };state.consumedUnits=[];state.tacticalEffects=[];state.completedTurns={player:0,enemy:0};
@@ -531,7 +505,7 @@ const Engine = (() => {
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      catalog:Discovery.merge(collection.catalog),
+      expeditionGauges:{},catalog:Discovery.merge(collection.catalog),
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
@@ -562,6 +536,8 @@ const Engine = (() => {
       const progress=ensureJourney(state),cleared=progress.clearedFloors;
       progress.crystalsEarned=cleared*(2*progress.startFloor+cleared-1)*50;
     }
+    state.expeditionGauges ||= {};
+    for(const p of allBattleUnits(state)){p.ultimateGauge=gauge(p);if(p.skills){delete p.skills.absoluteDomain;delete p.skills.ironWall;}}
     state.completedTurns ||= {player:completedTurns(state,'player'),enemy:completedTurns(state,'enemy')};
     state.tacticalEffects=active(state)?tacticalEffects(state):[];
     const legacyCaptures = !state.captureResults;
@@ -658,6 +634,7 @@ const Engine = (() => {
     state.lastRewards ||= []; state.lastRewardDetails ||= [];
     state.lastRewards.push(piece.type); state.lastRewardDetails.push({unitId:piece.id,type:piece.type,rosterId:owned.id});
     state.expeditionVitals ||= {}; state.expeditionVitals[owned.id] = carriedStatus(piece);
+    state.expeditionGauges ||= {};state.expeditionGauges[owned.id]=gauge(piece);
     return {id:owned.id,added:true};
   }
 
@@ -788,7 +765,7 @@ const Engine = (() => {
     for(const piece of state.units.filter(p=>p.hp>0&&p.side===target.side&&p.id!==target.id)) {
       let kind=null,priority=9;
       if(effects.some(e=>e.kind==='absoluteGuard'&&e.sourceId===piece.id)){kind='absoluteGuard';priority=0;}
-      else if(support&&attacker&&effects.some(e=>e.kind==='taunt'&&e.targetId===attacker.id&&e.sourceId===piece.id)){kind='taunt';priority=1;}
+      else if(support&&attacker&&taunterFor(state,attacker)?.id===piece.id){kind='taunt';priority=1;}
       else if(distance(piece,target)===1&&effects.some(e=>e.kind==='escort'&&e.sourceId===piece.id&&e.targetId===target.id)){kind='escort';priority=2;}
       else if(hasPassive(piece,'stoneWall')&&distance(piece,target)<=(affected(state,piece.id,'unyieldingStance')?2:1)){kind='stoneWall';priority=3;}
       if(kind)choices.push({piece,kind,priority});
@@ -858,13 +835,14 @@ const Engine = (() => {
 
   function finalizeBattle(state, events,draw) {
     if (state.battleFinalized) return;
+    rememberGauges(state);
     state.battleFinalized = true;state.tacticalEffects=[];
     const won = state.phase === 'victory' || state.phase === 'clear';
     // Freeze allegiance, growth and base HP before returns and temporary-bonus cleanup.
     const prospects=won?rewardPreview(state).map(r=>{
       const p=allBattleUnits(state).find(p=>p.id===r.unitId),v=carriedStatus(p);
       return {unitId:p.id,type:p.type,level:Growth.level(p),exp:p.exp||0,awakening:Growth.stars(p),awakeningCarry:p.awakeningCarry||0,
-        location:p.location,hp:Math.min(Growth.stats(p).hp,v.hp),maxHp:Growth.stats(p).hp,acquiredId:null};
+        location:p.location,ultimateGauge:gauge(p),hp:Math.min(Growth.stats(p).hp,v.hp),maxHp:Growth.stats(p).hp,acquiredId:null};
     }):[];
     allBattleUnits(state).forEach(clearBattleBonus);
     for(const p of state.units.filter(p=>p.hp<=0)){state.units=state.units.filter(u=>u.id!==p.id);p.location='consumed';p.x=null;p.y=null;state.consumedUnits ||= [];state.consumedUnits.push(p);}
@@ -982,7 +960,7 @@ const Engine = (() => {
     for(const side of ['player','enemy'])state.hands[side]=handFor(state,side).filter(p=>!battleIds.has(p.id));
     state.consumedUnits=(state.consumedUnits||[]).filter(p=>!battleIds.has(p.id));
     for(const [unitId,ownedId]of Object.entries(state.ownershipByUnit||{}))if(consumed.has(ownedId))delete state.ownershipByUnit[unitId];
-    for(const id of ids){delete state.expeditionVitals?.[id];delete state.deploymentLayout?.[id];}
+    for(const id of ids){delete state.expeditionVitals?.[id];delete state.deploymentLayout?.[id];delete state.expeditionGauges?.[id];}
     state.lastRewardDetails=(state.lastRewardDetails||[]).filter(p=>!consumed.has(p.rosterId));state.lastRewards=state.lastRewardDetails.map(p=>p.type);
     state.lastReturns=(state.lastReturns||[]).filter(p=>!consumed.has(p.rosterId));
     if(state.journey)state.journey.newOwnedIds=state.journey.newOwnedIds.filter(id=>!consumed.has(id));
@@ -1103,96 +1081,79 @@ const Engine = (() => {
   }
 
   // Each strike uses the current board. Redirect only once; excess never reaches the original target.
-  function resolveStrike(state, actorId, originalTargetId, followUp, events, draw, evadeDraw, counter=false,rawDamage=null) {
-    const actor = find(state, actorId), original = find(state, originalTargetId);
-    if (!active(state) || !actor || actor.hp <= 0 || !original || original.hp <= 0 || actor.side===original.side) return;
-    const multiplier = followUp ? PASSIVES.supportAttack.damageMultiplier : 1;
-    let damage = rawDamage??Math.max(1, Math.floor(combatInfo(state, actor.id).atk * multiplier));
-    const choice=guardChoices(state,original,actor,followUp)[0],guard=choice?.piece;
-    const target = guard || original;
-    const passiveReduction=passivesFor(target.type).reduce((n,p)=>n+((p.minDistance==null||distance(actor,target)>=p.minDistance)?p.damageReduction||0:0),0);
-    const skillReduction=Object.keys(target.skills||{}).reduce((n,id)=>n+(effectRemaining(state,target,id)>0?SKILLS[id]?.damageReduction||0:0),0);
-    damage=Math.max(0,Math.floor(damage*(1-Math.min(1,passiveReduction+skillReduction))));
-    if (guard) {
-      events.push({ type: 'guard', unitId: guard.id, protectedId: original.id, attackerId: actor.id, damage, ...(choice.kind==='stoneWall'?{}:{skillId:choice.kind,name:TACTICAL_EFFECTS[choice.kind].name}) });
-      append(state, `${MASTER[guard.type].name}が${MASTER[original.type].name}を守護。${damage}ダメージを肩代わり。`);
-    }
-    const hpBefore = target.hp;
-    const chance=evasionChance(target),dodged=chance>0&&(chance>=1||evadeDraw()<chance);
-    if(dodged) {
-      target.buffs.meikyoShisui=buffStacks(target)-1;
-      events.push({type:'attack',unitId:actor.id,targetId:target.id,originalTargetId:original.id,damage:0,followUp,...(counter?{counter:true}:{}),hpBefore,hpAfter:hpBefore,dodged:true});
-      append(state,`${MASTER[target.type].name}は明鏡止水で回避！ 🪞${buffStacks(target)}`);
-      if(!counter&&hasPassive(target,'evasionCounter')&&buffStacks(target)>=1&&actor.hp>0&&actor.side!==target.side&&distance(target,actor)<=MASTER[target.type].range) {
-        target.buffs.meikyoShisui=buffStacks(target)-1;
-        append(state,`${MASTER[target.type].name}の回避時カウンター！ 🪞追加1消費（残り${buffStacks(target)}）。`);
-        resolveHits(state,target.id,actor.id,false,events,draw,evadeDraw,normalHitCount(state,target.id),true);
+  function resolveStrike(state,actorId,originalTargetId,followUp,events,draw,evadeDraw,reaction=null,rawDamage=null,damageMultiplier=1,suppressMirror=false) {
+    const actor=find(state,actorId),original=find(state,originalTargetId);
+    if(!active(state)||!actor||actor.hp<=0||!original||original.hp<=0||actor.side===original.side)return null;
+    let damage=rawDamage??Math.max(1,Math.floor(combatInfo(state,actor.id).atk*(followUp?.5:damageMultiplier)));
+    const choice=guardChoices(state,original,actor,followUp)[0],guard=choice?.piece,target=guard||original;
+    const reduction=Math.min(1,passivesFor(target.type).reduce((n,p)=>n+((p.minDistance==null||distance(actor,target)>=p.minDistance)?p.damageReduction||0:0),0));
+    damage=damage>0&&reduction<1?Math.max(1,Math.floor(damage*(1-reduction))):0;
+    if(guard){events.push({type:'guard',unitId:guard.id,protectedId:original.id,attackerId:actor.id,damage,...(choice.kind==='stoneWall'?{}:{skillId:choice.kind,name:TACTICAL_EFFECTS[choice.kind].name})});append(state,`${MASTER[guard.type].name}が${MASTER[original.type].name}を守護。${damage}ダメージを肩代わり。`);}
+    const hpBefore=target.hp,chance=evasionChance(target),dodged=chance>0&&(chance>=1||evadeDraw()<chance);
+    const canReact=()=>active(state)&&find(state,target.id)&&target.hp>0&&find(state,actor.id)&&actor.hp>0&&actor.side!==target.side&&distance(target,actor)<=MASTER[target.type].range;
+    if(dodged){
+      target.buffs.meikyoShisui=Math.floor(buffStacks(target)/2);
+      events.push({type:'attack',unitId:actor.id,targetId:target.id,originalTargetId:original.id,damage:0,followUp,...(reaction?{counter:true,reaction}:{}),hpBefore,hpAfter:hpBefore,dodged:true});
+      append(state,`${MASTER[target.type].name}は明鏡で回避！ 🪞${buffStacks(target)}`);
+      if(!reaction&&hasPassive(target,'evasionCounter')&&buffStacks(target)>=1&&canReact()){
+        target.buffs.meikyoShisui--;addGauge(target);append(state,`${MASTER[target.type].name}の見切！`);
+        return {actorId:target.id,targetId:actor.id,reaction:'mikiri'};
       }
-      return;
+      return null;
     }
-    if(damage>0) {
-      state.damageContributors ||= {};
-      const participants = state.damageContributors[target.id] ||= [];
-      if (!participants.includes(actor.id)) participants.push(actor.id);
-    }
-    target.hp = Math.max(0, target.hp - damage);
+    addGauge(target); // Hit, including zero HP loss, before capture/allegiance changes.
+    if(damage>0){state.damageContributors ||= {};const ids=state.damageContributors[target.id] ||= [];if(!ids.includes(actor.id))ids.push(actor.id);}
+    target.hp=Math.max(0,target.hp-damage);
     if(target.battleBonus)target.battleBonus.currentHp=Math.max(0,target.battleBonus.currentHp-(hpBefore-target.hp));
-    if(hpBefore>target.hp&&hasPassive(actor,'meikyoShisui')) {
-      actor.buffs ||= {};actor.buffs.meikyoShisui=Math.min(BUFFS.meikyoShisui.maxStacks,buffStacks(actor)+1);
-    }
-    events.push({
-      type: 'attack', unitId: actor.id, targetId: target.id, originalTargetId: original.id,
-      damage, followUp, ...(counter?{counter:true}:{}), hpBefore, hpAfter: target.hp
-    });
-    append(state, `${actor.side === 'player' ? '味方' : '敵'}の${MASTER[actor.type].name}${counter?'の反撃':followUp ? 'の支援攻撃' : ''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
-    if (target.hp === 0) { awardDefeatEXP(state, target, actor, events,draw); defeated(state, target, events, actor.side, draw); }
+    if(hpBefore>target.hp&&!suppressMirror&&hasPassive(actor,'meikyoShisui')){actor.buffs ||= {};actor.buffs.meikyoShisui=Math.min(10,buffStacks(actor)+1);}
+    events.push({type:'attack',unitId:actor.id,targetId:target.id,originalTargetId:original.id,damage,followUp,...(reaction?{counter:true,reaction}:{}),hpBefore,hpAfter:target.hp});
+    append(state,`${MASTER[actor.type].name}${reaction==='mikiri'?'の見切':reaction?'の反撃':followUp?'の支援攻撃':''} → ${MASTER[target.type].name}に${damage}ダメージ。`);
+    if(target.hp===0){awardDefeatEXP(state,target,actor,events,draw);defeated(state,target,events,actor.side,draw);return null;}
+    if(hpBefore>target.hp&&hasPassive(target,'counter')&&canReact()&&evadeDraw()<.5){addGauge(target);append(state,`${MASTER[target.type].name}の反撃！`);return {actorId:target.id,targetId:actor.id,reaction:'counter'};}
+    return null;
   }
-
-  function resolveAttack(state, actorId, targetId, events, draw, evadeDraw) {
-    const actorSide = find(state, actorId).side;
+  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,reaction=null,rawDamage=null,damageMultiplier=1,suppressMirror=false) {
+    const frame=(a,t,n,extra={})=>({actorId:a,targetId:t,count:n,hit:0,side:find(state,a)?.side,targetSide:find(state,t)?.side,followUp:false,reaction:null,rawDamage:null,damageMultiplier:1,suppressMirror:false,...extra});
+    const pending=[frame(actorId,targetId,count,{followUp,reaction,rawDamage,damageMultiplier,suppressMirror})];
+    while(pending.length){
+      const f=pending[pending.length-1],actor=find(state,f.actorId),target=find(state,f.targetId);
+      if(f.hit>=f.count||!active(state)||!actor||actor.hp<=0||actor.side!==f.side||!target||target.hp<=0||target.side!==f.targetSide||actor.side===target.side||(!f.followUp&&!f.reaction&&!directTargetAllowed(state,actor,target))||(f.reaction&&distance(actor,target)>MASTER[actor.type].range)){pending.pop();continue;}
+      f.hit++;
+      const reply=resolveStrike(state,f.actorId,f.targetId,f.followUp,events,draw,evadeDraw,f.reaction,f.rawDamage,f.damageMultiplier,f.suppressMirror);
+      if(reply)pending.push(frame(reply.actorId,reply.targetId,normalHitCount(state,reply.actorId),{reaction:reply.reaction}));
+    }
+  }
+  function resolveAttack(state,actorId,targetId,events,draw,evadeDraw) {
+    const actorSide=find(state,actorId).side;addGauge(find(state,actorId));
     resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,normalHitCount(state,actorId));
-    if (!active(state) || !find(state, targetId)) return;
-    const supporters = state.units.filter(piece => piece.hp > 0 && piece.side === actorSide
-      && piece.id !== actorId && hasPassive(piece, 'supportAttack')).sort(byId).map(piece => piece.id);
-    for (const id of supporters) {
-      const supporter = find(state, id), original = find(state, targetId);
-      if (!active(state) || !original || original.hp <= 0 || original.side===actorSide) break;
-      if (!supporter || supporter.hp <= 0 || supporter.side!==actorSide || distance(supporter, original) > MASTER[supporter.type].range) continue;
-      resolveHits(state,supporter.id,targetId,true,events,draw,evadeDraw,normalHitCount(state,supporter.id));
-    }
+    if(!active(state)||!find(state,targetId))return;
+    const ids=state.units.filter(p=>p.hp>0&&p.side===actorSide&&p.id!==actorId&&hasPassive(p,'supportAttack')).sort(byId).map(p=>p.id);
+    for(const id of ids){const p=find(state,id),target=find(state,targetId);if(!active(state)||!target||target.hp<=0||target.side===actorSide)break;if(!p||p.hp<=0||p.side!==actorSide||distance(p,target)>MASTER[p.type].range)continue;addGauge(p);resolveHits(state,id,targetId,true,events,draw,evadeDraw,normalHitCount(state,id));}
   }
-  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,counter=false,rawDamage=null) {
-    const side=find(state,actorId)?.side,targetSide=find(state,targetId)?.side;
-    for(let hit=0;hit<count;hit++) {
-      const actor=find(state,actorId),target=find(state,targetId);
-      if(!active(state)||!actor||actor.hp<=0||actor.side!==side||!target||target.hp<=0||target.side!==targetSide||actor.side===target.side)break;
-      resolveStrike(state,actorId,targetId,followUp,events,draw,evadeDraw,counter,rawDamage);
-    }
-  }
-
   function act(state, action, draw = Math.random, evadeDraw = draw) {
     const events = [];
     const invalid = error => ({ ok: false, error, events });
     if (!active(state)) return invalid('この戦闘は終了しているよ。');
-    if (!action || !['move', 'attack', 'wait', 'deploy','unique','ultimate'].includes(action.type)) return invalid('行動を選んでね。');
+    if (!action || !['move','ambush','attack','wait','deploy','ultimate'].includes(action.type)) return invalid('行動を選んでね。');
     let actor = action.unitId ? find(state, action.unitId) : null;
     if (!['wait', 'deploy'].includes(action.type) && (!actor || actor.side !== state.phase || actor.hp <= 0)) return invalid('今の陣営の駒を選んでね。');
     if (action.type === 'wait' && action.unitId && (!actor || actor.side !== state.phase || actor.hp <= 0)) return invalid('今の陣営の駒を選んでね。');
 
     const actingSide=state.phase;
     const sideName = state.phase === 'player' ? '味方' : '敵';
-    if(action.type==='unique'||action.type==='ultimate') {
+    if(action.type==='ultimate') {
       const info=skillInfo(state,actor.id)[action.type];
       if(!info?.usable)return invalid(info?.reason||'この技は未設定だよ。');
       if(info.range&&!skillTargets(state,actor.id,action.type).some(p=>p.id===action.targetId))return invalid('技の射程内の対象を選んでね。');
       if(info.area&&!skillTargets(state,actor.id,action.type).length)return invalid('効果範囲内に対象がいないよ。');
-      actor.skills ||= {};
-      if(info.ct||info.duration)actor.skills[info.id]={cooldownUntil:info.elapsed+(SKILLS[info.id].ct||0),...(info.duration?{effectUntil:info.elapsed+info.duration}:{})};
-      if(info.consumesEffect)delete actor.skills[info.consumesEffect].effectUntil;
-      if(info.usesPerBattle){actor.skillUses ||= {};actor.skillUses[info.id]=(actor.skillUses[info.id]||0)+1;}
+      actor.ultimateGauge=0;
+      if(info.effect==='release'){actor.buffs ||= {};actor.buffs.meikyoShisui=0;}
       events.push({type:'skill',unitId:actor.id,skillId:info.id,name:info.name});
       append(state,`${sideName}の${MASTER[actor.type].name}が《${info.name}》を発動。`);
-      if(info.effect==='merge')mergeInto(state,actor,find(state,action.targetId),events);
+      if(info.effect==='release'){
+        const side=actor.side,ids=legalSkillTargets(state,actor,info).map(p=>p.id);
+        for(const id of ids){const target=find(state,id);if(!active(state)||!find(state,actor.id)||actor.hp<=0||actor.side!==side)break;if(target&&target.hp>0&&target.side!==side&&distance(actor,target)<=2&&directTargetAllowed(state,actor,target))resolveHits(state,actor.id,id,false,events,draw,evadeDraw,1,null,null,3,true);}
+      } else if(info.effect==='merge')mergeInto(state,actor,find(state,action.targetId),events);
       else if(info.effect==='swap') {
         const target=find(state,action.targetId),from={x:actor.x,y:actor.y},to={x:target.x,y:target.y};
         actor.x=to.x;actor.y=to.y;target.x=from.x;target.y=from.y;
@@ -1206,7 +1167,7 @@ const Engine = (() => {
         append(state,`《${info.name}》は敵軍3手番終了まで${info.area?`（${affectedUnits.length}体）`:''}。`);
       } else if(info.hits&&info.range) {
         const fromIndex=events.length,target=find(state,action.targetId),dx=target.x-actor.x,dy=target.y-actor.y;
-        resolveHits(state,actor.id,action.targetId,false,events,draw,evadeDraw,info.hits,false,info.effect==='missingHp'?actor.maxHp-actor.hp:null);
+        resolveHits(state,actor.id,action.targetId,false,events,draw,evadeDraw,info.hits,null,info.effect==='missingHp'?actor.maxHp-actor.hp:null,info.damageMultiplier||1);
         if(info.effect==='push'&&active(state)&&find(state,target.id)&&target.hp>0&&target.side!==actor.side&&events.slice(fromIndex).some(e=>e.type==='attack'&&e.targetId===target.id&&e.originalTargetId===target.id&&e.hpBefore>e.hpAfter)) {
           const from={x:target.x,y:target.y};
           for(let i=0;i<2;i++){const x=target.x+dx,y=target.y+dy;if(!inside(x,y)||state.units.some(p=>p.hp>0&&p.x===x&&p.y===y))break;target.x=x;target.y=y;}
@@ -1223,9 +1184,10 @@ const Engine = (() => {
       state.units.push(piece);
       events.push({ type: 'deploy', unitId: piece.id, unitType: piece.type, side, to: { x: piece.x, y: piece.y }, hpAfter: piece.hp });
       append(state, `${sideName}の${MASTER[piece.type].name}がHP全回復で再出撃。`);
-    } else if (action.type === 'move') {
+    } else if (action.type === 'move'||action.type==='ambush') {
       const move = moves(state, actor.id).find(item => item.x === action.x && item.y === action.y);
       if (!move) return invalid('そこには移動できないよ。');
+      if(action.type==='ambush'&&!ambushTargets(state,actor.id,action.x,action.y).some(p=>p.id===action.targetId))return invalid('奇襲の移動先と攻撃対象を選んでね。');
       const from = { x: actor.x, y: actor.y };
       const history = state.history[actor.id] || [];
       history.push(from);
@@ -1234,6 +1196,8 @@ const Engine = (() => {
       actor.y = move.y;
       events.push({ type: 'move', unitId: actor.id, from, to: { x: actor.x, y: actor.y }, path: move.path });
       append(state, `${sideName}の${MASTER[actor.type].name}が移動。`);
+      if(hasPassive(actor,'merge'))for(const partner of state.units.filter(p=>p.id!==actor.id&&p.side===actor.side&&p.type==='slime'&&distance(p,actor)===1).sort(byId))mergeInto(state,partner,actor,events);
+      if(action.type==='ambush')resolveAttack(state,actor.id,action.targetId,events,draw,evadeDraw);
     } else if (action.type === 'attack') {
       if (!targets(state, actor.id).some(target => target.id === action.targetId)) return invalid('その駒には攻撃できないよ。');
       resolveAttack(state, actor.id, action.targetId, events, draw, evadeDraw);
@@ -1241,6 +1205,7 @@ const Engine = (() => {
       events.push({ type: 'wait', side: state.phase, unitId: actor ? actor.id : null });
       append(state, `${sideName}${actor ? 'の' + MASTER[actor.type].name : ''}は待機。`);
     }
+    rememberGauges(state);
     refreshProspects(state);
     state.totalActions++;
     state.completedTurns ||= {player:completedTurns(state,'player'),enemy:completedTurns(state,'enemy')};
@@ -1254,10 +1219,11 @@ const Engine = (() => {
     return { ok: true, events };
   }
 
-  function predictAttack(state, actorId, targetId,kind='attack') {
+  function predictAttack(state,actorId,targetId,kind='attack') {return predictAction(state,{type:kind,unitId:actorId,targetId});}
+  function predictAction(state, action) {
     const simulated = JSON.parse(JSON.stringify(state));
     // Forecast assumes a hit for uncertain evasion; guaranteed evasion still applies. No live RNG is consumed.
-    const result = act(simulated, { type: kind, unitId: actorId, targetId }, () => 0, () => 1);
+    const result = act(simulated,action,()=>0,()=>1); // Uncertain evasion hits, 50% counter does not trigger; never consume live RNG.
     const damageById = {};
     for (const event of result.events) {
       if (event.type !== 'attack') continue;
@@ -1440,50 +1406,27 @@ const Engine = (() => {
 
   function chooseAI(state) {
     const ordinary=chooseRegularAI(state);if(state.phase!=='enemy')return ordinary;
-    const king=state.units.find(p=>p.side==='player'&&p.type==='king');
-    const score=p=>p.kingKilledId===king?.id?1000000:Object.values(p.damageById).reduce((a,b)=>a+b,0)*2+(p.damageById[king?.id]||0)*12+p.killedIds.length*90;
-    let best=ordinary,value=ordinary.type==='attack'?score(predictAttack(state,ordinary.unitId,ordinary.targetId)):0;
-    if(value>=1000000)return ordinary;
-    const ownKing=state.units.find(p=>p.side==='enemy'&&p.type==='king');
-    if(ordinary.type==='deploy'&&ownKing&&(forecastThreats(state,'player').get(ownKing.id)||0)>=ownKing.hp)return ordinary;
-    for(const piece of state.units.filter(p=>p.side==='enemy'&&SKILL_LOADOUTS[p.type]).sort(byId)) {
-      const info=skillInfo(state,piece.id);
-      if(info.ultimate?.hits)for(const target of skillTargets(state,piece.id)) {
-        const predicted=predictAttack(state,piece.id,target.id,'ultimate');
-        const potential=score(predicted)+(info.ultimate.effect==='push'&&predicted.events.some(e=>e.type==='displace')?18:0);
-        if(potential>value){best={type:'ultimate',unitId:piece.id,targetId:target.id};value=potential;}
-      }
-      if(best.type==='ultimate')continue;
-      if(piece.type==='slime') {
-        const royal=skillTargets(state,piece.id).find(p=>p.type==='king');
-        const partners=skillTargets(state,piece.id,'unique').sort((a,b)=>battleStats(b).atk-battleStats(a).atk||byId(a,b));
-        if(royal&&(piece.battleBonus?.hp||!partners.length))return {type:'ultimate',unitId:piece.id,targetId:royal.id};
-        if(piece.battleBonus?.hp&&ownKing&&distance(piece,ownKing)>1) {
-          const move=moves(state,piece.id).filter(m=>distance(m,ownKing)<distance(piece,ownKing)).sort((a,b)=>distance(a,ownKing)-distance(b,ownKing))[0];
-          if(move)return {type:'move',unitId:piece.id,x:move.x,y:move.y};
-        }
-        if(partners.length)return {type:'unique',unitId:piece.id,targetId:partners[0].id};
-      } else if(info.unique?.usable&&state.units.some(p=>p.side==='player'&&distance(piece,p)<=(info.unique.id==='ironWall'?MASTER[p.type].range+MASTER[piece.type].move+1:SKILLS.absoluteRelease.range+1))) {
-        best={type:'unique',unitId:piece.id};
-      }
-    }
+    const king=state.units.find(p=>p.side==='player'&&p.type==='king'),ownKing=state.units.find(p=>p.side==='enemy'&&p.type==='king');
+    const score=p=>(p.kingKilledId===king?.id?1000000:0)+p.killedIds.length*10000+Object.values(p.damageById).reduce((a,b)=>a+b,0)*10+(p.damageById[king?.id]||0)*40;
+    let best=ordinary,value=ordinary.type==='attack'?score(predictAttack(state,ordinary.unitId,ordinary.targetId)):ordinary.type==='move'?5:0;
     if(value>=1000000)return best;
+    if(ordinary.type==='deploy'&&ownKing&&(forecastThreats(state,'player').get(ownKing.id)||0)>=ownKing.hp)return ordinary;
     const opponents=state.units.filter(p=>p.side==='player'),danger=p=>opponents.reduce((n,e)=>n+(distance(e,p)<=MASTER[e.type].range+MASTER[e.type].move?battleStats(e).atk:0),0);
-    let tacticalValue=Math.max(value,best.type==='unique'?8:0);
-    const offer=(piece,target,v)=>{if(v>tacticalValue){best={type:'ultimate',unitId:piece.id,...(target?{targetId:target.id}:{})};tacticalValue=v;}};
-    for(const piece of state.units.filter(p=>p.side==='enemy').sort(byId)) {
-      const info=skillInfo(state,piece.id).ultimate;if(!info?.usable||!info.opposingTurns&&info.effect!=='swap')continue;
-      const allies=state.units.filter(p=>p.side==='enemy'&&p.id!==piece.id);
-      if(info.effect==='absoluteGuard')offer(piece,null,Math.min(piece.hp,allies.reduce((n,p)=>n+danger(p)*(p.type==='king'?3:1),0))*3);
-      if(info.effect==='unyieldingStance')offer(piece,null,allies.filter(p=>distance(p,piece)<=2).reduce((n,p)=>n+danger(p)*(p.type==='king'?3:1),0)*3);
-      if(info.effect==='taunt'){const t=skillTargets(state,piece.id);if(t.length)offer(piece,null,t.reduce((n,p)=>n+(MASTER[p.type].range>1?7:4),0)+Math.min(piece.hp,ownKing?danger(ownKing):0)*2);}
-      for(const target of skillTargets(state,piece.id)) {
-        if(info.effect==='escort')offer(piece,target,Math.min(piece.hp,danger(target))*(target.type==='king'?9:4));
-        if(info.effect==='immobilize')offer(piece,target,(MASTER[target.type].move>1?9:3)+(ownKing&&distance(target,ownKing)<=MASTER[target.type].range+MASTER[target.type].move?12:0));
-        if(info.effect==='swap') {
-          const shifted={...target,x:piece.x,y:piece.y};
-          offer(piece,target,Math.max(0,danger(target)-danger(shifted))*(target.type==='king'?10:4));
-        }
+    const offer=(action,n)=>{if(n>value){best=action;value=n;}};
+    for(const piece of state.units.filter(p=>p.side==='enemy').sort(byId)){
+      if(hasPassive(piece,'ambush'))for(const move of moves(state,piece.id))for(const target of ambushTargets(state,piece.id,move.x,move.y)){const action={type:'ambush',unitId:piece.id,x:move.x,y:move.y,targetId:target.id};offer(action,score(predictAction(state,action)));}
+      if(hasPassive(piece,'merge')&&value<50)for(const move of moves(state,piece.id)){const absorbed=state.units.filter(p=>p.side===piece.side&&p.id!==piece.id&&p.type==='slime'&&distance(move,p)===1);if(absorbed.length)offer({type:'move',unitId:piece.id,x:move.x,y:move.y},absorbed.reduce((n,p)=>n+p.hp+battleStats(p).atk,0));}
+      const info=skillInfo(state,piece.id).ultimate;if(!info?.usable)continue;
+      const candidates=info.range?skillTargets(state,piece.id):[null];
+      for(const target of candidates){const action={type:'ultimate',unitId:piece.id,...(target?{targetId:target.id}:{})};
+        if(info.hits){const p=predictAction(state,action);offer(action,score(p)+(info.effect==='push'&&p.events.some(e=>e.type==='displace')?18:0));continue;}
+        const allies=state.units.filter(p=>p.side==='enemy'&&p.id!==piece.id);
+        if(info.effect==='absoluteGuard')offer(action,Math.min(piece.hp,allies.reduce((n,p)=>n+danger(p)*(p.type==='king'?3:1),0))*3);
+        if(info.effect==='unyieldingStance')offer(action,allies.filter(p=>distance(p,piece)<=2).reduce((n,p)=>n+danger(p)*(p.type==='king'?3:1),0)*3);
+        if(info.effect==='escort')offer(action,Math.min(piece.hp,danger(target))*(target.type==='king'?9:4));
+        if(info.effect==='immobilize')offer(action,(MASTER[target.type].move>1?9:3)+(ownKing&&distance(target,ownKing)<=MASTER[target.type].range+MASTER[target.type].move?12:0));
+        if(info.effect==='swap')offer(action,Math.max(0,danger(target)-danger({...target,x:piece.x,y:piece.y}))*(target.type==='king'?10:4));
+        if(info.effect==='merge')offer(action,piece.hp+battleStats(piece).atk+(target.type==='king'?20:0));
       }
     }
     return best;
@@ -1508,7 +1451,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state);
   }
-  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ createCollection, createRun, restoreRun, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, OwnedData, PlayerProgress, Acquisition, Engine };

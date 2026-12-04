@@ -81,11 +81,13 @@ function reference(source, actorId, targetId) {
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
       && p.side === attacker.side && dist(p, attacker) === 1).length;
     const effective = Math.floor(MASTER[attacker.type].atk * (attacker.level || 1) * (1 + boost * .5));
-    const damage = Math.max(1,Math.floor(effective * (follow ? .5 : 1)));
+    let damage = Math.max(1,Math.floor(effective * (follow ? .5 : 1)));
     const guard = s.units.filter(p => p.hp > 0 && p.type === 'golem'
       && p.side === original.side && dist(p, original) === 1)
       .sort((a, b) => b.hp - a.hp || cmp(a, b))[0];
     const target = guard || original;
+    // VER.040: the fixed ten-species sample gives golems permanent 20% armor.
+    if(target.type==='golem')damage=Math.max(1,Math.floor(damage*.8));
     const before = target.hp;
     const contributors = s.damageContributors[target.id] ||= [];
     if (!contributors.includes(attacker.id)) contributors.push(attacker.id);

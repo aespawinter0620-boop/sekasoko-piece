@@ -27,6 +27,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
  let passed=0;
+ async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#kingWaitBtn').click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
  async function resize(viewport){await page.setViewportSize(viewport);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
  async function load(viewport=PORTRAIT,classic=true){await resize(viewport);await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});await page.waitForSelector('.unit');if(classic)await sparseBattle();}
@@ -43,7 +44,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      const s=__qaState,id=s.units.find(u=>u.side==='player'&&u.type==='king').id;s.roster=['knight','archer','slime'].map(type=>s.roster.find(p=>p.type===type));s.formation=s.roster.map(p=>p.id);
      const defs=[['king','player',0,2],['knight','player',1,1],['archer','player',0,4],['slime','player',1,4],['king','enemy',6,2],['slime','enemy',5,1],['goblin','enemy',5,2],['slime','enemy',5,3]];
      s.units=defs.map(([type,side,x,y],i)=>({id:i?`qa-sparse-${i}`:id,type,side,x,y,hp:Sekasoko.MASTER[type].hp,maxHp:Sekasoko.MASTER[type].hp}));s.history={};s.hands={player:[],enemy:[]};s.battleFinalized=false;s.candidates=[];s.lastRewards=[];s.lastRewardDetails=[];s.lastReturns=[];return id;
-   });await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();
+   });await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.mouse.click(1,1);
  }
  async function snapshot(){return await page.evaluate(()=>Sekasoko.inspect());}
  async function finishRecruitment(){
@@ -59,8 +60,8 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    await normaliseBattle();const id=await page.evaluate(type=>__qaState.units.find(u=>u.type===type&&u.side==='player').id,type);
    await page.locator(`[data-unit-id="${id}"]`).click();return id;
  }
- async function installUnits(defs){const anchor=await page.evaluate(defs=>{const s=__qaState,id=s.units.find(u=>u.side==='player'&&u.type==='king').id;s.units=defs.map((d,i)=>({...d,id:i===0?id:d.id,hp:d.hp??Sekasoko.MASTER[d.type].hp,maxHp:Sekasoko.MASTER[d.type].hp}));s.history={};s.hands={player:[],enemy:[]};s.battleFinalized=false;s.candidates=[];s.lastRewards=[];s.lastRewardDetails=[];s.lastReturns=[];return id;},defs);await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();}
- async function passiveFixture(royal=false,viewport=PORTRAIT){await load(viewport);const defs=[{id:'qa-chain-pk',type:'king',side:'player',x:0,y:2},{id:'qa-chain-orc',type:'orc',side:'player',x:3,y:2},{id:'qa-chain-a1',type:'archer',side:'player',x:2,y:2},{id:'qa-chain-a2',type:'archer',side:'player',x:3,y:0},{id:'qa-chain-guard',type:'golem',side:'enemy',x:4,y:1,hp:3}];if(royal)defs.push({id:'qa-chain-target',type:'king',side:'enemy',x:4,y:2,hp:2},{id:'qa-chain-a3',type:'archer',side:'player',x:3,y:3});else defs.push({id:'qa-chain-target',type:'goblin',side:'enemy',x:4,y:2,hp:5},{id:'qa-chain-ek',type:'king',side:'enemy',x:6,y:2});await installUnits(defs);return{actor:'qa-chain-orc',target:'qa-chain-target',guard:'qa-chain-guard'};}
+ async function installUnits(defs){const anchor=await page.evaluate(defs=>{const s=__qaState,id=s.units.find(u=>u.side==='player'&&u.type==='king').id;s.units=defs.map((d,i)=>({...d,id:i===0?id:d.id,hp:d.hp??Sekasoko.MASTER[d.type].hp,maxHp:Sekasoko.MASTER[d.type].hp}));s.history={};s.hands={player:[],enemy:[]};s.battleFinalized=false;s.candidates=[];s.lastRewards=[];s.lastRewardDetails=[];s.lastReturns=[];return id;},defs);await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.mouse.click(1,1);}
+ async function passiveFixture(royal=false,viewport=PORTRAIT){await load(viewport);const defs=[{id:'qa-chain-pk',type:'king',side:'player',x:0,y:2},{id:'qa-chain-orc',type:'orc',side:'player',x:3,y:2},{id:'qa-chain-a1',type:'archer',side:'player',x:2,y:2},{id:'qa-chain-a2',type:'archer',side:'player',x:3,y:0},{id:'qa-chain-guard',type:'golem',side:'enemy',x:4,y:1,hp:royal?2:3}];if(royal)defs.push({id:'qa-chain-target',type:'king',side:'enemy',x:4,y:2,hp:2},{id:'qa-chain-a3',type:'archer',side:'player',x:3,y:3});else defs.push({id:'qa-chain-target',type:'goblin',side:'enemy',x:4,y:2,hp:5},{id:'qa-chain-ek',type:'king',side:'enemy',x:6,y:2});await installUnits(defs);return{actor:'qa-chain-orc',target:'qa-chain-target',guard:'qa-chain-guard'};}
  async function observePassiveNotifications(){await page.evaluate(()=>{globalThis.__qaPassiveNotifications=[];globalThis.__qaPassiveCues=[];new MutationObserver(()=>{if(document.querySelector('#toast').textContent.includes('ランク 捕獲！'))__qaPassiveNotifications.push(document.querySelector('#toast').textContent);}).observe(document.querySelector('#toast'),{childList:true});new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n instanceof Element&&n.matches('.passive-cue'))__qaPassiveCues.push({source:n.dataset.sourceId,effect:n.dataset.effect});}).observe(document.querySelector('#pieceLayer'),{childList:true});});}
  async function selectedPresentation(){return {
    text:await page.locator('#inspectorBody').textContent(),
@@ -108,7 +109,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      const hud=rect(document.querySelector('#hud')||document.querySelector('.topbar')),status=rect(document.querySelector('.inspector'));
      if(!inside(hud)||!inside(status))issues.push('HUD/status outside viewport');
      if(portrait?status.bottom>b.top+1:(status.left<b.right-1||hud.left<b.right-1||hud.bottom>status.top+1))issues.push('portrait-above / landscape-right HUD and status layout');
-     for(const selector of ['#floorNum','#turnNum','#phaseBadge','#waitBtn']){const e=document.querySelector(selector),r=rect(e),region=selector==='#waitBtn'?rect(document.querySelector('#portraitControls')):hud;if(!e.checkVisibility({checkVisibilityCSS:true})||!inside(r)||!contained(r,region))issues.push(`HUD/action control not visible ${selector}`);}
+     for(const selector of ['#floorNum','#turnNum','#phaseBadge','#menuBtn']){const e=document.querySelector(selector),r=rect(e),region=hud;if(!e.checkVisibility({checkVisibilityCSS:true})||!inside(r)||!contained(r,region))issues.push(`HUD/action control not visible ${selector}`);}
      const body=document.querySelector('#inspectorBody'),bodyRect=rect(document.querySelector('#inspectorScroll')),hasSelection=!!document.querySelector('.unit.is-selected,.hand-piece.is-hand-selected');
      if(hasSelection?(!body.checkVisibility({checkVisibilityCSS:true})||!inside(bodyRect)||!contained(bodyRect,status)):body.checkVisibility({checkVisibilityCSS:true}))issues.push('selected details visibility does not match selection');
      const upright=e=>{let m=new DOMMatrix();for(let n=e;n&&n!==document.body;n=n.parentElement){const t=getComputedStyle(n).transform;if(t!=='none')m=new DOMMatrix(t).multiply(m);}return Math.abs(m.b)<.001&&Math.abs(m.c)<.001&&m.a>0&&m.d>0;};
@@ -192,7 +193,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      await page.locator(`[data-unit-id="${initialKnight}"]`).click();const fullArmy=await snapshot();
      for(const u of fullArmy.units){
        const target=page.locator(`[data-unit-id="${u.id}"]`);
-       for(const part of [target,target.locator('.hp')]){const r=await part.boundingBox();await page.mouse.click(r.x+r.width/2,r.y+r.height/2);assert.equal(await target.getAttribute('aria-pressed'),'true');await page.mouse.click(r.x+r.width/2,r.y+r.height/2);assert.equal(await page.locator('.unit.is-selected').count(),0);}
+       for(const part of [target,target.locator('.hp')]){const r=await part.boundingBox();await page.mouse.click(r.x+r.width/2,r.y+r.height/2);assert.equal(await target.getAttribute('aria-pressed'),'true');await page.mouse.click(1,1);assert.equal(await page.locator('.unit.is-selected').count(),0);}
        assert.deepEqual(await snapshot(),fullArmy);await fixed(b);
      }
      await sparseBattle();await select();await fixed(b);
@@ -217,13 +218,13 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          const s=__qaState,id=s.units[0].id,defs=[['king','player',0,2],['knight','player',1,0],['archer','player',2,4],['mage','player',3,0],['king','enemy',6,2],['goblin','enemy',4,1],['slime','enemy',5,3],['orc','enemy',6,4]];
          s.units=defs.map(([type,side,x,y],i)=>({id:i?`qa-asym-${i}`:id,type,side,x,y,hp:Sekasoko.MASTER[type].hp,maxHp:Sekasoko.MASTER[type].hp}));return id;
        });
-       await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();await assertLayout();
+       await normaliseBattle();await page.locator(`[data-unit-id="${anchor}"]`).click();await page.mouse.click(1,1);await assertLayout();
        const before=await snapshot(),b=await boardRect(),cols=portrait?5:7,rows=portrait?7:5;
        for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
          const x=portrait?6-row:col,y=portrait?col:row,px=b.x+(col+.5)*b.width/cols,py=b.y+(row+.5)*b.height/rows;
          const logical=await page.evaluate(({px,py})=>{const e=document.elementsFromPoint(px,py).find(e=>e.matches('.cell'));return e?{x:+e.dataset.x,y:+e.dataset.y}:null;},{px,py});assert.deepEqual(logical,{x,y});
          await page.mouse.click(px,py);const occupant=before.units.find(u=>u.x===x&&u.y===y);
-         if(occupant){assert.equal(await page.locator('.unit.is-selected').getAttribute('data-unit-id'),occupant.id);await page.mouse.click(px,py);}else assert.equal(await page.locator('.unit.is-selected').count(),0);
+         if(occupant){assert.equal(await page.locator('.unit.is-selected').getAttribute('data-unit-id'),occupant.id);await page.mouse.click(1,1);}else assert.equal(await page.locator('.unit.is-selected').count(),0);
          assert.deepEqual(await snapshot(),before);
        }
        const point=(x,y)=>({x:b.x+((portrait?y:x)+.5)*b.width/cols,y:b.y+((portrait?6-x:y)+.5)*b.height/rows});
@@ -316,7 +317,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    await check('Full24-army enemy-thinking rotation preserves candidates, roster, log and schedules one AI action',async()=>{
      async function perform(rotating){
        await load(PORTRAIT,false);await fixture();await select();const before=await snapshot();
-       await page.locator('#waitBtn').click();
+       await waitWithKing();
        if(rotating){
          await page.waitForFunction(()=>Sekasoko.inspect().phase==='enemy'&&document.querySelector('#waitBtn').disabled);
          const waiting=await snapshot();assert.equal(waiting.totalActions,before.totalActions+1);
@@ -332,7 +333,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      const royal=interrupt==='support';
      async function perform(rotating){
        const ids=await passiveFixture(royal,rotating?PORTRAIT:LANDSCAPE);await page.locator(`[data-unit-id="${ids.actor}"]`).click();await selectNormalAttack();const before=await snapshot();
-       const predicted=await page.evaluate(({actor,target})=>Sekasoko.Engine.predictAttack(__qaState,actor,target),ids);assert.equal(predicted.ok,true);assert.deepEqual(await snapshot(),before);assert.equal(predicted.damageById[ids.guard],3);assert.equal(predicted.state.units.find(u=>u.id===ids.target)?.hp,royal?undefined:3);
+       const predicted=await page.evaluate(({actor,target})=>Sekasoko.Engine.predictAttack(__qaState,actor,target),ids);assert.equal(predicted.ok,true);assert.deepEqual(await snapshot(),before);assert.equal(predicted.damageById[ids.guard],royal?2:3);assert.equal(predicted.state.units.find(u=>u.id===ids.target)?.hp,royal?undefined:4);
        await observePassiveNotifications();await page.locator(`[data-unit-id="${ids.target}"]`).click();await stage(interrupt);
        if(interrupt==='attack')await bumpDirection(ids.actor,before.units.find(u=>u.id===ids.target));
        if(interrupt==='guard'||interrupt==='support'){
@@ -342,7 +343,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        if(royal){await finishRecruitment();await page.waitForSelector('#nextFloorBtn');}else await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+(royal?1:2));assert.equal(after.turn,before.turn+(royal?0:2));assert.ok(!after.units.some(u=>u.id===ids.guard));
        const notices=await page.evaluate(()=>__qaPassiveNotifications);assert.equal(notices.length,1);assert.match(notices[0],/ゴーレム/);assert.equal(await page.locator('#board .passive-cue').count(),0);
        if(royal){assert.equal(after.phase,'victory');assert.equal(after.roster.length,before.roster.length+1);assert.deepEqual(after.lastRewards,['golem']);assert.deepEqual(after.candidates,[]);assert.equal(await page.locator('.rewards .loot-chip').count(),1);const cues=await page.evaluate(()=>__qaPassiveCues);assert.ok(!cues.some(c=>c.source==='qa-chain-a3'));await assertCTA('#nextFloorBtn');}
-       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,3);assert.equal(after.units.find(u=>u.id===ids.actor).hp,7);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
+       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,4);assert.equal(after.units.find(u=>u.id===ids.actor).hp,7);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
        await page.waitForTimeout(750);assert.deepEqual(await snapshot(),after);return after;
      }
      const control=await perform(false),rotated=await perform(true);assert.deepEqual(rotated,control);
@@ -351,8 +352,8 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      for(const viewport of [{width:320,height:568},PORTRAIT,{width:844,height:330},LANDSCAPE]){
        await load(viewport);await installUnits([{id:'qa-detail-pk',type:'king',side:'player',x:0,y:2},{id:'qa-detail-knight',type:'knight',side:'player',x:1,y:1},{id:'qa-detail-archer',type:'archer',side:'player',x:0,y:4},{id:'qa-detail-golem',type:'golem',side:'player',x:1,y:3},{id:'qa-detail-orc',type:'orc',side:'player',x:1,y:2},{id:'qa-detail-ek',type:'king',side:'enemy',x:6,y:2},{id:'qa-detail-enemy-orc',type:'orc',side:'enemy',x:4,y:2},{id:'qa-detail-enemy-knight',type:'knight',side:'enemy',x:4,y:1},{id:'qa-detail-enemy-golem',type:'golem',side:'enemy',x:4,y:3},{id:'qa-detail-enemy-archer',type:'archer',side:'enemy',x:5,y:0}]);
        const before=await snapshot(),b=await boardRect();
-       for(const [id,name]of [['qa-detail-knight','鼓舞'],['qa-detail-archer','支援攻撃'],['qa-detail-golem','守護の石壁'],['qa-detail-enemy-archer','支援攻撃']]){
-         await page.locator(`[data-unit-id="${id}"]`).click();await page.locator('#detailsBtn').click();assert.match(await page.locator('#modal .passive-info').textContent(),new RegExp(name));const description=page.locator('#modal .passive-description').filter({hasText:name});await description.locator('summary').click();const p=description.locator('p');await p.scrollIntoViewIfNeeded();const bounds=await p.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1);if(id.includes('enemy'))assert.equal(await page.locator('#detailAttackBtn').isDisabled(),true);await page.locator('#backFromDetailsBtn').click();await fixed(b);
+       for(const [id,name]of [['qa-detail-knight','鼓舞'],['qa-detail-archer','支援攻撃'],['qa-detail-golem','守護'],['qa-detail-enemy-archer','支援攻撃']]){
+         await page.locator(`[data-unit-id="${id}"]`).click();await page.locator('#detailsBtn').click();assert.match(await page.locator('#modal .passive-info').textContent(),new RegExp(name));const description=page.locator('#modal .passive-description').filter({hasText:name});await description.locator('summary').click();const p=description.locator('p');await p.scrollIntoViewIfNeeded();const bounds=await p.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1);if(id.includes('enemy'))assert.equal(await page.locator('#detailAttackBtn').count(),0);await page.locator('#backFromDetailsBtn').click();await fixed(b);
        }
        await page.locator('[data-unit-id="qa-detail-enemy-orc"]').click();assert.equal((await page.locator('.effective-atk').textContent()).trim(),'4');assert.match(await page.locator('#protectionInfo').textContent(),/ゴーレム.*14/);await page.locator('#detailsBtn').click();assert.match(await page.locator('#modal .protection-info').textContent(),/ゴーレム.*14/);await page.locator('#modal .protection-info').scrollIntoViewIfNeeded();const box=await page.locator('#modal .protection-info').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1);await page.locator('#backFromDetailsBtn').click();await fixed(b);assert.deepEqual(await snapshot(),before);await page.screenshot({path:path.join(artifacts,`ver006-passive-details-${viewport.width}x${viewport.height}.png`)});
      }
@@ -383,7 +384,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      await load();await holdCaptured(['slime']);await page.evaluate(()=>{
        const k=__qaState.units.find(u=>u.type==='king'&&u.side==='player');k.x=4;k.y=2;k.hp=1;
      });
-     await page.locator('#waitBtn').click();await page.waitForSelector('#retryBtn');assert.equal((await snapshot()).phase,'defeat');
+     await waitWithKing();await page.waitForSelector('#retryBtn');assert.equal((await snapshot()).phase,'defeat');
      await rotateModal('#retryBtn');await page.locator('#retryBtn').click();await page.locator('#nextFloorBtn').click();await ready();assert.equal((await snapshot()).floor,1);
    });
    await check('100F clear exposes all11 rewards, survives both orientations and retries to a fresh24-unit army',async()=>{
@@ -400,7 +401,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        const report=await page.evaluate(()=>{
          const probe=document.createElement('div');probe.style.cssText='position:fixed;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(probe);
          const c=getComputedStyle(probe),insets=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft];probe.remove();
-         const selectors=['.topbar','#board','#inspectorBody','#waitBtn','[data-unit-id] .hp'];
+         const selectors=['.topbar','#board','#inspectorScroll','#menuBtn','[data-unit-id] .hp'];
          const violations=selectors.flatMap(selector=>[...document.querySelectorAll(selector)].filter(e=>{
            const r=e.getBoundingClientRect();return r.left<46||r.right>innerWidth-46||r.bottom>innerHeight-20||r.top<0;
          }).map(()=>selector));
@@ -417,12 +418,12 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
          const s=__qaState;s.units.push({id:'qa-dense-mage',type:'mage',side:'enemy',x:0,y:0,hp:4,maxHp:4});
          s.units.forEach((u,i)=>{u.x=2+i%3;u.y=1+Math.floor(i/3);});
        });
-       await normaliseBattle();const first=(await snapshot()).units[0].id;await page.locator(`[data-unit-id="${first}"]`).click();await page.locator(`[data-unit-id="${first}"]`).click();
+       await normaliseBattle();const first=(await snapshot()).units[0].id;await page.locator(`[data-unit-id="${first}"]`).click();await page.mouse.click(1,1);
        const before=await snapshot(),b=await boardRect();await assertLayout();
        for(const u of before.units){
          const token=page.locator(`[data-unit-id="${u.id}"]`),hp=token.locator('.hp');
-         await token.click();assert.equal(await token.getAttribute('aria-pressed'),'true');await token.click();
-         await hp.click();assert.equal(await token.getAttribute('aria-pressed'),'true');await hp.click();
+         await token.click();assert.equal(await token.getAttribute('aria-pressed'),'true');await page.mouse.click(1,1);
+         await hp.click();assert.equal(await token.getAttribute('aria-pressed'),'true');await page.mouse.click(1,1);
          await fixed(b);assert.deepEqual(await snapshot(),before);
        }
        await page.screenshot({path:path.join(artifacts,`dense-${viewport.width}x${viewport.height}.png`)});
@@ -434,20 +435,20 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        await select('archer');const b=await boardRect(),enemy=await page.evaluate(()=>__qaState.units.find(u=>u.type==='slime'&&u.side==='enemy').id);
        await page.locator(`[data-unit-id="${enemy}"]`).click();await ready();await fixed(b);assert.match(await page.locator('#toast').textContent(),/捕獲！/);await assertLayout();
        await select();await fixed(b);assert.equal(await page.locator('.unit.is-selected').count(),1);
-       const before=await snapshot();await page.locator('#waitBtn').click();await ready();assert.equal((await snapshot()).totalActions,before.totalActions+2);await fixed(b);
+       const before=await snapshot();await waitWithKing();await ready();assert.equal((await snapshot()).totalActions,before.totalActions+2);await fixed(b);
      }
    });
    await check('Portrait top-notch and home-indicator safe areas preserve .90 board geometry and status controls',async()=>{
      await load(PORTRAIT,false);await select();const before=await snapshot();assert.equal(before.units.length,24);const cdp=await page.context().newCDPSession(page);
      try{
        await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:44,left:0,bottom:34,right:0}});
-       const violations=await page.evaluate(()=>['.topbar','#board','#inspectorBody','#waitBtn','[data-unit-id] .hp'].flatMap(selector=>[...document.querySelectorAll(selector)].filter(e=>{const r=e.getBoundingClientRect();return r.top<43||r.bottom>innerHeight-33;}).map(()=>selector)));
+       const violations=await page.evaluate(()=>['.topbar','#board','#inspectorScroll','#menuBtn','[data-unit-id] .hp'].flatMap(selector=>[...document.querySelectorAll(selector)].filter(e=>{const r=e.getBoundingClientRect();return r.top<43||r.bottom>innerHeight-33;}).map(()=>selector)));
        assert.deepEqual(violations,[]);await assertLayout(34);assert.deepEqual(await snapshot(),before);await page.screenshot({path:path.join(artifacts,'390x844-safe-area.png')});
      }finally{await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,left:0,bottom:0,right:0}});await cdp.detach();}
    });
    await check('All22 natural captured individuals are reachable on their orientation axis, scroll gestures do not select, and hand selection survives both orientations',async()=>{
      for(const viewport of [PORTRAIT,LANDSCAPE])for(const side of ['player','enemy']){
-       await load(viewport,false);const anchor=await page.evaluate(side=>{const s=__qaState,id=s.units.find(u=>u.side==='player'&&u.type==='king').id,pieces=s.units.filter(u=>u.type!=='king');s.units=s.units.filter(u=>u.type==='king');for(const u of pieces)Object.assign(u,{side,currentSide:side,location:'hand',x:null,y:null,hp:0});s.hands={player:[],enemy:[]};s.hands[side]=pieces;s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);return id;},side);await page.locator(`[data-unit-id="${anchor}"]`).click();await page.locator(`[data-unit-id="${anchor}"]`).click();const before=await snapshot(),b=await boardRect(),ids=before.hands[side].map(u=>u.id),list=page.locator(`#${side}HandList`);assert.equal(ids.length,22);assert.equal(await page.locator(`#${side}HandCount`).textContent(),'22');assert.equal(await list.locator('[data-hand-id]').count(),22);assert.equal(new Set(ids).size,22);await assertLayout();
+       await load(viewport,false);const anchor=await page.evaluate(side=>{const s=__qaState,id=s.units.find(u=>u.side==='player'&&u.type==='king').id,pieces=s.units.filter(u=>u.type!=='king');s.units=s.units.filter(u=>u.type==='king');for(const u of pieces)Object.assign(u,{side,currentSide:side,location:'hand',x:null,y:null,hp:0});s.hands={player:[],enemy:[]};s.hands[side]=pieces;s.candidates=Sekasoko.Engine.rewardPreview(s).map(p=>p.type);return id;},side);await page.locator(`[data-unit-id="${anchor}"]`).click();await page.mouse.click(1,1);const before=await snapshot(),b=await boardRect(),ids=before.hands[side].map(u=>u.id),list=page.locator(`#${side}HandList`);assert.equal(ids.length,22);assert.equal(await page.locator(`#${side}HandCount`).textContent(),'22');assert.equal(await list.locator('[data-hand-id]').count(),22);assert.equal(new Set(ids).size,22);await assertLayout();
        for(const id of ids){const card=list.locator(`[data-hand-id="${id}"]`);await card.scrollIntoViewIfNeeded();const r=await card.boundingBox(),lr=await list.boundingBox();assert.ok(r.x>=lr.x-1&&r.x+r.width<=lr.x+lr.width+1&&r.y>=0&&r.y+r.height<=viewport.height+1);const hit=await card.evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('[data-hand-id]')===e;});assert.equal(hit,true);await card.click();assert.equal(await card.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.unit.is-selected').count(),0);assert.equal(await page.locator('.cell.deployable').count(),side==='player'?33:0);await card.click();assert.equal(await page.locator('.hand-piece.is-hand-selected').count(),0);assert.deepEqual(await snapshot(),before);await fixed(b);}
        await list.evaluate(e=>{e.scrollLeft=0;e.scrollTop=0;});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));const first=list.locator('[data-hand-id]').first(),fr=await first.boundingBox();await page.mouse.move(fr.x+8,fr.y+fr.height/2);await page.mouse.down();await page.mouse.move(fr.x+Math.min(fr.width-5,28),fr.y+fr.height/2,{steps:4});await page.mouse.up();assert.equal(await page.locator('.hand-piece.is-hand-selected').count(),0);assert.deepEqual(await snapshot(),before);
        await list.hover();await page.mouse.wheel(viewport.width>viewport.height?0:350,viewport.width>viewport.height?350:0);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.ok(await list.evaluate(e=>e.scrollLeft+e.scrollTop)>0);const chosen=list.locator(`[data-hand-id="${ids.at(-1)}"]`);await chosen.scrollIntoViewIfNeeded();await chosen.click();const shown={text:await page.locator('#inspectorBody').textContent(),id:await chosen.getAttribute('data-hand-id'),squares:await page.locator('.cell.deployable').evaluateAll(es=>es.map(e=>`${e.dataset.x},${e.dataset.y}`).sort())};assert.equal(await chosen.getAttribute('aria-pressed'),'true');await assertLayout();
