@@ -75,6 +75,16 @@ function saveState() {
   }
   return saved;
 }
+// A presentation preference, separate from collection / expedition saves.
+const landscapePortraitKey='sekasoko-piece.ui.landscape-portrait-mode.v1';
+let landscapePortraitMode='art';
+try{const value=localStorage.getItem(landscapePortraitKey);if(['art','face'].includes(value))landscapePortraitMode=value;}catch{}
+function toggleStatusPortrait(event){
+  if(portraitView||!selected())return;
+  event?.preventDefault();event?.stopPropagation();landscapePortraitMode=landscapePortraitMode==='art'?'face':'art';
+  try{localStorage.setItem(landscapePortraitKey,landscapePortraitMode);}catch{toast('画像表示の設定は今回の起動中だけ適用するよ。');}
+  paintInspector();
+}
 const unitElements = new Map();
 const orientationMedia = matchMedia('(orientation: portrait)');
 let portraitView = orientationMedia.matches, projectionRevision = 0, presentationContext = null;
@@ -168,7 +178,7 @@ let royalFrameSignature='';
 function paintRoyalFrame(){
   const assembly=$('boardAssembly'),r=assembly.getBoundingClientRect(),b=document.querySelector('.board-wrap').getBoundingClientRect(),portrait=orientationMedia.matches;
   if(!r.width||!r.height)return;
-  const signature=[portrait,r.width,r.height,b.x-r.x,b.y-r.y,b.width,b.height,landscapeGeometry?.scale].join(':');if(signature===royalFrameSignature)return;royalFrameSignature=signature;
+  const signature=[portrait,r.width,r.height,b.x-r.x,b.y-r.y,b.width,b.height,landscapeGeometry?.scale].join(':');if(signature===royalFrameSignature){fitStatusFrame();return;}royalFrameSignature=signature;
   const view=BOARD_VIEW.portrait,skin=BOARD_SKIN.frame;
   // Reserve existing bleed, never resize cells to match the reference artwork's aspect ratio.
   const scale=Math.min(view.outerX/76,view.outerY/52)*(portrait?1:landscapeGeometry.scale),side=76*scale,end=52*scale;
@@ -186,7 +196,62 @@ function paintRoyalFrame(){
   const bx=b.left-r.left,by=b.top-r.top,boardRect=board.getBoundingClientRect(),gx=(b.width-boardRect.width)/4,gy=(b.height-boardRect.height)/4;
   decorationLayer.innerHTML=`<svg class="royal-outer-frame" style="left:${-(portrait?side:end)}px;top:${-(portrait?end:side)}px;width:${outerWidth}px;height:${outerHeight}px" viewBox="0 0 ${outerWidth} ${outerHeight}">${mask}<g transform="${transform}"><g mask="url(#royal-v2-ring)">${parts}</g></g></svg>`+
     (portrait?divider('first',0,by+gy-thickness/2,r.width)+divider('second',0,by+b.height-gy-thickness/2,r.width):divider('first',bx+gx-thickness/2,0,r.height)+divider('second',bx+b.width-gx-thickness/2,0,r.height));
+  fitStatusFrame();
 }
+// Painted extrema of the approved v2 corner/edge alpha, before rotation, in source pixels.
+// The board's canvas includes transparent margins; use the masked ring's visible bounds.
+function boardFrameVisibleRect(){
+  const r=decorationLayer.querySelector('.royal-outer-frame')?.getBoundingClientRect();if(!r)return null;
+  const portrait=orientationMedia.matches,q=18/76*(portrait?1:landscapeGeometry.scale);
+  return portrait?{left:r.left+13*q,right:r.right-11*q,top:r.top,bottom:r.bottom-14*q}:
+    {left:r.left,right:r.right-14*q,top:r.top+11*q,bottom:r.bottom-13*q};
+}
+function statusGoldSVG(w,h,id){
+  const q=Math.max(0,Math.min(.16,w/800,h/1000)),W=w+24*q,H=h+14*q,side=76*q,end=52*q,cw=260*q,ch=350*q,skin=BOARD_SKIN.frame;
+  const img=(role,x,y,width,height)=>`<image data-ui-material="${role}" href="${skin[role]}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>`;
+  const center=264*q,cap=(H-2*ch-center)/2;
+  const edge=(role,x)=>[0,1,2].map(i=>`<svg x="${x}" y="${ch+(i===0?0:i===1?cap:cap+center)}" width="${side}" height="${i===1?center:cap}" viewBox="0 ${i===0?0:i===1?260:524} 76 ${i===1?264:260}" preserveAspectRatio="none" overflow="hidden">${img(role,0,0,76,784)}</svg>`).join('');
+  const jewel=145*q,mask=`<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="white"/><rect x="${side}" y="${end}" width="${W-2*side}" height="${H-2*end}" fill="black"/>${[[0,0],[W-jewel,0],[0,H-jewel],[W-jewel,H-jewel]].map(([x,y])=>`<rect x="${x}" y="${y}" width="${jewel}" height="${jewel}" fill="white"/>`).join('')}</mask></defs>`;
+  return `<svg class="ui-gold-frame" viewBox="${13*q} 0 ${w} ${h}" aria-hidden="true">${mask}<g mask="url(#${id})">${img('cornerTL',0,0,cw,ch)+img('cornerTR',W-cw,0,cw,ch)+img('cornerBL',0,H-ch,cw,ch)+img('cornerBR',W-cw,H-ch,cw,ch)+img('edgeTop',cw,0,W-2*cw,end)+img('edgeBottom',cw,H-end,W-2*cw,end)+edge('edgeLeft',0)+edge('edgeRight',W-side)}</g></svg>`;
+}
+function dividerFrame(w,h){
+  const t=2.5,src=BOARD_SKIN.frame.divider,im=(x,y,width,height,transform='')=>`<image data-ui-material="divider" href="${src}" x="${x}" y="${y}" width="${width}" height="${height}" transform="${transform}" preserveAspectRatio="none"/>`;
+  return `<svg class="ui-divider-frame" viewBox="0 0 ${w} ${h}" aria-hidden="true">${im(0,0,w,t)+im(0,h-t,w,t)+im(0,-t,h,t,'translate('+t+' 0) rotate(90)')+im(0,0,h,t,'translate('+w+' 0) rotate(90)')}</svg>`;
+}
+function paintUiFrame(el,w,h,kind){
+  const signature=[w,h,kind].join(':');if(el.dataset.frameSignature===signature)return;el.dataset.frameSignature=signature;
+  el.innerHTML=kind==='gold'?statusGoldSVG(w,h,'status-gold-mask'):dividerFrame(w,h);
+}
+function fitStatusFrame(){
+  const visible=boardFrameVisibleRect();if(!visible)return;
+  const portrait=orientationMedia.matches,compact=document.body.classList.contains('compact-landscape'),root=document.querySelector('.battle-layout'),region=$('commandRegion'),inspector=$('inspector'),frame=$('statusFrame'),slot=$('portraitControlsSlot');
+  if(compact){if(slot.parentElement!==root)root.append(slot);return;}
+  const r=root.getBoundingClientRect(),parent=portrait?inspector:region;
+  if(frame.parentElement!==parent)parent.prepend(frame);
+  if(portrait){
+    if(slot.parentElement!==root)root.append(slot);
+    region.style.cssText='';inspector.style.width=(visible.right-visible.left)+'px';
+    inspector.style.marginLeft=(visible.left-region.getBoundingClientRect().left)+'px';
+  }else{
+    if(slot.parentElement!==region)region.append(slot);
+    inspector.style.width='';inspector.style.marginLeft='';
+    const w=Math.max(0,r.width-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--arena-width'))-4),h=visible.bottom-visible.top,pad=Math.max(6,65*Math.min(.16,w/800,h/1000)+2);
+    Object.assign(region.style,{left:(r.width-w)+'px',top:(visible.top-r.top)+'px',width:w+'px',height:h+'px',padding:pad+'px'});
+    for(const [key,value]of Object.entries({'--command-left':region.getBoundingClientRect().left+pad+'px','--command-width':Math.max(0,w-2*pad)+'px','--command-offset-bottom':Math.max(0,innerHeight-visible.bottom+pad)+'px'}))document.documentElement.style.setProperty(key,value);
+  }
+  const target=parent.getBoundingClientRect();paintUiFrame(frame,target.width,target.height,'gold');
+  const b=inspector.getBoundingClientRect(),q=Math.min(.16,b.width/800,b.height/1000),pad=portrait?Math.max(6,65*q+2):0;
+  const image=$('statusImageFrame'),info=$('statusInfoFrame');let x,y,w,h,ix,iy,iw,ih;
+  if(portrait){w=h=Math.max(0,Math.min(b.height-2*pad,(b.width-2*pad-8)*.46));x=pad;y=(b.height-h)/2;ix=x+w+8;iy=pad+24;iw=Math.max(0,b.width-ix-pad);ih=Math.max(0,b.height-iy-pad);}
+  else{const infoH=Math.min(Math.max(70,b.height*.34),148,b.height*.55);x=y=0;w=b.width;h=Math.max(0,b.height-infoH-6);ix=0;iy=h+6;iw=b.width;ih=infoH;}
+  Object.assign(image.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  Object.assign(info.style,{left:ix+'px',top:iy+'px',width:iw+'px',height:ih+'px'});
+  Object.assign($('inspectorScroll').style,{left:ix+'px',top:iy+'px',width:iw+'px',height:ih+'px'});
+  inspector.style.setProperty('--status-head-left',(portrait?ix:0)+'px');inspector.style.setProperty('--status-head-top',(portrait?pad:iy+2)+'px');
+  paintUiFrame($('statusImageBorder'),w,h,'divider');paintUiFrame(info,iw,ih,'divider');
+  fitNormalPortrait();
+}
+new ResizeObserver(fitStatusFrame).observe($('inspector'));
 new ResizeObserver(paintRoyalFrame).observe($('boardAssembly'));
 // Keep safe-area size changes synchronous; defer viewport event bursts only.
 new ResizeObserver(fitBattleLayout).observe(document.querySelector('.battle-layout'));
@@ -428,7 +493,7 @@ function paintUnits() {
     el.querySelector('.unit-awakening').textContent=u.type==='king'?'':starText(u);
     el.dataset.rank=Growth.rank(u);el.classList.toggle('has-figure',!!CHARACTER_MEDIA[u.type]?.piece);
     placeUnit(el,u);
-    const badge=el.querySelector('.buff-badge'),effects=Engine.statusEffects(state,u.id);badge.hidden=!mirrorInfo(u)&&!effects.length;badge.textContent=[...(mirrorInfo(u)?[`🪞${Engine.buffStacks(u)}`]:[]),...effects.map(e=>`${e.icon}${e.remaining}`)].join(' ');badge.title=tacticalInfo(u);
+    const badge=el.querySelector('.buff-badge'),effects=Engine.statusEffects(state,u.id);badge.hidden=!mirrorInfo(u)&&!effects.length;badge.textContent=[...(mirrorInfo(u)?[`🪞${Engine.buffStacks(u)}`]:[]),...effects.map(e=>`${e.icon}${e.remaining==null?'':e.remaining}`)].join(' ');badge.title=tacticalInfo(u);
     el.querySelector('.hp').textContent=u.hp;
     el.querySelector('.hp-track i').style.width=`${u.hp/u.maxHp*100}%`;
   }
@@ -437,7 +502,10 @@ const portraitBounds=new Map();
 function fitNormalPortrait() {
   const portrait=$('normalPortrait'),content=portrait?.querySelector('.portrait-content');
   if(!portrait||!content||!selected())return;
-  if(portraitView){content.style.cssText='';return;}
+  if(portraitView||landscapePortraitMode==='face'){
+    const b=portrait.getBoundingClientRect(),side=Math.max(0,Math.min(b.width,b.height));
+    Object.assign(content.style,{inset:'auto',left:(b.width-side)/2+'px',top:(b.height-side)/2+'px',width:side+'px',height:side+'px',fontSize:content.querySelector('img')?'':side*.75+'px',lineHeight:'1'});return;
+  }
   const image=content.querySelector('img'),box=portrait.getBoundingClientRect();
   let sourceWidth,sourceHeight,bounds;
   if(image) {
@@ -456,7 +524,9 @@ function fitNormalPortrait() {
     }
   } else {
     content.style.fontSize='inherit';
-    const glyph=content.querySelector('.portrait-glyph'),rect=glyph.getBoundingClientRect();
+    // Rotation can lay out the shell before the new Art/glyph node is painted.
+    const glyph=content.querySelector('.portrait-glyph');if(!glyph)return;
+    const rect=glyph.getBoundingClientRect();
     sourceWidth=rect.width;sourceHeight=rect.height;bounds={left:0,right:1,top:0,bottom:1};
   }
   if(!sourceWidth||!sourceHeight||!box.width||!box.height)return;
@@ -477,6 +547,7 @@ function paintInspector() {
   $('inspectorBody').classList.toggle('unselected',!u);
   $('inspectorBody').setAttribute('aria-hidden',u?'false':'true');
   const m=u?MASTER[u.type]:null;
+  const ultimate=u?(Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[u.type]?.ultimate]):null;
   const stat=(label,value,wide=false)=>`<div class="stat ${wide?'wide':''}">${label}<b>${value}</b></div>`;
   const guard=info?.guardId?find(info.guardId):null;
   const hp=u?(inHand?u.maxHp:u.hp):0;
@@ -484,11 +555,16 @@ function paintInspector() {
   const attackText=info?`<span class="effective-atk">${info.atk}</span><small class="atk-breakdown">基礎 ${info.baseAtk} ＋ ${info.bonusAtk}</small>`:'—';
   $('normalPortrait').hidden=!u;
   $('normalPortrait').classList.toggle('empty',!u);
-  $('normalPortrait').classList.toggle('is-face',portraitView);
-  $('normalPortrait').innerHTML=`<span class="portrait-content">${m?(portraitView?faceHTML(u.type):CHARACTER_MEDIA[u.type]?.art?characterHTML(u.type,'art'):`<span class="portrait-glyph">${m.icon}</span>`):'♟'}</span>`;
-  $('inspectorBody').innerHTML=`<div class="status-copy" data-detail-id="${u?.id||''}" tabindex="${u?'0':'-1'}" role="region" aria-label="能力とパッシブ。詳細ボタンでも確認できる"><div class="identity"><h2 class="unit-title ${u?'':'status-empty'}">${m?m.name:'手駒を選択'}</h2>${u?`<div class="unit-meta"><span class="rank-label" data-rank="${Growth.rank(u)}">${Growth.rank(u)} RANK</span><span>Lv.${Growth.level(u)} · ${starText(u)}</span></div>`:''}<span class="hp-overview">${inHand?'出撃時 ':''}HP ${hp}/${u?.maxHp||'—'}</span>${passiveText}<div class="side-tag ${u?.side||''}">${u?(ally?'YOUR COMPANION':'DEPTHS ENEMY'):'PIECE CHRONICLES'}</div></div><div class="stats">${stat('HP',u?`${hp} <small>/ ${u.maxHp}</small>`:'— <small>/ —</small>',true)}<div class="health-line"><i style="width:${u?hp/u.maxHp*100:0}%"></i></div>${stat('ATK',attackText)}${stat('MOV',m?m.move:'—')}${stat('RNG',m?m.range:'—')}</div><div class="protection-info" id="protectionInfo">${inHand?'再出撃は満HP。捕獲手駒内ではパッシブは発動しない。':guard?`肩代わり：${MASTER[guard.type].name}が肩代わり <span>HP ${guard.hp}／${guard.maxHp}</span>`:'守護：保護なし'}</div><div class="passive-info" id="passiveInfo">${info?.knightIds.length?`<p class="inspiration-info">鼓舞：隣接する騎士 ${info.knightIds.length}体で強化中</p>`:""}${mirrorInfo(u)||tacticalInfo(u)?`<p class="buff-status">${[mirrorInfo(u),tacticalInfo(u)].filter(Boolean).join(' ／ ')}</p>`:''}</div></div>`;
+  const faceMode=portraitView||landscapePortraitMode==='face';
+  $('normalPortrait').classList.toggle('is-face',faceMode);$('normalPortrait').dataset.mode=faceMode?'face':'art';
+  $('normalPortrait').setAttribute('aria-hidden',u?'false':'true');$('normalPortrait').setAttribute('role',portraitView?'img':'button');$('normalPortrait').tabIndex=portraitView?-1:0;
+  $('normalPortrait').setAttribute('aria-label',u?`${MASTER[u.type].name} ${faceMode?'Face':'Art'}${portraitView?'':' · タップで画像切替'}`:'未選択');
+  $('statusImageFrame').classList.toggle('empty',!u);$('statusInfoFrame').dataset.empty=String(!u);
+  $('normalPortrait').innerHTML=`<span class="portrait-content">${m?(faceMode?faceHTML(u.type):CHARACTER_MEDIA[u.type]?.art?characterHTML(u.type,'art'):`<span class="portrait-glyph">${m.icon}</span>`):'♟'}</span>${!portraitView&&u?'<span class="image-toggle" aria-hidden="true">⇄</span>':''}`;
+  $('inspectorBody').innerHTML=`<div class="status-copy" data-detail-id="${u?.id||''}" tabindex="${u?'0':'-1'}" role="region" aria-label="能力とパッシブ。詳細ボタンでも確認できる"><div class="identity"><h2 class="unit-title ${u?'':'status-empty'}">${m?m.name:'手駒を選択'}</h2>${u?`<div class="unit-meta"><span class="rank-label" data-rank="${Growth.rank(u)}">${Growth.rank(u)} RANK</span><span>Lv.${Growth.level(u)} · ${starText(u)}</span><span class="status-side">${ally?'味方':'敵'}${inHand?'手駒':''}</span></div>`:''}<span class="hp-overview">${inHand?'出撃時 ':''}HP ${hp}/${u?.maxHp||'—'}</span><div class="side-tag ${u?.side||''}">${u?(ally?'YOUR COMPANION':'DEPTHS ENEMY'):'PIECE CHRONICLES'}</div></div><div class="stats">${stat('HP',u?`${hp} <small>/ ${u.maxHp}</small>`:'— <small>/ —</small>',true)}<div class="health-line"><i style="width:${u?hp/u.maxHp*100:0}%"></i></div>${stat('ATK',attackText)}${stat('MOV',m?m.move:'—')}${stat('RNG',m?m.range:'—')}</div>${passiveText}${u?`<div class="status-skill">${ultimate?`<button id="statusSkillInfoBtn" class="skill-name-button" title="必殺技の説明" aria-label="${ultimate.name}の説明">必殺 · ${ultimate.name} <small>${Engine.gauge(u)}/5</small></button>`:'<span class="skill-unset">必殺 · 未設定</span>'}</div>`:''}<div class="protection-info" id="protectionInfo">${inHand?'再出撃は満HP。捕獲手駒内ではパッシブは発動しない。':guard?`肩代わり：${MASTER[guard.type].name}が肩代わり <span>HP ${guard.hp}／${guard.maxHp}</span>`:'守護：保護なし'}</div><div class="passive-info" id="passiveInfo">${info?.knightIds.length?`<p class="inspiration-info">鼓舞：隣接する騎士 ${info.knightIds.length}体で強化中</p>`:""}${mirrorInfo(u)||tacticalInfo(u)?`<p class="buff-status">${[mirrorInfo(u),tacticalInfo(u)].filter(Boolean).join(' ／ ')}</p>`:''}</div></div>`;
   $('inspectorScroll').scrollTop=detailScroll;
-  fitNormalPortrait();
+  fitStatusFrame();
+  if($('statusSkillInfoBtn'))$('statusSkillInfoBtn').onclick=showStatusSkillDescription;
   $('inspectorBody').querySelectorAll('[data-passive]').forEach(button=>button.addEventListener('click',()=>showPassiveDescription(button.dataset.passive)));
   const actingAlly=ally&&!inHand;
   const canAttack=actingAlly&&!busy&&state.phase==='player'&&Engine.targets(state,u.id).length>0;
@@ -1138,7 +1214,7 @@ function showResult() {
   const rankOrder=['S','A','B','C','D','E','F'];
   const acquired=result.acquired.slice().sort((a,b)=>rankOrder.indexOf(Growth.rank(a))-rankOrder.indexOf(Growth.rank(b))||MASTER[a.type].name.localeCompare(MASTER[b.type].name,'ja')||a.id.localeCompare(b.id));
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${MASTER[p.type].name} · ${Growth.rank(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
-  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.040</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
+  openModal('ending',`<div class="ending">${rankRewardsHTML()}<div class="eyebrow">EXPEDITION RESULTS · VER.041</div><div class="emblem">${won?'♛':returned?'✦':'♚'}</div><h2 id="modalTitle">${won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。'}</h2><p class="result-reason">終了理由：${won?`${result.maxDepth||state.floor}F踏破`:returned?'途中帰還':'敗北'}<br>確定済みの所有駒・経験値・経験の結晶はすべて保持。<br>元の所有手駒 ${state.lastReturns?.length||0}体の返還処理も確定済み。</p><dl class="result-stats"><div><dt>到達世界深度</dt><dd>${result.maxDepth}F</dd></div><div><dt>突破階層数</dt><dd>${result.clearedFloors}</dd></div><div><dt>新規獲得手駒数</dt><dd>${acquired.length}体</dd></div><div><dt>経験の結晶・総獲得量</dt><dd>${result.crystalsEarned} EXP</dd></div><div><dt>敵撃破数</dt><dd>${result.enemyKills}体</dd></div><div><dt>合計Lv上昇数</dt><dd>＋${result.levelUps}</dd></div></dl><p>過去最高到達 ${state.records.maxDepth}F · 最高突破 ${state.records.maxClearedFloor}F</p><div class="rewards" aria-label="探索で新規獲得した手駒">${loot||'<span class="empty-loot">新規獲得なし</span>'}</div><div class="modal-actions"><button class="primary" id="retryBtn">所有駒で編成し直す →</button></div><p style="font-size:10px;margin-top:15px">成果の集計表示のみ。報酬の再付与はないよ。次の探索は1Fから全回復・復活して開始する。</p></div>`);
   acknowledgeRankRewards();
   $('retryBtn').addEventListener('click',resetRun);
 }
@@ -1167,9 +1243,17 @@ function showPieceDetails() {
 
 }
 $('detailsBtn').addEventListener('click',showPieceDetails);
+$('normalPortrait').addEventListener('click',toggleStatusPortrait);
+$('normalPortrait').addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key))toggleStatusPortrait(event);});
+function showStatusSkillDescription(){
+  const u=selected();if(!u||!overlay.hidden)return;
+  const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[u.type]?.ultimate];if(!info)return;
+  openModal('passive',`<div class="eyebrow">ULTIMATE SKILL</div><h2 id="modalTitle">${info.name}</h2>${skillsHTML(u)}<div class="modal-actions"><button class="primary" id="backFromPassiveBtn">ステータスへ戻る</button></div>`);
+  $('backFromPassiveBtn').onclick=closeModal;
+}
 function showRules() {
   const passiveRules=[...Engine.passivesFor('king').map(p=>`全キャラクター「${p.name}」：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.040</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では右下から。戦闘中のメニューは小型HUDへ。必殺は選択した味方のマス内、待機は選択した王のマス内で操作。ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>戦闘中の捕獲では永久所有は確定しない。勝利後に味方側へ保持した未所有個体を選び、獲得抽選で成功すると永久所有になる。抽選権はRank1～24で1回、25・50・75・100で各1回増え最大5回。失敗後は残り権利で再挑戦できる。敗北は抽選なし。過去に確定した所有は失わない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>通常種は同種複数OK。NAMEDは同じ陣営の初期編成・盤上に同種1体まで。所有・捕獲・覚醒素材には個数制限なし。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。敵数は生成時Rankで王込みmin(12,5+floor(Rank/5))体。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。手動固有技は常時特性へ統合。通常・支援・反撃・見切の発動で必殺ゲージ+1、命中した受け手は各Hit+1（0ダメージも加算、回避はなし）。ゲージ5で必殺、探索内の同じ個体は階層・捕獲・再出撃でも保持する。命は常時二刀、明鏡は最大10。解放は明鏡全消費で距離2以内の合法敵全員へATK300%×1Hit、支援なし。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。支援から支援や肩代わりの連鎖は起きない。反撃は実ダメージと生存・射程条件を満たす限り50%で連鎖する。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。駒台は縦画面で横スクロール、横画面で縦スクロール。見出しから拡大一覧も開けるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.041</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では右下から。戦闘中のメニューは小型HUDへ。必殺は選択した味方のマス内、待機は選択した王のマス内で操作。ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>移動と攻撃はそれぞれ1行動。1体の行動後、敵と交代するよ。待機は未選択でも使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>戦闘中の捕獲では永久所有は確定しない。勝利後に味方側へ保持した未所有個体を選び、獲得抽選で成功すると永久所有になる。抽選権はRank1～24で1回、25・50・75・100で各1回増え最大5回。失敗後は残り権利で再挑戦できる。敗北は抽選なし。過去に確定した所有は失わない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>通常種は同種複数OK。NAMEDは同じ陣営の初期編成・盤上に同種1体まで。所有・捕獲・覚醒素材には個数制限なし。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。敵数は生成時Rankで王込みmin(12,5+floor(Rank/5))体。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間は経験の結晶で王も育成できる。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。手動固有技は常時特性へ統合。通常・支援・反撃・見切の発動で必殺ゲージ+1、命中した受け手は各Hit+1（0ダメージも加算、回避はなし）。ゲージ5で必殺、探索内の同じ個体は階層・捕獲・再出撃でも保持する。命は常時二刀、明鏡は最大10。解放は明鏡全消費で距離2以内の合法敵全員へATK300%×1Hit、支援なし。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加の手番は使わない。鼓舞は加算後に切り捨て。支援から支援や肩代わりの連鎖は起きない。反撃は実ダメージと生存・射程条件を満たす限り50%で連鎖する。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。駒台は縦画面で横スクロール、横画面で縦スクロール。見出しから拡大一覧も開けるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);

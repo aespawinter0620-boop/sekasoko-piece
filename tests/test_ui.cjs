@@ -82,7 +82,7 @@ assert.notEqual(qaHTML,html);
     const b=await rect(),status=await rect('.inspector'),before=await state();await select('goblin','enemy');await fixed(b);assert.deepEqual(await rect('.inspector'),status);
     assert.match(await page.locator('#inspectorBody').textContent(),/ゴブリン/);assert.equal(await page.locator('#skillActions').isVisible(),false);
     await page.locator('.unit.is-selected').click();await fixed(b);assert.deepEqual(await rect('.inspector'),status);assert.equal(await page.locator('#skillActions').isVisible(),false);assert.equal(await page.locator('.unit.is-selected').count(),0);assert.equal(await page.locator('#inspectorBody').isVisible(),false);assert.equal(await page.locator('#inspectorBody').getAttribute('aria-hidden'),'true');assert.deepEqual(await state(),before);
-    const bg=await page.locator('.inspector').evaluate(e=>{const c=getComputedStyle(e);return[c.backgroundColor,c.backgroundImage];});assert.ok(bg[0]!=='rgba(0, 0, 0, 0)'||bg[1]!=='none');
+    const bg=await page.locator('#statusFrame').evaluate(e=>{const c=getComputedStyle(e,'::before');return[c.backgroundColor,c.backgroundImage];});assert.ok(bg[0]!=='rgba(0, 0, 0, 0)'||bg[1]!=='none');
   });
   await check('Normal attack is disabled without targets and unimplemented skills cannot consume a turn',async()=>{
     await select();assert.equal(await page.locator('#normalAttackBtn').isDisabled(),true);const before=await state();
