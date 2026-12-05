@@ -53,13 +53,13 @@ function assertInventory(s, expectedIds) {
 function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error); return r; }
 function json(v) { return JSON.parse(JSON.stringify(v)); }
 
-test('All nineteen master characters match their approved values', () => {
+test('All twenty-six master characters match their approved values', () => {
   const expected = {
     king:[5,3,0,3], knight:[8,3,2,1], archer:[5,2,1,3],
     mage:[4,4,1,3], slime:[4,1,1,1], goblin:[5,2,2,1],
-    orc:[9,3,1,1], golem:[14,2,1,1], hamster:[3,2,3,1], dragon:[12,5,2,2], mikoto:[15,4,5,1], heavyKnight:[22,2,1,1],adamantiteGolem:[80,3,1,2],goldenBehemoth:[60,4,1,1],ironGolem:[45,2,1,1],stoneTurtle:[35,1,1,1],shieldSoldier:[25,1,1,1],gargoyle:[18,1,1,1],royalGuard:[12,1,1,1]
+    orc:[9,3,1,1], golem:[14,2,1,1], hamster:[3,2,3,1], dragon:[12,5,2,2], mikoto:[15,4,5,1], heavyKnight:[22,2,1,1],adamantiteGolem:[80,3,1,2],goldenBehemoth:[60,4,1,1],ironGolem:[45,2,1,1],stoneTurtle:[35,1,1,1],shieldSoldier:[25,1,1,1],gargoyle:[18,1,1,1],royalGuard:[12,1,1,1],kirin:[15,3,5,1],fenrir:[12,3,4,1],dullahan:[10,2,4,1],kunoichi:[8,2,3,1],wyvern:[6,2,3,1],bandit:[5,1,3,1],wolf:[3,1,2,1]
   };
-  assert.equal(Object.keys(MASTER).length, 19);
+  assert.equal(Object.keys(MASTER).length, 26);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
     assert.ok(m.name && m.icon);assert.equal(m.named,type==='mikoto');
@@ -443,7 +443,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'e1122bc8e4e9bc1ca595af63f9b329f4511fd3d641a93e0cfbf7fe42b131c3c9',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'a1a913059703216e1fef20a5ef10a37634f770bba0ed555d00cdf22e1cca9e8c',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
@@ -481,8 +481,8 @@ function predictMatchesAct(s,actorId,targetId) {
   return prediction;
 }
 
-test('Trait descriptors and all nineteen character loadouts are immutable common data', () => {
-  const traits={mikoto:['meikyoShisui','evasionCounter','dualWield'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
+test('Trait descriptors and all twenty-six character loadouts are immutable common data', () => {
+  const traits={kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
   const names={supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
   assert.deepEqual(Object.keys(PASSIVES).sort(),Object.keys(names).sort());
   assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(traits[type]||[])]])));

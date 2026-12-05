@@ -1,0 +1,510 @@
+{
+  "version": "VER.043",
+  "status": "approved",
+  "assets": [
+    {
+      "number": "00009",
+      "type": "kirin",
+      "role": "piece",
+      "path": "assets/characters/00009/00009_kirin_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 58060,
+      "sha256": "6db67516f488f7bc9fd20cdbd6e1c1d5b4f85b3b771d8fd02e781b0226968938",
+      "original": {
+        "filename": "00009麒麟_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "0fdfc7775b226f95651d6dfec65e312fddd184b32c6799c8c9bf4e7b7419a059",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00009",
+      "type": "kirin",
+      "role": "art",
+      "path": "assets/characters/00009/00009_kirin_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 134422,
+      "sha256": "e19ee54e59549b418e2493bfb2577152b772ac0419676f56c91486acd09a952f",
+      "original": {
+        "filename": "00009麒麟_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "e1b67de5a02dce85934bb5c0d7326fcca5030c7c3ba4a86e7ff42b30e206b77b",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00009",
+      "type": "kirin",
+      "role": "face",
+      "path": "assets/characters/00009/00009_kirin_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 103742,
+      "sha256": "d2c23e8cd486900e49e62b1afc8c2aedfda10006dddc41982f754a849fbbcec5",
+      "original": {
+        "filename": "00009麒麟_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "f029807b44c9814f3225b9991c043cd19b34c0ea79259ddd1f7a4c88092117f4",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00009",
+      "type": "kirin",
+      "role": "attack",
+      "path": "assets/characters/00009/00009_kirin_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 151182,
+      "sha256": "f06de644def408d343f8dbffd59eb8024d305b6350cb1d8901450346d92d1bd9",
+      "original": {
+        "filename": "00009麒麟_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "fdd5dac2ccf0af39bed3112cc842c1c8e79abc4ed18d0b992c233bfeeec79cc7",
+        "adoptedVersion": "v01",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00010",
+      "type": "fenrir",
+      "role": "piece",
+      "path": "assets/characters/00010/00010_fenrir_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 52710,
+      "sha256": "ecc9963652e211027fdf8823df65859559839054578171950bf7ba57e591b6a5",
+      "original": {
+        "filename": "00010フェンリル_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "f2be772814dc912a37d2d0ad15372b8b504e32d10c0cfa847303c4d36b33f2d6",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00010",
+      "type": "fenrir",
+      "role": "art",
+      "path": "assets/characters/00010/00010_fenrir_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 120668,
+      "sha256": "5b6d26cc419145ba2f83eaa91426629196deeee12340fd826e4b5bcc3d283589",
+      "original": {
+        "filename": "00010フェンリル_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "215d42f39b8468a92e596e06cd39897231a3f3d0bdea3a3ee37964c3bb974df7",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00010",
+      "type": "fenrir",
+      "role": "face",
+      "path": "assets/characters/00010/00010_fenrir_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 95454,
+      "sha256": "e316832b4e71d4dd74f9c849a3d7503ba36616f020f20b480b987a6d67436a54",
+      "original": {
+        "filename": "00010フェンリル_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "cd6ba78c2a92f62cc3fac25fa62d9a0163613b0f5d803a9d79d984eed6cd2e0e",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00010",
+      "type": "fenrir",
+      "role": "attack",
+      "path": "assets/characters/00010/00010_fenrir_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 124068,
+      "sha256": "4225910c0635a9ea7b8c649e4370f8da74ad59dd69389767b64fc359342882db",
+      "original": {
+        "filename": "00010フェンリル_attack_v05.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "774619eb81da0b483ebf18780214dbd6b883179d6256416afda4f1c2c0a2b367",
+        "adoptedVersion": "v05",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00011",
+      "type": "dullahan",
+      "role": "piece",
+      "path": "assets/characters/00011/00011_dullahan_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 34790,
+      "sha256": "838f49d377c733af7a910f18efb8eca968ee48bb21c7fae5a22331195afc00f5",
+      "original": {
+        "filename": "00011デュラハン_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "a1668a40a9c16d806862ccdc0f241d5e1ced54fafc0e973cc731bcddc7bc4e31",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00011",
+      "type": "dullahan",
+      "role": "art",
+      "path": "assets/characters/00011/00011_dullahan_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 98062,
+      "sha256": "2543d913843bfa2cd0eefa4ec90e4932da01cc25a719cd1151ab3cfeb460e55b",
+      "original": {
+        "filename": "00011デュラハン_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "ea8f46dfa26db9d4cfb2be62633d83794a338c663c5ca49d6bb80ffe2d09f245",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00011",
+      "type": "dullahan",
+      "role": "face",
+      "path": "assets/characters/00011/00011_dullahan_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 48038,
+      "sha256": "c30c11ccc8c606518f382597dd13b932494d38b2ec1c0ac8542138ef0e0ec135",
+      "original": {
+        "filename": "00011デュラハン_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "a63a4722af300bc804ac61e09ffffec2e308fa39c23d47a9be51e93c986730ce",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00011",
+      "type": "dullahan",
+      "role": "attack",
+      "path": "assets/characters/00011/00011_dullahan_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 110650,
+      "sha256": "4beaefdd058c98ca34eda92d3d1c3f42ea3c3ad0754269a7fce46b8ec1fc2fba",
+      "original": {
+        "filename": "00011デュラハン_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "710d07440498711aa073669194c50fc68ada4de819d56df7287024c5411a45a3",
+        "adoptedVersion": "v02",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00012",
+      "type": "kunoichi",
+      "role": "piece",
+      "path": "assets/characters/00012/00012_kunoichi_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37288,
+      "sha256": "34aa8638d8f721126230266abef3133ce8fe8c2158ab9e40a2dc692de425b28f",
+      "original": {
+        "filename": "00012くノ一_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "9c22bff68e5f5d75650507ed2d3cc00af83eb23eaf98ef5d14398a0cc66d9bf5",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00012",
+      "type": "kunoichi",
+      "role": "art",
+      "path": "assets/characters/00012/00012_kunoichi_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 74056,
+      "sha256": "eb2b9ebbcf7940351fafe222a41ed33330fc97a24731fd5c6d437a532266a516",
+      "original": {
+        "filename": "00012くノ一_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "5f7f6becf5f0029f692f0a21d023ade82f0a5d6ef3fddadc37170ce5e94efedd",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00012",
+      "type": "kunoichi",
+      "role": "face",
+      "path": "assets/characters/00012/00012_kunoichi_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 68118,
+      "sha256": "902ab47a3946a7e8b2cd3eace211221d3d0f02eadb24a0b46220833e8d4497b9",
+      "original": {
+        "filename": "00012くノ一_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "04a810a7fc91afaae66161743e2f619a4c5231e8ef278178af9938f5782eca5a",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00012",
+      "type": "kunoichi",
+      "role": "attack",
+      "path": "assets/characters/00012/00012_kunoichi_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 93554,
+      "sha256": "1d3406591f76fe9d10f86ed14c11fafaddb8c21b8d945ee18fbcd39c96a82e2b",
+      "original": {
+        "filename": "00012くノ一_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "a7473351804693f8015bb28f64f217a9b6eb81c4983558bebb55b27167f144fc",
+        "adoptedVersion": "v02",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00013",
+      "type": "wyvern",
+      "role": "piece",
+      "path": "assets/characters/00013/00013_wyvern_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 53500,
+      "sha256": "cd60457ba0fb7933b55f0ebb1c7425fa0efe5ff92560923f14f886e5fa2708d1",
+      "original": {
+        "filename": "00013ワイバーン_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "b12379c8ba9d15da499f8508a7dc678a581623a45001a44df5ef2d2fc5cf04a5",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00013",
+      "type": "wyvern",
+      "role": "art",
+      "path": "assets/characters/00013/00013_wyvern_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 108316,
+      "sha256": "bae73c9c190835c5fe64a62c7a4399ad1f1206758a0a0bea9df6d7ae9c8dfb62",
+      "original": {
+        "filename": "00013ワイバーン_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "dbf77eb1cc7ee87677a9052661e9a3ae7628439bb821c3dbfcf0bc08432cd796",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00013",
+      "type": "wyvern",
+      "role": "face",
+      "path": "assets/characters/00013/00013_wyvern_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 76412,
+      "sha256": "c90d3b985613cfd46d7f837d56656e749a7976d98b1b8852575af8f5a8935b9e",
+      "original": {
+        "filename": "00013ワイバーン_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "0f5033a876360ac1bea986b3e86d62032ab8d6585a17066c459a792ad7a532ec",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00013",
+      "type": "wyvern",
+      "role": "attack",
+      "path": "assets/characters/00013/00013_wyvern_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 120082,
+      "sha256": "bbf2a2f384ee8a51397026f843ca3d574eca74f3a7fbdc1e72bbc3b87f6ce7c6",
+      "original": {
+        "filename": "00013ワイバーン_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "da6f0b8536b1f0c77ef46994d24ae87473db6b3070eda9c45e85ab8cfabf2487",
+        "adoptedVersion": "v03",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00014",
+      "type": "bandit",
+      "role": "piece",
+      "path": "assets/characters/00014/00014_bandit_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37128,
+      "sha256": "f699e8344528a9b360757da4dae1408624f00773bb48a0a65eb3f1aa1c9ba7ce",
+      "original": {
+        "filename": "00014山賊_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "6b70c9cac02fe899b9935ff83579b2f680ec7cf5817fb9dd906f70ee1a823160",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00014",
+      "type": "bandit",
+      "role": "art",
+      "path": "assets/characters/00014/00014_bandit_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 88336,
+      "sha256": "113b4a5e5287541391e15572b9ea353f24eeeb3fc20df3442ad9452283216c8d",
+      "original": {
+        "filename": "00014山賊_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "e6fbab6fa09e636ed3843a673dc9edd9b7d4cbc0cd8faedf40a9fcc69106d5e2",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00014",
+      "type": "bandit",
+      "role": "face",
+      "path": "assets/characters/00014/00014_bandit_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 73882,
+      "sha256": "81f9bd1062080b4f1f395818fc2439cb817673407f60b42f064d9ee9cd0f5319",
+      "original": {
+        "filename": "00014山賊_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "11522608ca9f51722795c87b7f3d8713e66f1b8b559ee5826326ef5e72382a10",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00014",
+      "type": "bandit",
+      "role": "attack",
+      "path": "assets/characters/00014/00014_bandit_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 84692,
+      "sha256": "7947c41a20284ee5c95e2d474b47c2ca69e83d46f4a0a83c301010962226a413",
+      "original": {
+        "filename": "00014山賊_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "92e40017c63978f8e5cc18d6ab565c53e27ebbc18b6d57954576fe3ab80c5e0b",
+        "adoptedVersion": "v01",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00015",
+      "type": "wolf",
+      "role": "piece",
+      "path": "assets/characters/00015/00015_wolf_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 38208,
+      "sha256": "f3198605ec653c7c8560c5efc5fcc0305c1d85d6694f075eeaa02fdcd1a07e5d",
+      "original": {
+        "filename": "00015ウルフ_piece.png",
+        "width": 1254,
+        "height": 1254,
+        "sha256": "d79ac4f4cb4c35c96c0cafcd3d9be355d5be5cc3cb459da5225509a34892b3c7",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00015",
+      "type": "wolf",
+      "role": "art",
+      "path": "assets/characters/00015/00015_wolf_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 76746,
+      "sha256": "d7df219ef3ec847055fd61e6eaf599a1ceeebc245e77617028c93c8f0445d1e9",
+      "original": {
+        "filename": "00015ウルフ_art.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "ad24389fc4f6d46ecd5e9f54f91ec766c7e73e6229afdcfdcbc2022ffefed47b",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00015",
+      "type": "wolf",
+      "role": "face",
+      "path": "assets/characters/00015/00015_wolf_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 67138,
+      "sha256": "f4eb68c057318dff6dc8dbf7cc4f373af683a30a63fb1c80c9ea68d50e0b55db",
+      "original": {
+        "filename": "00015ウルフ_face.png",
+        "width": 512,
+        "height": 512,
+        "sha256": "7225a73ef6133e396664eef904dba96ce1496cdd63f9e8b6f277197583b4fa76",
+        "adoptedVersion": "registered approved original",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    },
+    {
+      "number": "00015",
+      "type": "wolf",
+      "role": "attack",
+      "path": "assets/characters/00015/00015_wolf_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 80622,
+      "sha256": "333dde0bde50bd17d2be775d0d5a2a16d46c6cd14cabba934533b8bca328674e",
+      "original": {
+        "filename": "00015ウルフ_attack.png",
+        "width": 1024,
+        "height": 1536,
+        "sha256": "7d47d9d7550f3a9fbbc49faee6b91dca932c27182d6606a9bad9b010f0ed6738",
+        "adoptedVersion": "v01",
+        "preservation": "Approved PNG unchanged in source archive and ignored local originals cache."
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.42.1",
+  "version": "0.0.43",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.042.1 royal tuning, fortress and per-hit presentation",
+  "description": "セカソコ！～手駒編～ VER.043 ambush characters and targeted skills",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

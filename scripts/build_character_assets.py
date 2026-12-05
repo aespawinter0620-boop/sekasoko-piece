@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from PIL import Image
 
-CHARACTERS = {'00500': 'king', '00001': 'mikoto', '00002': 'adamantiteGolem', '00003': 'goldenBehemoth', '00004': 'ironGolem', '00005': 'stoneTurtle', '00006': 'shieldSoldier', '00007': 'gargoyle', '00008': 'royalGuard'}
+CHARACTERS = {'00500': 'king', '00001': 'mikoto', '00002': 'adamantiteGolem', '00003': 'goldenBehemoth', '00004': 'ironGolem', '00005': 'stoneTurtle', '00006': 'shieldSoldier', '00007': 'gargoyle', '00008': 'royalGuard', '00009': 'kirin', '00010': 'fenrir', '00011': 'dullahan', '00012': 'kunoichi', '00013': 'wyvern', '00014': 'bandit', '00015': 'wolf'}
 SIZES = {'piece': (384, 384), 'art': (512, 850), 'face': (512, 512), 'attack': (850, 850)}
 ROOT = Path(__file__).resolve().parents[1]
 
