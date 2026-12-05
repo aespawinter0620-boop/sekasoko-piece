@@ -297,14 +297,14 @@ test('AI prefers a lethal nonking target when the friendly king cannot be killed
   assert.equal(s.phase,'player'); assert.ok(s.units.some(u=>u.id==='pk'));
 });
 
-test('A distant lone stone king waits for gauge, descends at MAX and can make a legal mobile attack', () => {
+test('A distant lone stone king waits for gauge, descends at MAX and uses normal movement without ambush', () => {
   const s=setup([unit('pk','king','player',0,0),unit('ek','king','enemy',6,4)],'enemy');
   const a=E.chooseAI(s);
   assert.equal(a.type,'wait');
   s.units.find(p=>p.id==='ek').ultimateGauge=5;
   const descent=E.chooseAI(s);assert.deepEqual(json(descent),{type:'ultimate',unitId:'ek'});action(s,descent);
   assert.equal(s.units.find(p=>p.id==='ek').divineForm,'ascended');s.phase='enemy';
-  const mobile=E.chooseAI(s);assert.ok(['move','ambush'].includes(mobile.type));action(s,mobile);
+  const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');assert.deepEqual(json(Core.passivesFor(s.units.find(p=>p.id==='ek'))),[]);action(s,mobile);
 });
 
 test('Enemy king does not use the progress fallback to enter lethal attack range', () => {
@@ -483,7 +483,7 @@ function predictMatchesAct(s,actorId,targetId) {
 
 test('Trait descriptors and all nineteen character loadouts are immutable common data', () => {
   const traits={mikoto:['meikyoShisui','evasionCounter','dualWield'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
-  const names={supportAttack:'支援攻撃',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
+  const names={supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
   assert.deepEqual(Object.keys(PASSIVES).sort(),Object.keys(names).sort());
   assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(traits[type]||[])]])));
   assert.ok(Object.isFrozen(PASSIVES));assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));
