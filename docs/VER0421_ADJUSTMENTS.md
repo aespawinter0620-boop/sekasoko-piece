@@ -1,0 +1,7 @@
+# VER.042.1 実装記録
+
+対応コード：`c59762ca72b4ea268b77dc2b4c211877eaaef8f8`／Issue #46／保存版：v0.0.42.1。
+
+降臨王MOV1/RNG3・特性なし、豪腕200%、堅牢（fortress）、status内枠撤廃、ターン／支援表記、必殺の実イベント順Hit表示を実装。性能・解除・保存は [CURRENT_SPEC.md](CURRENT_SPEC.md) を参照。
+
+既存テスト規模を維持。ローカルengine73/73、UI25/25、responsive32/32、oracle500盤面、inventory80局。差分の戦闘・保存・予測とChromium縦横／演出通常・高速・OFF・スキップ・回転を確認。実機SafariとGoogle実画面は未確認。CI／公開実績は完了後追記。

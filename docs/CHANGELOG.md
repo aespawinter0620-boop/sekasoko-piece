@@ -471,3 +471,12 @@
 - 最終必須CIはbuild/check・engine73/73・UI25/25・responsive32/32・既存独立計算500盤面／15324予測・個体管理80局の不変条件とverify／package_site／deployが全合格：https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47503945535 。公開HTTP 200・HTML一致、起動VER.042／ホーム画面名・王HP5・正式Piece・回転／保存再起動・例外0、公開3WebPのバイト一致を確認。正本／累積履歴・BL-00001/02/12・関連マスターを実際の完了範囲へ同期しAPI読み戻し確認。実機Safari／WebKitとGoogle管理表実画面は未確認。041.1候補BL-00044/45/46・043新7体は対象外。
 
 - 公開前表示補完（対応コード：a6f1970df75f8796a245c57739851eea2c7dda14）：編成固定王カードの名称・KING・MOV/RNGと育成選択のKINGを共通値へ統一。王基盤コードb5163f3を継承し戦闘・保存・素材は無変更。当該表示確認とbuild/checkは合格、最終CI全ジョブ合格（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47503945535）。公開HTML一致・編成／育成のKINGと0/3表示・起動／回転／保存再起動を確認、例外0。
+
+## VER.042.1 — 2026年12月5日（JST）
+
+- Gitタグ：`v0.0.42.1`。対応コード：`c59762ca72b4ea268b77dc2b4c211877eaaef8f8`。Issue #46／BL-00044〜48。
+- 降臨2形態はATK30維持、MOV1／RNG3・特性なし。合法な味方支援を受けることは可、支援参加・飛行・奇襲なし。既存降臨中保存へ値だけ反映。
+- 豪腕を実効ATK200%×1Hitへ。ストーンタートルは堅牢（fortress／SKL-00014／BUF-00006）、敵軍3回の行動完了まで50%追加軽減・鉄壁と70%、同効果は期限更新。実受け手と終焉にも共通適用。
+- 縦横statusの内側画像／性能黄金枠と不要余白を撤廃。最外枠・画像切替・盤面一式と狭幅fallbackを維持。プレイヤー用語はターン・支援へ、旧保存ログは表示時だけ互換変換し過去履歴は保持。
+- 必殺ダメージを実イベント順のHit別表示へ変更。回避／0と各HP・撃破／捕獲を再計算せず表示、通常／高速／OFF・スキップ／回転・保存確定と最終同期を維持。
+- ローカル既存engine73・UI25・responsive32、oracle500・inventory80と差分動作を確認。公開／最終CIは完了後追記。実機SafariとGoogle実画面は未確認。
