@@ -11,3 +11,5 @@
 技演出は `SKILL_VISUALS` にタイプ・色・素材役割・効果音参照を持つ。共通7タイプはslash／impact／projectile／magic／selfBuff／allyBuff／merge。音源は未制作で再生しない。確定ダメージや技性能を素材・演出側で変更しない。
 
 VER.039：No.00002～00008は正式4素材を登録済み。寸法・原本とWebPのSHA-256は `ver039-manifest.json`、全公開パスと技キーは [archive連携](../../docs/VER039_ARCHIVE_HANDOFF.md)。変換時は `--characters 00002 00003 00004 00005 00006 00007 00008 --kinds piece art face attack` を指定し、既存命素材を再生成しない。原本キャッシュはGit管理外 `artifacts/originals/ver039/`。
+
+VER.043：No.00009～00015の正式28WebPを追加。独立4ロール／heroBounds・原本比率を維持。原本キャッシュ artifacts/originals/ver043/、公開パスと採用Attack版は docs/VER043_ARCHIVE_HANDOFF.md、原本／派生ハッシュは ver043-manifest.json。変換時は --characters 00009 00010 00011 00012 00013 00014 00015 --kinds piece art face attack を明示し既存素材を再生成しない。

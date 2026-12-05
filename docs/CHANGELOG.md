@@ -482,3 +482,11 @@
 - ローカル既存engine73・UI25・responsive32、oracle500・inventory80と差分動作を確認。公開／最終CIは完了後追記。実機SafariとGoogle実画面は未確認。
 
 必須CI全ジョブ合格（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47513389963）：build/check・engine73/73・UI25/25・responsive32/32・oracle500盤面/15324予測・inventory80局。Pages公開HTTP200・検証済みHTML一致、Chromium縦横起動/再読込・VER.042.1/アプリ名・MOV1/RNG3/特性なしを確認、例外0。保存版v0.0.42.1。
+
+## VER.043 — 2026年12月5日（JST）
+
+- Gitタグ：v0.0.43、対応コード：`3a2d09aa9e0ce8d61e6238b5a6ddfffdd7280599`。Issue #47／BL-00040、作業元v0.0.42.1（21e047b）。両版を順番に実装・公開。
+- 奇襲型7種（No.00009～00015）を正式性能で追加。全員通常属性・非NAMED・共通支援、既存の奇襲／飛行・鼓舞・反撃・鉄壁・二刀を共用。既存率・敵数・生成済み保存・所有／成長・初期付与は維持。
+- 雷撃thunderstrike/SKL-00015は射程3の指定中心＋十字、合法敵200%×各1Hit。空き中心でも挑発制約有効、合法敵なし不可、中心プレビュー／再タップまたは発動確定。手裏剣shuriken/SKL-00016は射程4・250%単発。両技は通常の防護／反応を共用、支援／二刀なし。
+- 正式28原本を登録SHA-256と照合、無変更保持しWebP派生・独立4ロール・α描画基準へ登録。Attackはフェンリルv05／デュラハンv02／くノ一v02／ワイバーンv03／他v01。既存画像・台座・黄金UI・盤面寸法を保持。
+- 既存必須テストの件数／定義期待だけ更新。ローカルengine73・UI25・responsive32・oracle500/15324予測・inventory80と差分操作を確認。CI／公開実績は完了後追記。実機Safari／Google実画面未確認。
