@@ -182,7 +182,7 @@ for (let game = 0; game < 500; game++) {
     }
   }
 }
-assert.equal(cases, 13264, 'The original generation sequence must remain reproducible.');
+assert.equal(cases, 15324, 'The original generation sequence must remain reproducible.');
 
 const piece = (id, type, side, x, y, hp = MASTER[type].hp) =>
   ({ id, type, side, currentSide:side, originSide:side, rosterId:side==='player'&&type!=='king'?`owned-${id}`:null, location:'board', x, y, hp, maxHp: MASTER[type].hp });
@@ -227,7 +227,8 @@ const supportAction = Engine.chooseAI(supportBoard);
 assert.equal(JSON.stringify(supportBoard), supportBefore);
 const supportChosen = clone(supportBoard), supportBad = clone(supportBoard);
 assert.equal(Engine.act(supportChosen, supportAction).ok, true);
-assert.equal(Engine.act(supportBad, { type: 'move', unitId: 'eK', x: 4, y: 2 }).ok, true);
+// VER.042 stone kings cannot move; retain the unsafe hypothetical position to check the threat calculation.
+Object.assign(supportBad.units.find(p=>p.id==='eK'), {x:4,y:2});supportBad.phase='player';
 const chosenThreats = supportChosen.units.filter(p => p.side === 'player').flatMap(p =>
   Engine.targets(supportChosen, p.id).filter(t => t.id === 'eK').map(t =>
     Engine.predictAttack(supportChosen, p.id, t.id)));

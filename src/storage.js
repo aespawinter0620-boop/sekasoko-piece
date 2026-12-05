@@ -21,9 +21,11 @@ function load() {
       if(!c.player&&s.player)c.player=clone(s.player);
       PlayerProgress.ensure(c,legacyCleared);s.player ||= clone(c.player);PlayerProgress.ensure(s,legacyCleared);
       c.crystals ??= 0; s.crystals ??= c.crystals;
+      // Migrate before recalculating maxHp so the original saved HP ratio is available.
+      Engine.migrateKings(s); c.kingRulesVersion = 42;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
-      for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[])]) {
+      for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])]) {
         Growth.ensure(piece); piece.maxHp = Engine.battleStats(piece).hp;
       }
     }
@@ -40,7 +42,7 @@ function load() {
       || JSON.stringify(s.formation) !== JSON.stringify(c.formation)
       || c.formation.length > ARMY_RULES.maxHandPieces || new Set(c.formation).size !== c.formation.length
       || c.formation.some(id => !c.roster.some(p => p.id === id))) throw Error('Invalid ownership');
-    const pieces = [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[])];
+    const pieces = [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])];
     if (new Set(pieces.map(p => p.id)).size !== pieces.length
       || pieces.some(p => !MASTER[p.type] || !['player','enemy'].includes(p.originSide) || p.currentSide !== p.side)
       || s.units.some(p => !Number.isInteger(p.x) || !Number.isInteger(p.y) || p.x < 0 || p.x > 6 || p.y < 0 || p.y > 4 || p.hp <= 0)
@@ -70,6 +72,7 @@ function load() {
 }
 
 function sync(collection, state) {
+  collection.kingRulesVersion = state.kingRulesVersion = 42;
   const catalog=Discovery.merge(Discovery.migrate(collection),Discovery.migrate(state));
   // Ownership never disappears when an individual changes side in battle.
   const retired=new Set([...(collection.retiredOwnedIds||[]),...(state.retiredOwnedIds||[])]);

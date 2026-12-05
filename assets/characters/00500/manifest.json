@@ -1,0 +1,41 @@
+{
+  "version": "VER.042",
+  "number": "00500",
+  "name": "女神像",
+  "status": "approved",
+  "assets": {
+    "piece": {
+      "path": "assets/characters/00500/00500_king_piece.webp",
+      "width": 384,
+      "height": 384,
+      "sha256": "b05ad992c4cfee6529a1fa4827ecf2f8b89c55dcb8367bd5913cf87dad688478",
+      "originalSha256": "1f2771c198f491a348b3b5789f3acaccf8a86cebeddc1a2ed7750fee152d0bec",
+      "originalDimensions": [
+        1254,
+        1254
+      ]
+    },
+    "art": {
+      "path": "assets/characters/00500/00500_king_art.webp",
+      "width": 512,
+      "height": 768,
+      "sha256": "584b44525bee4a047a10efd71b2cae27934f8c5d34c8522f4b8c275842daabfb",
+      "originalSha256": "105f8ed1f58788bdf91fd51551991e8eea4945f37ccd489de3aff3575ac2a8a2",
+      "originalDimensions": [
+        1024,
+        1536
+      ]
+    },
+    "face": {
+      "path": "assets/characters/00500/00500_king_face.webp",
+      "width": 512,
+      "height": 512,
+      "sha256": "28b8f795a59e00da3b24d7387b5c80628588a8e4704938ba35a3371e8e6fdc38",
+      "originalSha256": "5d9ad8958cb027ee987ea6272707a55aabca100bb3e7dc76f24f5ef721285ac6",
+      "originalDimensions": [
+        512,
+        512
+      ]
+    }
+  }
+}
