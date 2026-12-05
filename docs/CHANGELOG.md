@@ -480,3 +480,5 @@
 - 縦横statusの内側画像／性能黄金枠と不要余白を撤廃。最外枠・画像切替・盤面一式と狭幅fallbackを維持。プレイヤー用語はターン・支援へ、旧保存ログは表示時だけ互換変換し過去履歴は保持。
 - 必殺ダメージを実イベント順のHit別表示へ変更。回避／0と各HP・撃破／捕獲を再計算せず表示、通常／高速／OFF・スキップ／回転・保存確定と最終同期を維持。
 - ローカル既存engine73・UI25・responsive32、oracle500・inventory80と差分動作を確認。公開／最終CIは完了後追記。実機SafariとGoogle実画面は未確認。
+
+必須CI全ジョブ合格（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47513389963）：build/check・engine73/73・UI25/25・responsive32/32・oracle500盤面/15324予測・inventory80局。Pages公開HTTP200・検証済みHTML一致、Chromium縦横起動/再読込・VER.042.1/アプリ名・MOV1/RNG3/特性なしを確認、例外0。保存版v0.0.42.1。
