@@ -31,4 +31,8 @@ Issue #51（第6節を含む）。作業元v0.0.45／5ca10c8。保存版v0.0.46�
 
 Chromiumで既存詳細→固定軍団強化/覚醒、HP実増分・ターン/ゲージ維持、王覚醒不可、保存再開・保存失敗巻戻、正式画像・全体必殺プレビュー・縦横を確認、例外0。画像の原本・派生寸法/ハッシュを照合。既存CI以外の大規模シミュレーション・独立監査・サブエージェントなし。
 
-iPhone Safari／ホーム画面WebアプリとGoogleネイティブ文書の実画面は未確認。公開／必須CI・正本同期の確定結果は以下へ追記する。
+iPhone Safari／ホーム画面WebアプリとGoogleネイティブ文書の実画面は未確認。Google側は対象セル/段落をAPIで読み戻し確認済み。現行正本・累積履歴・キャラクター/画像/技/演出/戦闘規格・未実装管理/制作指示を実績同期。正本の既存3表、改訂履歴の旧全文、書式/入力規則と別案件を維持。
+
+必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47655751657 はverify／package_site／deploy全成功。既存engine73／UI25／responsive32、既存oracle／inventory検証を通過。公開HTML 11,379,322 bytesは手元ビルドと完全一致、正式8WebPはHTTP／SHA256／画像デコード・寸法一致。公開ChromiumでVER／アプリ名・初期所有4体／固定軍団3体・所有28／図鑑31・王HP10・縦横／保存再開を確認、例外0。検証コミット5a4914a6cf0544d532a851527f2eb33be2273d15（ゲームコード9396e53、追加は旧ATK期待値の修正のみ）。
+
+公開：https://aespawinter0620-boop.github.io/sekasoko-piece/?v=0.0.46&build=9396e53
