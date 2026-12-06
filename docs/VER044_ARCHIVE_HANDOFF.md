@@ -34,6 +34,8 @@ SHOWCASE3タブ・個体詳細と29図鑑を実装。正式採用8画面を参�
 
 ## 実装・検証範囲
 
-ローカル既存engine73・UI25・responsive32、oracle500/15324予測・inventory80。SHOWCASEの必要操作/縦横/保存、王の確定記録/証拠移行/予測非変更/29種類・16素材・6技を短く確認。CI・公開結果は完了後追記。iPhone実機Safari/ホーム画面起動・Google実画面は未確認。
+ローカル既存engine73・UI25・responsive32、oracle500/15324予測・inventory80。SHOWCASEの必要操作/縦横/保存、王の確定記録/証拠移行/予測非変更/29種類・16素材・6技を短く確認。必須CI [47627123227](https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47627123227)はverify/package_site/deploy全成功。公開HTML 10,586,962 bytes一致、正式素材26点のHTTP取得・SHA-256一致。公開Chromiumの起動/12枠/29図鑑/4ロール/Rank詳細復帰/回転/16王素材decode/再読込・例外0。iPhone実機Safari/ホーム画面起動・Google実画面は未確認。
 
 BL-00032はSHOWCASE、BL-00020は展示台座部分、BL-00012は王素材部分のみ実装。戦闘台座撤廃・覚醒装飾・王選択・既存仮キャラ正式化などは未実装のまま保持。
+
+現行仕様書は該当段落のみ更新し、既存の表3件を保持。累積履歴は末尾追記、関連4マスターは対象部分だけ実績同期・更新履歴を追記し、APIで値・入力規則・書式を再確認した。Google実画面での描画確認は未実施。
