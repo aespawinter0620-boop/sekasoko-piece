@@ -546,3 +546,12 @@
 - 正式ZIP/JSON/画像8点SHA等、7ランク5段階・代表混在防止・縦横12枠・未所有/KING・favorite実操作/再開・Canvas alpha/外形を必要範囲で確認。追加CIケース・大規模検証・サブエージェントなし。公開素材パスと結果は [VER047_ARCHIVE_HANDOFF.md](VER047_ARCHIVE_HANDOFF.md)。実機視認性/操作感・Google実画面は未確認。
 
 - 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47667926417（検証コミット91765aa9f25a128721d9fc0e91cf583a65d6fb9f）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventoryを通過。公開HTML12,900,899 bytes・正式8WebPのHTTP/SHA256/デコード寸法・公開配置JSONが手元と一致。公開Chromiumで起動・12枠/装飾・favorite実操作と保存再開・縦横、例外0。
+
+## VER.048 — 2026年12月6日
+
+- Issue #53、公開済みv0.0.47を継承。対応コード `fdff0d19c71b33e2233554301fc5d65764faf9b6`、保存タグv0.0.48。
+- 既存10種正式40素材・牛娘属3種正式12素材を採用版／SHA照合し、原本無変更保持・既存WebP派生／独立4ロールへ統合。重騎士HUM-0009・Attack v01。
+- 既存7種の採用特性／必殺、ハムスターATK1、BOV Sハトホル／Aバアル／Bナンディと迎撃・憤怒・母神の加護・大地粉砕・桜花旋風を共通戦闘／抽選／育成／図鑑へ実装。所有31／図鑑34、初期4体維持。
+- 耐久5体基礎HP40/30/27/25/22、hpRulesVersion48で一度だけ基礎残量比floor移行、一時追加HP別保持・生存1/HP0維持。既存所有成長・生成済み敵・進行・報酬不変。
+- 戦闘盤上だけ台座撤廃、青HP帯丸／赤HP帯菱形・王黄金マス枠KINGを現在所属から表示。既存黄金盤／SHOWCASE／操作／論理入力維持。
+- 差分8項目・52素材表示／縦横／所属切替を短く確認、既存必須CIの規模維持。正本／関連マスター・BL7/20/49/57/60・TASKを実績同期。実績・公開パス・未確認は [VER048_ARCHIVE_HANDOFF.md](VER048_ARCHIVE_HANDOFF.md)。iPhone・Google実画面・商用権利は未確認。
