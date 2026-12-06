@@ -537,3 +537,10 @@
 - 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47655751657 はverify／package_site／deploy全成功。既存engine73／UI25／responsive32、既存oracle／inventory検証を通過。公開HTML 11,379,322 bytesは手元ビルドと完全一致、正式8WebPはHTTP／SHA256／画像デコード・寸法一致。公開ChromiumでVER／アプリ名・初期所有4体／固定軍団3体・所有28／図鑑31・王HP10・縦横／保存再開を確認、例外0。検証コミット5a4914a6cf0544d532a851527f2eb33be2273d15（ゲームコード9396e53、追加は旧ATK期待値の修正のみ）。
 
 - 正本・改訂履歴・関連マスターとBL50/55/56・TASK57/59/60/62/63の同期をAPI読み戻しで確認。既存3表・過去履歴・書式/入力規則・他案件維持。注釈付きv0.0.46を保存。実機Safari/Google実画面・権利残件は未確認のまま。
+
+## VER.047 — 2026年12月7日（JST）
+
+- 作業元v0.0.46（e498051）。Issue #52／TASK61・70／BL20のSHOWCASE覚醒・お気に入り台座装飾のみ。コード`b091cfb0716e11ee47ac8688d2a882b25a0bebee`、保存版v0.0.47。
+- 採用v06（Aのみv07）・正式分割v01の7ランクアトラス＋黄金月桂樹・配置JSONを照合し、8 lossless WebPへ派生。480×260・採用矩形/xy/サイズ/順・alpha復元を共通合成、rank/★/favoriteでキャッシュ。Aは口→右→左→右外→左外、偶数非対称・先行固定。原本・旧candidate表記/旧status保持。
+- 所有/編成/個体一覧・同種集約の同一最高Lv代表IDから★/favorite、図鑑の現未所有はクリーン台座・未遭遇???維持。KING覚醒なし・原本と現行favorite規則維持。12枠・倍率・接地・Piece・棚・文字・タップ/選択・所有/セーブ/戦闘/性能は維持。
+- 正式ZIP/JSON/画像8点SHA等、7ランク5段階・代表混在防止・縦横12枠・未所有/KING・favorite実操作/再開・Canvas alpha/外形を必要範囲で確認。追加CIケース・大規模検証・サブエージェントなし。公開素材パスと結果は [VER047_ARCHIVE_HANDOFF.md](VER047_ARCHIVE_HANDOFF.md)。実機視認性/操作感・Google実画面は未確認。
