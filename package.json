@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.44",
+  "version": "0.0.44.1",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.044 SHOWCASE and royal gallery",
+  "description": "セカソコ！～手駒編～ VER.044.1 SHOWCASE formation controls",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
