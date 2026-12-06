@@ -348,7 +348,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        if(royal){await finishRecruitment();await page.waitForSelector('#nextFloorBtn');}else await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+(royal?1:2));assert.equal(after.turn,before.turn+(royal?0:2));assert.ok(!after.units.some(u=>u.id===ids.guard));
        const notices=await page.evaluate(()=>__qaPassiveNotifications);assert.equal(notices.length,1);assert.match(notices[0],/ゴーレム/);assert.equal(await page.locator('#board .passive-cue').count(),0);
        if(royal){assert.equal(after.phase,'victory');assert.equal(after.roster.length,before.roster.length+1);assert.deepEqual(after.lastRewards,['golem']);assert.deepEqual(after.candidates,[]);assert.equal(await page.locator('.rewards .loot-chip').count(),1);const cues=await page.evaluate(()=>__qaPassiveCues);assert.ok(!cues.some(c=>c.source==='qa-chain-a3'));await assertCTA('#nextFloorBtn');}
-       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,4);assert.equal(after.units.find(u=>u.id===ids.actor).hp,5);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
+       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,4);assert.equal(after.units.find(u=>u.id===ids.actor).hp,7);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
        await page.waitForTimeout(750);assert.deepEqual(await snapshot(),after);return after;
      }
      const control=await perform(false),rotated=await perform(true);assert.deepEqual(rotated,control);
@@ -364,7 +364,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      }
    });
    await check('Help dialog survives both orientations and its return CTA remains scroll accessible',async()=>{
-     await load();await page.locator('#menuBtn').click();await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),26);
+     await load();await page.locator('#menuBtn').click();await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),28);
      await rotateModal('#backToBoardBtn');await page.locator('#backToBoardBtn').click();assert.equal(await page.locator('#overlay').isVisible(),false);
    });
    await check('All11 long-name rewards and102 owned pieces remain individually reachable with next-floor CTA at small portrait and landscape',async()=>{

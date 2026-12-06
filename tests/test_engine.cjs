@@ -55,16 +55,16 @@ function assertInventory(s, expectedIds) {
 function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error); return r; }
 function json(v) { return JSON.parse(JSON.stringify(v)); }
 
-test('All twenty-six master characters match their approved values', () => {
+test('All twenty-eight master characters match their approved values', () => {
   const expected = {
-    king:[5,3,0,3], knight:[8,3,2,1], archer:[5,2,1,3],
+    nagi:[17,2,2,4],yuzu:[10,3,4,1],king:[10,1,0,1], knight:[8,3,2,1], archer:[5,2,1,3],
     mage:[4,4,1,3], slime:[4,1,1,1], goblin:[5,2,2,1],
     orc:[9,3,1,1], golem:[14,2,1,1], hamster:[3,2,3,1], dragon:[12,5,2,2], mikoto:[15,4,5,1], heavyKnight:[22,2,1,1],adamantiteGolem:[80,3,1,2],goldenBehemoth:[60,4,1,1],ironGolem:[45,2,1,1],stoneTurtle:[35,1,1,1],shieldSoldier:[25,1,1,1],gargoyle:[18,1,1,1],royalGuard:[12,1,1,1],kirin:[15,3,5,1],fenrir:[12,3,4,1],dullahan:[10,2,4,1],kunoichi:[8,2,3,1],wyvern:[6,2,3,1],bandit:[5,1,3,1],wolf:[3,1,2,1]
   };
-  assert.equal(Object.keys(MASTER).length, 26);
+  assert.equal(Object.keys(MASTER).length, 28);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
-    assert.ok(m.name && m.icon);assert.equal(m.named,type==='mikoto');
+    assert.ok(m.name && m.icon);assert.equal(m.named,['mikoto','nagi','yuzu'].includes(type));
     assert.deepEqual([m.hp,m.atk,m.move,m.range], stats);
   }
 });
@@ -220,14 +220,14 @@ test('Defeat awards no held captives and is triggered solely by friendly king HP
 });
 
 test('Stone kings cannot move but can attack, and losing a nonking does not end battle', () => {
-  const s=setup([unit('k','king','player',1,2),unit('n','slime','player',1,1,1),unit('e','slime','enemy',2,1),unit('ek','king','enemy',6,2)]);
+  const s=setup([unit('k','king','player',2,2),unit('n','slime','player',1,1,1),unit('e','slime','enemy',2,1),unit('ek','king','enemy',6,2)]);
   assert.ok(E.targets(s,'k').some(p=>p.id==='e'));
   assert.equal(E.act(s,{type:'move',unitId:'k',x:2,y:2}).ok,false);
   action(s,{type:'wait',unitId:'k'});
   action(s,{type:'attack',unitId:'e',targetId:'n'});
   assert.equal(s.phase,'player'); assert.ok(!s.units.some(u=>u.id==='n'));
   action(s,{type:'attack',unitId:'k',targetId:'e'});
-  assert.equal(s.units.find(u=>u.id==='e').hp,1);
+  assert.equal(s.units.find(u=>u.id==='e').hp,3);
 });
 
 test('Formation permits eleven distinct instances without cost limits and rejects twelve', () => {
@@ -299,14 +299,14 @@ test('AI prefers a lethal nonking target when the friendly king cannot be killed
   assert.equal(s.phase,'player'); assert.ok(s.units.some(u=>u.id==='pk'));
 });
 
-test('A distant lone stone king waits for gauge, descends at MAX and uses normal movement without ambush', () => {
+test('A distant lone statue cannot manually descend; a wounded ascended king uses ordinary movement', () => {
   const s=setup([unit('pk','king','player',0,0),unit('ek','king','enemy',6,4)],'enemy');
   const a=E.chooseAI(s);
   assert.equal(a.type,'wait');
   s.units.find(p=>p.id==='ek').ultimateGauge=5;
-  const descent=E.chooseAI(s);assert.deepEqual(json(descent),{type:'ultimate',unitId:'ek'});action(s,descent);
+  assert.equal(E.chooseAI(s).type,'wait');s.units.find(p=>p.id==='ek').hp=4;const descent=[];Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);
   assert.equal(s.units.find(p=>p.id==='ek').divineForm,'ascended');s.phase='enemy';
-  const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');assert.deepEqual(json(Core.passivesFor(s.units.find(p=>p.id==='ek'))),[]);action(s,mobile);
+  s.units.find(p=>p.id==='ek').ultimateGauge=0;const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');assert.deepEqual(json(Core.passivesFor(s.units.find(p=>p.id==='ek'))),[]);action(s,mobile);
 });
 
 test('Enemy king does not use the progress fallback to enter lethal attack range', () => {
@@ -445,7 +445,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'a1a913059703216e1fef20a5ef10a37634f770bba0ed555d00cdf22e1cca9e8c',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'25923e245546772dae03901ca9536c82f64727eafe130edcb419cf3247c3f8be',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
@@ -483,9 +483,9 @@ function predictMatchesAct(s,actorId,targetId) {
   return prediction;
 }
 
-test('Trait descriptors and all twenty-six character loadouts are immutable common data', () => {
-  const traits={kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
-  const names={supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
+test('Trait descriptors and all twenty-eight character loadouts are immutable common data', () => {
+  const traits={nagi:['meikyoShisui','evasionCounter','suppa','command'],yuzu:['meikyoShisui','evasionCounter','suppa','assassination','dualWield'],kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield','suppa'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
+  const names={suppa:'透波',command:'指揮',assassination:'暗殺',supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
   assert.deepEqual(Object.keys(PASSIVES).sort(),Object.keys(names).sort());
   assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(traits[type]||[])]])));
   assert.ok(Object.isFrozen(PASSIVES));assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));
@@ -515,7 +515,7 @@ test('Inspiration excludes self, diagonal, hostile and dead knights and can stre
   assert.equal(E.combatInfo(s,'actor').atk,3); assert.deepEqual(json(E.combatInfo(s,'actor').knightIds),[]);
   assert.equal(E.combatInfo(s,'diagonal').atk,3); assert.equal(E.combatInfo(s,'dead'),null); assert.equal(E.combatInfo(s,'missing'),null);
   s.units.push(unit('kingKnight','knight','player',0,3));
-  assert.equal(E.combatInfo(s,'pk').atk,4);
+  assert.equal(E.combatInfo(s,'pk').atk,1);
 });
 
 test('Inspiration updates immediately after a knight moves adjacent and is then defeated', () => {
@@ -788,16 +788,16 @@ test('A legal king plus eleven archers resolves all twelve hits once with full g
   const archerIds=Array.from({length:11},(_,i)=>`a${String(i).padStart(2,'0')}`);
   const s=setup([unit('actor','king','player',2,2),
     ...archerIds.map((id,i)=>unit(id,'archer','player',positions[i].x,positions[i].y)),
-    unit('target','golem','enemy',3,2),unit('guard','golem','enemy',4,2,13),unit('ek','king','enemy',6,4)]);
+    unit('target','golem','enemy',3,2),unit('guard','golem','enemy',4,2,12),unit('ek','king','enemy',6,4)]);
   s.roster=archerIds.map((id,i)=>({id:`owned${i}`,type:'archer'})); s.formation=s.roster.map(r=>r.id);
   assert.equal(s.units.filter(u=>u.side==='player').length,12);
   assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,s.units.length);
-  const p=predictMatchesAct(s,'actor','target'); assert.deepEqual(json(p.damageById),{guard:13});
+  const p=predictMatchesAct(s,'actor','target'); assert.deepEqual(json(p.damageById),{guard:12});
   const beforeTurn=s.turn, beforeActions=s.totalActions;
   const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
   assert.equal(hits(r).length,12); assert.deepEqual(json(hits(r).map(e=>e.unitId)),['actor',...archerIds]);
   assert.deepEqual(json(hits(r).map(e=>e.followUp)),[false,...Array(11).fill(true)]);
-  assert.deepEqual(json(hits(r).map(e=>e.damage)),[2,...Array(11).fill(1)]);assert.ok(hits(r).every(e=>e.originalTargetId==='target'));
+  assert.deepEqual(json(hits(r).map(e=>e.damage)),Array(12).fill(1));assert.ok(hits(r).every(e=>e.originalTargetId==='target'));
   assert.deepEqual(json(hits(r).map(e=>e.targetId)),Array(12).fill('guard'));
   assert.equal(guards(r).length,12); assert.deepEqual(json(s.candidates),['golem']);
   assert.equal(r.events.filter(e=>e.type==='death'&&e.unitId==='guard').length,1);
@@ -1073,14 +1073,14 @@ test('Enemy deployment also permits a thirteenth unit and AI evaluation remains 
 });
 
 
-test('AI can deploy a captured knight to create an archer-plus-support king-kill opportunity', () => {
+test('AI can deploy a captured knight to inspire an archer king-kill opportunity', () => {
   const s=setup([unit('eA','archer','enemy',0,0),unit('eK','king','enemy',6,4),unit('pK','king','player',3,0,3)],'enemy');
   const rosterId=s.roster.find(r=>r.type==='knight').id; hand(s,'hN','knight','enemy',{originSide:'player',rosterId});
   assert.equal(E.predictAttack(s,'eA','pK').kingKilledId,null);
   const before=json(s), selected=E.chooseAI(s); assert.deepEqual(json(s),before);
   assert.equal(selected.type,'deploy'); assert.equal(selected.unitId,'hN'); action(s,selected);
-  assert.equal(E.combatInfo(s,'eA').atk,2); const nextEnemyTurn=json(s); nextEnemyTurn.phase='enemy';
-  assert.ok(E.predictAttack(nextEnemyTurn,'eA','pK').events.some(e=>e.type==='attack'&&e.unitId==='hN'&&e.followUp));
+  assert.equal(E.combatInfo(s,'eA').atk,3); const nextEnemyTurn=json(s); nextEnemyTurn.phase='enemy';
+  assert.equal(E.predictAttack(nextEnemyTurn,'eA','pK').events.filter(e=>e.type==='attack').length,1); // Inspired archer is already lethal; no later support Hit.
   assert.equal(E.predictAttack(nextEnemyTurn,'eA','pK').kingKilledId,'pK'); assertInventory(s);
 });
 

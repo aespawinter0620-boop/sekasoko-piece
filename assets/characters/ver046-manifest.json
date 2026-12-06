@@ -1,0 +1,149 @@
+{
+  "version": "VER.046",
+  "assets": [
+    {
+      "number": "00026",
+      "key": "nagi",
+      "role": "piece",
+      "path": "assets/characters/00026/00026_nagi_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37936,
+      "sha256": "84e2340ec4db61e5bae05a506afca2afba467c692681fe4285596931b3bfcd13",
+      "original": {
+        "filename": "00026月城凪_piece.png",
+        "sha256": "dba7040edd94a2762712cf9140612c13382bf081fda4f045350b9db1d7167c5f",
+        "bytes": 1196140,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00026",
+      "key": "nagi",
+      "role": "art",
+      "path": "assets/characters/00026/00026_nagi_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 91398,
+      "sha256": "8ec43e64bac62b1e1a23365c74ace6d73f6d63c5cda814a860d432a7394ce857",
+      "original": {
+        "filename": "00026月城凪_art.png",
+        "sha256": "223455f7b163df2cbb14f4906555cef8154e823928793a91f7f8f0c216a5278b",
+        "bytes": 1264552,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00026",
+      "key": "nagi",
+      "role": "face",
+      "path": "assets/characters/00026/00026_nagi_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 77088,
+      "sha256": "fe49d4b37eaf1054ede02aab23a7b6a286e5a03593ff6cf985962c1d1c5d533d",
+      "original": {
+        "filename": "00026月城凪_face.png",
+        "sha256": "4250fc8222e978b1b257c206335410987f9bd725c41c6b5445dc05b1835e841e",
+        "bytes": 433487,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00026",
+      "key": "nagi",
+      "role": "attack",
+      "path": "assets/characters/00026/00026_nagi_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 119094,
+      "sha256": "c41550137aba1098eb3d0711f073f388de1e824f214d26157ee3671f65d81ada",
+      "original": {
+        "filename": "00026月城凪_attack.png",
+        "sha256": "60a60aa7dcda5b8fcf2dc98f3e9304ba7af4e5626f2469baaf7c3fb5811429e2",
+        "bytes": 1508199,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00027",
+      "key": "yuzu",
+      "role": "piece",
+      "path": "assets/characters/00027/00027_yuzu_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 27736,
+      "sha256": "29f4375de70e97f22391f0f0b65dd745b2f0f4bb805ba8b0677f6a9a254b49c0",
+      "original": {
+        "filename": "00027緋村柚_piece.png",
+        "sha256": "a9ec3c533b6d22f222ce556f3cb614ed25d65188c45f43be76f4ee25b0b205f1",
+        "bytes": 954668,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00027",
+      "key": "yuzu",
+      "role": "art",
+      "path": "assets/characters/00027/00027_yuzu_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 61128,
+      "sha256": "b8db9b65bf00e642e233ecd8a332156383fd1e38b4bf6adcb3c84c9e58cfa5f5",
+      "original": {
+        "filename": "00027緋村柚_art.png",
+        "sha256": "27bec4f88cb5fb1ff761c961aa51197a58c76ab3b1ade17a48cf5635d65b9f96",
+        "bytes": 1002660,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00027",
+      "key": "yuzu",
+      "role": "face",
+      "path": "assets/characters/00027/00027_yuzu_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 64056,
+      "sha256": "379ae05f79f87c727154424ed419dc8383de2f7a8a2d9f7a5bf972392e75a166",
+      "original": {
+        "filename": "00027緋村柚_face.png",
+        "sha256": "074f2dbadc3d2a52f763f14f9eac83bd40695a271bd981f01e153eb77ee6756d",
+        "bytes": 370684,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "number": "00027",
+      "key": "yuzu",
+      "role": "attack",
+      "path": "assets/characters/00027/00027_yuzu_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 94810,
+      "sha256": "db39c773e4147b7cbc3dbd1de7c002497ffe24bffe5c1688474eb0b98747f07d",
+      "original": {
+        "filename": "00027緋村柚_attack.png",
+        "sha256": "32140498797622ef1f7a6ba998f6134ab80e007f2492ac05142753fcbb50d221",
+        "bytes": 1334960,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      }
+    }
+  ]
+}
