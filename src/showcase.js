@@ -1,4 +1,42 @@
 // SHOWCASE presentation uses the existing owned individuals and engine operations.
+// SHOWCASE_DECORATION_SOURCE
+// Cache display states, never individual IDs or ownership. All compositing is at adopted 480x260.
+const showcaseBaseCache=new Map(),showcaseImageCache=new Map();
+const emptyShowcaseBase='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function showcaseImage(src){
+  if(!showcaseImageCache.has(src))showcaseImageCache.set(src,new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('SHOWCASE素材を読めない'));img.src=src;}));
+  return showcaseImageCache.get(src);
+}
+function showcaseBase(rank,stars,favorite){
+  const key=rank+':'+stars+':'+Number(favorite);
+  if(!showcaseBaseCache.has(key))showcaseBaseCache.set(key,(async()=>{
+    const entry=SHOWCASE_DECORATION.ranks[rank],image=await showcaseImage(entry?.file||Sekasoko.SHOWCASE_MEDIA.bases.KING);
+    const canvas=document.createElement('canvas');[canvas.width,canvas.height]=SHOWCASE_DECORATION.canvas;const ctx=canvas.getContext('2d');
+    const rect=entry?.base_rect||[0,0,canvas.width,canvas.height];ctx.drawImage(image,...rect,0,0,canvas.width,canvas.height);
+    const alpha=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    for(const gem of entry?.stages[stars]||[]){const [x,y,w,h]=entry.sprites[gem.sprite].rect;ctx.drawImage(image,x,y,w,h,...gem.xy,w,h);}
+    if(favorite){
+      const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;const overlay=layer.getContext('2d');overlay.drawImage(await showcaseImage(SHOWCASE_DECORATION.favorite.file),0,0);
+      const pixels=overlay.getImageData(0,0,layer.width,layer.height);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=Math.min(pixels.data[i],alpha[i]);overlay.putImageData(pixels,0,0);ctx.drawImage(layer,0,0);
+    }
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=alpha[i];ctx.putImageData(pixels,0,0);
+    return canvas.toDataURL('image/png');
+  })());
+  return showcaseBaseCache.get(key);
+}
+function paintShowcaseBases(){
+  for(const img of modal.querySelectorAll('.sc-base[data-base-key]')){
+    const key=img.dataset.baseKey;
+    if(img.dataset.baseRank==='KING'&&img.dataset.baseFavorite==='0'){img.src=Sekasoko.SHOWCASE_MEDIA.bases.KING;img.dataset.baseReady='true';continue;}
+    showcaseBase(img.dataset.baseRank,Number(img.dataset.baseStars),img.dataset.baseFavorite==='1').then(src=>{if(img.isConnected&&img.dataset.baseKey===key){img.src=src;img.dataset.baseReady='true';}}).catch(error=>console.error(error));
+  }
+}
+function showcaseRepresentative(entry,tab){
+  if(tab!=='catalog')return ownedPiece(entry.id||entry.displayId)||null;
+  if(!entry.unlocked)return null;
+  if(entry.value.type==='king')return state.king;
+  return state.roster.filter(p=>p.type===entry.value.type).reduce((best,p)=>!best||Growth.level(p)>Growth.level(best)?p:best,null);
+}
 const showcaseView={tab:'formation',page:0,catalogPage:0,formationPage:0,catalogFilter:'all',formationFilter:'all',filters:false,media:'art',selectedId:null};
 const showcaseResizeObserver=new ResizeObserver(()=>{fitShowcaseFigures();fitShowcaseGallery();});
 const royalValue=key=>({type:'king',side:['evilKing','lucifer'].includes(key)?'enemy':'player',divineForm:['valkyrie','lucifer'].includes(key)?'ascended':'statue',level:1,awakening:1});
@@ -18,11 +56,12 @@ function matchingOwned(type){const v=collectionView,old={mode:v.mode,type:v.type
 function showcaseSlot(entry,tab){
   if(!entry)return '<div class="sc-slot sc-empty" aria-label="空き展示枠"></div>';
   const catalog=tab==='catalog',formation=tab==='formation',p=catalog?entry.value:entry,m=characterInfo(p),unknown=catalog&&!entry.unlocked,id=p.id,chosen=id===state.kingId||state.formation.includes(id),health=!catalog&&id?Engine.expeditionStatus(state,id):null;
-  const rank=unknown?'F':rankText(p),base=Sekasoko.SHOWCASE_MEDIA.bases[rank]||Sekasoko.SHOWCASE_MEDIA.bases.F;
+  const rank=unknown?'F':rankText(p),representative=showcaseRepresentative(entry,tab),stars=rank==='KING'||!representative?0:Growth.stars(representative),favorite=!!representative?.favorite;
+  const baseKey=rank+':'+stars+':'+Number(favorite),base=rank==='KING'&&!favorite?Sekasoko.SHOWCASE_MEDIA.bases.KING:emptyShowcaseBase;
   const action=catalog?`data-catalog-key="${entry.key}"`:tab==='formation'||collectionView.mode==='individual'?`data-owned-id="${id}"`:`data-collection-type="${p.type}"`;
   const caption=unknown?'？？？':m.name,subtitle=catalog?(unknown?'未遭遇':`${rank} · ${entry.acquired?'⭐ 永久獲得':'遭遇済み'}`):tab==='formation'?`Lv.${Growth.level(p)} · HP ${health.hp}/${Growth.stats(p).hp}`:p.count?`${rank} · 最高Lv.${p.level} ×${p.count}`:`${rank} · Lv.${Growth.level(p)} · ${starText(p)}`;
   const locked=formation&&!!state.expeditionParty?.fixedIds&&!state.expeditionParty.ended,fixed=formation&&p.type==='king',status=fixed?'♛ 王固定':health?.unavailable?'出撃不可':Engine.stockOwned(state,id)?'◆ 探索ストック':chosen?'✓ 出撃中':locked?'控え・今回使用不可':'控え';
-  return `<div class="sc-slot ${chosen?'chosen':''} ${formation?`sc-formation-slot ${fixed?'sc-royal':chosen?'sc-deployed':''} ${health.unavailable?'sc-unavailable':''}`:''}"><button class="sc-card ${formation?'roster-card':'collection-card'} ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle}${formation?' '+status:''}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}"><img class="sc-base" src="${base}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span></span><span class="sc-caption"><b>${caption}</b><small>${subtitle}</small>${formation?`<span class="sc-state">${status}</span>`:''}${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&p.favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i>🔒</i>':''}</span></button>${formation?`<button class="sc-assignment ${chosen?'sc-return':'sc-deploy'}" ${fixed?'disabled':`data-roster="${id}" aria-label="${caption}を${chosen?'控えに戻す':'出撃させる'}"`} ${locked||!chosen&&health.unavailable?'disabled':''}>${fixed?'王は固定':locked?'探索中は固定':chosen?'控えに戻す':'＋ 出撃する'}</button>`:''}</div>`;
+  return `<div class="sc-slot ${chosen?'chosen':''} ${formation?`sc-formation-slot ${fixed?'sc-royal':chosen?'sc-deployed':''} ${health.unavailable?'sc-unavailable':''}`:''}"><button class="sc-card ${formation?'roster-card':'collection-card'} ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle}${formation?' '+status:''}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}"><img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span></span><span class="sc-caption"><b>${caption}</b><small>${subtitle}</small>${formation?`<span class="sc-state">${status}</span>`:''}${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i>🔒</i>':''}</span></button>${formation?`<button class="sc-assignment ${chosen?'sc-return':'sc-deploy'}" ${fixed?'disabled':`data-roster="${id}" aria-label="${caption}を${chosen?'控えに戻す':'出撃させる'}"`} ${locked||!chosen&&health.unavailable?'disabled':''}>${fixed?'王は固定':locked?'探索中は固定':chosen?'控えに戻す':'＋ 出撃する'}</button>`:''}</div>`;
 }
 function fitShowcaseFigures(){
   const portrait=matchMedia('(orientation:portrait)').matches;const panel=modal.querySelector('.sc-filter-panel'),tabs=modal.querySelector('.sc-tabs');if(panel&&tabs)panel.style.top=(tabs.offsetTop+tabs.offsetHeight+2)+'px';
@@ -61,7 +100,7 @@ function paintShowcaseShelf(){
   const move=step=>{owner[pageKey]=Math.max(0,Math.min(pages-1,owner[pageKey]+step));paintShowcaseShelf();};
   $('collectionPrevious').onclick=()=>move(-1);$('collectionNext').onclick=()=>move(1);$('showcasePage').onchange=e=>{const next=Math.max(0,Math.min(pages-1,Number(e.target.value)-1||0));if(next===owner[pageKey])return;owner[pageKey]=next;paintShowcaseShelf();};
   let touch=null;const shelf=$('showcaseShelf');shelf.onpointerdown=e=>{touch={id:e.pointerId,x:e.clientX,y:e.clientY};};shelf.onpointerup=e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)*1.3){showcaseView.suppressUntil=performance.now()+450;move(dx<0?1:-1);}};shelf.onpointercancel=()=>touch=null;
-  fitShowcaseFigures();showcaseResizeObserver.observe(shelf);
+  paintShowcaseBases();fitShowcaseFigures();showcaseResizeObserver.observe(shelf);
 }
 function showShowcase(tab=showcaseView.tab){
   if(busy||!Engine.developmentAvailable(state))return;if(Engine.acquisitionPending(state)){showAcquisition();return;}

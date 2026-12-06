@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.46",
+  "version": "0.0.47",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.046 Suppa trio and automatic royal descent",
+  "description": "セカソコ！～手駒編～ VER.047 showcase awakening gems and favorite laurels",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
