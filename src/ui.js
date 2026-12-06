@@ -1250,7 +1250,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&['rankFusion','rankFusionConfirm','rankFusionResult'].includes(modalMode)){if(!busy)showCollection();return;}
   if(event.key==='Escape'&&['awakening','awakeningConfirm'].includes(modalMode)){showCollection();return;}
   if(event.key==='Escape'&&modalMode==='collection'){showFormation();return;}
-  if(event.key==='Escape'&&['ownedPiece','catalogPiece','individualPicker'].includes(modalMode)){showShowcase();return;}
+  if(event.key==='Escape'&&['ownedPiece','catalogPiece','individualPicker','showcaseRank'].includes(modalMode)){showShowcase();return;}
   if(event.key==='Escape'&&['rules','restart','piece','clearSave','passive','hands'].includes(modalMode)) {closeModal();return;}
   if(event.key!=='Tab')return;
   const items=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]'),...(document.body.classList.contains('victory-commands')?[...$('portraitControls').querySelectorAll('button:not(:disabled):not([hidden])')]:[])].filter(el=>el.getClientRects().length);
