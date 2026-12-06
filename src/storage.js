@@ -74,6 +74,7 @@ function load() {
 
 function sync(collection, state) {
   collection.kingRulesVersion = state.kingRulesVersion = 42;
+  collection.debugSettings={allCharacters:state.debugSettings?.allCharacters===true};
   const catalog=Discovery.merge(Discovery.migrate(collection),Discovery.migrate(state));
   // Ownership never disappears when an individual changes side in battle.
   const retired=new Set([...(collection.retiredOwnedIds||[]),...(state.retiredOwnedIds||[])]);

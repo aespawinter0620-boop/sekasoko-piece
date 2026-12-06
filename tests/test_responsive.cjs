@@ -11,7 +11,7 @@ const armyCollection=require('./army_fixture.cjs');
 const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
-  .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;");
+  .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;").replace('globalThis.Sekasoko.inspect =','globalThis.__qaFormation=showFormation;globalThis.Sekasoko.inspect =');
 assert.notEqual(qaHTML,html,'The test-only state capture must match the UI entry point.');
 // Captured before VER.004 from the verified VER.003 HTML; keeps CI comparison independent of ignored artifacts.
 const BASELINE003={"390x844":{"width":339.984375,"height":218.546875},"375x667":{"width":324.984375,"height":208.90625},"320x568":{"width":280,"height":180},"844x390":{"width":437.109375,"height":280.984375},"667x375":{"width":390,"height":250.703125},"812x375":{"width":413.765625,"height":265.984375},"844x330":{"width":365.546875,"height":234.984375},"1440x1000":{"width":1043,"height":670.5}};
@@ -48,13 +48,18 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
  }
  async function snapshot(){return await page.evaluate(()=>Sekasoko.inspect());}
  async function finishRecruitment(){
-   await page.waitForSelector('#acquireBtn,#nextFloorBtn,#retryBtn');
+   await page.waitForSelector('#acquireBtn,#floorManage,#retryBtn');
    for(let i=0;i<5&&await page.locator('#acquireBtn').count();i++){
      await page.waitForFunction(()=>!document.querySelector('#acquireBtn')||!document.querySelector('#acquireBtn').disabled);
      if(!await page.locator('#acquireBtn').count())break;
-     await page.locator('#acquireBtn').click();await page.waitForFunction(()=>Sekasoko.inspect().acquisition?.pendingResult==null);
+     await page.locator('#acquireBtn').click();
+     await page.waitForFunction(()=>document.querySelector('#sendToReserve')||Sekasoko.inspect().acquisition?.pendingResult==null);
+     if(await page.locator('#sendToReserve').count())await page.locator('#sendToReserve').click();
+     await page.waitForFunction(()=>Sekasoko.inspect().acquisition?.pendingResult==null);
    }
+   if(await page.evaluate(()=>Sekasoko.inspect().phase==='victory')){await page.waitForSelector('#floorManage');await page.locator('#floorManage').click();await page.locator('[data-showcase-tab="formation"]').click();}
  }
+
  async function ready(){if(await page.evaluate(()=>Sekasoko.inspect().phase==='placement'))await page.locator('#waitBtn').click();await page.waitForFunction(()=>Sekasoko.inspect().phase==='player'&&!document.querySelector('#waitBtn').disabled);}
  async function select(type='knight'){
    await normaliseBattle();const id=await page.evaluate(type=>__qaState.units.find(u=>u.type===type&&u.side==='player').id,type);

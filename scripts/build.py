@@ -18,6 +18,7 @@ def render():
         javascript = (SOURCE / filename).read_text(encoding="utf-8")
         if filename == "ui.js":
             javascript = javascript.replace("// SHOWCASE_SOURCE", (SOURCE / "showcase.js").read_text(encoding="utf-8"))
+            javascript = javascript.replace("// EXPEDITION_UI_SOURCE", (SOURCE / "expedition-ui.js").read_text(encoding="utf-8"))
         html = html.replace(token, "<script>\n" + javascript + "\n</script>")
     def embed(match):
         asset = ROOT / match.group(0)

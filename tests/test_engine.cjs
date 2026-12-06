@@ -11,6 +11,8 @@ const {MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Engine: Core} = context.S
 const armyCollection = require('./army_fixture.cjs');
 const E = Object.freeze({...Core, createRun: () => armyCollection.seedEnemies(Core.createRun(armyCollection()),MASTER), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0);}});
 const tests = [];
+// Existing recruitment scenarios explicitly send new companions to reserve.
+function acknowledgeAcquisition(s){if(s.acquisition?.destination)Core.chooseAcquisitionDestination(s,'reserve');return Core.acknowledgeAcquisition(s);}
 function test(name, fn) { tests.push([name, fn]); }
 function unit(id, type, side, x, y, hp = MASTER[type].hp, meta = {}) {
   return {id, type, side, currentSide:side, originSide:side, rosterId:null, location:'board', x, y, hp, maxHp:MASTER[type].hp, ...meta};
@@ -200,7 +202,7 @@ test('Captured enemies remain temporary until a saved victory draw succeeds exac
   assert.deepEqual(json(s.candidates),['slime','slime']);
   s.phase='player'; action(s,{type:'attack',unitId:'a',targetId:'ek'});
   assert.equal(s.phase,'victory');assert.equal(s.roster.length,original);
-  for(const id of ['s1','s2']){assert.equal(Core.acquire(s,id,()=>0).result.success,true);const pending=json(s);assert.equal(Core.acquire(s,id,()=>0).ok,false);assert.deepEqual(json(s),pending);Core.acknowledgeAcquisition(s);}
+  for(const id of ['s1','s2']){assert.equal(Core.acquire(s,id,()=>0).result.success,true);const pending=json(s);assert.equal(Core.acquire(s,id,()=>0).ok,false);assert.deepEqual(json(s),pending);acknowledgeAcquisition(s);}
   assert.equal(s.roster.length,original+2);
   assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
   assert.deepEqual(json(s.lastRewards),['slime','slime']);
@@ -229,7 +231,7 @@ test('Stone kings cannot move but can attack, and losing a nonking does not end 
 });
 
 test('Formation permits eleven distinct instances without cost limits and rejects twelve', () => {
-  const s=E.createRun(); s.phase='victory';
+  const s=E.createRun(); s.phase='preparation';s.expeditionParty.fixedIds=null;
   s.roster.push(...Array.from({length:6},(_,i)=>({id:`dragon${i}`,type:'dragon'})),
     ...Array.from({length:12},(_,i)=>({id:`slime${i}`,type:'slime'})),
     {id:'not-handpiece',type:'king'},{id:'unknown-type',type:'missing'});
@@ -250,9 +252,9 @@ test('Formation permits eleven distinct instances without cost limits and reject
 
 test('Zero through eleven handpieces deploy into the ordered prefix with one fixed king', () => {
   for(let count=0;count<=11;count++) {
-    const s=E.createRun(); s.phase='victory';
+    const s=Core.createRun(armyCollection(),true);
     const ids=s.roster.slice(0,count).map(r=>r.id);
-    assert.equal(E.setFormation(s,ids).ok,true); assert.equal(E.advance(s).ok,true);
+    assert.equal(E.setFormation(s,ids).ok,true); assert.equal(Core.begin(s).ok,true);
     const army=s.units.filter(u=>u.side==='player');
     assert.equal(army.length,count+1); assert.deepEqual([army[0].type,army[0].x,army[0].y],['king',0,2]);
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.playerSlots.slice(0,count)));
@@ -345,7 +347,7 @@ test('First ten floors can be cleared consecutively with valid twelve-unit deplo
     actor.x=3;actor.y=2;king.hp=1;
     action(s,{type:'attack',unitId:actor.id,targetId:king.id});
     assert.equal(s.phase,'victory');
-    if(floor<10) { assert.equal(E.setFormation(s,json(s.formation)).ok,true);assert.equal(E.advance(s).ok,true); }
+    if(floor<10) { assert.equal(E.setFormation(s,json(s.formation)).ok,false);assert.equal(E.advance(s).ok,true); }
   }
   assert.equal(E.advance(s).ok,true);assert.equal(s.floor,11);
 });
@@ -378,13 +380,13 @@ test('Victory recruitment fixes rates, consumes failed retries and restores with
   const target=q.candidates.find(p=>p.type==='heavyKnight');assert.equal(target.chance,A.chance(target,q.referenceRank));
   const rankBefore=s.player.rank,expBefore=s.player.exp;
   assert.equal(Core.acquire(s,target.unitId,()=>.999999).result.success,false);assert.equal(q.remaining,1);assert.equal(s.roster.length,initial);
-  Core.acknowledgeAcquisition(s);assert.equal(Core.acquire(s,target.unitId,()=>0).result.success,true);assert.equal(q.remaining,0);assert.equal(q.done,true);
+  acknowledgeAcquisition(s);assert.equal(Core.acquire(s,target.unitId,()=>0).result.success,true);assert.equal(q.remaining,0);assert.equal(q.done,true);
   const restored=Core.restoreRun(json(s));assert.equal(restored.acquisition.remaining,0);assert.equal(restored.acquisition.pendingResult,1);
   const before=json(restored);assert.equal(Core.acquire(restored,target.unitId,()=>0).ok,false);assert.deepEqual(json(restored),before);
-  Core.acknowledgeAcquisition(restored);assert.equal(Core.acquisitionPending(restored),false);
+  acknowledgeAcquisition(restored);assert.equal(Core.acquisitionPending(restored),false);
   assert.equal(restored.roster.length,initial+1);assert.deepEqual(json(restored.lastRewards),['heavyKnight']);
   assert.equal(restored.player.rank,rankBefore);assert.equal(restored.player.exp,expBefore);
-  assert.equal(new Set(restored.roster.map(r=>r.id)).size,restored.roster.length);assert.equal(restored.hands.player.length,1);
+  assert.equal(new Set(restored.roster.map(r=>r.id)).size,restored.roster.length);assert.equal(restored.hands.player.length,0);
 });
 
 test('Defeat retains eleven already owned captured individuals', () => {
@@ -420,14 +422,14 @@ test('Dense initial-board BFS paths avoid all 23 blockers and freed squares beco
 
 test('Floors 1–10 independently draw rank then character with unchanged army size and slots', () => {
   const rankRolls=[0,.01,.1,.25,.4,.5,.6,.7,.8,.9,.999999];
-  const expected=['dragon','dragon','mage','knight','goblin','goblin','goblin','slime','slime','slime','slime'];
+  const shallow=['knight','knight','knight','goblin','goblin','goblin','slime','slime','slime','slime','slime'],ten=['mage','mage','mage','knight','goblin','goblin','slime','slime','slime','slime','slime'];
   for(let floor=1;floor<=10;floor++) {
     let calls=0;const math=Object.create(Math);math.random=()=>{const call=calls++;return call%2?0:rankRolls[(call/2)%11];};
     const c=vm.createContext({Math:math});vm.runInContext(source,c);
     const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,22);
     calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,22);
     const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,12);
-    assert.deepEqual(json(army.slice(1).map(u=>u.type)),expected);
+    assert.deepEqual(json(army.slice(1).map(u=>u.type)),floor<10?shallow:ten);
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots));
     assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);
     assert.equal(new Set(s.units.map(u=>u.id)).size,24);assert.ok(s.units.every(u=>u.x!==3));
@@ -448,7 +450,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
   const privateFunctions=[
-    ['encounterWeights','drawCharacter','bcf767f7b00615a42677da68d3a68c74ac5988de55cbe19c707f6aa6cbea70b8']
+    ['encounterWeights','drawCharacter','6f96c530c8812732f2dbdf8c0e27c87688576e8a0e92cee726adf7b9322db35b']
   ];
   for(const [name,next,fingerprint] of privateFunctions) {
     const start=source.indexOf(`  function ${name}(`), end=source.indexOf(`  function ${next}(`,start);
@@ -652,7 +654,7 @@ test('Guard death permits support to finish the king, then victory/100F rewards 
     const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
     assert.equal(s.phase,floor===100?'clear':'victory');
     assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.targetId])),[['actor','guard'],['a','target']]);
-    assert.deepEqual(json(s.lastRewards).sort(),['orc','orc']);assert.equal(s.acquisition.candidates.length,1);if(floor===100)assert.equal(s.expeditionResult,null);Core.acquire(s,'guard',()=>0);Core.acknowledgeAcquisition(s);assert.deepEqual(json(s.lastRewards).sort(),['golem','orc','orc']);assert.equal(s.candidates.length,0);
+    assert.deepEqual(json(s.lastRewards).sort(),['orc','orc']);assert.equal(s.acquisition.candidates.length,1);if(floor===100)assert.equal(s.expeditionResult,null);Core.acquire(s,'guard',()=>0);acknowledgeAcquisition(s);assert.deepEqual(json(s.lastRewards).sort(),['golem','orc','orc']);assert.equal(s.candidates.length,0);
     assert.equal(s.roster.length,count+1); assert.equal(new Set(s.roster.map(r=>r.id)).size,s.roster.length);
     assert.equal(s.totalActions,1); assert.equal(s.turn,turn);
     assert.deepEqual(json(r.events.filter(e=>e.type==='death').map(e=>e.unitId)),['guard','target']);
@@ -963,7 +965,7 @@ test('Victory draws exclude enemy-held temporary captures and commit eligible in
     assert.equal(E.rewardPreview(s).some(r=>r.unitId==='captured'),acquired);
     const actor=s.units.find(u=>u.id==='actor'); actor.x=5; actor.y=4;
     action(s,{type:'attack',unitId:'actor',targetId:'ek'});
-    assert.equal(s.phase,'victory');assert.equal(s.roster.length,originalCount);if(acquired){assert.equal(Core.acquire(s,'captured',()=>0).result.success,true);Core.acknowledgeAcquisition(s);}
+    assert.equal(s.phase,'victory');assert.equal(s.roster.length,originalCount);if(acquired){assert.equal(Core.acquire(s,'captured',()=>0).result.success,true);acknowledgeAcquisition(s);}
     assert.deepEqual(json(s.lastRewardDetails.map(r=>r.unitId)),acquired?['captured']:[]);
     assert.deepEqual(json(s.lastRewards),acquired?['slime']:[]);
     assert.equal(s.lastRewardDetails.some(r=>['enemyDragon','ek'].includes(r.unitId)),false);
@@ -996,17 +998,13 @@ test('Original player ownership IDs return without reacquisition in every locati
   }
 });
 
-test('The next battle clears both hands and treats acquired ownership as player origin with its new roster ID', () => {
-  const s=cycleFixture(); action(s,{type:'wait'});
-  const actor=s.units.find(u=>u.id==='actor'); actor.x=5; actor.y=4;
-  action(s,{type:'attack',unitId:'actor',targetId:'ek'});Core.acquire(s,'captured',()=>0);Core.acknowledgeAcquisition(s);const acquired=s.lastRewardDetails[0];
-  assert.equal(s.hands.player.some(u=>u.id==='captured'),true);
-  assert.equal(E.setFormation(s,[acquired.rosterId]).ok,true); assert.equal(E.advance(s).ok,true);
-  assert.equal(s.floor,2); assert.deepEqual(json(s.hands),{player:[],enemy:[]}); assert.equal(s.battleFinalized,false);
-  const u=s.units.find(p=>p.rosterId===acquired.rosterId); assert.ok(u); assert.notEqual(u.id,'captured');
-  assert.deepEqual([u.type,u.side,u.currentSide,u.originSide,u.location,u.hp],['slime','player','player','player','board',4]);
-  assert.equal(s.lastRewardDetails.length,0); assert.equal(s.lastReturns.length,0); assertInventory(s);
-  const fresh=E.createRun(); assert.deepEqual(json(fresh.hands),{player:[],enemy:[]}); assert.equal(fresh.roster.length,11);
+test('Next battle returns acquired exploration stock to the hand under the same owned ID',()=>{
+ const s=cycleFixture();action(s,{type:'wait'});const actor=s.units.find(u=>u.id==='actor');actor.x=5;actor.y=4;action(s,{type:'attack',unitId:'actor',targetId:'ek'});
+ Core.acquire(s,'captured',()=>0);const acquired=s.lastRewardDetails[0];assert.equal(Core.chooseAcquisitionDestination(s,'stock').ok,true);Core.acknowledgeAcquisition(s);
+ assert.equal(E.setFormation(s,[acquired.rosterId]).ok,false);assert.equal(E.advance(s).ok,true);assert.equal(s.floor,2);
+ const u=s.hands.player.find(p=>p.rosterId===acquired.rosterId);assert.ok(u);assert.notEqual(u.id,'captured');assert.deepEqual([u.type,u.side,u.currentSide,u.originSide,u.location,u.hp],['slime','player','player','player','hand',4]);
+ assert.equal(s.units.some(p=>p.rosterId===acquired.rosterId),false);assert.equal(s.lastRewardDetails.length,0);assertInventory(s);
+ const fresh=E.createRun();assert.deepEqual(json(fresh.hands),{player:[],enemy:[]});assert.equal(fresh.roster.length,11);
 });
 
 test('Kings are never captured and a terminal settlement cannot be applied a second time', () => {

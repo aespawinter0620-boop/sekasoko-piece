@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.44.1",
+  "version": "0.0.45",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.044.1 SHOWCASE formation controls",
+  "description": "セカソコ！～手駒編～ VER.045 exploration stock and automatic progression",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
