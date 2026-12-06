@@ -490,3 +490,7 @@
 - 雷撃thunderstrike/SKL-00015は射程3の指定中心＋十字、合法敵200%×各1Hit。空き中心でも挑発制約有効、合法敵なし不可、中心プレビュー／再タップまたは発動確定。手裏剣shuriken/SKL-00016は射程4・250%単発。両技は通常の防護／反応を共用、支援／二刀なし。
 - 正式28原本を登録SHA-256と照合、無変更保持しWebP派生・独立4ロール・α描画基準へ登録。Attackはフェンリルv05／デュラハンv02／くノ一v02／ワイバーンv03／他v01。既存画像・台座・黄金UI・盤面寸法を保持。
 - 既存必須テストの件数／定義期待だけ更新。ローカルengine73・UI25・responsive32・oracle500/15324予測・inventory80と差分操作を確認。CI／公開実績は完了後追記。実機Safari／Google実画面未確認。
+
+必須CI全ジョブ成功（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47515302638）：build/check・engine73/73・UI25/25・responsive32/32・oracle500盤面/15324予測・inventory80局。Pages HTTP200・検証済みHTML一致、公開28WebP全件SHA-256一致。Chromium縦横起動・再読込・VER.043/アプリ名・26種類/新規付与なし・28素材decode・例外0を確認。公開 https://aespawinter0620-boop.github.io/sekasoko-piece/?v=0.0.43&build=3a2d09a 。
+
+2026年12月6日（JST）：VER.043の専用Drive正本・累積履歴・BL-00040・関連マスター同期と読み戻しを完了。公開日は2026年12月5日。

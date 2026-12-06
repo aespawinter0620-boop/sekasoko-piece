@@ -2,7 +2,7 @@
 
 - 対応バージョン：VER.043（v0.0.43）
 - 対応コードコミット：`3a2d09aa9e0ce8d61e6238b5a6ddfffdd7280599`
-- 更新日：2026年12月5日（JST）
+- 更新日：2026年12月6日（JST）
 - 作品名：『お気に入りの手駒と、世界の底へ。』
 - 公開リポジトリ：https://github.com/aespawinter0620-boop/sekasoko-piece
 - ゲーム：https://aespawinter0620-boop.github.io/sekasoko-piece/
@@ -686,7 +686,7 @@ iOS standaloneでの回転後に限り、等倍・入力要素の編集外で実
 
 VER.043は公開済みv0.0.42.1（21e047b）を作業元にIssue #47／BL-00040を実装。コード3a2d09aa9e0ce8d61e6238b5a6ddfffdd7280599。奇襲型7種・雷撃／手裏剣・正式28素材を追加し、042.1の降臨王調整・堅牢・豪腕・内枠撤廃・Hit別表示を継承する。
 
-ローカルbuild/check・engine73/73・UI25/25・responsive32/32、既存oracle500盤面/15324予測・inventory80局が合格。7種の登録値／特性／割当／初期無付与、飛行／足止め・奇襲の支援／二刀／純粋プレビュー、雷撃の空き中心／十字／盤端／挑発／守護／回避／複数対象／無対象拒否、手裏剣250%単発、合法AI中心と予測非変更、26種成長／合成候補・旧生成済み敵保持を短く確認。Chromiumで28素材decode・縦横画像／黄金／内枠、中心のプレビュー・取消・回転・保存再開、通常／高速／OFF発動・単体選択・奇襲タップを確認、例外0。新CIケース・大規模追加監査・追加戦闘シミュレーション・サブエージェントなし。必須CI・公開実績は完了後追記する。
+ローカルbuild/check・engine73/73・UI25/25・responsive32/32、既存oracle500盤面/15324予測・inventory80局が合格。7種の登録値／特性／割当／初期無付与、飛行／足止め・奇襲の支援／二刀／純粋プレビュー、雷撃の空き中心／十字／盤端／挑発／守護／回避／複数対象／無対象拒否、手裏剣250%単発、合法AI中心と予測非変更、26種成長／合成候補・旧生成済み敵保持を短く確認。Chromiumで28素材decode・縦横画像／黄金／内枠、中心のプレビュー・取消・回転・保存再開、通常／高速／OFF発動・単体選択・奇襲タップを確認、例外0。新CIケース・大規模追加監査・追加戦闘シミュレーション・サブエージェントなし。必須CI全ジョブ成功（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47515302638）：build/check・engine73/73・UI25/25・responsive32/32・oracle500盤面/15324予測・inventory80局。Pages HTTP200・検証済みHTML一致、公開28WebP全件SHA-256一致。Chromium縦横起動・再読込・VER.043/アプリ名・26種類/新規付与なし・28素材decode・例外0を確認。公開 https://aespawinter0620-boop.github.io/sekasoko-piece/?v=0.0.43&build=3a2d09a 。
 
 保存版v0.0.43。正本／累積履歴・BL-00040と関連マスターを同期する。実機Safari／WebKit・ホーム画面起動・Google正本実画面は未確認。王残素材・台座・SHOWCASE・仮キャラ正式化は対象外。
 

@@ -23,3 +23,7 @@ Attack採用版：麒麟v01、フェンリルv05、デュラハンv02、くノ�
 ## 検証
 
 ローカルbuild/check・engine73/73・UI25/25・responsive32/32・oracle500盤面/15324予測・inventory80局。新7種/移動/技の短い差分確認とChromium縦横/中心選択/取消/保存再開/通常・高速・OFF/28画像decode/奇襲を確認、例外0。CI／公開結果は完了後追記。実機Safari・Google正本実画面未確認。
+
+必須CI全ジョブ成功（https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47515302638）：build/check・engine73/73・UI25/25・responsive32/32・oracle500盤面/15324予測・inventory80局。Pages HTTP200・検証済みHTML一致、公開28WebP全件SHA-256一致。Chromium縦横起動・再読込・VER.043/アプリ名・26種類/新規付与なし・28素材decode・例外0を確認。公開 https://aespawinter0620-boop.github.io/sekasoko-piece/?v=0.0.43&build=3a2d09a 。
+
+2026年12月6日（JST）：専用Driveの現行正本・累積履歴・BL-00040・関連マスターを同期しAPIで読み戻し確認。実機SafariおよびGoogle実画面は未確認。
