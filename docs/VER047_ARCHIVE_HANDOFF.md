@@ -31,6 +31,12 @@ Engine／Storage・戦闘・性能・成長・素材消費・図鑑解放・保�
 
 ## 確認
 
-正式ZIP/JSON・画像登録8点SHA256一致、lossless WebPは元RGBAと完全一致。Chromiumで7ランク★1〜5・代表混在防止・縦4×3/横2×6の12枠・favorite実操作/保存再開・現未所有/???/KINGを確認、例外0。実Canvasのalphaは7ランクの採用本体alphaと一致・外形保持。採用見本と縦横の実表示を簡潔に確認。既存必須CIと公開照合の確定結果は以下へ追記する。追加CIケース・全件監査・戦闘シミュレーション・独立検証・サブエージェントなし。
+正式ZIP/JSON・画像登録8点SHA256一致、lossless WebPは元RGBAと完全一致。Chromiumで7ランク★1〜5・代表混在防止・縦4×3/横2×6の12枠・favorite実操作/保存再開・現未所有/???/KINGを確認、例外0。実Canvasのalphaは7ランクの採用本体alphaと一致・外形保持。採用見本と縦横の実表示を簡潔に確認。既存必須CIと公開照合も完了。追加CIケース・全件監査・戦闘シミュレーション・独立検証・サブエージェントなし。
 
 iPhone Safari／ホーム画面起動・縮小時の実機視認性/操作感とGoogle実画面は未確認。
+
+必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47667926417（検証コミット91765aa9f25a128721d9fc0e91cf583a65d6fb9f）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventoryを通過。公開HTML12,900,899 bytes・正式8WebPのHTTP/SHA256/デコード寸法・公開配置JSONが手元と一致。公開Chromiumで起動・12枠/装飾・favorite実操作と保存再開・縦横、例外0。
+
+公開：https://aespawinter0620-boop.github.io/sekasoko-piece/?v=0.0.47&build=b091cfb
+
+現行正本・累積履歴・TASK61/70・BL20対象部分・展示台座管理の同期をAPI読み戻しで確認済み。正本3表・履歴の旧全文・書式/入力規則・既存ID/原本・戦闘台座撤廃など別案件を保持。Google実画面の確認とは区別する。

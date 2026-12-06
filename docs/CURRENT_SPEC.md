@@ -732,9 +732,9 @@ iOS standaloneでの回転後に限り、等倍・入力要素の編集外で実
 
 VER.047は公開済みv0.0.46（e498051）からIssue #52／TASK-00061・70／BL-00020のSHOWCASE覚醒・お気に入り部分だけを実装。正式分割v01・採用v06（Aのみv07）を使用。Engine／Storage・全戦闘・性能・既存素材・表示幾何は維持し、戦闘台座撤廃・既存絵文字駒の画像・BL-00049・他新キャラは未実装のまま。
 
-ビルド一致・正式ZIP/JSON/8素材照合、各7ランク★1〜5、同一代表ID／favorite、縦横12枠、未遭遇／現未所有／KING、お気に入りの実操作と保存再開、実Canvas alphaと採用外形一致を短く確認、ブラウザ例外0。既存必須CIと公開確認の実績は [VER047_ARCHIVE_HANDOFF.md](VER047_ARCHIVE_HANDOFF.md) に記録する。追加CIケース・全件監査・戦闘シミュレーション・独立検証・サブエージェントなし。
+ビルド一致・正式ZIP/JSON/8素材照合、各7ランク★1〜5、同一代表ID／favorite、縦横12枠、未遭遇／現未所有／KING、お気に入りの実操作と保存再開、実Canvas alphaと採用外形一致を短く確認、ブラウザ例外0。既存必須CIと公開確認の実績は [VER047_ARCHIVE_HANDOFF.md](VER047_ARCHIVE_HANDOFF.md) に記録済み。必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47667926417（検証コミット91765aa9f25a128721d9fc0e91cf583a65d6fb9f）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventoryを通過。公開HTML12,900,899 bytes・正式8WebPのHTTP/SHA256/デコード寸法・公開配置JSONが手元と一致。公開Chromiumで起動・12枠/装飾・favorite実操作と保存再開・縦横、例外0。追加CIケース・全件監査・戦闘シミュレーション・独立検証・サブエージェントなし。
 
-保存版v0.0.47。公開後に現行正本・累積履歴・TASK-00061／70・BL-00020対象部分と展示台座素材の実装状態を同期する。戦闘台座撤廃・他案件・過去履歴を保持。iPhone Safari／ホーム画面起動・縮小時の実機視認性／操作感、Google実画面は未確認。
+保存版v0.0.47。現行正本・累積履歴・TASK-00061／70・BL-00020対象部分と展示台座素材の実装状態を同期済み。戦闘台座撤廃・他案件・過去履歴を保持。iPhone Safari／ホーム画面起動・縮小時の実機視認性／操作感、Google実画面は未確認。
 
 ## 13. 文書の運用
 

@@ -544,3 +544,5 @@
 - 採用v06（Aのみv07）・正式分割v01の7ランクアトラス＋黄金月桂樹・配置JSONを照合し、8 lossless WebPへ派生。480×260・採用矩形/xy/サイズ/順・alpha復元を共通合成、rank/★/favoriteでキャッシュ。Aは口→右→左→右外→左外、偶数非対称・先行固定。原本・旧candidate表記/旧status保持。
 - 所有/編成/個体一覧・同種集約の同一最高Lv代表IDから★/favorite、図鑑の現未所有はクリーン台座・未遭遇???維持。KING覚醒なし・原本と現行favorite規則維持。12枠・倍率・接地・Piece・棚・文字・タップ/選択・所有/セーブ/戦闘/性能は維持。
 - 正式ZIP/JSON/画像8点SHA等、7ランク5段階・代表混在防止・縦横12枠・未所有/KING・favorite実操作/再開・Canvas alpha/外形を必要範囲で確認。追加CIケース・大規模検証・サブエージェントなし。公開素材パスと結果は [VER047_ARCHIVE_HANDOFF.md](VER047_ARCHIVE_HANDOFF.md)。実機視認性/操作感・Google実画面は未確認。
+
+- 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47667926417（検証コミット91765aa9f25a128721d9fc0e91cf583a65d6fb9f）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventoryを通過。公開HTML12,900,899 bytes・正式8WebPのHTTP/SHA256/デコード寸法・公開配置JSONが手元と一致。公開Chromiumで起動・12枠/装飾・favorite実操作と保存再開・縦横、例外0。
