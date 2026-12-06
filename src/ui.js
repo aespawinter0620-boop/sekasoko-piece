@@ -454,7 +454,7 @@ function handButton(u,side,expanded=false) {
   button.classList.toggle('is-hand-selected',u.id===selectedHandId);
   button.setAttribute('aria-pressed',String(u.id===selectedHandId));
   button.setAttribute('aria-label',`${side==='player'?'味方':'敵'}の捕獲手駒 ${m.name} 個体${u.id} ${Growth.rank(u)}ランク Lv.${Growth.level(u)} ${starText(u)} ${u.handKind==='stock'?'◆ 探索ストック 残HP':'捕獲 出撃時HP'}${u.handKind==='stock'?u.hp:u.maxHp} ゲージ${Engine.gauge(u)}/5${side==='enemy'?' 確認のみ':''}${restriction?' '+restriction:''}`);
-  button.innerHTML=`<span class="hand-icon" aria-hidden="true">${handFaceHTML(u.type)}</span><span class="hand-name">${m.name}</span><small>${u.handKind==='stock'?'◆ ストック':'捕獲'} · HP ${u.handKind==='stock'?u.hp:u.maxHp}/${u.maxHp} · ${Engine.gauge(u)}/5</small><span class="hand-id">#${u.id}${restriction?` · ${restriction}`:''}</span>`;
+  button.innerHTML=`<span class="hand-icon" aria-hidden="true">${handFaceHTML(u.type)}</span><span class="hand-name">${m.name}</span><span class="hand-kind" aria-hidden="true">${u.handKind==='stock'?'◆':'捕'}</span><small>${expanded?`Lv.${Growth.level(u)} ${starText(u)}<br>HP `:''}${u.handKind==='stock'?u.hp:u.maxHp}/${u.maxHp} ◇${Engine.gauge(u)}/5</small><span class="hand-id">#${u.id}${restriction?` · ${restriction}`:''}</span>`;
   button.disabled=busy||state.phase!=='player';
   button.onclick=()=>{if(expanded)closeModal();handTap(u.id);};return button;
 }
