@@ -2,9 +2,9 @@
 // Forms share the existing king ownership/type. Only battle presentation and stats switch.
 const ROYAL_FORMS=Object.freeze(Object.fromEntries(Object.entries({
   king:{name:'女神像',icon:'♚︎',number:'00500',speciesNumber:'DIV-0001',hp:5,atk:3,move:0,range:3},
-  valkyrie:{name:'戦女神ヴァルキリー',icon:'🪽',number:'00501',speciesNumber:'DIV-0002',hp:5,atk:30,move:1,range:3,placeholder:true},
-  evilKing:{name:'邪神像',icon:'♜',number:'00502',speciesNumber:'DIV-0003',hp:5,atk:3,move:0,range:3,placeholder:true},
-  lucifer:{name:'邪神ルシファー',icon:'😈',number:'00503',speciesNumber:'DIV-0004',hp:5,atk:30,move:1,range:3,placeholder:true}
+  valkyrie:{name:'戦女神ヴァルキリー',icon:'🪽',number:'00501',speciesNumber:'DIV-0002',hp:5,atk:30,move:1,range:3},
+  evilKing:{name:'邪神像',icon:'♜',number:'00502',speciesNumber:'DIV-0003',hp:5,atk:3,move:0,range:3},
+  lucifer:{name:'邪神ルシファー',icon:'😈',number:'00503',speciesNumber:'DIV-0004',hp:5,atk:30,move:1,range:3}
 }).map(([key,value])=>[key,Object.freeze({...value,species:'DIV',named:false})])));
 const characterKey=value=>typeof value==='string'?value:value?.type==='king'?(value.side==='enemy'?(value.divineForm==='ascended'?'lucifer':'evilKing'):(value.divineForm==='ascended'?'valkyrie':'king')):value?.type;
 const characterInfo=value=>ROYAL_FORMS[characterKey(value)]||MASTER[characterKey(value)];
@@ -39,25 +39,27 @@ const MASTER = Object.freeze({
 });
 
 const CHARACTER_MEDIA = Object.freeze({
-  king:Object.freeze({"piece":"assets/characters/00500/00500_king_piece.webp","art":"assets/characters/00500/00500_king_art.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.160156,0.049479,0.839844,0.951823]}},"face":"assets/characters/00500/00500_king_face.webp"}),
-  adamantiteGolem:Object.freeze({"piece":"assets/characters/00002/00002_adamantiteGolem_piece.webp","art":"assets/characters/00002/00002_adamantiteGolem_art.webp","face":"assets/characters/00002/00002_adamantiteGolem_face.webp","attack":"assets/characters/00002/00002_adamantiteGolem_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.098958,0.990234,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.017637,0.084706,0.982363,0.952941]}}}),
-  goldenBehemoth:Object.freeze({"piece":"assets/characters/00003/00003_goldenBehemoth_piece.webp","art":"assets/characters/00003/00003_goldenBehemoth_art.webp","face":"assets/characters/00003/00003_goldenBehemoth_face.webp","attack":"assets/characters/00003/00003_goldenBehemoth_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.242188,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.265882,0.987654,0.951765]}}}),
-  ironGolem:Object.freeze({"piece":"assets/characters/00004/00004_ironGolem_piece.webp","art":"assets/characters/00004/00004_ironGolem_art.webp","face":"assets/characters/00004/00004_ironGolem_face.webp","attack":"assets/characters/00004/00004_ironGolem_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.03125,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.014109,0.274118,0.985891,0.951765]}}}),
-  stoneTurtle:Object.freeze({"piece":"assets/characters/00005/00005_stoneTurtle_piece.webp","art":"assets/characters/00005/00005_stoneTurtle_art.webp","face":"assets/characters/00005/00005_stoneTurtle_face.webp","attack":"assets/characters/00005/00005_stoneTurtle_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.328125,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.4,0.987654,0.952941]}}}),
-  shieldSoldier:Object.freeze({"piece":"assets/characters/00006/00006_shieldSoldier_piece.webp","art":"assets/characters/00006/00006_shieldSoldier_art.webp","face":"assets/characters/00006/00006_shieldSoldier_face.webp","attack":"assets/characters/00006/00006_shieldSoldier_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.021484,0.018229,0.976562,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.022928,0.134118,0.977072,0.951765]}}}),
-  gargoyle:Object.freeze({"piece":"assets/characters/00007/00007_gargoyle_piece.webp","art":"assets/characters/00007/00007_gargoyle_art.webp","face":"assets/characters/00007/00007_gargoyle_face.webp","attack":"assets/characters/00007/00007_gargoyle_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.082031,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.194118,0.987654,0.951765]}}}),
-  royalGuard:Object.freeze({"piece":"assets/characters/00008/00008_royalGuard_piece.webp","art":"assets/characters/00008/00008_royalGuard_art.webp","face":"assets/characters/00008/00008_royalGuard_face.webp","attack":"assets/characters/00008/00008_royalGuard_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.123047,0.015625,0.876953,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.167059,0.987654,0.951765]}}}),
-
-  kirin:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.013672,0.045573,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.040564,0.048235,0.959436,0.952941]}},"piece":"assets/characters/00009/00009_kirin_piece.webp","art":"assets/characters/00009/00009_kirin_art.webp","face":"assets/characters/00009/00009_kirin_face.webp","attack":"assets/characters/00009/00009_kirin_attack.webp"}),
-  fenrir:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.182292,0.984375,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.017637,0.182353,0.982363,0.951765]}},"piece":"assets/characters/00010/00010_fenrir_piece.webp","art":"assets/characters/00010/00010_fenrir_art.webp","face":"assets/characters/00010/00010_fenrir_face.webp","attack":"assets/characters/00010/00010_fenrir_attack.webp"}),
-  dullahan:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.037109,0.046875,0.962891,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.005291,0.171765,0.996473,0.952941]}},"piece":"assets/characters/00011/00011_dullahan_piece.webp","art":"assets/characters/00011/00011_dullahan_art.webp","face":"assets/characters/00011/00011_dullahan_face.webp","attack":"assets/characters/00011/00011_dullahan_attack.webp"}),
-  kunoichi:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.103516,0.015625,0.892578,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.031746,0.016471,0.968254,0.952941]}},"piece":"assets/characters/00012/00012_kunoichi_piece.webp","art":"assets/characters/00012/00012_kunoichi_art.webp","face":"assets/characters/00012/00012_kunoichi_face.webp","attack":"assets/characters/00012/00012_kunoichi_attack.webp"}),
-  wyvern:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.044271,0.988281,0.950521]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.071765,0.989418,0.952941]}},"piece":"assets/characters/00013/00013_wyvern_piece.webp","art":"assets/characters/00013/00013_wyvern_art.webp","face":"assets/characters/00013/00013_wyvern_face.webp","attack":"assets/characters/00013/00013_wyvern_attack.webp"}),
-  bandit:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.050781,0.007812,0.947266,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.087059,0.989418,0.952941]}},"piece":"assets/characters/00014/00014_bandit_piece.webp","art":"assets/characters/00014/00014_bandit_art.webp","face":"assets/characters/00014/00014_bandit_face.webp","attack":"assets/characters/00014/00014_bandit_attack.webp"}),
-  wolf:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.013672,0.226562,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.330588,0.987654,0.952941]}},"piece":"assets/characters/00015/00015_wolf_piece.webp","art":"assets/characters/00015/00015_wolf_art.webp","face":"assets/characters/00015/00015_wolf_face.webp","attack":"assets/characters/00015/00015_wolf_attack.webp"}),
-
-  mikoto:Object.freeze({piece:'assets/characters/00001/00001_mikoto_piece.webp',art:'assets/characters/00001/00001_mikoto_art.webp',face:'assets/characters/00001/00001_mikoto_face.webp',attack:'assets/characters/00001/00001_mikoto_attack.webp',heroBounds:Object.freeze({"art":{"width":512,"height":807,"bounds":[0.013672,0.0,0.990234,0.996283]},"attack":{"width":725,"height":850,"bounds":[0.051034,0.0,0.990345,0.995294]}})})
+  king:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.160156,0.049479,0.839844,0.951823]},"attack":{"width":567,"height":850,"bounds":[0.164021,0.048235,0.837743,0.951765]}},"piece":"assets/characters/00500/00500_king_piece.webp","art":"assets/characters/00500/00500_king_art.webp","face":"assets/characters/00500/00500_king_face.webp","attack":"assets/characters/00500/00500_king_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.2734375,0.0520833,0.7291667,0.9479167]}}),
+  adamantiteGolem:Object.freeze({"piece":"assets/characters/00002/00002_adamantiteGolem_piece.webp","art":"assets/characters/00002/00002_adamantiteGolem_art.webp","face":"assets/characters/00002/00002_adamantiteGolem_face.webp","attack":"assets/characters/00002/00002_adamantiteGolem_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.098958,0.990234,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.017637,0.084706,0.982363,0.952941]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.1119792,0.0104167,0.8958333,0.9713542]}}),
+  goldenBehemoth:Object.freeze({"piece":"assets/characters/00003/00003_goldenBehemoth_piece.webp","art":"assets/characters/00003/00003_goldenBehemoth_art.webp","face":"assets/characters/00003/00003_goldenBehemoth_face.webp","attack":"assets/characters/00003/00003_goldenBehemoth_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.242188,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.265882,0.987654,0.951765]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.0651042,0.0494792,0.9348958,0.9505208]}}),
+  ironGolem:Object.freeze({"piece":"assets/characters/00004/00004_ironGolem_piece.webp","art":"assets/characters/00004/00004_ironGolem_art.webp","face":"assets/characters/00004/00004_ironGolem_face.webp","attack":"assets/characters/00004/00004_ironGolem_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.03125,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.014109,0.274118,0.985891,0.951765]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.1119792,0.0182292,0.9010417,0.9921875]}}),
+  stoneTurtle:Object.freeze({"piece":"assets/characters/00005/00005_stoneTurtle_piece.webp","art":"assets/characters/00005/00005_stoneTurtle_art.webp","face":"assets/characters/00005/00005_stoneTurtle_face.webp","attack":"assets/characters/00005/00005_stoneTurtle_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.328125,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.4,0.987654,0.952941]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.0390625,0.0494792,0.9609375,0.96875]}}),
+  shieldSoldier:Object.freeze({"piece":"assets/characters/00006/00006_shieldSoldier_piece.webp","art":"assets/characters/00006/00006_shieldSoldier_art.webp","face":"assets/characters/00006/00006_shieldSoldier_face.webp","attack":"assets/characters/00006/00006_shieldSoldier_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.021484,0.018229,0.976562,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.022928,0.134118,0.977072,0.951765]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.0859375,0.0052083,0.9427083,0.984375]}}),
+  gargoyle:Object.freeze({"piece":"assets/characters/00007/00007_gargoyle_piece.webp","art":"assets/characters/00007/00007_gargoyle_art.webp","face":"assets/characters/00007/00007_gargoyle_face.webp","attack":"assets/characters/00007/00007_gargoyle_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.082031,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.194118,0.987654,0.951765]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.03125,0.1770833,0.96875,0.9505208]}}),
+  royalGuard:Object.freeze({"piece":"assets/characters/00008/00008_royalGuard_piece.webp","art":"assets/characters/00008/00008_royalGuard_art.webp","face":"assets/characters/00008/00008_royalGuard_face.webp","attack":"assets/characters/00008/00008_royalGuard_attack.webp","heroBounds":{"art":{"width":512,"height":768,"bounds":[0.123047,0.015625,0.876953,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.167059,0.987654,0.951765]}},"pieceBounds":{"width":384,"height":384,"bounds":[0.1692708,0.0052083,0.7916667,0.9921875]}}),
+  kirin:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.013672,0.045573,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.040564,0.048235,0.959436,0.952941]}},"piece":"assets/characters/00009/00009_kirin_piece.webp","art":"assets/characters/00009/00009_kirin_art.webp","face":"assets/characters/00009/00009_kirin_face.webp","attack":"assets/characters/00009/00009_kirin_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.046875,0.0234375,0.953125,0.9505208]}}),
+  fenrir:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.182292,0.984375,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.017637,0.182353,0.982363,0.951765]}},"piece":"assets/characters/00010/00010_fenrir_piece.webp","art":"assets/characters/00010/00010_fenrir_art.webp","face":"assets/characters/00010/00010_fenrir_face.webp","attack":"assets/characters/00010/00010_fenrir_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0234375,0.0598958,0.9765625,0.9505208]}}),
+  dullahan:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.037109,0.046875,0.962891,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.005291,0.171765,0.996473,0.952941]}},"piece":"assets/characters/00011/00011_dullahan_piece.webp","art":"assets/characters/00011/00011_dullahan_art.webp","face":"assets/characters/00011/00011_dullahan_face.webp","attack":"assets/characters/00011/00011_dullahan_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0989583,0.1875,0.8984375,0.9505208]}}),
+  kunoichi:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.103516,0.015625,0.892578,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.031746,0.016471,0.968254,0.952941]}},"piece":"assets/characters/00012/00012_kunoichi_piece.webp","art":"assets/characters/00012/00012_kunoichi_art.webp","face":"assets/characters/00012/00012_kunoichi_face.webp","attack":"assets/characters/00012/00012_kunoichi_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.171875,0.0260417,0.8255208,0.9505208]}}),
+  wyvern:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.011719,0.044271,0.988281,0.950521]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.071765,0.989418,0.952941]}},"piece":"assets/characters/00013/00013_wyvern_piece.webp","art":"assets/characters/00013/00013_wyvern_art.webp","face":"assets/characters/00013/00013_wyvern_face.webp","attack":"assets/characters/00013/00013_wyvern_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0520833,0.0234375,0.9479167,0.9505208]}}),
+  bandit:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.050781,0.007812,0.947266,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.087059,0.989418,0.952941]}},"piece":"assets/characters/00014/00014_bandit_piece.webp","art":"assets/characters/00014/00014_bandit_art.webp","face":"assets/characters/00014/00014_bandit_face.webp","attack":"assets/characters/00014/00014_bandit_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.15625,0.0260417,0.8411458,0.9505208]}}),
+  wolf:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.013672,0.226562,0.988281,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.012346,0.330588,0.987654,0.952941]}},"piece":"assets/characters/00015/00015_wolf_piece.webp","art":"assets/characters/00015/00015_wolf_art.webp","face":"assets/characters/00015/00015_wolf_face.webp","attack":"assets/characters/00015/00015_wolf_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0208333,0.109375,0.9791667,0.9505208]}}),
+  mikoto:Object.freeze({"piece":"assets/characters/00001/00001_mikoto_piece.webp","art":"assets/characters/00001/00001_mikoto_art.webp","face":"assets/characters/00001/00001_mikoto_face.webp","attack":"assets/characters/00001/00001_mikoto_attack.webp","heroBounds":{"art":{"width":512,"height":807,"bounds":[0.013672,0,0.990234,0.996283]},"attack":{"width":725,"height":850,"bounds":[0.051034,0,0.990345,0.995294]}},"pieceBounds":{"width":384,"height":378,"bounds":[0.015625,0.0,0.9427083,1.0]}}),
+  valkyrie:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.013672,0.015625,0.986328,0.950521]},"attack":{"width":567,"height":850,"bounds":[0.014109,0.103529,0.984127,0.951765]}},"piece":"assets/characters/00501/00501_valkyrie_piece.webp","art":"assets/characters/00501/00501_valkyrie_art.webp","face":"assets/characters/00501/00501_valkyrie_face.webp","attack":"assets/characters/00501/00501_valkyrie_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0572917,0.0494792,0.9427083,0.9479167]}}),
+  evilKing:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.023438,0.016927,0.974609,0.953125]},"attack":{"width":567,"height":850,"bounds":[0.022928,0.016471,0.975309,0.952941]}},"piece":"assets/characters/00502/00502_evilKing_piece.webp","art":"assets/characters/00502/00502_evilKing_art.webp","face":"assets/characters/00502/00502_evilKing_face.webp","attack":"assets/characters/00502/00502_evilKing_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0651042,0.0494792,0.9348958,0.9505208]}}),
+  lucifer:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.027344,0.018229,0.972656,0.951823]},"attack":{"width":567,"height":850,"bounds":[0.028219,0.016471,0.973545,0.952941]}},"piece":"assets/characters/00503/00503_lucifer_piece.webp","art":"assets/characters/00503/00503_lucifer_art.webp","face":"assets/characters/00503/00503_lucifer_face.webp","attack":"assets/characters/00503/00503_lucifer_attack.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0416667,0.0494792,0.9583333,0.9505208]}}),
 });
+const SHOWCASE_MEDIA=Object.freeze({"bases":{"KING":"assets/showcase/scb-king.webp","S":"assets/showcase/scb-s.webp","A":"assets/showcase/scb-a.webp","B":"assets/showcase/scb-b.webp","C":"assets/showcase/scb-c.webp","D":"assets/showcase/scb-d.webp","E":"assets/showcase/scb-e.webp","F":"assets/showcase/scb-f.webp"},"shelves":{"portrait":"assets/showcase/glass-portrait.webp","landscape":"assets/showcase/glass-landscape.webp"}});
 // Approved skin art is independent of character media and combat rules.
 const BOARD_SKIN=Object.freeze({id:'00001',name:'黄金の王盤',status:'approved',
   floor:'assets/board-skins/00001/00001_royal_gold_floor.webp',
@@ -219,6 +221,20 @@ const Discovery=(()=>{
   }
   const status=(source,type)=>{const key=keyForType(type),record=merge(source.catalog);return record.acquired.includes(key)?'acquired':record.encountered.includes(key)?'encountered':'unseen';};
   return Object.freeze({typeKeys,keyForType,merge,migrate,encounter,acquire,status});
+})();
+
+/* Royal gallery flags are independent of ownership and the normal species catalog. */
+const RoyalDiscovery=(()=>{
+  const keys=Object.freeze(Object.keys(ROYAL_FORMS));
+  const merge=(...records)=>({version:1,unlocked:keys.filter(k=>records.some(r=>Array.isArray(r?.unlocked)&&r.unlocked.includes(k)))});
+  function observe(source,...pieces){source.royalCatalog=merge(source.royalCatalog,{unlocked:pieces.filter(p=>p?.type==='king').map(characterKey)});return source.royalCatalog;}
+  function migrate(source){
+    source.royalCatalog=merge(source.royalCatalog);
+    if(source.king?.type==='king')observe(source,{type:'king',side:'player',divineForm:'statue'});
+    if(['player','enemy','victory','defeat','clear','returned'].includes(source.phase))observe(source,...(source.units||[]),...(source.annihilatedUnits||[]));
+    return source.royalCatalog;
+  }
+  return Object.freeze({keys,merge,observe,migrate});
 })();
 
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
@@ -518,7 +534,7 @@ const Engine = (() => {
     }
   }
 
-  function startBattle(state) {
+  function startBattle(state,recordRoyal=true) {
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
     rememberGauges(state);
@@ -552,6 +568,7 @@ const Engine = (() => {
     for (const piece of state.units.filter(p=>p.side==='player')) state.ownershipByUnit[piece.id] = piece.rosterId;
     Discovery.encounter(state,...state.units.filter(piece=>piece.originSide==='enemy'));
     state.phase = 'player';
+    if(recordRoyal)RoyalDiscovery.observe(state,...state.units);
     const progress=ensureJourney(state);progress.maxDepth=Math.max(progress.maxDepth,state.floor);ensureJourney(state);
     state.turn = 1;
     state.candidates = [];
@@ -567,15 +584,15 @@ const Engine = (() => {
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
     const collection = { kingRulesVersion:42, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
-    Discovery.migrate(collection);return collection;
+    Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
   }
 
   function createRun(collection = createCollection(), preparation = false) {
-    Discovery.migrate(collection);
+    Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      kingRulesVersion:42,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),
+      kingRulesVersion:42,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
@@ -667,7 +684,7 @@ const Engine = (() => {
       if(!active(state)){clearBattleBonus(piece);clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
-    ensureJourney(state);Discovery.migrate(state);
+    ensureJourney(state);Discovery.migrate(state);RoyalDiscovery.migrate(state);
     if (['defeat','clear'].includes(state.phase)&&!acquisitionPending(state)) finishExpedition(state,state.phase);
     return state;
   }
@@ -728,9 +745,9 @@ const Engine = (() => {
     return {id:owned.id,added:true};
   }
 
-  function begin(state) {
+  function begin(state,recordRoyal=true) {
     if (state.phase !== 'preparation') return { ok: false, error: '探索前の編成画面から出撃してね。', events: [] };
-    return startBattle(state);
+    return startBattle(state,recordRoyal);
   }
 
   const inPlayerCamp = (x,y) => inside(x,y) && x < 3;
@@ -766,7 +783,7 @@ const Engine = (() => {
   }
 
   function preparePlacement(state) {
-    const result = state.phase === 'preparation' ? begin(state) : advance(state);
+    const result = state.phase === 'preparation' ? begin(state,false) : advance(state,false);
     if (result.ok) state.phase = 'placement';
     return result;
   }
@@ -809,7 +826,7 @@ const Engine = (() => {
       }
     }
     applyDeploymentLayout(state); // Complete any missing positions using the empty home squares.
-    state.phase = 'player';
+    state.phase = 'player';RoyalDiscovery.observe(state,...state.units);
     return {ok:true};
   }
 
@@ -1256,7 +1273,7 @@ const Engine = (() => {
         events.push({type:'blessing',unitId:actor.id,targetId:target.id,stacks:target.divineBlessingStacks});
         append(state,`${characterInfo(target).name}のATK強化＋${target.divineBlessingStacks*20}%（戦闘中）。`);
       }else if(info.effect==='descent'){
-        actor.divineForm='ascended';events.push({type:'transform',unitId:actor.id,form:characterKey(actor)});
+        actor.divineForm='ascended';RoyalDiscovery.observe(state,actor);events.push({type:'transform',unitId:actor.id,form:characterKey(actor)});
         append(state,`${characterInfo(actor).name}が降臨！ HP ${actor.hp}/${actor.maxHp}を維持。`);
       }else if(info.effect==='annihilation'){
         const ids=legalSkillTargets(state,actor,info).map(p=>p.id),damage=Math.max(1,Math.floor(combatInfo(state,actor.id).atk*3));
@@ -1568,7 +1585,7 @@ const Engine = (() => {
     return { ok: true };
   }
 
-  function advance(state) {
+  function advance(state,recordRoyal=true) {
     if (acquisitionPending(state)||state.phase !== 'victory' || state.floor >= EXPLORATION_RULES.maxFloor) return { ok: false, error: '今は次の階層へ進めないよ。', events: [] };
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
@@ -1577,9 +1594,9 @@ const Engine = (() => {
       state.formation = state.formation.filter(id=>!expeditionStatus(state,id).unavailable);
     }
     state.floor++;
-    return startBattle(state);
+    return startBattle(state,recordRoyal);
   }
   return Object.freeze({ createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

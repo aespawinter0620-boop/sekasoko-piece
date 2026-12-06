@@ -16,13 +16,15 @@ def render():
         if html.count(token) != 1:
             raise ValueError(f"Expected exactly one {token} in src/shell.html")
         javascript = (SOURCE / filename).read_text(encoding="utf-8")
+        if filename == "ui.js":
+            javascript = javascript.replace("// SHOWCASE_SOURCE", (SOURCE / "showcase.js").read_text(encoding="utf-8"))
         html = html.replace(token, "<script>\n" + javascript + "\n</script>")
     def embed(match):
         asset = ROOT / match.group(0)
         if not asset.is_file():
             return match.group(0)  # Optional future media can fall back at runtime.
         return "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
-    html = re.sub(r"assets/(?:characters|board-skins)/[^\s'\"<>]+\.webp", embed, html)
+    html = re.sub(r"assets/(?:characters|board-skins|showcase)/[^\s'\"<>]+\.webp", embed, html)
     return html.encode("utf-8")
 
 

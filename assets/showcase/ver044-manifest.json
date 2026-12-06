@@ -1,0 +1,486 @@
+{
+  "version": "VER.044",
+  "status": "approved",
+  "baseAnchor": [
+    240,
+    74
+  ],
+  "baseBounds": [
+    32,
+    33,
+    448,
+    227
+  ],
+  "pieceAlphaThreshold": 12,
+  "shelfFrontY": 26,
+  "assets": [
+    {
+      "kind": "royal",
+      "number": "00500",
+      "key": "king",
+      "role": "piece",
+      "path": "assets/characters/00500/00500_king_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 26360,
+      "sha256": "b05ad992c4cfee6529a1fa4827ecf2f8b89c55dcb8367bd5913cf87dad688478",
+      "original": {
+        "filename": "00500女神像_piece.png",
+        "sha256": "1f2771c198f491a348b3b5789f3acaccf8a86cebeddc1a2ed7750fee152d0bec",
+        "width": 1254,
+        "height": 1254,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00500",
+      "key": "king",
+      "role": "art",
+      "path": "assets/characters/00500/00500_king_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 69854,
+      "sha256": "584b44525bee4a047a10efd71b2cae27934f8c5d34c8522f4b8c275842daabfb",
+      "original": {
+        "filename": "00500女神像_art.png",
+        "sha256": "105f8ed1f58788bdf91fd51551991e8eea4945f37ccd489de3aff3575ac2a8a2",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00500",
+      "key": "king",
+      "role": "face",
+      "path": "assets/characters/00500/00500_king_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 56976,
+      "sha256": "28b8f795a59e00da3b24d7387b5c80628588a8e4704938ba35a3371e8e6fdc38",
+      "original": {
+        "filename": "00500女神像_face.png",
+        "sha256": "5d9ad8958cb027ee987ea6272707a55aabca100bb3e7dc76f24f5ef721285ac6",
+        "width": 512,
+        "height": 512,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00500",
+      "key": "king",
+      "role": "attack",
+      "path": "assets/characters/00500/00500_king_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 76290,
+      "sha256": "2dec1c35f18bb98561924c3fe8490df735a77ddd9643dec6615be3e1d11e597b",
+      "original": {
+        "filename": "00500女神像_attack.png",
+        "sha256": "b65818d8ba65e02ec7cab5886bf1474465d7790984ae610ecc9c0a626a10a1da",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00501",
+      "key": "valkyrie",
+      "role": "piece",
+      "path": "assets/characters/00501/00501_valkyrie_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 66014,
+      "sha256": "43c0d0dc7fa42d03041ac13ec908c0542c0efd6a320de56e587b6e1b07b84f52",
+      "original": {
+        "filename": "00501戦女神ヴァルキリー_piece.png",
+        "sha256": "5b9431955b1da6ea9df27af491ed7e27290f8391b11e682ec2db6eb8e7a1e34f",
+        "width": 1254,
+        "height": 1254,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00501",
+      "key": "valkyrie",
+      "role": "art",
+      "path": "assets/characters/00501/00501_valkyrie_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 152098,
+      "sha256": "23a773e9f8703a26920eb0b82e2e9fff185e759f4a9ae653a9748f21ec67e15d",
+      "original": {
+        "filename": "00501戦女神ヴァルキリー_art.png",
+        "sha256": "fead6e25b30481e49e82589c9bb5ea339e9a539c31d936229dce9ffbb509a3fb",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00501",
+      "key": "valkyrie",
+      "role": "face",
+      "path": "assets/characters/00501/00501_valkyrie_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 103152,
+      "sha256": "377cd930891696125c9bd59ab1b7a2a8bd147f332f8a9410943800d1404ad38f",
+      "original": {
+        "filename": "00501戦女神ヴァルキリー_face.png",
+        "sha256": "92691883d014ebb66d87bc105317537b4dad27baf557ce9cdb6f2756bece5fda",
+        "width": 512,
+        "height": 512,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00501",
+      "key": "valkyrie",
+      "role": "attack",
+      "path": "assets/characters/00501/00501_valkyrie_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 182890,
+      "sha256": "d31de0360251ada508d70729bbbe70aecc1222447dcc9a6f2dd8943655780ddf",
+      "original": {
+        "filename": "00501戦女神ヴァルキリー_attack.png",
+        "sha256": "796f9c91986f2995286c27a796dd314e5379697f71ffab200d1cb950560e5aed",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00502",
+      "key": "evilKing",
+      "role": "piece",
+      "path": "assets/characters/00502/00502_evilKing_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 60792,
+      "sha256": "77f30c0b89270d170a256b7e8938f963c015214d286abb45d27718eef05bf086",
+      "original": {
+        "filename": "00502邪神像_piece_v02.png",
+        "sha256": "4af3ee25220de62f337981fb3e342db98507185998531b82cd735fe833f4d75c",
+        "width": 1254,
+        "height": 1254,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00502",
+      "key": "evilKing",
+      "role": "art",
+      "path": "assets/characters/00502/00502_evilKing_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 138412,
+      "sha256": "ee862c5e4879a739f582ea8acab598c75f96368c0fb610272c776ef15cbb8edf",
+      "original": {
+        "filename": "00502邪神像_art.png",
+        "sha256": "e622a649147df4c79b329e152fdb8d8977e692de9353cb07fde6983b46de70c5",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00502",
+      "key": "evilKing",
+      "role": "face",
+      "path": "assets/characters/00502/00502_evilKing_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 93826,
+      "sha256": "8a8053d081bf159a5180ee514f7a148c8e3ab3ea75a5a2f060bec5bbe66299b0",
+      "original": {
+        "filename": "00502邪神像_face.png",
+        "sha256": "1495f490f62202af2ed5b7b4c477398e02d7b76af0e093db799bc87979c7be08",
+        "width": 512,
+        "height": 512,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00502",
+      "key": "evilKing",
+      "role": "attack",
+      "path": "assets/characters/00502/00502_evilKing_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 158962,
+      "sha256": "3351e0d8e2a6f55a0aa6003de30e842f7549e9dbad66f08ef9e37d6879d4a459",
+      "original": {
+        "filename": "00502邪神像_attack.png",
+        "sha256": "29e188328e229e529b431054fc6a91a8aea5d4b3dcaa2dea7114948fdf8db4b5",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00503",
+      "key": "lucifer",
+      "role": "piece",
+      "path": "assets/characters/00503/00503_lucifer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 57984,
+      "sha256": "993f5ab8450a7ceb2f62d6b6320be87a1aef37dcd07ec08c35bfceb1413d583e",
+      "original": {
+        "filename": "00503邪神ルシファー_piece.png",
+        "sha256": "f71a8416774bfa91cf708ade1f6063fc9a5a98ad3356d7aa458c0a443184952e",
+        "width": 1254,
+        "height": 1254,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00503",
+      "key": "lucifer",
+      "role": "art",
+      "path": "assets/characters/00503/00503_lucifer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 157116,
+      "sha256": "f7618691a5c738e0d76481456008812a0ad7a87a756d585c508f9e7575a659f9",
+      "original": {
+        "filename": "00503邪神ルシファー_art.png",
+        "sha256": "f2e9e5cbebb480e146e2ed329c35f074fd7c43883ab34607688ba4701ef06117",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00503",
+      "key": "lucifer",
+      "role": "face",
+      "path": "assets/characters/00503/00503_lucifer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 113326,
+      "sha256": "24e6701496ea8c4079631d9d42f9218bc7ecff80c91d100590642c9dd090eb54",
+      "original": {
+        "filename": "00503邪神ルシファー_face.png",
+        "sha256": "5f3b5084b03ca0419f2fe9a55cf86c4fdda7fc8c47ae7a4c8b96de9a1490eeff",
+        "width": 512,
+        "height": 512,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "royal",
+      "number": "00503",
+      "key": "lucifer",
+      "role": "attack",
+      "path": "assets/characters/00503/00503_lucifer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 197312,
+      "sha256": "c965b73f6da92f4c174b67fa76093819b92de13919b58f243ac11bf5e7c6f97b",
+      "original": {
+        "filename": "00503邪神ルシファー_attack.png",
+        "sha256": "993aacbb9dc3947433f016fedeb5d4bf442314a3e57019f849aaef567a6170b5",
+        "width": 1024,
+        "height": 1536,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "king",
+      "role": "base",
+      "path": "assets/showcase/scb-king.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 126042,
+      "sha256": "57ee682cccc133a778349a53fa7e5bced308445f197f07adbcd5f4fe1a7e2c54",
+      "original": {
+        "filename": "TASK-00035_showcase_base_king_v05_adopted.png",
+        "sha256": "e6bbfebe168d178262bde1a9ab137d13a51b1f6198160cebb32157e336b76cef",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "s",
+      "role": "base",
+      "path": "assets/showcase/scb-s.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 129530,
+      "sha256": "3cbc465ead938549a668e7e2bd25b0659acc56098067a77068e384d6ab4c568f",
+      "original": {
+        "filename": "TASK-00035_showcase_base_s_v05_adopted.png",
+        "sha256": "5474607a2a80f5d2b8a0a4a549d9763e010cb5754efb6b40eb9c1552acd57b9d",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "a",
+      "role": "base",
+      "path": "assets/showcase/scb-a.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 126494,
+      "sha256": "7e58d482dca30bd731e0d239478eccb6d71d8c4f0b35601652901b9be47b4d0a",
+      "original": {
+        "filename": "TASK-00035_showcase_base_a_v05_adopted.png",
+        "sha256": "5acac9414ab2de24b0cd612468025d9aee83c41107ff8b4f3b98168234f2197f",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "b",
+      "role": "base",
+      "path": "assets/showcase/scb-b.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 124574,
+      "sha256": "c4e719aa46f6929e5884fad11d403fedebc5cf93102720f96e2110acdfab950d",
+      "original": {
+        "filename": "TASK-00035_showcase_base_b_v05_adopted.png",
+        "sha256": "4283fc39991267d9eae6276d7a6d9c44636425a2e050f230b15ad2f6964d4e9f",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "c",
+      "role": "base",
+      "path": "assets/showcase/scb-c.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 120850,
+      "sha256": "1d67f6de77608a20f9820dea34f7cfdc19964b937981c20de028ef5c810a03f9",
+      "original": {
+        "filename": "TASK-00035_showcase_base_c_v05_adopted.png",
+        "sha256": "de8a2ffba159070948849e2218f029aacff97db7d2b2f8f03ca3d33ab6fb92dc",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "d",
+      "role": "base",
+      "path": "assets/showcase/scb-d.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 119026,
+      "sha256": "8290aad989a40c0459ed02c0ad555b8f846d8b8bd8dc5a8addedc99bb42fa389",
+      "original": {
+        "filename": "TASK-00035_showcase_base_d_v05_adopted.png",
+        "sha256": "e3104574289b70809eb50c2929153877c4c1c6ba9f21373b3dceda84906659d2",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "e",
+      "role": "base",
+      "path": "assets/showcase/scb-e.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 115018,
+      "sha256": "af119149c5e5eb0b0f33ae0b4c84c7191752d0198485e8994252d09d1a9d3a28",
+      "original": {
+        "filename": "TASK-00035_showcase_base_e_v05_adopted.png",
+        "sha256": "6852a2d985a5604652f173d1c7d3d479ab2b602777ffeed75ed83bb775fa2b91",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "base",
+      "number": null,
+      "key": "f",
+      "role": "base",
+      "path": "assets/showcase/scb-f.webp",
+      "width": 480,
+      "height": 260,
+      "bytes": 110356,
+      "sha256": "1d0de8d0c220d6cb70c0af7f0e0fc805e32aeb419083756d019f22c7be573b4f",
+      "original": {
+        "filename": "TASK-00035_showcase_base_f_v05_adopted.png",
+        "sha256": "63bc3da45ce74f77dfe207dab69c964b35026e03ba6baa946a7e01ff2c2344dc",
+        "width": 480,
+        "height": 260,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "shelf",
+      "number": null,
+      "key": "portrait",
+      "role": "portrait",
+      "path": "assets/showcase/glass-portrait.webp",
+      "width": 1210,
+      "height": 35,
+      "bytes": 228,
+      "sha256": "e9a1190cf0f3c28b66d0f15a2231507dc894272d7bee4290f60329156c5aada3",
+      "original": {
+        "filename": "TASK-00049_showcase_glass_shelf_portrait_v01_adopted.png",
+        "sha256": "822fcdd68adb1c0e59561a95ee6574f82745b30d2c7333d635eaf77703f7a23d",
+        "width": 1210,
+        "height": 35,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    },
+    {
+      "kind": "shelf",
+      "number": null,
+      "key": "landscape",
+      "role": "landscape",
+      "path": "assets/showcase/glass-landscape.webp",
+      "width": 2758,
+      "height": 35,
+      "bytes": 232,
+      "sha256": "ce407ad5212eb1f955ffb21322031e72cc3190a9a9fad0ba77670a7f254c860c",
+      "original": {
+        "filename": "TASK-00049_showcase_glass_shelf_landscape_v01_adopted.png",
+        "sha256": "9ac4aee20e59e1ef3eb6f3232b398b5b6b4e65554cadd3a1faad7de170fdc891",
+        "width": 2758,
+        "height": 35,
+        "preservation": "Approved PNG unchanged in ignored original cache and source archive."
+      }
+    }
+  ]
+}

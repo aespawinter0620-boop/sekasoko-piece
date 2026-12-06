@@ -16,6 +16,7 @@ assert.notEqual(qaHTML,html);
  const errors=[],requests=[];let passed=0;
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
  async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#kingWaitBtn').click();}
+ async function formationTap(id){const index=await page.evaluate(id=>__qaState.roster.findIndex(p=>p.id===id)+1,id);await page.locator('#showcasePage').fill(String(Math.floor(index/12)+1));await page.locator('#showcasePage').dispatchEvent('change');await page.locator(`[data-roster="${id}"]`).click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
  async function load(classic=true){await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});await page.waitForSelector('.unit');if(classic)await sparseBattle();}
  async function normaliseBattle(){await page.evaluate(()=>{
@@ -141,19 +142,19 @@ assert.notEqual(qaHTML,html);
       __qaState.roster.push(...list,{id:'qa-cap-extra',type:'slime'},{id:'qa-cap-dragon',type:'dragon'});return list.map(p=>p.id);
     });
     // One genuine selection change refreshes the already-open formation with the larger owned inventory.
-    await page.locator(`[data-roster="${previous.formation[0]}"]`).click();
-    for(const id of (await state()).formation)await page.locator(`[data-roster="${id}"]`).click();
-    for(const id of cap)await page.locator(`[data-roster="${id}"]`).click();
+    await formationTap(previous.formation[0]);
+    for(const id of (await state()).formation)await formationTap(id);
+    for(const id of cap)await formationTap(id);
     let selected=await state();assert.equal(selected.formation.length,11);assert.match(await page.locator('.formation-count').textContent(),/11\s*\/\s*11/);assert.ok(!(await page.locator('.formation-count').textContent()).includes('コスト'));
     assert.equal(selected.formation.filter(id=>selected.roster.find(p=>p.id===id).type==='golem').length,7);assert.equal(new Set(selected.formation).size,11);
-    const full=[...selected.formation];await page.locator('[data-roster="qa-cap-extra"]').click();assert.deepEqual((await state()).formation,full);assert.match(await page.locator('#toast').textContent(),/最大11体/);
-    await page.locator('[data-roster="qa-cap-slime"]').click();const ten=[...(await state()).formation];await page.locator('[data-roster="qa-cap-dragon"]').click();assert.equal((await state()).formation.length,11);assert.ok((await state()).formation.includes('qa-cap-dragon'));await page.locator('[data-roster="qa-cap-dragon"]').click();
-    await page.locator('[data-roster="qa-cap-slime"]').click();const inventory=(await state()).roster.length;
+    const full=[...selected.formation];await formationTap('qa-cap-extra');assert.deepEqual((await state()).formation,full);assert.match(await page.locator('#toast').textContent(),/最大11体/);
+    await formationTap('qa-cap-slime');const ten=[...(await state()).formation];await formationTap('qa-cap-dragon');assert.equal((await state()).formation.length,11);assert.ok((await state()).formation.includes('qa-cap-dragon'));await formationTap('qa-cap-dragon');
+    await formationTap('qa-cap-slime');const inventory=(await state()).roster.length;
     await page.locator('#nextFloorBtn').click();await ready();const next=await state();assert.equal(next.floor,2);assert.equal(next.turn,1);assert.equal(next.units.filter(u=>u.side==='player').length,12);assert.equal(next.units.filter(u=>u.side==='enemy').length,12);assert.equal(next.units.filter(u=>u.side==='player'&&u.type==='golem').length,7);assert.equal(next.units.filter(u=>u.side==='player'&&u.type==='archer').length,3);assert.ok(next.units.every(u=>u.hp===u.maxHp));assert.equal(next.roster.length,inventory);
     await page.screenshot({path:path.join(artifacts,'ver005-max-formation-battle.png')});
   });
   await check('Zero-companion UI formation is valid and the next floor deploys the mandatory king alone',async()=>{
-    await load();await win();await finishRecruitment();await page.waitForSelector('#nextFloorBtn');for(const id of (await state()).formation)await page.locator(`[data-roster="${id}"]`).click();assert.equal((await state()).formation.length,0);assert.match(await page.locator('.formation-count').textContent(),/0\s*\/\s*11/);
+    await load();await win();await finishRecruitment();await page.waitForSelector('#nextFloorBtn');for(const id of (await state()).formation)await formationTap(id);assert.equal((await state()).formation.length,0);assert.match(await page.locator('.formation-count').textContent(),/0\s*\/\s*11/);
     await page.locator('#nextFloorBtn').click();await ready();const s=await state();assert.equal(s.floor,2);assert.deepEqual(s.units.filter(u=>u.side==='player').map(u=>u.type),['king']);assert.equal(s.units.filter(u=>u.side==='enemy').length,12);assert.equal(s.formation.length,0);
   });
   await check('Defeat retains captured ownership and retry clears transient UI and both hands',async()=>{
