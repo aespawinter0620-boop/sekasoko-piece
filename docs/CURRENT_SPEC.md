@@ -752,7 +752,7 @@ iOS standaloneでの回転後に限り、等倍・入力要素の編集外で実
 
 VER.048は公開済みv0.0.47（3419eb9）からIssue #53を実装。正式52画像・既存7種性能・牛娘属3体／迎撃／憤怒／加護・耐久型5体HP比率移行・戦闘盤上台座撤廃を反映。既存SHOWCASE装飾・戦闘共通・所有／成長・操作基盤を維持する。
 
-52原本SHA256／等比透過WebP／共通参照デコード、変更必殺・反撃／加護期限・HP移行／保存再開を短く確認。縦横の盤面・陣営／王・HP／ゲージ・選択操作をChromiumで確認。既存必須CI・公開確認の実績は [VER048_ARCHIVE_HANDOFF.md](VER048_ARCHIVE_HANDOFF.md) に記録する。追加CIケース・大規模追加監査・戦闘シミュレーション・独立監査・サブエージェントなし。
+52原本SHA256／等比透過WebP／共通参照デコード、変更必殺・反撃／加護期限・HP移行／保存再開を短く確認。縦横の盤面・陣営／王・HP／ゲージ・選択操作をChromiumで確認。既存必須CI・公開確認の実績は [VER048_ARCHIVE_HANDOFF.md](VER048_ARCHIVE_HANDOFF.md) に記録済み。追加CIケース・大規模追加監査・戦闘シミュレーション・独立監査・サブエージェントなし。 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47702429307（検証コミット2db665c720dc3f57cd42d7aca8c6c23beb86fc90）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle14,480攻撃／inventory80を通過。公開HTML18,737,571 bytes・正式52WebPのHTTP/SHA256が手元と一致。公開Chromiumで起動・31所有種類／34図鑑・初期4体・縦横／保存再開、例外0。
 
 保存版v0.0.48。正本・累積履歴・関連キャラクター／種族／スキル／効果／画像／進捗・盤面スキン、BL-00007／20／49／57／60と関連TASKを実績同期。iPhone Safari／ホーム画面起動・縮小時の実機視認性／操作感、Google実画面・素材商用権利は未確認。
 

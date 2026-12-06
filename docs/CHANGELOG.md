@@ -555,3 +555,5 @@
 - 耐久5体基礎HP40/30/27/25/22、hpRulesVersion48で一度だけ基礎残量比floor移行、一時追加HP別保持・生存1/HP0維持。既存所有成長・生成済み敵・進行・報酬不変。
 - 戦闘盤上だけ台座撤廃、青HP帯丸／赤HP帯菱形・王黄金マス枠KINGを現在所属から表示。既存黄金盤／SHOWCASE／操作／論理入力維持。
 - 差分8項目・52素材表示／縦横／所属切替を短く確認、既存必須CIの規模維持。正本／関連マスター・BL7/20/49/57/60・TASKを実績同期。実績・公開パス・未確認は [VER048_ARCHIVE_HANDOFF.md](VER048_ARCHIVE_HANDOFF.md)。iPhone・Google実画面・商用権利は未確認。
+
+- 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47702429307（検証コミット2db665c720dc3f57cd42d7aca8c6c23beb86fc90）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle14,480攻撃／inventory80を通過。公開HTML18,737,571 bytes・正式52WebPのHTTP/SHA256が手元と一致。公開Chromiumで起動・31所有種類／34図鑑・初期4体・縦横／保存再開、例外0。 正本・関連マスターのAPI読戻しを実施。
