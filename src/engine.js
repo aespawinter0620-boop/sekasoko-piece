@@ -10,25 +10,29 @@ const characterKey=value=>typeof value==='string'?value:value?.type==='king'?(va
 const characterInfo=value=>ROYAL_FORMS[characterKey(value)]||MASTER[characterKey(value)];
 const kingHpScale=piece=>piece.type==='king'&&piece.bossHpMultiplier===3?3:1;
 const MASTER = Object.freeze({
+  hathor:Object.freeze({"name": "ハトホル", "icon": "🐄", "hp": 33, "atk": 3, "move": 2, "range": 4, "number": "00028", "species": "BOV", "speciesNumber": "BOV-0001", "named": true}),
+  baal:Object.freeze({"name": "バアル", "icon": "🐄", "hp": 38, "atk": 5, "move": 2, "range": 1, "number": "00029", "species": "BOV", "speciesNumber": "BOV-0002", "named": true}),
+  nandi:Object.freeze({"name": "ナンディ", "icon": "🐄", "hp": 27, "atk": 2, "move": 2, "range": 3, "number": "00030", "species": "BOV", "speciesNumber": "BOV-0003", "named": true}),
+
   nagi:Object.freeze({name:"月城 凪",icon:"🏹",hp:17,atk:2,move:2,range:4,number:"00026",species:"HUM",speciesNumber:"HUM-0010",named:true}),
   yuzu:Object.freeze({name:"緋村 柚",icon:"🗡️",hp:10,atk:3,move:4,range:1,number:"00027",species:"HUM",speciesNumber:"HUM-0011",named:true}),
   king: ROYAL_FORMS.king,
-  knight: Object.freeze({ name: '騎士', icon: '♞︎', hp: 8, atk: 3, move: 2, range: 1, named: false }),
-  archer: Object.freeze({ name: '弓兵', icon: '🏹', hp: 5, atk: 2, move: 1, range: 3, named: false }),
-  mage: Object.freeze({ name: '魔法使い', icon: '🔮', hp: 4, atk: 4, move: 1, range: 3, named: false }),
-  slime: Object.freeze({ name: 'スライム', icon: '💧', hp: 4, atk: 1, move: 1, range: 1, named: false }),
-  goblin: Object.freeze({ name: 'ゴブリン', icon: '👺', hp: 5, atk: 2, move: 2, range: 1, named: false }),
-  orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1, named: false }),
-  golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1, named: false }),
-  hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 2, move: 3, range: 1, named: false }),
-  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, named: false }),
-  heavyKnight: Object.freeze({name:'重騎士',icon:'🛡️',hp:22,atk:2,move:1,range:1,species:'HUM', named: false}),
+  knight: Object.freeze({ name: '騎士', icon: '♞︎', hp: 8, atk: 3, move: 2, range: 1, named: false , number:'00016',species:'HUM',speciesNumber:'HUM-0006'}),
+  archer: Object.freeze({ name: '弓兵', icon: '🏹', hp: 5, atk: 2, move: 1, range: 3, named: false , number:'00017',species:'HUM',speciesNumber:'HUM-0007'}),
+  mage: Object.freeze({ name: '魔法使い', icon: '🔮', hp: 4, atk: 4, move: 1, range: 3, named: false , number:'00018',species:'HUM',speciesNumber:'HUM-0008'}),
+  slime: Object.freeze({ name: 'スライム', icon: '💧', hp: 4, atk: 1, move: 1, range: 1, named: false , number:'00019',species:'DEM',speciesNumber:'DEM-0002'}),
+  goblin: Object.freeze({ name: 'ゴブリン', icon: '👺', hp: 5, atk: 2, move: 2, range: 1, named: false , number:'00020',species:'DEM',speciesNumber:'DEM-0003'}),
+  orc: Object.freeze({ name: 'オーク', icon: '🪓', hp: 9, atk: 3, move: 1, range: 1, named: false , number:'00021',species:'DEM',speciesNumber:'DEM-0004'}),
+  golem: Object.freeze({ name: 'ゴーレム', icon: '🗿', hp: 14, atk: 2, move: 1, range: 1, named: false , number:'00022',species:'GOL',speciesNumber:'GOL-0003'}),
+  hamster: Object.freeze({ name: 'ハムスター', icon: '🐹', hp: 3, atk: 1, move: 3, range: 1, named: false , number:'00023',species:'BST',speciesNumber:'BST-0006'}),
+  dragon: Object.freeze({ name: 'ドラゴン', icon: '🐉', hp: 12, atk: 5, move: 2, range: 2, named: false , number:'00024',species:'DRG',speciesNumber:'DRG-0002'}),
+  heavyKnight: Object.freeze({name:'重騎士',icon:'🛡️',hp:22,atk:2,move:1,range:1, named: false, number:'00025',species:'HUM',speciesNumber:'HUM-0009'}),
   mikoto: Object.freeze({ name: '名切 命', icon: '🗡️', hp: 15, atk: 4, move: 5, range: 1, number:'00001', species:'HUM', speciesNumber:'HUM-0001', named: true }),
-  adamantiteGolem: Object.freeze({name:'アダマンタイトゴーレム',icon:'🛡️',hp:80,atk:3,move:1,range:2,number:'00002',species:'GOL',speciesNumber:'GOL-0001',named:false}),
-  goldenBehemoth: Object.freeze({name:'ゴールデンベヒーモス',icon:'🦬',hp:60,atk:4,move:1,range:1,number:'00003',species:'BST',speciesNumber:'BST-0001',named:false}),
-  ironGolem: Object.freeze({name:'アイアンゴーレム',icon:'🦾',hp:45,atk:2,move:1,range:1,number:'00004',species:'GOL',speciesNumber:'GOL-0002',named:false}),
-  stoneTurtle: Object.freeze({name:'ストーンタートル',icon:'🐢',hp:35,atk:1,move:1,range:1,number:'00005',species:'BST',speciesNumber:'BST-0002',named:false}),
-  shieldSoldier: Object.freeze({name:'大盾兵',icon:'🛡️',hp:25,atk:1,move:1,range:1,number:'00006',species:'HUM',speciesNumber:'HUM-0002',named:false}),
+  adamantiteGolem: Object.freeze({name:'アダマンタイトゴーレム',icon:'🛡️',hp:40,atk:3,move:1,range:2,number:'00002',species:'GOL',speciesNumber:'GOL-0001',named:false}),
+  goldenBehemoth: Object.freeze({name:'ゴールデンベヒーモス',icon:'🦬',hp:30,atk:4,move:1,range:1,number:'00003',species:'BST',speciesNumber:'BST-0001',named:false}),
+  ironGolem: Object.freeze({name:'アイアンゴーレム',icon:'🦾',hp:27,atk:2,move:1,range:1,number:'00004',species:'GOL',speciesNumber:'GOL-0002',named:false}),
+  stoneTurtle: Object.freeze({name:'ストーンタートル',icon:'🐢',hp:25,atk:1,move:1,range:1,number:'00005',species:'BST',speciesNumber:'BST-0002',named:false}),
+  shieldSoldier: Object.freeze({name:'大盾兵',icon:'🛡️',hp:22,atk:1,move:1,range:1,number:'00006',species:'HUM',speciesNumber:'HUM-0002',named:false}),
   gargoyle: Object.freeze({name:'ガーゴイル',icon:'🦇',hp:18,atk:1,move:1,range:1,number:'00007',species:'DEM',speciesNumber:'DEM-0001',named:false}),
   royalGuard: Object.freeze({name:'近衛兵',icon:'🛡️',hp:12,atk:1,move:1,range:1,number:'00008',species:'HUM',speciesNumber:'HUM-0003',named:false}),
   kirin: Object.freeze({"name":"麒麟","icon":"🦄","hp":15,"atk":3,"move":5,"range":1,"number":"00009","species":"BST","speciesNumber":"BST-0003","named":false}),
@@ -41,6 +45,20 @@ const MASTER = Object.freeze({
 });
 
 const CHARACTER_MEDIA = Object.freeze({
+  knight:Object.freeze({"heroBounds":{"attack":{"width":567,"height":850,"bounds":[0.0388007,0.0188235,0.9611993,0.9494118]},"art":{"width":512,"height":768,"bounds":[0.0332031,0.0104167,0.9648438,0.9505208]}},"piece":"assets/characters/00016/00016_knight_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1197917,0.0130208,0.8802083,0.9505208]},"face":"assets/characters/00016/00016_knight_face.webp","attack":"assets/characters/00016/00016_knight_attack.webp","art":"assets/characters/00016/00016_knight_art.webp"}),
+  archer:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.1191406,0.0104167,0.8808594,0.9492188]},"attack":{"width":567,"height":850,"bounds":[0.0458554,0.02,0.952381,0.9505882]}},"art":"assets/characters/00017/00017_archer_art.webp","piece":"assets/characters/00017/00017_archer_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1901042,0.0130208,0.8098958,0.9505208]},"face":"assets/characters/00017/00017_archer_face.webp","attack":"assets/characters/00017/00017_archer_attack.webp"}),
+  mage:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0761719,0.0104167,0.9238281,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.0529101,0.0188235,0.9470899,0.9505882]}},"face":"assets/characters/00018/00018_mage_face.webp","art":"assets/characters/00018/00018_mage_art.webp","piece":"assets/characters/00018/00018_mage_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1328125,0.0130208,0.8645833,0.9505208]},"attack":"assets/characters/00018/00018_mage_attack.webp"}),
+  slime:Object.freeze({"heroBounds":{"attack":{"width":567,"height":850,"bounds":[0.1640212,0.5564706,0.8359788,0.9505882]},"art":{"width":512,"height":768,"bounds":[0.1640625,0.5742188,0.8339844,0.9505208]}},"piece":"assets/characters/00019/00019_slime_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1796875,0.3880208,0.8203125,0.9505208]},"attack":"assets/characters/00019/00019_slime_attack.webp","face":"assets/characters/00019/00019_slime_face.webp","art":"assets/characters/00019/00019_slime_art.webp"}),
+  goblin:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0683594,0.2486979,0.9316406,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.0687831,0.1835294,0.9312169,0.9494118]}},"piece":"assets/characters/00020/00020_goblin_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1484375,0.1510417,0.8515625,0.9505208]},"art":"assets/characters/00020/00020_goblin_art.webp","face":"assets/characters/00020/00020_goblin_face.webp","attack":"assets/characters/00020/00020_goblin_attack.webp"}),
+  orc:Object.freeze({"heroBounds":{"attack":{"width":567,"height":850,"bounds":[0.042328,0.0211765,0.957672,0.9494118]},"art":{"width":512,"height":768,"bounds":[0.03125,0.0104167,0.9667969,0.9505208]}},"piece":"assets/characters/00021/00021_orc_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0729167,0.0130208,0.9270833,0.9505208]},"face":"assets/characters/00021/00021_orc_face.webp","attack":"assets/characters/00021/00021_orc_attack.webp","art":"assets/characters/00021/00021_orc_art.webp"}),
+  golem:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0195312,0.0273438,0.984375,0.9492188]},"attack":{"width":567,"height":850,"bounds":[0.015873,0.1941176,0.984127,0.9494118]}},"piece":"assets/characters/00022/00022_golem_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0390625,0.0130208,0.9583333,0.9505208]},"art":"assets/characters/00022/00022_golem_art.webp","face":"assets/characters/00022/00022_golem_face.webp","attack":"assets/characters/00022/00022_golem_attack.webp"}),
+  hamster:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.015625,0.375,0.984375,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.015873,0.44,0.9823633,0.9494118]}},"art":"assets/characters/00023/00023_hamster_art.webp","piece":"assets/characters/00023/00023_hamster_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.140625,0.3385417,0.859375,0.9505208]},"face":"assets/characters/00023/00023_hamster_face.webp","attack":"assets/characters/00023/00023_hamster_attack.webp"}),
+  dragon:Object.freeze({"heroBounds":{"attack":{"width":567,"height":850,"bounds":[0.015873,0.2611765,0.984127,0.9505882]},"art":{"width":512,"height":768,"bounds":[0.015625,0.1106771,0.984375,0.9505208]}},"face":"assets/characters/00024/00024_dragon_face.webp","attack":"assets/characters/00024/00024_dragon_attack.webp","piece":"assets/characters/00024/00024_dragon_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0234375,0.1536458,0.9765625,0.9505208]},"art":"assets/characters/00024/00024_dragon_art.webp"}),
+  heavyKnight:Object.freeze({"heroBounds":{"attack":{"width":567,"height":850,"bounds":[0.015873,0.1741176,0.984127,0.9494118]},"art":{"width":512,"height":768,"bounds":[0.0214844,0.0104167,0.9765625,0.9505208]}},"piece":"assets/characters/00025/00025_heavyKnight_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1822917,0.0130208,0.8177083,0.9505208]},"face":"assets/characters/00025/00025_heavyKnight_face.webp","attack":"assets/characters/00025/00025_heavyKnight_attack.webp","art":"assets/characters/00025/00025_heavyKnight_art.webp"}),
+  hathor:Object.freeze({"heroBounds":{"attack":{"width":567,"height":850,"bounds":[0.0564374,0.02,0.9435626,0.9470588]},"art":{"width":512,"height":768,"bounds":[0.0566406,0.0182292,0.9414062,0.9505208]}},"piece":"assets/characters/00028/00028_hathor_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1692708,0.0494792,0.828125,0.9505208]},"face":"assets/characters/00028/00028_hathor_face.webp","attack":"assets/characters/00028/00028_hathor_attack.webp","art":"assets/characters/00028/00028_hathor_art.webp"}),
+  baal:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0351562,0.0182292,0.9648438,0.9492188]},"attack":{"width":567,"height":850,"bounds":[0.0388007,0.0188235,0.9664903,0.9494118]}},"piece":"assets/characters/00029/00029_baal_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0729167,0.0520833,0.9244792,0.9505208]},"art":"assets/characters/00029/00029_baal_art.webp","face":"assets/characters/00029/00029_baal_face.webp","attack":"assets/characters/00029/00029_baal_attack.webp"}),
+  nandi:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0566406,0.0182292,0.9433594,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.0670194,0.0223529,0.9435626,0.9470588]}},"piece":"assets/characters/00030/00030_nandi_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1171875,0.0494792,0.8802083,0.9505208]},"face":"assets/characters/00030/00030_nandi_face.webp","art":"assets/characters/00030/00030_nandi_art.webp","attack":"assets/characters/00030/00030_nandi_attack.webp"}),
+
   nagi:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0332031,0.0182292,0.9609375,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.0299824,0.0188235,0.9700176,0.9494118]}},"piece":"assets/characters/00026/00026_nagi_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1927083,0.0494792,0.8072917,0.9505208]},"art":"assets/characters/00026/00026_nagi_art.webp","face":"assets/characters/00026/00026_nagi_face.webp","attack":"assets/characters/00026/00026_nagi_attack.webp"}),
   yuzu:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0351562,0.0195312,0.9628906,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.0388007,0.02,0.9611993,0.9505882]}},"piece":"assets/characters/00027/00027_yuzu_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.1796875,0.0494792,0.8203125,0.9505208]},"art":"assets/characters/00027/00027_yuzu_art.webp","face":"assets/characters/00027/00027_yuzu_face.webp","attack":"assets/characters/00027/00027_yuzu_attack.webp"}),
 
@@ -85,6 +103,7 @@ const SKILL_EFFECT_TYPES=Object.freeze(['slash','impact','projectile','magic','s
 const SKILL_PRESENTATION=Object.freeze({normal:Object.freeze({unique:1000,ultimate:1500}),fast:Object.freeze({unique:500,ultimate:750}),off:Object.freeze({unique:0,ultimate:0})});
 const SKILL_IMAGE_ROLES=Object.freeze({face:'face',intro:'art',action:'attack'});
 const SKILL_VISUALS=Object.freeze(Object.fromEntries([
+  ['dragonFlame','magic','#ffdf81','lightning','ϟ'],['fireball','magic','#ffdf81','lightning','ϟ'],['snipe','projectile','#d6f5ff','shuriken','✥'],['companionship','impact','#ffb166','heavy','✹'],['maternalBlessing','allyBuff','#ffdf81','blessing','✧'],['earthShatter','impact','#ff675c','heavy','✹'],['cherryBlossom','slash','#d6f5ff','triple','✦'],
   ['massVolley','projectile','#b5e9ff','volley','✧'],['mistDissolution','slash','#d5c9ff','mist','✦'],
   ['absoluteDomain','selfBuff','#d6f5ff','mirrors','◇'],
   ['absoluteRelease','slash','#d6f5ff','triple','✦'],
@@ -107,6 +126,7 @@ const SKILL_VISUALS=Object.freeze(Object.fromEntries([
   ['ragnarok','magic','#fff2c9','finale','✦'],['catastrophe','magic','#d95e85','finale','✦']
 ].map(([id,type,color,variant,glyph])=>[id,Object.freeze({type,color,variant,glyph,images:SKILL_IMAGE_ROLES,sound:null})])));
 const TACTICAL_EFFECTS = Object.freeze({
+  maternalBlessing:Object.freeze({id:"BUF-00010",name:"母神の加護",icon:"✧"}),
   absoluteGuard:Object.freeze({id:'BUF-00003',name:'絶対守護',icon:'◇'}),
   taunt:Object.freeze({id:'DEB-00001',name:'挑発',icon:'◉'}),
   immobilize:Object.freeze({id:'DEB-00002',name:'足止め',icon:'⌘'}),
@@ -125,8 +145,8 @@ const DIVINE_SKILLS=Object.freeze({
   ragnarok:{id:'ragnarok',archiveId:'SKL-00019',name:'ラグナロク',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'},
   catastrophe:{id:'catastrophe',archiveId:'SKL-00022',name:'カタストロフィ',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'}
 });
-const SKILLS = Object.freeze(Object.fromEntries(Object.entries({...DIVINE_SKILLS,massVolley:{id:"massVolley",archiveId:"SKL-00027",name:"一世掃射",kind:"ultimate",effect:"globalStrike",area:10,allEnemies:true,hits:1,damageMultiplier:.5,description:"距離無制限、合法な敵盤上全体へ実効ATK50%各1Hit。挑発・守護・回避・軽減・反応有効、味方/駒台・支援・二刀なし。ゲージ5。"},mistDissolution:{id:"mistDissolution",archiveId:"SKL-00028",name:"雲散霧消",kind:"ultimate",effect:"mistStrike",range:5,hits:1,damageMultiplier:2.5,description:"距離5の合法敵単体へ250%×1Hit・暗殺適用。攻撃後も生存同陣営・戦闘継続なら次の相手1ターンだけ全Hit確定回避。明鏡消費なしで射程内見切、反応から見切連鎖なし。ゲージ5。"},thunderstrike:{id:'thunderstrike',archiveId:'SKL-00015',name:'雷撃',kind:'ultimate',effect:'thunder',centerRange:3,hits:1,damageMultiplier:2,description:'距離3以内の中心（空き可）と上下左右の十字5マス。合法敵のみ実効ATK200%×各1Hit、味方・支援・二刀なし。挑発制約・守護・回避・軽減・反撃は有効。合法敵を含む中心のみ選択、ゲージ5・1行動。'},shuriken:{id:'shuriken',archiveId:'SKL-00016',name:'手裏剣',kind:'ultimate',effect:'damage',range:4,hits:1,damageMultiplier:2.5,description:'距離4以内の合法敵単体へ実効ATK250%×1Hit。挑発・守護・回避・軽減・反撃は共通。味方・支援・二刀なし。ゲージ5・1行動、再充填で再使用可。'},fortress:{id:'fortress',archiveId:'SKL-00014',name:'堅牢',kind:'ultimate',effect:'fortress',opposingTurns:3,description:'敵軍3ターン（3回の行動完了）まで被ダメージ50%追加軽減。鉄壁と加算70%、軽減上限100%。重複は加算せず期限更新、撃破・捕獲・消滅・所属変更・戦闘終了で解除。ゲージ5・1行動、再充填で再使用可。'},"absoluteGuard":{"id":"absoluteGuard","name":"絶対守護","kind":"ultimate","effect":"absoluteGuard","opposingTurns":3,"description":"敵軍3ターン終了まで、距離不問で味方の攻撃ダメージを肩代わり。王も対象。自身への攻撃は対象外。 必殺ゲージ5を消費。再充填で再使用可。"},"mightyBlow":{"id":"mightyBlow","name":"豪腕","kind":"ultimate","range":1,"hits":1,"damageMultiplier":2,"effect":"push","description":"隣接敵に実効ATK200%の1Hit。元対象へ実ダメージを与え、生存時のみ攻撃方向へ最大2マス押出。支援・衝突ダメージなし。 必殺ゲージ5を消費。再充填で再使用可。"},"taunt":{"id":"taunt","name":"挑発","kind":"ultimate","area":2,"effect":"taunt","opposingTurns":3,"usesPerBattle":1,"description":"距離2以内の全敵を敵軍3ターン終了まで挑発。直接攻撃・攻撃必殺は挑発者のみ。他の味方への支援Hitも肩代わり（絶対守護優先）。移動・非攻撃技・反撃は制限しない。1戦闘1回。","deprecated":true},"positionSwap":{"id":"positionSwap","name":"位置交換","kind":"ultimate","range":3,"target":"ally","effect":"swap","description":"距離3以内の味方1体と位置交換。王も可、経路無視。自身が足止め中は発動不可。対象の足止めは交換を妨げない。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"immobilize":{"id":"immobilize","name":"足止め","kind":"ultimate","range":3,"effect":"immobilize","opposingTurns":3,"description":"距離3以内の敵1体を敵軍3ターン終了まで足止め。自力移動・自発的な位置交換だけ禁止。攻撃・技・支援・外部からの強制移動は可能。重複は時間更新。 必殺ゲージ5を消費。再充填で再使用可。"},"escort":{"id":"escort","name":"護衛","kind":"ultimate","range":1,"target":"ally","effect":"escort","opposingTurns":3,"description":"隣接味方1体への攻撃を敵軍3ターン終了まで肩代わり。離れると一時停止し、再隣接で再開。王も可。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"unyieldingStance":{"id":"unyieldingStance","name":"仁王立ち","kind":"ultimate","effect":"unyieldingStance","opposingTurns":3,"description":"敵軍3ターン終了まで守護の石壁の範囲を距離1から2へ拡張。終了後は距離1。 必殺ゲージ5を消費。再充填で再使用可。"},"merge":{"id":"merge","name":"合体","kind":"unique","ct":0,"range":1,"effect":"merge","target":"ally","targetType":"slime","description":"隣接する味方スライムへ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。CTなし。次戦闘に本来のHP残量で復帰。","deprecated":true},"royalAspiration":{"id":"royalAspiration","name":"王への憧れ","kind":"ultimate","range":1,"effect":"merge","target":"ally","targetType":"king","description":"隣接する味方の王へ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。 必殺ゲージ5を消費。再充填で再使用可。"},"ironWall":{"id":"ironWall","name":"鉄壁","kind":"unique","ct":6,"duration":2,"damageReduction":0.5,"description":"被ダメージ50%軽減。発動を含む2自軍ターン、CT6。重装甲と加算し最大100%軽減。","deprecated":true},"indomitableStrike":{"id":"indomitableStrike","name":"不屈の一撃","kind":"ultimate","range":1,"hits":1,"effect":"missingHp","requiresMissingHp":true,"description":"最大HP－現在HPの1Hit、射程1、支援なし。負傷時のみ回避・軽減・身代わり可能。 必殺ゲージ5を消費。再充填で再使用可。"},"absoluteDomain":{"id":"absoluteDomain","name":"絶対領域展開","kind":"unique","ct":5,"duration":2,"hits":2,"attackHits":2,"description":"自己強化。発動ターンを含む2自軍ターン、通常攻撃・支援・カウンターが2Hit。CT5。","deprecated":true},"absoluteRelease":{"id":"absoluteRelease","name":"絶対領域解放","kind":"ultimate","effect":"release","area":2,"hits":1,"damageMultiplier":3,"description":"ゲージ5と明鏡の全量（0可）を消費。距離1〜2の合法な敵全員へ実効ATK300%×1Hit。挑発中は挑発者のみ。支援・二刀・直接Hitの明鏡蓄積なし。"},"heavyStrike":{"id":"heavyStrike","name":"強撃","kind":"ultimate","effect":"damage","rangeFromUnit":true,"hits":1,"damageMultiplier":2,"description":"自身のRNG以内の敵1体へ実効ATK200%×1Hit。ゲージ5、支援・二刀なし。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
-const SKILL_LOADOUTS = Object.freeze(Object.fromEntries(Object.entries({nagi:"massVolley",yuzu:"mistDissolution","kirin":"thunderstrike","fenrir":"mightyBlow","dullahan":"indomitableStrike","kunoichi":"shuriken","wyvern":"heavyStrike","bandit":"immobilize","wolf":"heavyStrike","king":"revelation", "golem": "unyieldingStance", "adamantiteGolem": "absoluteGuard", "goldenBehemoth": "mightyBlow", "ironGolem": "indomitableStrike", "stoneTurtle": "fortress", "shieldSoldier": "positionSwap", "gargoyle": "immobilize", "royalGuard": "escort", "mikoto": "absoluteRelease", "slime": "royalAspiration", "heavyKnight": "indomitableStrike"}).map(([type,id])=>[type,Object.freeze({ultimate:id})])));
+const SKILLS = Object.freeze(Object.fromEntries(Object.entries({...DIVINE_SKILLS,dragonFlame:{"archiveId": "SKL-00023", "name": "竜炎", "effect": "thunder", "centerRange": 3, "square": true, "hits": 1, "damageMultiplier": 2, "description": "距離3以内の指定中心3×3の合法敵へ200%各1Hit。空き中心可、盤外除外、最大到達5。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "dragonFlame", "kind": "ultimate"},fireball:{"archiveId": "SKL-00024", "name": "火球", "effect": "damage", "range": 4, "hits": 1, "damageMultiplier": 3, "description": "距離4の合法敵単体へ300%×1Hit。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "fireball", "kind": "ultimate"},snipe:{"archiveId": "SKL-00025", "name": "狙撃", "effect": "damage", "range": 5, "hits": 1, "damageMultiplier": 2.5, "description": "距離5の合法敵単体へ250%×1Hit。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "snipe", "kind": "ultimate"},companionship:{"archiveId": "SKL-00026", "name": "仲良し", "effect": "damage", "range": 1, "hits": 2, "damageMultiplier": 4.3, "description": "距離1の合法敵単体へ430%×2Hit。各Hit切捨て、二刀の追加Hitなし。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "companionship", "kind": "ultimate"},maternalBlessing:{"archiveId": "SKL-00029", "name": "母神の加護", "effect": "maternalBlessing", "counterAllies": true, "opposingTurns": 3, "description": "発動時の盤上生存同陣営反撃持ち全員（自身含む）へ反撃率100%。敵軍完了3ターン、後出撃対象外、再付与は期限更新。回復なし。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "maternalBlessing", "kind": "ultimate"},earthShatter:{"archiveId": "SKL-00030", "name": "大地粉砕", "effect": "globalStrike", "area": 1, "square": true, "hits": 1, "damageMultiplier": 2, "description": "自身周囲8マスの合法敵へ200%各1Hit。斜め・王を含む、味方対象外。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "earthShatter", "kind": "ultimate"},cherryBlossom:{"archiveId": "SKL-00031", "name": "桜花旋風", "effect": "damage", "range": 3, "hits": 2, "damageMultiplier": 2, "description": "距離3の合法敵単体へ200%×2Hit。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "cherryBlossom", "kind": "ultimate"},massVolley:{id:"massVolley",archiveId:"SKL-00027",name:"一世掃射",kind:"ultimate",effect:"globalStrike",area:10,allEnemies:true,hits:1,damageMultiplier:.5,description:"距離無制限、合法な敵盤上全体へ実効ATK50%各1Hit。挑発・守護・回避・軽減・反応有効、味方/駒台・支援・二刀なし。ゲージ5。"},mistDissolution:{id:"mistDissolution",archiveId:"SKL-00028",name:"雲散霧消",kind:"ultimate",effect:"mistStrike",range:5,hits:1,damageMultiplier:2.5,description:"距離5の合法敵単体へ250%×1Hit・暗殺適用。攻撃後も生存同陣営・戦闘継続なら次の相手1ターンだけ全Hit確定回避。明鏡消費なしで射程内見切、反応から見切連鎖なし。ゲージ5。"},thunderstrike:{id:'thunderstrike',archiveId:'SKL-00015',name:'雷撃',kind:'ultimate',effect:'thunder',centerRange:3,hits:1,damageMultiplier:2,description:'距離3以内の中心（空き可）と上下左右の十字5マス。合法敵のみ実効ATK200%×各1Hit、味方・支援・二刀なし。挑発制約・守護・回避・軽減・反撃は有効。合法敵を含む中心のみ選択、ゲージ5・1行動。'},shuriken:{id:'shuriken',archiveId:'SKL-00016',name:'手裏剣',kind:'ultimate',effect:'damage',range:4,hits:1,damageMultiplier:2.5,description:'距離4以内の合法敵単体へ実効ATK250%×1Hit。挑発・守護・回避・軽減・反撃は共通。味方・支援・二刀なし。ゲージ5・1行動、再充填で再使用可。'},fortress:{id:'fortress',archiveId:'SKL-00014',name:'堅牢',kind:'ultimate',effect:'fortress',opposingTurns:3,description:'敵軍3ターン（3回の行動完了）まで被ダメージ50%追加軽減。鉄壁と加算70%、軽減上限100%。重複は加算せず期限更新、撃破・捕獲・消滅・所属変更・戦闘終了で解除。ゲージ5・1行動、再充填で再使用可。'},"absoluteGuard":{"id":"absoluteGuard","name":"絶対守護","kind":"ultimate","effect":"absoluteGuard","opposingTurns":3,"description":"敵軍3ターン終了まで、距離不問で味方の攻撃ダメージを肩代わり。王も対象。自身への攻撃は対象外。 必殺ゲージ5を消費。再充填で再使用可。"},"mightyBlow":{"id":"mightyBlow","name":"豪腕","kind":"ultimate","range":1,"hits":1,"damageMultiplier":2,"effect":"push","description":"隣接敵に実効ATK200%の1Hit。元対象へ実ダメージを与え、生存時のみ攻撃方向へ最大2マス押出。支援・衝突ダメージなし。 必殺ゲージ5を消費。再充填で再使用可。"},"taunt":{"id":"taunt","name":"挑発","kind":"ultimate","area":2,"effect":"taunt","opposingTurns":3,"usesPerBattle":1,"description":"距離2以内の全敵を敵軍3ターン終了まで挑発。直接攻撃・攻撃必殺は挑発者のみ。他の味方への支援Hitも肩代わり（絶対守護優先）。移動・非攻撃技・反撃は制限しない。1戦闘1回。","deprecated":true},"positionSwap":{"id":"positionSwap","name":"位置交換","kind":"ultimate","range":3,"target":"ally","effect":"swap","description":"距離3以内の味方1体と位置交換。王も可、経路無視。自身が足止め中は発動不可。対象の足止めは交換を妨げない。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"immobilize":{"id":"immobilize","name":"足止め","kind":"ultimate","range":3,"effect":"immobilize","opposingTurns":3,"description":"距離3以内の敵1体を敵軍3ターン終了まで足止め。自力移動・自発的な位置交換だけ禁止。攻撃・技・支援・外部からの強制移動は可能。重複は時間更新。 必殺ゲージ5を消費。再充填で再使用可。"},"escort":{"id":"escort","name":"護衛","kind":"ultimate","range":1,"target":"ally","effect":"escort","opposingTurns":3,"description":"隣接味方1体への攻撃を敵軍3ターン終了まで肩代わり。離れると一時停止し、再隣接で再開。王も可。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"unyieldingStance":{"id":"unyieldingStance","name":"仁王立ち","kind":"ultimate","effect":"unyieldingStance","opposingTurns":3,"description":"敵軍3ターン終了まで守護の石壁の範囲を距離1から2へ拡張。終了後は距離1。 必殺ゲージ5を消費。再充填で再使用可。"},"merge":{"id":"merge","name":"合体","kind":"unique","ct":0,"range":1,"effect":"merge","target":"ally","targetType":"slime","description":"隣接する味方スライムへ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。CTなし。次戦闘に本来のHP残量で復帰。","deprecated":true},"royalAspiration":{"id":"royalAspiration","name":"王への憧れ","kind":"ultimate","range":1,"effect":"merge","target":"ally","targetType":"king","description":"隣接する味方の王へ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。 必殺ゲージ5を消費。再充填で再使用可。"},"ironWall":{"id":"ironWall","name":"鉄壁","kind":"unique","ct":6,"duration":2,"damageReduction":0.5,"description":"被ダメージ50%軽減。発動を含む2自軍ターン、CT6。重装甲と加算し最大100%軽減。","deprecated":true},"indomitableStrike":{"id":"indomitableStrike","name":"不屈の一撃","kind":"ultimate","range":1,"hits":1,"effect":"missingHp","requiresMissingHp":true,"description":"最大HP－現在HPの1Hit、射程1、支援なし。負傷時のみ回避・軽減・身代わり可能。 必殺ゲージ5を消費。再充填で再使用可。"},"absoluteDomain":{"id":"absoluteDomain","name":"絶対領域展開","kind":"unique","ct":5,"duration":2,"hits":2,"attackHits":2,"description":"自己強化。発動ターンを含む2自軍ターン、通常攻撃・支援・カウンターが2Hit。CT5。","deprecated":true},"absoluteRelease":{"id":"absoluteRelease","name":"絶対領域解放","kind":"ultimate","effect":"release","area":2,"hits":1,"damageMultiplier":3,"description":"ゲージ5と明鏡の全量（0可）を消費。距離1〜2の合法な敵全員へ実効ATK300%×1Hit。挑発中は挑発者のみ。支援・二刀・直接Hitの明鏡蓄積なし。"},"heavyStrike":{"id":"heavyStrike","name":"強撃","kind":"ultimate","effect":"damage","rangeFromUnit":true,"hits":1,"damageMultiplier":2,"description":"自身のRNG以内の敵1体へ実効ATK200%×1Hit。ゲージ5、支援・二刀なし。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
+const SKILL_LOADOUTS = Object.freeze(Object.fromEntries(Object.entries({dragon:"dragonFlame",mage:"fireball",knight:"heavyStrike",archer:"snipe",orc:"mightyBlow",goblin:"heavyStrike",hamster:"companionship",hathor:"maternalBlessing",baal:"earthShatter",nandi:"cherryBlossom",nagi:"massVolley",yuzu:"mistDissolution","kirin":"thunderstrike","fenrir":"mightyBlow","dullahan":"indomitableStrike","kunoichi":"shuriken","wyvern":"heavyStrike","bandit":"immobilize","wolf":"heavyStrike","king":"revelation", "golem": "unyieldingStance", "adamantiteGolem": "absoluteGuard", "goldenBehemoth": "mightyBlow", "ironGolem": "indomitableStrike", "stoneTurtle": "fortress", "shieldSoldier": "positionSwap", "gargoyle": "immobilize", "royalGuard": "escort", "mikoto": "absoluteRelease", "slime": "royalAspiration", "heavyKnight": "indomitableStrike"}).map(([type,id])=>[type,Object.freeze({ultimate:id})])));
 
 /* VER.005 army scale. Character values and battle algorithms stay independent. */
 const ARMY_RULES = Object.freeze({
@@ -143,14 +163,14 @@ const ARMY_RULES = Object.freeze({
 });
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
-const PASSIVES = Object.freeze(Object.fromEntries(Object.entries({suppa:{id:"suppa",archiveId:"PAS-00013",name:"透波",description:"自身以外の盤上同陣営生存透波持ち1体ごと基礎HP/ATK各+2、Lv/★倍率前。HP比率維持、階層終了時に解除。"},command:{id:"command",archiveId:"PAS-00014",buffId:"BUF-00008",name:"指揮",description:"自軍完了5/10/15…ターンで自身以外の盤上味方全員へ成長後ATK+1。戦闘内累積、対象の捕獲・消滅・戦闘終了で解除。"},assassination:{id:"assassination",archiveId:"PAS-00015",name:"暗殺",description:"実命中Hitごと、通常ダメージで生存した敵非王の実受け手を独立2%で即死。回避・王には抽選なし、通常捕獲・EXP処理。"},flight:{id:'flight',archiveId:'PAS-00012',name:'飛行',description:'MOV以内のマンハッタン距離で敵味方駒を飛び越える。着地は空きマスのみ、足止め有効。奇襲の移動も共通判定。'},"heavyArmor":{"id":"heavyArmor","name":"重装甲","minDistance":2,"damageReduction":0.5,"description":"実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。"},"meikyoShisui":{"id":"meikyoShisui","archiveId":"PAS-00001","name":"明鏡","buffId":"meikyoShisui","description":"実HP減少を与えたHitごとに＋1、最大10・各回避10%。回避成功で現在スタックの半分（切上げ）を消費。絶対領域解放の直接Hitでは蓄積しない。"},"evasionCounter":{"id":"evasionCounter","name":"見切","trigger":"evadedHit","description":"回避消費後に明鏡が1以上残り、攻撃者が生存敵対・射程内なら追加1消費でATK100%の見切。二刀で2Hit。反撃・見切由来Hitから見切は連鎖しない。支援・ターン消費なし、発動でゲージ＋1。"},"supportAttack":{"id":"supportAttack","name":"支援","trigger":"allyNormalAttack","damageMultiplier":0.5,"description":"味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。降臨王を除く全個体共通。自身の攻撃と支援からは連鎖しない。"},"inspiration":{"id":"inspiration","name":"鼓舞","trigger":"adjacentAllyAttack","bonusMultiplier":0.5,"description":"上下左右に隣接する味方のATKを基礎値の50%強化。複数の鼓舞の効果は加算し、最後に端数切り捨て。"},"stoneWall":{"id":"stoneWall","name":"守護","trigger":"adjacentAllyHit","damageShare":1,"description":"上下左右の生存味方へのダメージを全量肩代わり。仁王立ち中は距離2。絶対守護・挑発支援転送・護衛に次ぐ優先。現在HP最大→ID順、1Hit1回、連鎖・超過転送なし。"},"ironWall":{"id":"ironWall","name":"鉄壁","damageReduction":0.2,"description":"常時20%軽減。重装甲等と加算し最大100%。100%未満の正の攻撃は最低1ダメージ。"},"taunt":{"id":"taunt","name":"挑発","description":"周囲8マスの敵を常時挑発。直接攻撃・攻撃必殺は挑発者のみ。複数は現在HP最大→ID順。支援Hitも転送、範囲を離れると解除。"},"counter":{"id":"counter","name":"反撃","description":"実HP減少を受け生存し、攻撃者が生存敵対かつ射程内なら各Hit50%でATK100%反撃。二刀で2Hit。反撃への反撃も可能、支援・行動消費なし。"},"dualWield":{"id":"dualWield","name":"二刀","description":"通常・支援・反撃・見切を2Hitにする。必殺には適用しない。発動側ゲージ増加は各発動1回。"},"merge":{"id":"merge","name":"合体","description":"自力移動直後、上下左右の味方スライム全員を吸収。現在HP・最大HP・外部強化を除くATKを別々に加算。吸収側ゲージだけ維持、負傷分は回復しない。"},"ambush":{"id":"ambush","name":"奇襲","description":"自力移動＋移動後の合法通常攻撃を1行動で確定。通常支援あり。合法な移動と通常攻撃に使う共通基盤。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
-const TRAIT_LOADOUTS=Object.freeze({nagi:["meikyoShisui","evasionCounter","suppa","command"],yuzu:["meikyoShisui","evasionCounter","suppa","assassination","dualWield"],"kirin":["ambush", "flight", "inspiration"],"fenrir":["ambush", "counter"],"dullahan":["ambush", "ironWall"],"kunoichi":["ambush", "dualWield"],"wyvern":["ambush", "flight"],"bandit":["ambush"],"wolf":["ambush"],"mikoto": ["meikyoShisui", "evasionCounter", "dualWield", "suppa"], "adamantiteGolem": ["taunt", "ironWall", "stoneWall", "counter"], "goldenBehemoth": ["ironWall", "taunt", "counter"], "ironGolem": ["ironWall", "stoneWall"], "stoneTurtle": ["taunt", "ironWall"], "shieldSoldier": ["stoneWall"], "gargoyle": ["ironWall"], "royalGuard": ["ironWall"], "heavyKnight": ["heavyArmor", "ironWall"], "golem": ["stoneWall", "ironWall"], "knight": ["inspiration"], "slime": ["merge"]});
+const PASSIVES = Object.freeze(Object.fromEntries(Object.entries({intercept:{id:"intercept",archiveId:"PAS-00016",name:"迎撃",description:"奇襲の合法移動後の直接通常攻撃Hitの実受け手として通常反撃条件を満たすと100%反撃。支援・反応・移動なしは通常確率。"},rage:{id:"rage",archiveId:"PAS-00017",buffId:"BUF-00011",name:"憤怒",description:"合法反撃1発動の解決完了後、生存同陣営なら成長後ATK固定+1。次攻撃から有効、Hit数非依存、戦闘中累積無上限。捕獲・所属変更・消滅・終了で解除。"},suppa:{id:"suppa",archiveId:"PAS-00013",name:"透波",description:"自身以外の盤上同陣営生存透波持ち1体ごと基礎HP/ATK各+2、Lv/★倍率前。HP比率維持、階層終了時に解除。"},command:{id:"command",archiveId:"PAS-00014",buffId:"BUF-00008",name:"指揮",description:"自軍完了5/10/15…ターンで自身以外の盤上味方全員へ成長後ATK+1。戦闘内累積、対象の捕獲・消滅・戦闘終了で解除。"},assassination:{id:"assassination",archiveId:"PAS-00015",name:"暗殺",description:"実命中Hitごと、通常ダメージで生存した敵非王の実受け手を独立2%で即死。回避・王には抽選なし、通常捕獲・EXP処理。"},flight:{id:'flight',archiveId:'PAS-00012',name:'飛行',description:'MOV以内のマンハッタン距離で敵味方駒を飛び越える。着地は空きマスのみ、足止め有効。奇襲の移動も共通判定。'},"heavyArmor":{"id":"heavyArmor","name":"重装甲","minDistance":2,"damageReduction":0.5,"description":"実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。"},"meikyoShisui":{"id":"meikyoShisui","archiveId":"PAS-00001","name":"明鏡","buffId":"meikyoShisui","description":"実HP減少を与えたHitごとに＋1、最大10・各回避10%。回避成功で現在スタックの半分（切上げ）を消費。絶対領域解放の直接Hitでは蓄積しない。"},"evasionCounter":{"id":"evasionCounter","name":"見切","trigger":"evadedHit","description":"回避消費後に明鏡が1以上残り、攻撃者が生存敵対・射程内なら追加1消費でATK100%の見切。二刀で2Hit。反撃・見切由来Hitから見切は連鎖しない。支援・ターン消費なし、発動でゲージ＋1。"},"supportAttack":{"id":"supportAttack","name":"支援","trigger":"allyNormalAttack","damageMultiplier":0.5,"description":"味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。降臨王を除く全個体共通。自身の攻撃と支援からは連鎖しない。"},"inspiration":{"id":"inspiration","name":"鼓舞","trigger":"adjacentAllyAttack","bonusMultiplier":0.5,"description":"上下左右に隣接する味方のATKを基礎値の50%強化。複数の鼓舞の効果は加算し、最後に端数切り捨て。"},"stoneWall":{"id":"stoneWall","name":"守護","trigger":"adjacentAllyHit","damageShare":1,"description":"上下左右の生存味方へのダメージを全量肩代わり。仁王立ち中は距離2。絶対守護・挑発支援転送・護衛に次ぐ優先。現在HP最大→ID順、1Hit1回、連鎖・超過転送なし。"},"ironWall":{"id":"ironWall","name":"鉄壁","damageReduction":0.2,"description":"常時20%軽減。重装甲等と加算し最大100%。100%未満の正の攻撃は最低1ダメージ。"},"taunt":{"id":"taunt","name":"挑発","description":"周囲8マスの敵を常時挑発。直接攻撃・攻撃必殺は挑発者のみ。複数は現在HP最大→ID順。支援Hitも転送、範囲を離れると解除。"},"counter":{"id":"counter","name":"反撃","description":"実HP減少を受け生存し、攻撃者が生存敵対かつ射程内なら各Hit50%でATK100%反撃。二刀で2Hit。反撃への反撃も可能、支援・行動消費なし。"},"dualWield":{"id":"dualWield","name":"二刀","description":"通常・支援・反撃・見切を2Hitにする。必殺には適用しない。発動側ゲージ増加は各発動1回。"},"merge":{"id":"merge","name":"合体","description":"自力移動直後、上下左右の味方スライム全員を吸収。現在HP・最大HP・外部強化を除くATKを別々に加算。吸収側ゲージだけ維持、負傷分は回復しない。"},"ambush":{"id":"ambush","name":"奇襲","description":"自力移動＋移動後の合法通常攻撃を1行動で確定。通常支援あり。合法な移動と通常攻撃に使う共通基盤。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
+const TRAIT_LOADOUTS=Object.freeze({dragon:["flight","ironWall"],orc:["counter"],hamster:["dualWield","ambush"],hathor:["counter","intercept"],baal:["counter","intercept","rage"],nandi:["counter","intercept"],nagi:["meikyoShisui","evasionCounter","suppa","command"],yuzu:["meikyoShisui","evasionCounter","suppa","assassination","dualWield"],"kirin":["ambush", "flight", "inspiration"],"fenrir":["ambush", "counter"],"dullahan":["ambush", "ironWall"],"kunoichi":["ambush", "dualWield"],"wyvern":["ambush", "flight"],"bandit":["ambush"],"wolf":["ambush"],"mikoto": ["meikyoShisui", "evasionCounter", "dualWield", "suppa"], "adamantiteGolem": ["taunt", "ironWall", "stoneWall", "counter"], "goldenBehemoth": ["ironWall", "taunt", "counter"], "ironGolem": ["ironWall", "stoneWall"], "stoneTurtle": ["taunt", "ironWall"], "shieldSoldier": ["stoneWall"], "gargoyle": ["ironWall"], "royalGuard": ["ironWall"], "heavyKnight": ["heavyArmor", "ironWall"], "golem": ["stoneWall", "ironWall"], "knight": ["inspiration"], "slime": ["merge"]});
 const PASSIVE_LOADOUTS=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type=>[type,Object.freeze(['supportAttack',...(TRAIT_LOADOUTS[type]||[])])])));
 
 /* Individual growth is separate from the unchanged base character master. */
 const Growth = (() => {
   const coefficients = Object.freeze({ F:1, E:2, D:3, C:4, B:5, A:7, S:10 });
-  const ranks = Object.freeze({nagi:"A",yuzu:"A", kirin:'S',fenrir:'A',dullahan:'B',kunoichi:'C',wyvern:'D',bandit:'E',wolf:'F', king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S', heavyKnight:'B',adamantiteGolem:'S',goldenBehemoth:'A',ironGolem:'B',stoneTurtle:'C',shieldSoldier:'D',gargoyle:'E',royalGuard:'F' });
+  const ranks = Object.freeze({hathor:"S",baal:"A",nandi:"B",nagi:"A",yuzu:"A", kirin:'S',fenrir:'A',dullahan:'B',kunoichi:'C',wyvern:'D',bandit:'E',wolf:'F', king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S', heavyKnight:'B',adamantiteGolem:'S',goldenBehemoth:'A',ironGolem:'B',stoneTurtle:'C',shieldSoldier:'D',gargoyle:'E',royalGuard:'F' });
   const level = piece => Number.isSafeInteger(piece.level) && piece.level > 0 ? piece.level : 1;
   const rank = piece => ranks[typeof piece === 'string' ? piece : piece.type];
   const required = piece => level(piece) * 100 * coefficients[rank(piece)];
@@ -319,10 +339,10 @@ const Engine = (() => {
   const allBattleUnits = state => [...state.units, ...handFor(state, 'player'), ...handFor(state, 'enemy'), ...(state.consumedUnits||[]),...(state.annihilatedUnits||[])];
   const buffStacks = (piece,id='meikyoShisui') => Math.max(0,Math.min(BUFFS[id].maxStacks,Math.floor(Number(piece?.buffs?.[id])||0)));
   const evasionChance = piece => buffStacks(piece)*BUFFS.meikyoShisui.evasionPerStack;
-  const clearBuffs = piece => {if(piece.buffs)piece.buffs={};delete piece.divineBlessingStacks;delete piece.commandBonus;delete piece.mistVeil;};
+  const clearBuffs = piece => {if(piece.buffs)piece.buffs={};delete piece.divineBlessingStacks;delete piece.commandBonus;delete piece.rageBonus;delete piece.mistVeil;};
   const clearSkills = piece => {if(piece.skills)piece.skills={};};
   const elapsedTurns = (state,side) => state.sideTurns?.[side] ?? Math.max(0,Math.floor((state.turn-(side==='player'?1:2))/2));
-  const battleStats = piece => ({hp:Growth.stats(piece).hp+(piece.battleBonus?.hp||0),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.commandBonus||0)});
+  const battleStats = piece => ({hp:Growth.stats(piece).hp+(piece.battleBonus?.hp||0),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.commandBonus||0)+(piece.rageBonus||0)});
   function syncBattle(state,events=[],allowDescent=true,enableSuppa=true) {
     const board=state.units.filter(p=>p.hp>0);
     for(const p of allBattleUnits(state)){
@@ -380,6 +400,7 @@ const Engine = (() => {
   const affected=(state,id,kind)=>tacticalEffects(state).find(e=>e.kind===kind&&(e.targetId||e.sourceId)===id);
   function clearTactical(state,id) {state.tacticalEffects=(state.tacticalEffects||[]).filter(e=>e.sourceId!==id&&e.targetId!==id);}
   function addTactical(state,actor,kind,target) {
+    if(kind==='maternalBlessing'){actor=target;target=null;}
     const effects=tacticalEffects(state),targetId=target?.id;
     state.tacticalEffects=effects.filter(e=>!(e.kind===kind&&(targetId?e.targetId===targetId:e.sourceId===actor.id)));
     state.tacticalEffects.push({kind,sourceId:actor.id,sourceSide:actor.side,...(targetId?{targetId}:{}),expiresSide:opposite(actor.side),expiresAt:completedTurns(state,opposite(actor.side))+3});
@@ -391,6 +412,7 @@ const Engine = (() => {
     }));
     const piece=find(state,id),taunter=piece&&taunterFor(state,piece);
     if(piece?.divineBlessingStacks)result.push({id:'BUF-00007',kind:'divineBlessing',name:'天啓／悪魔の囁き',icon:'✧',remaining:null,detail:`ATK＋${piece.divineBlessingStacks*20}%（戦闘中）`});
+    if(piece?.rageBonus)result.push({id:'BUF-00011',kind:'rage',name:'憤怒 ATK＋'+piece.rageBonus,icon:'✹',remaining:null});
     if(piece?.commandBonus)result.push({id:'command',name:'指揮 ATK＋'+piece.commandBonus,icon:'⚑',remaining:null});
     if(piece?.mistVeil)result.push({id:'mistVeil',name:'雲散霧消',icon:'◇',remaining:Math.max(0,piece.mistVeil.expiresAt-completedTurns(state,piece.mistVeil.expiresSide)),detail:'次の相手ターン中だけ確定回避・明鏡無消費'});
     if(piece?.type==='king'&&piece.divineForm==='ascended')result.push({id:'royalGrowth',name:'降臨成長 基礎ATK＋'+(piece.royalGrowth||0),icon:'♛',remaining:null});
@@ -410,9 +432,11 @@ const Engine = (() => {
   function crossArea(center) {
     return [[0,0],[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>({x:center.x+dx,y:center.y+dy})).filter(p=>inside(p.x,p.y));
   }
+  const inSquare=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))<=1;
+  const squareArea=center=>Array.from({length:9},(_,i)=>({x:center.x+i%3-1,y:center.y+Math.floor(i/3)-1})).filter(p=>inside(p.x,p.y));
   function centerTargets(state,piece,info,center) {
     if(!Number.isInteger(center?.x)||!Number.isInteger(center?.y)||!inside(center.x,center.y)||distance(piece,center)>info.centerRange)return [];
-    return state.units.filter(p=>p.hp>0&&p.side!==piece.side&&distance(p,center)<=1&&directTargetAllowed(state,piece,p)).sort(byId);
+    return state.units.filter(p=>p.hp>0&&p.side!==piece.side&&(info.square?inSquare(p,center):distance(p,center)<=1)&&directTargetAllowed(state,piece,p)).sort(byId);
   }
   function legalSkillCenters(state,piece,info) {
     const result=[];if(!info?.centerRange)return result;
@@ -420,14 +444,15 @@ const Engine = (() => {
     return result;
   }
   function legalSkillTargets(state,piece,info,center=null) {
-    if(info.centerRange){if(center)return centerTargets(state,piece,info,center);return state.units.filter(p=>p.hp>0&&p.side!==piece.side&&distance(piece,p)<=info.centerRange+1&&directTargetAllowed(state,piece,p)).sort(byId);}
+    if(info.counterAllies)return state.units.filter(p=>p.hp>0&&p.side===piece.side&&hasPassive(p,'counter')).sort(byId);
+    if(info.centerRange){if(center)return centerTargets(state,piece,info,center);const ids=new Set(legalSkillCenters(state,piece,info).flatMap(c=>centerTargets(state,piece,info,c).map(p=>p.id)));return state.units.filter(p=>ids.has(p.id)).sort(byId);}
     const range=info.rangeFromUnit?characterInfo(piece).range:info.range||info.area;
     if(info.allEnemies)return state.units.filter(p=>p.hp>0&&p.side!==piece.side&&directTargetAllowed(state,piece,p)).sort(byId);
     if(info.allBoard)return state.units.filter(p=>p.id!==piece.id&&p.hp>0).sort(byId);
     if(!range)return [];
     return state.units.filter(target=>target.id!==piece.id&&target.hp>0&&
       (info.target==='ally'?target.side===piece.side:target.side!==piece.side)&&
-      (!info.targetType||target.type===info.targetType)&&distance(piece,target)<=range&&(!info.hits||directTargetAllowed(state,piece,target))).sort(byId);
+      (!info.targetType||target.type===info.targetType)&&(info.square?inSquare(piece,target):distance(piece,target)<=range)&&(!info.hits||directTargetAllowed(state,piece,target))).sort(byId);
   }
   function effectRemaining(state,piece,id) {
     const info=SKILLS[id],saved=piece.skills?.[id]||{};
@@ -445,7 +470,7 @@ const Engine = (() => {
     if(!id)return {};
     const info=SKILLS[id],range=info.rangeFromUnit?characterInfo(piece).range:info.range;
     let reason=!active(state)||piece.side!==state.phase?'自軍のターンに使用':gauge(piece)<5?`必殺ゲージ ${gauge(piece)}/5`:royalReason|| (info.effect==='swap'&&affected(state,piece.id,'immobilize')?'足止め中は位置交換不可':info.requiresMissingHp&&piece.hp>=piece.maxHp?'負傷時のみ使用':'');
-    if(!reason&&(range||info.area||info.centerRange)&&!legalSkillTargets(state,piece,info).length)reason='合法な対象なし';
+    if(!reason&&(range||info.area||info.centerRange||info.counterAllies)&&!legalSkillTargets(state,piece,info).length)reason='合法な対象なし';
     return {ultimate:{...info,range,gauge:gauge(piece),usable:!reason,reason}};
   }
   function skillTargets(state,unitId,kind='ultimate',center=null) {
@@ -457,7 +482,7 @@ const Engine = (() => {
     return piece&&info?.usable?legalSkillCenters(state,piece,info):[];
   }
   function skillArea(state,unitId,center) {
-    return skillCenters(state,unitId).some(p=>p.x===center?.x&&p.y===center?.y)?crossArea(center):[];
+    return skillCenters(state,unitId).some(p=>p.x===center?.x&&p.y===center?.y)?(skillInfo(state,unitId).ultimate.square?squareArea(center):crossArea(center)):[];
   }
   function ambushTargets(state,unitId,x,y) {
     const actor=find(state,unitId);
@@ -638,7 +663,7 @@ const Engine = (() => {
     rememberGauges(state);
     Discovery.migrate(state);
     state.namedFormationVersion=1;
-    state.floorFlow=null;state.hands = { player: [], enemy: [] };state.consumedUnits=[];state.annihilatedUnits=[];state.kingRulesVersion=46;state.tacticalEffects=[];state.completedTurns={player:0,enemy:0};state.commandClocks={player:0,enemy:0};
+    state.floorFlow=null;state.hands = { player: [], enemy: [] };state.consumedUnits=[];state.annihilatedUnits=[];state.kingRulesVersion=46;state.hpRulesVersion=48;state.tacticalEffects=[];state.completedTurns={player:0,enemy:0};state.commandClocks={player:0,enemy:0};
     state.battleFinalized = false;
     state.lastRewardDetails = [];
     state.lastReturns = [];
@@ -683,7 +708,7 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
-    const collection = { kingRulesVersion:46, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    const collection = { kingRulesVersion:46,hpRulesVersion:48, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
   }
 
@@ -692,7 +717,7 @@ const Engine = (() => {
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      kingRulesVersion:46,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
+      kingRulesVersion:46,hpRulesVersion:48,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
@@ -729,9 +754,28 @@ const Engine = (() => {
     state.commandClocks={player:completedTurns(state,'player'),enemy:completedTurns(state,'enemy')};state.kingRulesVersion=46;return state;
   }
 
+  function migrateDurableHP(state) {
+    if(state.hpRulesVersion>=48)return state;
+    const oldBase={adamantiteGolem:80,goldenBehemoth:60,ironGolem:45,stoneTurtle:35,shieldSoldier:25};
+    const migrate=(p,useSavedMax=true)=>{
+      if(!oldBase[p.type]||!Number.isFinite(p.hp))return;
+      const addedMax=p.battleBonus?.hp||0,addedHP=Math.min(p.hp,p.battleBonus?.currentHp||0);
+      const previous=useSavedMax&&p.maxHp>0?Math.max(1,p.maxHp-addedMax):Math.floor((oldBase[p.type]+(p.suppaBonus||0))*Growth.level(p)*(9+Growth.stars(p))/10);
+      const next=Growth.stats(p).hp,baseHP=Math.max(0,p.hp-addedHP);
+      p.maxHp=next+addedMax;p.hp=p.hp<=0?0:Math.min(p.maxHp,(baseHP>0?Math.max(1,Math.floor(baseHP*next/previous)):0)+addedHP);
+    };
+    for(const p of Array.isArray(state.units)?allBattleUnits(state):[])migrate(p);
+    for(const p of [state.king,...(state.roster||[])].filter(Boolean)){
+      const v=state.expeditionVitals?.[p.id];if(v){const copy={...p,hp:v.hp};delete copy.maxHp;delete copy.battleBonus;delete copy.suppaBonus;migrate(copy,false);v.hp=copy.hp;}
+      migrate(p);
+    }
+    for(const p of state.acquisition?.candidates||[])migrate(p);
+    state.hpRulesVersion=48;return state;
+  }
+
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
-    migrateKings(state);state.annihilatedUnits ||= [];
+    migrateKings(state);migrateDurableHP(state);state.annihilatedUnits ||= [];
     const player=PlayerProgress.ensure(state);
     ensureExpedition(state);
     state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
@@ -1345,23 +1389,23 @@ const Engine = (() => {
     append(state,`${characterInfo(actor).name}${reaction==='mikiri'?'の見切':reaction?'の反撃':followUp?'の支援':''} → ${characterInfo(target).name}に${damage}ダメージ。`);
     if(target.hp===0){if(target.side!==actor.side)awardDefeatEXP(state,target,actor,events,draw);defeated(state,target,events,actor.side,draw,options);return null;}
     syncBattle(state,events);
-    if(hpBefore>target.hp&&hasPassive(target,'counter')&&canReact()&&evadeDraw()<.5){addGauge(target);append(state,`${characterInfo(target).name}の反撃！`);return {actorId:target.id,targetId:actor.id,reaction:'counter'};}
+    if(hpBefore>target.hp&&hasPassive(target,'counter')&&canReact()&&(affected(state,target.id,'maternalBlessing')||options.ambush&&hasPassive(target,'intercept')||evadeDraw()<.5)){addGauge(target);append(state,`${characterInfo(target).name}の反撃！`);return {actorId:target.id,targetId:actor.id,reaction:'counter'};}
     return null;
   }
-  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,reaction=null,rawDamage=null,damageMultiplier=1,suppressMirror=false) {
+  function resolveHits(state,actorId,targetId,followUp,events,draw,evadeDraw,count,reaction=null,rawDamage=null,damageMultiplier=1,suppressMirror=false,ambush=false) {
     const frame=(a,t,n,extra={})=>({actorId:a,targetId:t,count:n,hit:0,side:find(state,a)?.side,targetSide:find(state,t)?.side,followUp:false,reaction:null,rawDamage:null,damageMultiplier:1,suppressMirror:false,...extra});
-    const pending=[frame(actorId,targetId,count,{followUp,reaction,rawDamage,damageMultiplier,suppressMirror})];
+    const pending=[frame(actorId,targetId,count,{followUp,reaction,rawDamage,damageMultiplier,suppressMirror,ambush})];
     while(pending.length){
       const f=pending[pending.length-1],actor=find(state,f.actorId),target=find(state,f.targetId);
-      if(f.hit>=f.count||!active(state)||!actor||actor.hp<=0||actor.side!==f.side||!target||target.hp<=0||target.side!==f.targetSide||actor.side===target.side||(!f.followUp&&!f.reaction&&!directTargetAllowed(state,actor,target))||(f.reaction&&distance(actor,target)>characterInfo(actor).range)){pending.pop();continue;}
+      if(f.hit>=f.count||!active(state)||!actor||actor.hp<=0||actor.side!==f.side||!target||target.hp<=0||target.side!==f.targetSide||actor.side===target.side||(!f.followUp&&!f.reaction&&!directTargetAllowed(state,actor,target))||(f.reaction&&distance(actor,target)>characterInfo(actor).range)){if(f.reaction==='counter'&&active(state)&&actor&&actor.hp>0&&actor.side===f.side&&hasPassive(actor,'rage')){actor.rageBonus=(actor.rageBonus||0)+1;events.push({type:'rage',unitId:actor.id,stacks:actor.rageBonus});append(state,characterInfo(actor).name+'の憤怒：ATK＋'+actor.rageBonus+'。');}pending.pop();continue;}
       f.hit++;
-      const reply=resolveStrike(state,f.actorId,f.targetId,f.followUp,events,draw,evadeDraw,f.reaction,f.rawDamage,f.damageMultiplier,f.suppressMirror);
+      const reply=resolveStrike(state,f.actorId,f.targetId,f.followUp,events,draw,evadeDraw,f.reaction,f.rawDamage,f.damageMultiplier,f.suppressMirror,{ambush:f.ambush===true});
       if(reply)pending.push(frame(reply.actorId,reply.targetId,normalHitCount(state,reply.actorId),{reaction:reply.reaction}));
     }
   }
-  function resolveAttack(state,actorId,targetId,events,draw,evadeDraw) {
+  function resolveAttack(state,actorId,targetId,events,draw,evadeDraw,ambush=false) {
     const actorSide=find(state,actorId).side;addGauge(find(state,actorId));
-    resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,normalHitCount(state,actorId));
+    resolveHits(state,actorId,targetId,false,events,draw,evadeDraw,normalHitCount(state,actorId),null,null,1,false,ambush);
     if(!active(state)||!find(state,targetId))return;
     const ids=state.units.filter(p=>p.hp>0&&p.side===actorSide&&p.id!==actorId&&hasPassive(p,'supportAttack')).sort(byId).map(p=>p.id);
     for(const id of ids){const p=find(state,id),target=find(state,targetId);if(!active(state)||!target||target.hp<=0||target.side===actorSide)break;if(!p||p.hp<=0||p.side!==actorSide||distance(p,target)>characterInfo(p).range)continue;addGauge(p);resolveHits(state,id,targetId,true,events,draw,evadeDraw,normalHitCount(state,id));}
@@ -1391,6 +1435,9 @@ const Engine = (() => {
         const target=find(state,action.targetId);target.divineBlessingStacks=(target.divineBlessingStacks||0)+1;
         events.push({type:'blessing',unitId:actor.id,targetId:target.id,stacks:target.divineBlessingStacks});
         append(state,`${characterInfo(target).name}のATK強化＋${target.divineBlessingStacks*20}%（戦闘中）。`);
+      }else if(info.effect==='maternalBlessing'){
+        for(const recipient of legalSkillTargets(state,actor,info))addTactical(state,actor,info.effect,recipient);
+        append(state,'発動時の味方反撃持ちへ、敵軍完了3ターンの母神の加護。');
       }else if(info.effect==='globalStrike'){
         const side=actor.side,ids=legalSkillTargets(state,actor,info).map(p=>p.id),damage=Math.max(1,Math.floor(combatInfo(state,actor.id).atk*info.damageMultiplier));
         for(const id of ids){if(!active(state)||!find(state,actor.id)||actor.hp<=0||actor.side!==side)break;if(legalSkillTargets(state,actor,info).some(p=>p.id===id))resolveHits(state,actor.id,id,false,events,draw,evadeDraw,1,null,damage);}
@@ -1445,7 +1492,7 @@ const Engine = (() => {
       events.push({ type: 'move', unitId: actor.id, from, to: { x: actor.x, y: actor.y }, path: move.path });
       append(state, `${sideName}の${characterInfo(actor).name}が移動。`);
       if(hasPassive(actor,'merge'))for(const partner of state.units.filter(p=>p.id!==actor.id&&p.side===actor.side&&p.type==='slime'&&distance(p,actor)===1).sort(byId))mergeInto(state,partner,actor,events);
-      if(action.type==='ambush')resolveAttack(state,actor.id,action.targetId,events,draw,evadeDraw);
+      if(action.type==='ambush')resolveAttack(state,actor.id,action.targetId,events,draw,evadeDraw,true);
     } else if (action.type === 'attack') {
       if (!targets(state, actor.id).some(target => target.id === action.targetId)) return invalid('その駒には攻撃できないよ。');
       resolveAttack(state, actor.id, action.targetId, events, draw, evadeDraw);
@@ -1673,6 +1720,7 @@ const Engine = (() => {
         if(info.effect==='divineBlessing'){const gain=Math.floor(battleStats(target).atk*(100+(target.divineBlessingStacks||0)*20+20)/100)-Math.floor(battleStats(target).atk*(100+(target.divineBlessingStacks||0)*20)/100);offer(action,8+gain*12+targets(state,target.id).length*8);continue;}
         if(info.hits){const p=predictAction(state,action);offer(action,score(p)+(info.effect==='push'&&p.events.some(e=>e.type==='displace')?18:0));continue;}
         const allies=state.units.filter(p=>p.side==='enemy'&&p.id!==piece.id);
+        if(info.effect==='maternalBlessing'){const recipients=legalSkillTargets(state,piece,info).filter(p=>!affected(state,p.id,'maternalBlessing')||affected(state,p.id,'maternalBlessing').expiresAt-completedTurns(state,'player')<=1);offer(action,recipients.reduce((n,p)=>n+Math.min(p.hp,danger(p))*4,0));}
         if(info.effect==='absoluteGuard')offer(action,Math.min(piece.hp,allies.reduce((n,p)=>n+danger(p)*(p.type==='king'?3:1),0))*3);
         if(info.effect==='fortress'){const effect=affected(state,piece.id,'fortress'),risk=forecastThreats(state,'player').get(piece.id)||0;if(risk>1&&(!effect||effect.expiresAt-completedTurns(state,effect.expiresSide)<=1))offer(action,Math.min(piece.hp,risk)*5);}
         if(info.effect==='unyieldingStance')offer(action,allies.filter(p=>distance(p,piece)<=2).reduce((n,p)=>n+danger(p)*(p.type==='king'?3:1),0)*3);
@@ -1707,7 +1755,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

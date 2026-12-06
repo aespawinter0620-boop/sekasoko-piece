@@ -77,6 +77,10 @@ function reference(source, actorId, targetId) {
     }
   }
   function strike(id, follow) {
+    const count=get(id)?.type==='hamster'?2:1;
+    for(let i=0;i<count;i++)strikeOnce(id,follow);
+  }
+  function strikeOnce(id, follow) {
     const attacker = get(id), original = get(targetId);
     if (ended || !attacker || !original) return;
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
@@ -88,7 +92,7 @@ function reference(source, actorId, targetId) {
       .sort((a, b) => b.hp - a.hp || cmp(a, b))[0];
     const target = guard || original;
     // VER.040: the fixed ten-species sample gives golems permanent 20% armor.
-    if(target.type==='golem')damage=Math.max(1,Math.floor(damage*.8));
+    if(['golem','dragon'].includes(target.type))damage=Math.max(1,Math.floor(damage*.8));
     const before = target.hp;
     const contributors = s.damageContributors[target.id] ||= [];
     if (!contributors.includes(attacker.id)) contributors.push(attacker.id);

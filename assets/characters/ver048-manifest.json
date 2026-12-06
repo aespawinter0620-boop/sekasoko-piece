@@ -1,0 +1,1099 @@
+{
+  "version": "VER.048",
+  "sourcePolicy": "Dedicated approved unchanged RGBA PNG originals retained privately; SHA256 matched Drive and recorded adoption hashes where present. No source URLs published.",
+  "derivation": "Existing Pillow LANCZOS thumbnail, WebP quality86 method6, alpha and aspect preserved; no new artwork.",
+  "materials": [
+    {
+      "number": "00016",
+      "key": "knight",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00016騎士_piece.png",
+        "sha256": "c515fa75fd10f22d6bf9bf5fed6de53fa621f780d86fe317425d80dd08087708",
+        "bytes": 1394595,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00016/00016_knight_piece.webp",
+        "sha256": "d26e8a90769325b9601eff3c765eb820cdc45807ef36f1bed7f34034192fb987",
+        "bytes": 37290,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00017",
+      "key": "archer",
+      "role": "art",
+      "adoptedVersion": "v05",
+      "source": {
+        "file": "00017弓兵_art.png",
+        "sha256": "d102ccc8d1efa35e1cd9c206c91fd6f38ed200fa9ab52634bde01ecc49d514e1",
+        "bytes": 1352218,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00017/00017_archer_art.webp",
+        "sha256": "cb7ae556e7f79433710ca0b83c638472e9230105222f587b31dc39d2e27a2d25",
+        "bytes": 89146,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00016",
+      "key": "knight",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00016騎士_face.png",
+        "sha256": "788652bb37cccc97c16fb87a677cb5f0db2dee9eecdd1b6a9e238f872bf23752",
+        "bytes": 303148,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00016/00016_knight_face.webp",
+        "sha256": "d6a88301d6b7d30719bfd33b2b074dbd8ac050bccb218ed08559754aa6c3bf4b",
+        "bytes": 42272,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00017",
+      "key": "archer",
+      "role": "piece",
+      "adoptedVersion": "v02",
+      "source": {
+        "file": "00017弓兵_piece.png",
+        "sha256": "7d7e8046655624ea72689bfdfe7fba0aedd0afc76760a4a9a8fb5ab2b7a95ec4",
+        "bytes": 1263451,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00017/00017_archer_piece.webp",
+        "sha256": "a14e29b9505db93e6a5cee869356266f249471edd532b1d277ac767272767ea5",
+        "bytes": 37230,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00016",
+      "key": "knight",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00016騎士_attack.png",
+        "sha256": "0a426550bd2dc3493c4539377c5596f1d090671ca0cd12a08d62bdae3ab04ded",
+        "bytes": 1604490,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00016/00016_knight_attack.webp",
+        "sha256": "971423c58c48bb72d44f6e019b9c0ec8f1dbdfe6096f394d71f6a775e169d703",
+        "bytes": 119826,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00016",
+      "key": "knight",
+      "role": "art",
+      "adoptedVersion": "v02",
+      "source": {
+        "file": "00016騎士_art.png",
+        "sha256": "a5b71ff5aa092374c1fdf1861e364e4cf8e5938b252aa335a3a61257b889ad2d",
+        "bytes": 1717346,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00016/00016_knight_art.webp",
+        "sha256": "a14ed6d559a901d8bd8cbef92907e3d21323eb390a9851be803f96a7f9d84617",
+        "bytes": 91732,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00018",
+      "key": "mage",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00018魔法使い_face.png",
+        "sha256": "15ac76ca6bcb24c30a043be9c056cbe3d9f4c1414068e75c2f8f22b223f04245",
+        "bytes": 449867,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00018/00018_mage_face.webp",
+        "sha256": "22d9a2bb579e231a3d5fa6dfb26ad642d702b83b5269dfef15daad339429accf",
+        "bytes": 88506,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00017",
+      "key": "archer",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00017弓兵_face.png",
+        "sha256": "4af7ed92dbed2d9e2d59235f924c51a7ee54dcd9da5b1117b7722c88cac070c7",
+        "bytes": 406691,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00017/00017_archer_face.webp",
+        "sha256": "18c2869c33d0a6ba7b666176b708aa6a4830d3df241f853173bfc06a368729e8",
+        "bytes": 64828,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00018",
+      "key": "mage",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00018魔法使い_art.png",
+        "sha256": "c9034e91602a8ef33d20d5dea76aaa5ea518ae94fece318a74604adb636afaa7",
+        "bytes": 1463931,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00018/00018_mage_art.webp",
+        "sha256": "b9cfeec1a6bd76196d5d6648242e5c93e6eb82ca4f5b50eaecce115e76179319",
+        "bytes": 102556,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00017",
+      "key": "archer",
+      "role": "attack",
+      "adoptedVersion": "v02",
+      "source": {
+        "file": "00017弓兵_attack.png",
+        "sha256": "ec444c8a14b85c1dd242c654790575a85e99bce01dc266673e380d974dd5a33e",
+        "bytes": 1230860,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00017/00017_archer_attack.webp",
+        "sha256": "f9d05f0f80c436bdc5ef9b5787350b5dbdf4cd4608ee34bd8896f53ee6118742",
+        "bytes": 104198,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00018",
+      "key": "mage",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00018魔法使い_piece.png",
+        "sha256": "ced8bb1a9ae49fab07e75fe584ac4c204c71e32c420bf23c57282f7467ca3adc",
+        "bytes": 1600760,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00018/00018_mage_piece.webp",
+        "sha256": "876d3d9ea80b3b6c0d7c4ccb307f4f9d12707f1599ff334425f69f0ef2197215",
+        "bytes": 46468,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00019",
+      "key": "slime",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00019スライム_piece.png",
+        "sha256": "e3bd19e4f679dc0ac0e7f1e608074ddcf5f4ce3bf5a7b8af9221dc182b347de9",
+        "bytes": 603665,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00019/00019_slime_piece.webp",
+        "sha256": "cc42e02680f5260e5873d562a0c2bb861de9528e6797bdf71c4505894c2706c7",
+        "bytes": 15102,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00019",
+      "key": "slime",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00019スライム_attack.png",
+        "sha256": "67ded53a7924c3a015fd8b60ad543aec8a4b6bd790f81c39294e24b6b624ec95",
+        "bytes": 439604,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00019/00019_slime_attack.webp",
+        "sha256": "655711a6de41fa94989f7dcf547a12934ec1b511a817b7b093f298754fbc6e37",
+        "bytes": 31122,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00019",
+      "key": "slime",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00019スライム_face.png",
+        "sha256": "79bdbeb22653895cfb54239388cf9ac9738c2577d2160dcd572a9e4ffa4c8855",
+        "bytes": 199716,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00019/00019_slime_face.webp",
+        "sha256": "62b77fe2fd11768d70692a951295a7b9d59512b51548ad7c3d35ff615ed6972f",
+        "bytes": 32904,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00019",
+      "key": "slime",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00019スライム_art.png",
+        "sha256": "1d826372ecca0b953413ba5fd8164b58a994bc5629f656b1abf2cd75c8993e7c",
+        "bytes": 408733,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00019/00019_slime_art.webp",
+        "sha256": "83540af3260ff70813f8c7fb4c12339057d2fcbe138ffab7fc58d6ebec9a70c7",
+        "bytes": 22654,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00018",
+      "key": "mage",
+      "role": "attack",
+      "adoptedVersion": "v07",
+      "source": {
+        "file": "00018魔法使い_attack.png",
+        "sha256": "8243418c63eebe780e7d887ad658d5ba6d0ac8d531d34c5abbf64a6d76eba4fb",
+        "bytes": 1495831,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00018/00018_mage_attack.webp",
+        "sha256": "77cd46e58733f0e98002f19daff1866576500ebb165b1cc83484275939d9531e",
+        "bytes": 113638,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00020",
+      "key": "goblin",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00020ゴブリン_piece.png",
+        "sha256": "4c4882f59a0cb739af81fb61364e27c1286c37d5d5b217acfcbe6e4417c458a2",
+        "bytes": 1050145,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00020/00020_goblin_piece.webp",
+        "sha256": "d9a48a56846d4371f068dd7e9dc4c3d97471fda9819fe5dd15ffca1c2392d3df",
+        "bytes": 29094,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00020",
+      "key": "goblin",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00020ゴブリン_art.png",
+        "sha256": "8281a9758047c2bb6bea387ddf06cc8e6083f9a318688c0ac3b5229261ba71b3",
+        "bytes": 1121528,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00020/00020_goblin_art.webp",
+        "sha256": "926300944ff3ccdd9feefcb01209c2c305aeda42b2e112dbd1ae7aca5665bf53",
+        "bytes": 75630,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00020",
+      "key": "goblin",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00020ゴブリン_face.png",
+        "sha256": "deccf7ca5ab89bf030fa95a00a3d8d0e927732a7a20f1b02921dacebec789687",
+        "bytes": 378850,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00020/00020_goblin_face.webp",
+        "sha256": "4e723b1699d4a102d5b27e38d9c5b5624e1940e6e1e9bd7611bbc7bd6f5ca0ba",
+        "bytes": 73182,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00020",
+      "key": "goblin",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00020ゴブリン_attack.png",
+        "sha256": "940dcbabe872d7a7eb9c7b5a327e36eff6e9b9c6795cc6f407a51be607d54d17",
+        "bytes": 1226167,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00020/00020_goblin_attack.webp",
+        "sha256": "aa5b45b90b2c198b67b4adeaf7517c8c1e05815c502f121e8e96ee6f7c4631aa",
+        "bytes": 82500,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00021",
+      "key": "orc",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00021オーク_piece.png",
+        "sha256": "5dc4ebe1e545bf7741c70e79657b6c478acb47b0fd5ed8ff9af573de60eb105e",
+        "bytes": 1708115,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00021/00021_orc_piece.webp",
+        "sha256": "d2b2b4c1364a8c39a2f39155531463b1eaaa3cba3928f663a56fc4e726bda8b2",
+        "bytes": 42302,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00021",
+      "key": "orc",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00021オーク_face.png",
+        "sha256": "5705ccd6cab94278129978ab576536c064ff9bc56ad7ce28f502ba83f53df8bb",
+        "bytes": 419673,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00021/00021_orc_face.webp",
+        "sha256": "83c5d5468719ddd28d50691a771ccbf130590c8623c6843c1382bc0c95b9995f",
+        "bytes": 72972,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00021",
+      "key": "orc",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00021オーク_attack.png",
+        "sha256": "eb3320b6380ea39ec1b06094019b649e362ba1a116f1ca95a0f47d07b759afe7",
+        "bytes": 1711383,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00021/00021_orc_attack.webp",
+        "sha256": "4cf1171e1a2683eebc6c18f0e5a1b8047ee1977d45e79c990d5daccb38587bae",
+        "bytes": 119748,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00021",
+      "key": "orc",
+      "role": "art",
+      "adoptedVersion": "v03",
+      "source": {
+        "file": "00021オーク_art.png",
+        "sha256": "b2f67c51924c995fe14df29a6d9628ed5d13aa1970ad0629298edd2504455c01",
+        "bytes": 1889192,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00021/00021_orc_art.webp",
+        "sha256": "a9d0745df2518287b3828e1d8ec4a275518faa571792297c6484009bfd249dc4",
+        "bytes": 109622,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00022",
+      "key": "golem",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00022ゴーレム_piece.png",
+        "sha256": "3d2be32b2e6723cf2643bb2ad86f615e1e4d0232d74f5402fe71232c87b21d46",
+        "bytes": 2071497,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00022/00022_golem_piece.webp",
+        "sha256": "1e2f7248a43d763942cac7c7fa393ea9bca2120e738412782259001ba62f30bf",
+        "bytes": 49176,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00022",
+      "key": "golem",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00022ゴーレム_art.png",
+        "sha256": "aaa2a5d72c0a5e88ed7e8977e9a390dd09c978dc980c60b355bceec31bc3f002",
+        "bytes": 2245514,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00022/00022_golem_art.webp",
+        "sha256": "d5ac6a0fac8455ded804b684caca25b355c5dbdc568770e412482a88a8edbb9a",
+        "bytes": 127866,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00022",
+      "key": "golem",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00022ゴーレム_face.png",
+        "sha256": "8502ad3954e09cd7d4ad071e9a08e4bb05b93547d31e0b1174dc4905cab4b577",
+        "bytes": 408979,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00022/00022_golem_face.webp",
+        "sha256": "618ebd2c175ac743dacf15e348a28bf829c8d4825f727f903c853e27b3f1a21e",
+        "bytes": 67422,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00023",
+      "key": "hamster",
+      "role": "art",
+      "adoptedVersion": "v05",
+      "source": {
+        "file": "00023ハムスター_art.png",
+        "sha256": "429a3b79944f7da79146e5e702ecebc50a10ecc80030f6b3e3fc3e0b06292d56",
+        "bytes": 1314526,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00023/00023_hamster_art.webp",
+        "sha256": "af5fd8176b79293301039f6158147e7c65c490cf379928bddd36ccb4c8b20d49",
+        "bytes": 63346,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00023",
+      "key": "hamster",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00023ハムスター_piece.png",
+        "sha256": "945fe6f8cfee7aa0fb9cc4211fd3f584451f0391478413ed62c622abdd9741f5",
+        "bytes": 1116024,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00023/00023_hamster_piece.webp",
+        "sha256": "890819ac6669ef471e6d7b325dde85478bd7793f89d4c420d13bc3c8fecc46f5",
+        "bytes": 28340,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00022",
+      "key": "golem",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00022ゴーレム_attack.png",
+        "sha256": "11a3e31e155471bd4fa3b20619c1cdead6315ab97d90e8075610f347b6bb214b",
+        "bytes": 1790758,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00022/00022_golem_attack.webp",
+        "sha256": "443cde074d83eeb01db6c9ad9e66748c53287ffe8e9b93cbe10f8a4f94e880c4",
+        "bytes": 118576,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00023",
+      "key": "hamster",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00023ハムスター_face.png",
+        "sha256": "06be314ef8865fee374d61704c614ea35237c906d2f49c208a30c857fe3bd4a4",
+        "bytes": 397839,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00023/00023_hamster_face.webp",
+        "sha256": "d7270524c6c2da0e86094462bd4f37a3afc7d2c79ae23732cfddffcbf47572ed",
+        "bytes": 66948,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00024",
+      "key": "dragon",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00024ドラゴン_face.png",
+        "sha256": "ca72c587e9fc62b39b37c19a63f191606d7085366ff2daf508c3962c6778f63b",
+        "bytes": 418758,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00024/00024_dragon_face.webp",
+        "sha256": "8d8f794eee1a029168cb68bfb718b6a3e85c2f7ecb58487c259d77a852b0fe18",
+        "bytes": 79448,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00024",
+      "key": "dragon",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00024ドラゴン_attack.png",
+        "sha256": "e8778c08e4e1a3e7e24d7c81faf297f987db729c4460e61513469cea9cc15dc5",
+        "bytes": 1494693,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00024/00024_dragon_attack.webp",
+        "sha256": "4958a219ca99385c8bb184cf8f3a36bdc4258915353ef352f2d83edbbfa33548",
+        "bytes": 112882,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00024",
+      "key": "dragon",
+      "role": "piece",
+      "adoptedVersion": "v02",
+      "source": {
+        "file": "00024ドラゴン_piece.png",
+        "sha256": "7fb013d54e6808c803aad77620a42d40cc829c58be86b38a19759720ff93f22c",
+        "bytes": 1833247,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00024/00024_dragon_piece.webp",
+        "sha256": "0b3a5cc2ca236460024b92b2601408ce90030ee0cb8a99642c4058f9543fdb4a",
+        "bytes": 53926,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00024",
+      "key": "dragon",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00024ドラゴン_art.png",
+        "sha256": "a70fb88f6c323a0c72092d108164922483e3581b44b76034c3f074cb67f9062b",
+        "bytes": 1802324,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00024/00024_dragon_art.webp",
+        "sha256": "19abdfb22b88e0f15820796410073a946b451a42029fea1ec464ca12a6a4825c",
+        "bytes": 121684,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00023",
+      "key": "hamster",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00023ハムスター_attack.png",
+        "sha256": "86663c2c2377cdceee34e8b879e8352072e227dc9374e0f92b0246345623575d",
+        "bytes": 1413578,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00023/00023_hamster_attack.webp",
+        "sha256": "67bb70c3d041726ede113e6b76a880510bbf764dfd2a04c4a233b4a2a7fb7b63",
+        "bytes": 76532,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00025",
+      "key": "heavyKnight",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00025重騎士_piece.png",
+        "sha256": "d3607e38c75970375874a2c74e448974e2b891a958f1bf7e3e130e0be5d09870",
+        "bytes": 1345009,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00025/00025_heavyKnight_piece.webp",
+        "sha256": "b8479baa31c33e0d6848a737311ac43c47045746b818a8d00a15e8c1f2629b57",
+        "bytes": 34940,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00028",
+      "key": "hathor",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00028ハトホル_piece.png",
+        "sha256": "9efe9661f0ea5d0ad5e31f23cc6ade4a3e94def922e5b7038632c5f731b4b878",
+        "bytes": 1729661,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00028/00028_hathor_piece.webp",
+        "sha256": "c4c99dfcae7eac6d562b618e7565b7f180936acb03330a68ef9565e74a60c16f",
+        "bytes": 52126,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00025",
+      "key": "heavyKnight",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00025重騎士_face.png",
+        "sha256": "0a03059cb4aefd63fffde0d6b2c1560c225c8f91bded4256dd50ea1c94691cbd",
+        "bytes": 476680,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00025/00025_heavyKnight_face.webp",
+        "sha256": "88f46d06d75c0ae174b8e1af161989c549490e1509bf40d9424bc93777090cdf",
+        "bytes": 84182,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00025",
+      "key": "heavyKnight",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00025重騎士_attack.png",
+        "sha256": "c7e0a6f093db300b65871be2ce70c7984670dd8e3f77660800dc7d3194edb199",
+        "bytes": 1545559,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00025/00025_heavyKnight_attack.webp",
+        "sha256": "fea2e8f517aa7d34b20ef36f7352ce53f24f16ba0300faa359336f9a3cd93ca1",
+        "bytes": 99742,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00025",
+      "key": "heavyKnight",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00025重騎士_art.png",
+        "sha256": "9f738ad7db4439957b451ccb3ff6662d9166c509e45dde10d5dd9997ac9372f8",
+        "bytes": 1996933,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00025/00025_heavyKnight_art.webp",
+        "sha256": "1457afe5230266bb36117a35bbdef448b5fc926bb66e8cf598d2f68319cee19a",
+        "bytes": 97086,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00028",
+      "key": "hathor",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00028ハトホル_face.png",
+        "sha256": "b9a418b00aee75d52143cd7baa669f33f05ca9d2b945b37a9795f663917dcad4",
+        "bytes": 452368,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00028/00028_hathor_face.webp",
+        "sha256": "1a8bb6e72c38863e898e4c9aa3fc70ad07c5da09969d12a418e6e71d92cc0102",
+        "bytes": 89262,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00028",
+      "key": "hathor",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00028ハトホル_attack.png",
+        "sha256": "e9d4773244318aefb0ebc0272612ae6c210ee0e503978218970272b8e5209bc8",
+        "bytes": 2379144,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00028/00028_hathor_attack.webp",
+        "sha256": "16e15b4c786374d49120aab5f9a1a9e52acd78e7146aece8120f1238ac0a3f8c",
+        "bytes": 185532,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00029",
+      "key": "baal",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00029バアル_piece.png",
+        "sha256": "bb8a33cd945ab2f4e4a899678c3592cc5ae0477c1437e9901665965740f713a1",
+        "bytes": 1857573,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00029/00029_baal_piece.webp",
+        "sha256": "2cc0cec116f12b89b8f298325b2e8b85897758233f9131eff624018a9e517e4e",
+        "bytes": 53238,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00028",
+      "key": "hathor",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00028ハトホル_art.png",
+        "sha256": "4b1d672fb059eac3984236abc8016498a5f51ee7f55e47c3310a0a854d1a0fd5",
+        "bytes": 2288817,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00028/00028_hathor_art.webp",
+        "sha256": "63ec3be374b5fac535dedebbf6cc1d854089ce80a91b5ae80acbf06969bfc9b4",
+        "bytes": 140224,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00029",
+      "key": "baal",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00029バアル_art.png",
+        "sha256": "77bf63a23baa319092f9e322655a68b641ed4b94991f22f48c7975b03c9d97d3",
+        "bytes": 1940055,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00029/00029_baal_art.webp",
+        "sha256": "0eeca8c5fdde7981c7d1c6a7c6ab9ca757b1558ba904e84f914b387190dcbc91",
+        "bytes": 121718,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00029",
+      "key": "baal",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00029バアル_face.png",
+        "sha256": "98a506a86c170289fb272b2963f10f2d370a2af697b589d47e54ac1a028ffba8",
+        "bytes": 492857,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00029/00029_baal_face.webp",
+        "sha256": "764568117590ceffad2134c9ac58840131087a4479e9a0583f55e2d0f1d656a7",
+        "bytes": 90132,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00030",
+      "key": "nandi",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00030ナンディ_piece.png",
+        "sha256": "d7db0b5908aa6fb4c6b7a21922ac0382fda340b1cf50f4334ae5921c9b107f83",
+        "bytes": 1804813,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00030/00030_nandi_piece.webp",
+        "sha256": "a37315ed9e4c33b4049e997a63d783005cc7c66bbfbfe7fd8fd7f4e2b1465436",
+        "bytes": 52738,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00030",
+      "key": "nandi",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00030ナンディ_face.png",
+        "sha256": "bbde2c876fa36d20cc93741a111c142aa352305a904973e82ba65a7ff78f1b39",
+        "bytes": 513929,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00030/00030_nandi_face.webp",
+        "sha256": "45027d7bc16353d620b2c3c12fac2c87951c5ca643f0a32956bbcc8ad4181dd7",
+        "bytes": 110836,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00030",
+      "key": "nandi",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00030ナンディ_art.png",
+        "sha256": "195f703c6d3e6b95948e41bd9b86be66759a0aa3a03796fb096ab5eed433a3d3",
+        "bytes": 1922106,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00030/00030_nandi_art.webp",
+        "sha256": "64080ff9965071481edb83f47f75deb4cc00e5d50eea62b623ba0044b626b1f6",
+        "bytes": 137860,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00029",
+      "key": "baal",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00029バアル_attack.png",
+        "sha256": "38bb25a5ccf4f599aa37b8d7475016650ef7b11fda85f2d24b96c60eff934bc4",
+        "bytes": 2613548,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00029/00029_baal_attack.webp",
+        "sha256": "ef21dbb6a0a4b8cfdaa73e17c41071feae15264200d478fc7d839adcab4473a7",
+        "bytes": 216490,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00030",
+      "key": "nandi",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00030ナンディ_attack.png",
+        "sha256": "b58ae44122b60a40349321dc181e8b66d16698ff38fae0e931510673b8ed320f",
+        "bytes": 2053722,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00030/00030_nandi_attack.webp",
+        "sha256": "6da67dba0e81cee3d98ef08aecdb7a4e1a081ea037aad94233e472d93bbc3371",
+        "bytes": 188376,
+        "width": 567,
+        "height": 850
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ const artifacts=path.join(__dirname,'..','artifacts','responsive');
 fs.mkdirSync(artifacts,{recursive:true});
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const armyCollection=require('./army_fixture.cjs');
-const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
+const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = () => 1)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
   .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;").replace('globalThis.Sekasoko.inspect =','globalThis.__qaFormation=showFormation;globalThis.Sekasoko.inspect =');
@@ -364,7 +364,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      }
    });
    await check('Help dialog survives both orientations and its return CTA remains scroll accessible',async()=>{
-     await load();await page.locator('#menuBtn').click();await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),28);
+     await load();await page.locator('#menuBtn').click();await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),31);
      await rotateModal('#backToBoardBtn');await page.locator('#backToBoardBtn').click();assert.equal(await page.locator('#overlay').isVisible(),false);
    });
    await check('All11 long-name rewards and102 owned pieces remain individually reachable with next-floor CTA at small portrait and landscape',async()=>{

@@ -3,9 +3,9 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const artifacts=path.join(__dirname,'..','artifacts');fs.mkdirSync(artifacts,{recursive:true});
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-// Only the in-memory test document exposes a mutable state fixture; production stays untouched.
+// In-memory fixtures keep captures certain and uncertain reactions off (same as prediction); production stays untouched.
 const armyCollection=require('./army_fixture.cjs');
-const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = draw)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
+const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = () => 1)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
   .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;").replace('globalThis.Sekasoko.inspect =','globalThis.__qaFormation=showFormation;globalThis.Sekasoko.inspect =');
@@ -92,7 +92,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Normal attack is disabled without targets and unimplemented skills cannot consume a turn',async()=>{
     await select();assert.equal(await page.locator('#normalAttackBtn').isDisabled(),true);const before=await state();
-    for(const [id,label] of [['uniqueSkillBtn','未設定'],['ultimateSkillBtn','未設定']]){assert.equal(await page.locator(`#${id}`).evaluate(e=>e.firstChild.textContent.trim()),label);assert.equal(await page.locator(`#${id}`).isDisabled(),true);assert.match(await page.locator(`#${id}`).textContent(),/未設定/);await page.locator(`#${id}`).evaluate(e=>e.click());}
+    for(const [id,label] of [['uniqueSkillBtn','未設定'],['ultimateSkillBtn','強撃']]){assert.equal(await page.locator(`#${id}`).evaluate(e=>e.firstChild.textContent.trim()),label);assert.equal(await page.locator(`#${id}`).isDisabled(),true);assert.match(await page.locator(`#${id}`).textContent(),id==='uniqueSkillBtn'?/未設定/:/必殺ゲージ 0\/5/);await page.locator(`#${id}`).evaluate(e=>e.click());}
     assert.deepEqual(await state(),before);assert.equal(await mode(),false);
   });
   await check('Direct targeting and detail inspection cost no action and selection changes keep the board fixed',async()=>{
@@ -116,9 +116,9 @@ assert.notEqual(qaHTML,html);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#logPanel').isVisible(),false);await fixed(b);
     await openMenu();await page.locator('#logBtn').click();await select();assert.equal(await page.locator('.unit.is-selected').count(),1);assert.equal(await page.locator('#logPanel').isVisible(),false);await fixed(b);assert.deepEqual(await state(),before);
   });
-  await check('Menu exposes help and restart; help lists all twenty-eight master characters and returns to the board',async()=>{
+  await check('Menu exposes help and restart; help lists all thirty-one master characters and returns to the board',async()=>{
     const b=await rect();await openMenu();await fixed(b);assert.equal(await page.locator('#helpBtn').isVisible(),true);assert.equal(await page.locator('#restartBtn').isVisible(),true);
-    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),28);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
+    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),31);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#overlay').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'menuBtn');await fixed(b);
     await openMenu();await page.locator('#closeMenuBtn').click();assert.equal(await page.locator('#menuPanel').isVisible(),false);await fixed(b);
   });
