@@ -577,3 +577,5 @@
 - balanceRulesVersion50で旧基礎残HP比を一度floor換算、生存1／HP0保持。全保管場所・候補・Vitals、生成済み敵へ再抽選なしで適用し、所有／成長／所属／形態／配置／ゲージ／報酬／進捗保持。再開二重処理なし。
 - 履歴不足な旧合体追加HP／ATKはその戦闘中の数値を分離保持・一度通知、次戦闘から新基準。AIは固定優先と生HP点の必要最小限補正だけ。
 - 既存必須CI同規模・旧期待値更新と変更箇所の短い確認のみ。実績と公開／正本同期結果は [VER050_ARCHIVE_HANDOFF.md](VER050_ARCHIVE_HANDOFF.md)。実機Safari／ホーム画面・Google実画面未確認、既存未確認事項と過去履歴維持。
+
+- 公開実績：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47855954466（検証コミット08d61484441b2c5bebf9cf33999df76cc684c334）はverify／package_site／deploy全成功。engine73／UI25／responsive32・oracle固定500盤14,156攻撃／inventory80を通過。公開HTML18,744,346 bytesが手元と一致し、公開ChromiumでVER.050・指定3成長例・マーカー50／MASTER31・縦横起動／編成保存再開・例外0を確認。 現行正本・累積履歴・関連マスター・BL65／TASK85同期。
