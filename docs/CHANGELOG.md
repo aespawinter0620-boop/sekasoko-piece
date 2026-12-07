@@ -557,3 +557,12 @@
 - 差分8項目・52素材表示／縦横／所属切替を短く確認、既存必須CIの規模維持。正本／関連マスター・BL7/20/49/57/60・TASKを実績同期。実績・公開パス・未確認は [VER048_ARCHIVE_HANDOFF.md](VER048_ARCHIVE_HANDOFF.md)。iPhone・Google実画面・商用権利は未確認。
 
 - 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47702429307（検証コミット2db665c720dc3f57cd42d7aca8c6c23beb86fc90）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle14,480攻撃／inventory80を通過。公開HTML18,737,571 bytes・正式52WebPのHTTP/SHA256が手元と一致。公開Chromiumで起動・31所有種類／34図鑑・初期4体・縦横／保存再開、例外0。 正本・関連マスターのAPI読戻しを実施。
+
+## VER.049 — 2026年12月7日
+
+- Issue #54／BL61〜64・TASK82/83、公開済みv0.0.48を継承。実装コード `2cfa59951e2fca1806f58100ea02b559e6d34ed8`、保存タグv0.0.49。
+- 所有手駒・編成を2タブへ統合、個体短押し／長押し、黄金四隅のみ、検索／フィルタ／ソート共通化、集約は明示個体選択。
+- 所有・図鑑を3/6列の連続縦スクロールへ、旧所有の縮尺／棚／台座、固定操作欄・可視行描画／戻り位置／回転anchorを維持。個体・素材の24件ページは不変。
+- 戦闘ステータスから強化／覚醒を既存合法IDへ直接接続、王／敵等の制限と停止／復帰・盤面／選択／行動数を維持。
+- 王降臨を生存HP30%以下、royalGrowthを成長後ATK固定加算へ。既存回数・時計・形態・HP／ゲージ／成長等を保持、Lv11成長5は66→16。基礎性能・他キャラ・全素材不変。
+- 必須CI規模を維持し必要な期待値／操作だけ更新、差分確認・実048保存の読替え／再保存を実施。正本・関連マスター同期、未確認は [VER049_ARCHIVE_HANDOFF.md](VER049_ARCHIVE_HANDOFF.md)。iPhone・Google実画面は未確認。
