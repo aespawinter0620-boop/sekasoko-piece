@@ -566,3 +566,5 @@
 - 戦闘ステータスから強化／覚醒を既存合法IDへ直接接続、王／敵等の制限と停止／復帰・盤面／選択／行動数を維持。
 - 王降臨を生存HP30%以下、royalGrowthを成長後ATK固定加算へ。既存回数・時計・形態・HP／ゲージ／成長等を保持、Lv11成長5は66→16。基礎性能・他キャラ・全素材不変。
 - 必須CI規模を維持し必要な期待値／操作だけ更新、差分確認・実048保存の読替え／再保存を実施。正本・関連マスター同期、未確認は [VER049_ARCHIVE_HANDOFF.md](VER049_ARCHIVE_HANDOFF.md)。iPhone・Google実画面は未確認。
+
+- 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47832079697（検証コミットa434125ee5402cd6e5f460c3af0441be822878d1）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle固定500盤14,156攻撃／inventory80を通過。公開HTML18,742,390 bytesが手元と一致し、公開ChromiumでVER.049／2タブ／棚ページ撤去／短押し編成と保存再開／横6列・初期4体・例外0を確認。 正本・関連マスターはAPI読戻しで確認。
