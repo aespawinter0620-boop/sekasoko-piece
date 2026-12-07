@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.49",
+  "version": "0.0.50",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.049 unified scrolling SHOWCASE, direct development and royal growth",
+  "description": "セカソコ！～手駒編～ VER.050 shared battle and growth balance with one-time save migration",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

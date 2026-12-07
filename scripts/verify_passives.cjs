@@ -53,7 +53,8 @@ const cmp = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 // Independent from Engine.act/Engine.predictAttack and all production helpers.
 // Only the shared base character values are read from MASTER.
-const card=p=>p.type==='king'&&p.divineForm==='ascended'?{...MASTER.king,range:4,atk:1}:MASTER[p.type];
+const card=p=>p.type==='king'&&p.divineForm==='ascended'?{...MASTER.king,range:4}:MASTER[p.type];
+const stat=(p,key)=>Math.floor(card(p)[key]*((p.level||1)+4)*(p.type==='king'?1:(p.awakening||1)+5)/(p.type==='king'?5:25))*(key==='hp'&&p.bossHpMultiplier===3?3:1);
 function reference(source, actorId, targetId) {
   const s = clone(source), hits = [], deaths = [], captures = [];
   s.hands = clone(source.hands || {player:[],enemy:[]});
@@ -68,11 +69,11 @@ function reference(source, actorId, targetId) {
     const ids = new Set(s.damageContributors[target.id] || []); ids.add(killer.id);
     for (const p of [...s.units,...s.hands.player,...s.hands.enemy]) {
       if (p.side !== killer.side || !ids.has(p.id)) continue;
-      const previous = p.level || 1; p.level = previous;
+      const previous = p.level || 1,oldMax=stat(p,'hp'); p.level = previous;
       p.exp = (p.exp || 0) + (target.level || 1) * (p.id === killer.id ? 50 : 25);
       while (p.exp >= p.level * rankCost[p.type]) { p.exp -= p.level * rankCost[p.type]; p.level++; }
-      const delta = MASTER[p.type].hp * (p.level - previous);
-      p.maxHp = MASTER[p.type].hp * p.level;
+      const delta = stat(p,'hp')-oldMax;
+      p.maxHp = stat(p,'hp');
       if (p.hp > 0) p.hp += delta;
     }
   }
@@ -85,7 +86,7 @@ function reference(source, actorId, targetId) {
     if (ended || !attacker || !original) return;
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
       && p.side === attacker.side && dist(p, attacker) === 1).length;
-    const effective = Math.floor((card(attacker).atk * (attacker.level || 1)+(attacker.type==='king'&&attacker.divineForm==='ascended'?attacker.royalGrowth||0:0)) * (1 + boost * .5));
+    const effective = Math.floor((stat(attacker,'atk')+(attacker.type==='king'&&attacker.divineForm==='ascended'?(attacker.royalGrowth||0)*5:0)) * (1 + boost * .5));
     let damage = Math.max(1,Math.floor(effective * (follow ? .5 : 1)));
     const guard = s.units.filter(p => p.hp > 0 && p.type === 'golem'
       && p.side === original.side && dist(p, original) === 1)
@@ -222,9 +223,9 @@ assert.equal(guardChosenThreat.kingKilledId, null);
 assert.equal(guardBadThreat.kingKilledId, 'eK');
 
 // Counterexample 2: king (5,2)->(4,2) enters the goblin's range. Its normal
-// damage is only 2, but the archer at (5,0) supplies another 2, killing HP4.
+// damage is 14, but the archer at (5,0) supplies another 7, killing HP20.
 const supportBoard = fixture([
-  piece('eK', 'king', 'enemy', 5, 2, 3),
+  piece('eK', 'king', 'enemy', 5, 2, 20),
   piece('pG', 'goblin', 'player', 3, 2),
   piece('pA', 'archer', 'player', 5, 0),
   piece('pK', 'king', 'player', 0, 4)
@@ -243,7 +244,7 @@ const supportBadThreat = Engine.predictAttack(supportBad, 'pG', 'eK');
 assert.equal(chosenThreats.some(p => p.kingKilledId === 'eK'), false);
 assert.equal(supportBadThreat.kingKilledId, 'eK');
 assert.deepEqual(Array.from(supportBadThreat.events.filter(e => e.type === 'attack'), e =>
-  [e.unitId, e.damage, e.followUp]), [['pG', 2, false], ['pA', 1, true]]);
+  [e.unitId, e.damage, e.followUp]), [['pG', 14, false], ['pA', 7, true]]);
 
 console.log(JSON.stringify({
   seedStart: 6007,
