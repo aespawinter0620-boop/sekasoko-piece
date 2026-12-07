@@ -8,7 +8,7 @@ const armyCollection=require('./army_fixture.cjs');
 const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = () => 1)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
   .replace('state=Engine.createRun(collection,true);','state=(globalThis.__qaState=Engine.createRun(collection,true));')
   // Existing synthetic fixtures replace ownership; isolate them from persistent storage.
-  .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return;").replace('globalThis.Sekasoko.inspect =','globalThis.__qaFormation=showFormation;globalThis.Sekasoko.inspect =');
+  .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return true;").replace('globalThis.Sekasoko.inspect =','globalThis.__qaFormation=showFormation;globalThis.__qaShowcaseRows=()=>showcaseView.rows;globalThis.Sekasoko.inspect =');
 assert.notEqual(qaHTML,html);
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
@@ -16,7 +16,7 @@ assert.notEqual(qaHTML,html);
  const errors=[],requests=[];let passed=0;
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
  async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#kingWaitBtn').click();}
- async function formationTap(id){const index=await page.evaluate(id=>__qaState.roster.findIndex(p=>p.id===id)+1,id);await page.locator('#showcasePage').fill(String(Math.floor(index/12)+1));await page.locator('#showcasePage').dispatchEvent('change');await page.locator(`[data-roster="${id}"]`).click();}
+ async function formationTap(id){await page.evaluate(id=>{const rows=globalThis.__qaShowcaseRows(),index=rows.findIndex(p=>p.id===id),shelf=document.querySelector('#showcaseShelf'),columns=innerHeight>=innerWidth?3:6;shelf.scrollTop=Math.floor(index/columns)*parseFloat(shelf.style.getPropertyValue('--sc-row-height'));shelf.dispatchEvent(new Event('scroll'));},id);await page.locator(`[data-owned-id="${id}"]`).click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
  async function load(classic=true){await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});await page.waitForSelector('.unit');if(classic)await sparseBattle();}
  async function normaliseBattle(){await page.evaluate(()=>{
@@ -46,7 +46,7 @@ assert.notEqual(qaHTML,html);
      if(await page.locator('#sendToReserve').count())await page.locator('#sendToReserve').click();
      await page.waitForFunction(()=>Sekasoko.inspect().acquisition?.pendingResult==null);
    }
-   if(await page.evaluate(()=>Sekasoko.inspect().phase==='victory')){await page.waitForSelector('#floorManage');await page.locator('#floorManage').click();await page.locator('[data-showcase-tab="formation"]').click();}
+   if(await page.evaluate(()=>Sekasoko.inspect().phase==='victory')){await page.waitForSelector('#floorManage');await page.locator('#floorManage').click();await page.locator('[data-showcase-tab="owned"]').click();}
  }
 
  async function ready(){if(await page.evaluate(()=>Sekasoko.inspect().phase==='placement'))await page.locator('#waitBtn').click();await page.waitForFunction(()=>Sekasoko.inspect().phase==='player'&&!document.querySelector('#waitBtn').disabled);}

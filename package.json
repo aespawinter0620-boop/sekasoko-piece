@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.48",
+  "version": "0.0.49",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.048 formal characters, BOV skills and baseless battle",
+  "description": "セカソコ！～手駒編～ VER.049 unified scrolling SHOWCASE, direct development and royal growth",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

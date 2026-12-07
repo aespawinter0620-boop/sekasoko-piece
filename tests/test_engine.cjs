@@ -304,7 +304,7 @@ test('A distant lone statue cannot manually descend; a wounded ascended king use
   const a=E.chooseAI(s);
   assert.equal(a.type,'wait');
   s.units.find(p=>p.id==='ek').ultimateGauge=5;
-  assert.equal(E.chooseAI(s).type,'wait');s.units.find(p=>p.id==='ek').hp=4;const descent=[];Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);
+  assert.equal(E.chooseAI(s).type,'wait');s.units.find(p=>p.id==='ek').hp=4;const descent=[];Core.syncBattle(s,descent);assert.equal(descent.length,0);s.units.find(p=>p.id==='ek').hp=3;Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);
   assert.equal(s.units.find(p=>p.id==='ek').divineForm,'ascended');s.phase='enemy';
   s.units.find(p=>p.id==='ek').ultimateGauge=0;const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');assert.deepEqual(json(Core.passivesFor(s.units.find(p=>p.id==='ek'))),[]);action(s,mobile);
 });

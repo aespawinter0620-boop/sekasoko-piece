@@ -140,8 +140,8 @@ const BUFFS = Object.freeze({
 const DIVINE_SKILLS=Object.freeze({
   revelation:{id:'revelation',archiveId:'SKL-00017',name:'天啓',kind:'ultimate',effect:'divineBlessing',range:10,target:'ally',description:'自身以外の盤上味方1体を距離無制限で強化。当戦闘中ATK＋20%を加算、重複上限なし。鼓舞と加算して最後に切捨て。対象撃破・捕獲・戦闘終了で解除。ゲージ5・1行動。'},
   devilsWhisper:{id:'devilsWhisper',archiveId:'SKL-00020',name:'悪魔の囁き',kind:'ultimate',effect:'divineBlessing',range:10,target:'ally',description:'天啓と同じ効果。自身以外の盤上味方1体へ距離無制限の戦闘中ATK＋20%、加算重複。対象撃破・捕獲・戦闘終了で解除。ゲージ5・1行動。'},
-  valkyrieDescent:{id:'valkyrieDescent',archiveId:'SKL-00018',name:'戦女神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像の実HPが最大HPの50%未満で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG4、自軍完了ターン毎に基礎ATK+1。次階層は石像・成長0。手動発動不可。'},
-  luciferDescent:{id:'luciferDescent',archiveId:'SKL-00021',name:'邪神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像の実HPが最大HPの50%未満で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG4、自軍完了ターン毎に基礎ATK+1。次階層は石像・成長0。手動発動不可。'},
+  valkyrieDescent:{id:'valkyrieDescent',archiveId:'SKL-00018',name:'戦女神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像の実HPが最大HPの30%以下で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG4、自軍完了ターン毎にLv/覚醒補正後ATK固定+1（割合補正前）。次階層は石像・成長0。手動発動不可。'},
+  luciferDescent:{id:'luciferDescent',archiveId:'SKL-00021',name:'邪神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像の実HPが最大HPの30%以下で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG4、自軍完了ターン毎にLv/覚醒補正後ATK固定+1（割合補正前）。次階層は石像・成長0。手動発動不可。'},
   ragnarok:{id:'ragnarok',archiveId:'SKL-00019',name:'ラグナロク',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'},
   catastrophe:{id:'catastrophe',archiveId:'SKL-00022',name:'カタストロフィ',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'}
 });
@@ -175,7 +175,7 @@ const Growth = (() => {
   const rank = piece => ranks[typeof piece === 'string' ? piece : piece.type];
   const required = piece => level(piece) * 100 * coefficients[rank(piece)];
   const stars=piece=>piece.type==='king'?1:Number.isInteger(piece.awakening)&&piece.awakening>=1&&piece.awakening<=5?piece.awakening:1;
-  const stats = piece => ({hp:Math.floor((characterInfo(piece).hp+(piece.suppaBonus||0))*level(piece)*(9+stars(piece))/10)*kingHpScale(piece),atk:Math.floor((characterInfo(piece).atk+(piece.suppaBonus||0)+(piece.type==="king"&&piece.divineForm==="ascended"?piece.royalGrowth||0:0))*level(piece)*(9+stars(piece))/10)});
+  const stats = piece => ({hp:Math.floor((characterInfo(piece).hp+(piece.suppaBonus||0))*level(piece)*(9+stars(piece))/10)*kingHpScale(piece),atk:Math.floor((characterInfo(piece).atk+(piece.suppaBonus||0))*level(piece)*(9+stars(piece))/10)});
   function ensure(piece) {
     piece.level = level(piece);
     piece.awakening=stars(piece);piece.awakeningCarry=Number.isSafeInteger(piece.awakeningCarry)&&piece.awakeningCarry>=0&&piece.type!=='king'?piece.awakeningCarry:0;
@@ -342,7 +342,7 @@ const Engine = (() => {
   const clearBuffs = piece => {if(piece.buffs)piece.buffs={};delete piece.divineBlessingStacks;delete piece.commandBonus;delete piece.rageBonus;delete piece.mistVeil;};
   const clearSkills = piece => {if(piece.skills)piece.skills={};};
   const elapsedTurns = (state,side) => state.sideTurns?.[side] ?? Math.max(0,Math.floor((state.turn-(side==='player'?1:2))/2));
-  const battleStats = piece => ({hp:Growth.stats(piece).hp+(piece.battleBonus?.hp||0),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.commandBonus||0)+(piece.rageBonus||0)});
+  const battleStats = piece => ({hp:Growth.stats(piece).hp+(piece.battleBonus?.hp||0),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.commandBonus||0)+(piece.rageBonus||0)+(piece.type==='king'&&piece.divineForm==='ascended'?piece.royalGrowth||0:0)});
   function syncBattle(state,events=[],allowDescent=true,enableSuppa=true) {
     const board=state.units.filter(p=>p.hp>0);
     for(const p of allBattleUnits(state)){
@@ -354,7 +354,7 @@ const Engine = (() => {
         if(p.battleBonus)p.battleBonus.currentHp=Math.min(p.battleBonus.currentHp||0,p.hp);
       }
     }
-    if(allowDescent)for(const p of board.filter(p=>p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&2*p.hp<p.maxHp)){
+    if(allowDescent)for(const p of board.filter(p=>p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&10*p.hp<=3*p.maxHp)){
       const before={...p};p.divineForm='ascended';p.royalGrowth=0;p.royalGrowthClock=completedTurns(state,p.side);
       RoyalDiscovery.observe(state,p);
       events.push({type:'transform',unitId:p.id,form:characterKey(p),skillId:p.side==='enemy'?'luciferDescent':'valkyrieDescent',before,automatic:true});
@@ -415,7 +415,7 @@ const Engine = (() => {
     if(piece?.rageBonus)result.push({id:'BUF-00011',kind:'rage',name:'憤怒 ATK＋'+piece.rageBonus,icon:'✹',remaining:null});
     if(piece?.commandBonus)result.push({id:'command',name:'指揮 ATK＋'+piece.commandBonus,icon:'⚑',remaining:null});
     if(piece?.mistVeil)result.push({id:'mistVeil',name:'雲散霧消',icon:'◇',remaining:Math.max(0,piece.mistVeil.expiresAt-completedTurns(state,piece.mistVeil.expiresSide)),detail:'次の相手ターン中だけ確定回避・明鏡無消費'});
-    if(piece?.type==='king'&&piece.divineForm==='ascended')result.push({id:'royalGrowth',name:'降臨成長 基礎ATK＋'+(piece.royalGrowth||0),icon:'♛',remaining:null});
+    if(piece?.type==='king'&&piece.divineForm==='ascended')result.push({id:'royalGrowth',name:'降臨成長 ATK固定＋'+(piece.royalGrowth||0),icon:'♛',remaining:null});
     if(taunter)result.push({id:'taunt',kind:'taunt',name:'挑発',icon:'◉',sourceId:taunter.id,role:'target',remaining:null});
     return result;
   }
@@ -465,7 +465,7 @@ const Engine = (() => {
     if(piece?.type==='king'){
       const enemy=piece.side==='enemy',allies=state.units.some(p=>p.hp>0&&p.side===piece.side&&p.id!==piece.id);
       if(piece.divineForm==='ascended')id=enemy?'catastrophe':'ragnarok';
-      else {id=enemy?'devilsWhisper':'revelation';if(!allies)royalReason='盤上の他味方が必要（降臨はHP50%未満で自動）';}
+      else {id=enemy?'devilsWhisper':'revelation';if(!allies)royalReason='盤上の他味方が必要（降臨はHP30%以下で自動）';}
     }
     if(!id)return {};
     const info=SKILLS[id],range=info.rangeFromUnit?characterInfo(piece).range:info.range;
@@ -746,7 +746,7 @@ const Engine = (() => {
     const previousVersion=state.kingRulesVersion||0,oldHP=previousVersion>=42?5:12;
     for(const p of allBattleUnits(state).filter(p=>p.type==='king')){
       const oldBase=Math.max(1,(p.maxHp||oldHP*Growth.level(p))-(p.battleBonus?.hp||0)),remaining=Math.max(0,(p.hp||0)-(p.battleBonus?.currentHp||0));
-      p.bossHpMultiplier=p.bossHpMultiplier===3?3:1;p.divineForm=p.divineForm==='ascended'?'ascended':'statue';p.royalGrowth=0;p.royalGrowthClock=completedTurns(state,p.side);
+      p.bossHpMultiplier=p.bossHpMultiplier===3?3:1;p.divineForm=p.divineForm==='ascended'?'ascended':'statue';p.royalGrowth=Math.max(0,Math.floor(Number(p.royalGrowth)||0));p.royalGrowthClock??=completedTurns(state,p.side);
       const newBase=Growth.stats(p).hp;p.maxHp=newBase+(p.battleBonus?.hp||0);
       p.hp=p.hp<=0?0:Math.min(p.maxHp,(remaining>0?Math.max(1,Math.floor(remaining*newBase/oldBase)):0)+(p.battleBonus?.currentHp||0));
     }
