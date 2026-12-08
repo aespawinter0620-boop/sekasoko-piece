@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.52",
+  "version": "0.0.53",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.052 early floors and royal HP, reserves and ultimate balance",
+  "description": "セカソコ！～手駒編～ VER.053 upper magic characters, meditation and ultimates",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

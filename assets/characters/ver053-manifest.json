@@ -1,0 +1,259 @@
+{
+  "version": "VER.053",
+  "sourcePolicy": "Dedicated approved unchanged RGBA PNG originals retained privately; SHA256 matched Drive. No source URLs published.",
+  "derivation": "Existing Pillow LANCZOS thumbnail, WebP quality86 method6, alpha and aspect preserved; no new artwork.",
+  "materials": [
+    {
+      "number": "00031",
+      "key": "lichLord",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00031リッチロード_piece.png",
+        "sha256": "04d90cddaf63e8a37de4ac13c01d8617faf87e61f5ca76647e1c7225ef99422d",
+        "bytes": 1947703,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00031/00031_lichLord_piece.webp",
+        "sha256": "3498bd4dede295d4f5d8b8a778322b969d26f107bb897d5c8a96986906c16748",
+        "bytes": 59800,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00031",
+      "key": "lichLord",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00031リッチロード_art.png",
+        "sha256": "fe03f27f1392df35ecd78c3cad3e194866cc79746cd68c5a638f0e7e35e00b8c",
+        "bytes": 2388173,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00031/00031_lichLord_art.webp",
+        "sha256": "9233c1f43b4468d0fe28dde5ccc4a444cd7e0d46eca3d9eb7a7b6eb1c1b1f0c0",
+        "bytes": 144280,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00031",
+      "key": "lichLord",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00031リッチロード_face.png",
+        "sha256": "39c0106ae5789e1d82c84d87c0fdd8db27cec6189a108fa567e3dd5c1579d695",
+        "bytes": 459904,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00031/00031_lichLord_face.webp",
+        "sha256": "3f9cc22d96b2fb2262ff5dcf283a0ffbb4b1f02087fab72d81e53437f90877f4",
+        "bytes": 85906,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00031",
+      "key": "lichLord",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00031リッチロード_attack.png",
+        "sha256": "97fe2facc48fa8f9b6992ef6a923d190ae588e0806808ad24792c26bd168bf58",
+        "bytes": 2554355,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00031/00031_lichLord_attack.webp",
+        "sha256": "393334db414ff511e4db1dc5e066ad1b9771e88ac4923ed894e0b43678754fbc",
+        "bytes": 212154,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00032",
+      "key": "iceWitch",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00032氷雪の魔女_piece.png",
+        "sha256": "177624c1ce3bc24bd7664b0e15d000deed194e246acd1fe1cfa0c7d8b512b5c3",
+        "bytes": 1931567,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00032/00032_iceWitch_piece.webp",
+        "sha256": "f6136f099945942b9a141551b1f0d5f5e7026c66b7fb4997cac69bf8ed32459e",
+        "bytes": 63034,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00032",
+      "key": "iceWitch",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00032氷雪の魔女_art.png",
+        "sha256": "75591b87b66d5f7be0afaa65e0ac55827b833d330383bacd7215df215877a5b7",
+        "bytes": 2577803,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00032/00032_iceWitch_art.webp",
+        "sha256": "4ba01e519dae8e99cb2b4cca1f9cfae4b0ad0303cc0af9b4600505f2681c25e3",
+        "bytes": 180112,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00032",
+      "key": "iceWitch",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00032氷雪の魔女_face.png",
+        "sha256": "e0b1f15f67dde478a84587cb603b35884cbc441ec529d79e3a93cdea7dc98bb1",
+        "bytes": 385461,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00032/00032_iceWitch_face.webp",
+        "sha256": "6207dd22b0fffd9aae83e3540908e5859c989ae9cbc6358f0371b315ce4196a2",
+        "bytes": 83664,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00032",
+      "key": "iceWitch",
+      "role": "attack",
+      "adoptedVersion": "v02",
+      "source": {
+        "file": "00032氷雪の魔女_attack.png",
+        "sha256": "1f526823d4e2f815beccb2d99c01f15176dfa541ec3a71a629f92c5bb27a6ac3",
+        "bytes": 2305381,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00032/00032_iceWitch_attack.webp",
+        "sha256": "001009780c97536bcbece5de7836f893aa05d50c88cacab54431f0707b367bea",
+        "bytes": 188426,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00033",
+      "key": "magicGolem",
+      "role": "piece",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00033マジックゴーレム_piece.png",
+        "sha256": "5115e2c2598780dd97af80491016e193e74c837af2be293b69a47629383383a6",
+        "bytes": 1707147,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00033/00033_magicGolem_piece.webp",
+        "sha256": "3d975b2284ccd7ec49c5caa7275afbb77668b94cb284db2c90ce6c6ed7ed1812",
+        "bytes": 48846,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00033",
+      "key": "magicGolem",
+      "role": "art",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00033マジックゴーレム_art.png",
+        "sha256": "95cbba2a010ffd8b39a54511fc3d879d5d3b6a4d0155e46bc836fd031c1b7604",
+        "bytes": 2329313,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00033/00033_magicGolem_art.webp",
+        "sha256": "01278985143de764ad0fdf04fc88ae85160eb1e12046598f455f22a15a4e15a5",
+        "bytes": 145394,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00033",
+      "key": "magicGolem",
+      "role": "face",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00033マジックゴーレム_face.png",
+        "sha256": "643a2c0911a169b80fb107d275beb0a3b16b09afa84a36e5fa13f18712a92b63",
+        "bytes": 451821,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00033/00033_magicGolem_face.webp",
+        "sha256": "8f730df11f4007e8e2630e69ccc74c5ba4b0fc58b2a9f386c9e6fc803bffa76e",
+        "bytes": 89040,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00033",
+      "key": "magicGolem",
+      "role": "attack",
+      "adoptedVersion": "v01",
+      "source": {
+        "file": "00033マジックゴーレム_attack.png",
+        "sha256": "ea82bc7794c9b330c6d9f5c8ded4f1600c5a16f0a62892b67b4266b25538aacd",
+        "bytes": 2875079,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00033/00033_magicGolem_attack.webp",
+        "sha256": "92b572ef9c4f64f13ac876b232bbccc899185470b5390e9ccd89bd3ef8566a22",
+        "bytes": 182614,
+        "width": 567,
+        "height": 850
+      }
+    }
+  ]
+}

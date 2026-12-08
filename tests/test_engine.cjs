@@ -55,9 +55,9 @@ function assertInventory(s, expectedIds) {
 function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error); return r; }
 function json(v) { return JSON.parse(JSON.stringify(v)); }
 
-test('All thirty-one master characters match their approved values', () => {
-  const expected = {"king":[50,10,0,1],"mikoto":[45,28,5,1],"adamantiteGolem":[94,33,1,2],"kirin":[81,34,5,1],"dragon":[70,30,2,2],"hathor":[59,28,2,4],"goldenBehemoth":[51,31,1,1],"fenrir":[48,29,4,1],"nagi":[39,21,2,4],"yuzu":[38,22,4,1],"baal":[50,30,2,1],"ironGolem":[50,18,1,1],"dullahan":[34,23,4,1],"golem":[45,19,1,1],"heavyKnight":[51,18,1,1],"nandi":[55,21,2,3],"stoneTurtle":[50,15,1,1],"kunoichi":[40,20,3,1],"mage":[38,18,1,3],"shieldSoldier":[48,12,1,1],"wyvern":[47,16,3,1],"knight":[46,14,2,1],"archer":[32,13,1,3],"orc":[45,15,1,1],"gargoyle":[41,11,1,1],"bandit":[34,14,3,1],"goblin":[33,12,2,1],"royalGuard":[38,10,1,1],"wolf":[32,12,2,1],"slime":[25,8,1,1],"hamster":[30,10,3,1]};
-  assert.equal(Object.keys(MASTER).length, 31);
+test('All thirty-four master characters match their approved values', () => {
+  const expected = {"lichLord":[29,33,1,5],"iceWitch":[46,28,3,4],"magicGolem":[38,18,1,2],"king":[50,10,0,1],"mikoto":[45,28,5,1],"adamantiteGolem":[94,33,1,2],"kirin":[81,34,5,1],"dragon":[70,30,2,2],"hathor":[59,28,2,4],"goldenBehemoth":[51,31,1,1],"fenrir":[48,29,4,1],"nagi":[39,21,2,4],"yuzu":[38,22,4,1],"baal":[50,30,2,1],"ironGolem":[50,18,1,1],"dullahan":[34,23,4,1],"golem":[45,19,1,1],"heavyKnight":[51,18,1,1],"nandi":[55,21,2,3],"stoneTurtle":[50,15,1,1],"kunoichi":[40,20,3,1],"mage":[38,18,1,3],"shieldSoldier":[48,12,1,1],"wyvern":[47,16,3,1],"knight":[46,14,2,1],"archer":[32,13,1,3],"orc":[45,15,1,1],"gargoyle":[41,11,1,1],"bandit":[34,14,3,1],"goblin":[33,12,2,1],"royalGuard":[38,10,1,1],"wolf":[32,12,2,1],"slime":[25,8,1,1],"hamster":[30,10,3,1]};
+  assert.equal(Object.keys(MASTER).length, 34);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
     assert.ok(m.name && m.icon);assert.equal(m.named,['mikoto','nagi','yuzu','hathor','baal','nandi'].includes(type));
@@ -441,7 +441,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'14069251d5106bf1f63f9fae8748206a2d41c82065f552fee4efee68d0795382',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'a26d8d142d3601ba97d1731a436529adea5edabfe5505255ea1e463c4c5699e9',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
@@ -479,9 +479,9 @@ function predictMatchesAct(s,actorId,targetId) {
   return prediction;
 }
 
-test('Trait descriptors and all thirty-one character loadouts are immutable common data', () => {
-  const traits={hathor:["counter","intercept","cowKin"],baal:["counter","intercept","rage","cowKin"],nandi:["counter","intercept","cowKin"],hamster:["dualWield","ambush"],orc:["counter"],dragon:["flight","ironWall"],nagi:['meikyoShisui','evasionCounter','suppa','command'],yuzu:['meikyoShisui','evasionCounter','suppa','assassination','dualWield'],kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield','suppa'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
-  const names={cowKin:"牛娘",intercept:"迎撃",rage:"憤怒",suppa:'透波',command:'指揮',assassination:'暗殺',supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
+test('Trait descriptors and all thirty-four character loadouts are immutable common data', () => {
+  const traits={lichLord:['meditation'],iceWitch:['meditation'],magicGolem:['ironWall'],hathor:["counter","intercept","cowKin"],baal:["counter","intercept","rage","cowKin"],nandi:["counter","intercept","cowKin"],hamster:["dualWield","ambush"],orc:["counter"],dragon:["flight","ironWall"],nagi:['meikyoShisui','evasionCounter','suppa','command'],yuzu:['meikyoShisui','evasionCounter','suppa','assassination','dualWield'],kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield','suppa'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
+  const names={meditation:'瞑想',cowKin:"牛娘",intercept:"迎撃",rage:"憤怒",suppa:'透波',command:'指揮',assassination:'暗殺',supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
   assert.deepEqual(Object.keys(PASSIVES).sort(),Object.keys(names).sort());
   assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(traits[type]||[])]])));
   assert.ok(Object.isFrozen(PASSIVES));assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));
