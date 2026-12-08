@@ -53,7 +53,7 @@ const cmp = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 // Independent from Engine.act/Engine.predictAttack and all production helpers.
 // Only the shared base character values are read from MASTER.
-const card=p=>p.type==='king'&&p.divineForm==='ascended'?{...MASTER.king,range:4}:MASTER[p.type];
+const card=p=>p.type==='king'&&p.divineForm==='ascended'?{...MASTER.king,range:1}:MASTER[p.type];
 const stat=(p,key)=>Math.floor(card(p)[key]*((p.level||1)+4)*(p.type==='king'?1:(p.awakening||1)+5)/(p.type==='king'?5:25))*(key==='hp'&&p.bossHpMultiplier===3?3:1);
 function reference(source, actorId, targetId) {
   const s = clone(source), hits = [], deaths = [], captures = [];
@@ -111,7 +111,7 @@ function reference(source, actorId, targetId) {
         s.hands[attacker.side].push(target);
       }
     }
-    if(!ended)for(const p of s.units)if(p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&10*p.hp<=3*p.maxHp){p.divineForm='ascended';p.royalGrowth=0;}
+    if(!ended)for(const p of s.units)if(p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&!s.units.some(q=>q.id!==p.id&&q.side===p.side&&q.hp>0&&q.type!=='king')){p.divineForm='ascended';p.royalGrowth=0;}
   }
   strike(actorId, false);
   const origin = get(actorId);
@@ -167,7 +167,7 @@ for (let game = 0; game < 500; game++) {
   }
   s.roster=s.units.filter(p=>p.rosterId!=null).map(p=>({id:p.rosterId,type:p.type}));
   s.formation=s.roster.map(p=>p.id);
-  for(const p of s.units)if(p.type==='king'&&10*p.hp<=3*p.maxHp){p.divineForm='ascended';p.royalGrowth=0;}
+  for(const p of s.units)if(p.type==='king'&&p.hp>0&&!s.units.some(q=>q.id!==p.id&&q.side===p.side&&q.hp>0&&q.type!=='king')){p.divineForm='ascended';p.royalGrowth=0;}
   for (const actor of s.units.filter(p => p.side === s.phase)) {
     for (const target of Engine.targets(s, actor.id)) {
       const before = JSON.stringify(s);
@@ -190,7 +190,7 @@ for (let game = 0; game < 500; game++) {
     }
   }
 }
-assert.equal(cases, 14156, 'The original generation sequence must remain reproducible.');
+assert.equal(cases, 13264, 'The original generation sequence must remain reproducible.');
 
 const piece = (id, type, side, x, y, hp = MASTER[type].hp) =>
   ({ id, type, side, currentSide:side, originSide:side, rosterId:side==='player'&&type!=='king'?`owned-${id}`:null, location:'board', x, y, hp, maxHp: MASTER[type].hp });

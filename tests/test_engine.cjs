@@ -295,14 +295,14 @@ test('AI prefers a lethal nonking target when the friendly king cannot be killed
   assert.equal(s.phase,'player'); assert.ok(s.units.some(u=>u.id==='pk'));
 });
 
-test('A distant lone statue cannot manually descend; a wounded ascended king uses ordinary movement', () => {
-  const s=setup([unit('pk','king','player',0,0),unit('ek','king','enemy',6,4)],'enemy');
-  const a=E.chooseAI(s);
-  assert.equal(a.type,'wait');
-  s.units.find(p=>p.id==='ek').ultimateGauge=5;
-  assert.equal(E.chooseAI(s).type,'wait');s.units.find(p=>p.id==='ek').hp=31;const descent=[];Core.syncBattle(s,descent);assert.equal(descent.length,0);s.units.find(p=>p.id==='ek').hp=30;Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);
-  assert.equal(s.units.find(p=>p.id==='ek').divineForm,'ascended');s.phase='enemy';
-  s.units.find(p=>p.id==='ek').ultimateGauge=0;const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');assert.deepEqual(json(Core.passivesFor(s.units.find(p=>p.id==='ek'))),[]);action(s,mobile);
+test('A committed isolated king descends at full HP despite stock; allies prevent HP-based descent', () => {
+  const s=setup([unit('pk','king','player',0,0),unit('pa','slime','player',0,1),unit('ek','king','enemy',6,4,30),unit('ea','slime','enemy',5,4)],'enemy');
+  const descent=[];Core.syncBattle(s,descent);assert.equal(descent.length,0);
+  const ally=s.units.find(p=>p.id==='ea');s.units=s.units.filter(p=>p.id!=='ea');Object.assign(ally,{location:'hand',x:null,y:null,hp:0});s.hands.enemy.push(ally);
+  const king=s.units.find(p=>p.id==='ek');king.hp=100;king.ultimateGauge=5;s.phase='placement';Core.syncBattle(s,descent);assert.equal(descent.length,0);
+  s.phase='enemy';Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);assert.equal(king.hp,100);assert.equal(king.ultimateGauge,5);
+  assert.equal(king.divineForm,'ascended');assert.deepEqual(json(Core.passivesFor(king).map(p=>p.id)),['ambush']);
+  king.ultimateGauge=0;s.hands.enemy=[];const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');action(s,mobile);
 });
 
 test('Enemy king does not use the progress fallback to enter lethal attack range', () => {
@@ -480,8 +480,8 @@ function predictMatchesAct(s,actorId,targetId) {
 }
 
 test('Trait descriptors and all thirty-one character loadouts are immutable common data', () => {
-  const traits={hathor:["counter","intercept"],baal:["counter","intercept","rage"],nandi:["counter","intercept"],hamster:["dualWield","ambush"],orc:["counter"],dragon:["flight","ironWall"],nagi:['meikyoShisui','evasionCounter','suppa','command'],yuzu:['meikyoShisui','evasionCounter','suppa','assassination','dualWield'],kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield','suppa'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
-  const names={intercept:"迎撃",rage:"憤怒",suppa:'透波',command:'指揮',assassination:'暗殺',supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
+  const traits={hathor:["counter","intercept","cowKin"],baal:["counter","intercept","rage","cowKin"],nandi:["counter","intercept","cowKin"],hamster:["dualWield","ambush"],orc:["counter"],dragon:["flight","ironWall"],nagi:['meikyoShisui','evasionCounter','suppa','command'],yuzu:['meikyoShisui','evasionCounter','suppa','assassination','dualWield'],kirin:['ambush','flight','inspiration'],fenrir:['ambush','counter'],dullahan:['ambush','ironWall'],kunoichi:['ambush','dualWield'],wyvern:['ambush','flight'],bandit:['ambush'],wolf:['ambush'],mikoto:['meikyoShisui','evasionCounter','dualWield','suppa'],adamantiteGolem:['taunt','ironWall','stoneWall','counter'],goldenBehemoth:['ironWall','taunt','counter'],ironGolem:['ironWall','stoneWall'],stoneTurtle:['taunt','ironWall'],shieldSoldier:['stoneWall'],gargoyle:['ironWall'],royalGuard:['ironWall'],heavyKnight:['heavyArmor','ironWall'],golem:['stoneWall','ironWall'],knight:['inspiration'],slime:['merge']};
+  const names={cowKin:"牛娘",intercept:"迎撃",rage:"憤怒",suppa:'透波',command:'指揮',assassination:'暗殺',supportAttack:'支援',inspiration:'鼓舞',stoneWall:'守護',meikyoShisui:'明鏡',evasionCounter:'見切',heavyArmor:'重装甲',ironWall:'鉄壁',taunt:'挑発',counter:'反撃',dualWield:'二刀',merge:'合体',ambush:'奇襲',flight:'飛行'};
   assert.deepEqual(Object.keys(PASSIVES).sort(),Object.keys(names).sort());
   assert.deepEqual(json(PASSIVE_LOADOUTS),Object.fromEntries(Object.keys(MASTER).map(type=>[type,['supportAttack',...(traits[type]||[])]])));
   assert.ok(Object.isFrozen(PASSIVES));assert.ok(Object.isFrozen(PASSIVE_LOADOUTS));

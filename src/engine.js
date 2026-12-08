@@ -2,9 +2,9 @@
 // Forms share the existing king ownership/type. Only battle presentation and stats switch.
 const ROYAL_FORMS=Object.freeze(Object.fromEntries(Object.entries({
   king:{name:'女神像',icon:'♚︎',number:'00500',speciesNumber:'DIV-0001',hp:100,atk:10,move:0,range:1},
-  valkyrie:{name:'戦女神ヴァルキリー',icon:'🪽',number:'00501',speciesNumber:'DIV-0002',hp:100,atk:10,move:4,range:4},
+  valkyrie:{name:'戦女神ヴァルキリー',icon:'🪽',number:'00501',speciesNumber:'DIV-0002',hp:100,atk:10,move:4,range:1},
   evilKing:{name:'邪神像',icon:'♜',number:'00502',speciesNumber:'DIV-0003',hp:100,atk:10,move:0,range:1},
-  lucifer:{name:'邪神ルシファー',icon:'😈',number:'00503',speciesNumber:'DIV-0004',hp:100,atk:10,move:4,range:4}
+  lucifer:{name:'邪神ルシファー',icon:'😈',number:'00503',speciesNumber:'DIV-0004',hp:100,atk:10,move:4,range:1}
 }).map(([key,value])=>[key,Object.freeze({...value,species:'DIV',named:false})])));
 const characterKey=value=>typeof value==='string'?value:value?.type==='king'?(value.side==='enemy'?(value.divineForm==='ascended'?'lucifer':'evilKing'):(value.divineForm==='ascended'?'valkyrie':'king')):value?.type;
 const characterInfo=value=>ROYAL_FORMS[characterKey(value)]||MASTER[characterKey(value)];
@@ -140,8 +140,8 @@ const BUFFS = Object.freeze({
 const DIVINE_SKILLS=Object.freeze({
   revelation:{id:'revelation',archiveId:'SKL-00017',name:'天啓',kind:'ultimate',effect:'divineBlessing',range:10,target:'ally',description:'自身以外の盤上味方1体を距離無制限で強化。当戦闘中ATK＋20%を加算、重複上限なし。鼓舞と加算して最後に切捨て。対象撃破・捕獲・戦闘終了で解除。ゲージ5・1行動。'},
   devilsWhisper:{id:'devilsWhisper',archiveId:'SKL-00020',name:'悪魔の囁き',kind:'ultimate',effect:'divineBlessing',range:10,target:'ally',description:'天啓と同じ効果。自身以外の盤上味方1体へ距離無制限の戦闘中ATK＋20%、加算重複。対象撃破・捕獲・戦闘終了で解除。ゲージ5・1行動。'},
-  valkyrieDescent:{id:'valkyrieDescent',archiveId:'SKL-00018',name:'戦女神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像の実HPが最大HPの30%以下で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG4、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
-  luciferDescent:{id:'luciferDescent',archiveId:'SKL-00021',name:'邪神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像の実HPが最大HPの30%以下で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG4、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
+  valkyrieDescent:{id:'valkyrieDescent',archiveId:'SKL-00018',name:'戦女神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像以外の同陣営生存盤上非王が0体で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG1・奇襲、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
+  luciferDescent:{id:'luciferDescent',archiveId:'SKL-00021',name:'邪神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像以外の同陣営生存盤上非王が0体で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG1・奇襲、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
   ragnarok:{id:'ragnarok',archiveId:'SKL-00019',name:'ラグナロク',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'},
   catastrophe:{id:'catastrophe',archiveId:'SKL-00022',name:'カタストロフィ',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'}
 });
@@ -163,8 +163,8 @@ const ARMY_RULES = Object.freeze({
 });
 
 /* VER.006 passive definitions and character loadouts share one extensible registry. */
-const PASSIVES = Object.freeze(Object.fromEntries(Object.entries({intercept:{id:"intercept",archiveId:"PAS-00016",name:"迎撃",description:"奇襲の合法移動後の直接通常攻撃Hitの実受け手として通常反撃条件を満たすと100%反撃。支援・反応・移動なしは通常確率。"},rage:{id:"rage",archiveId:"PAS-00017",buffId:"BUF-00011",name:"憤怒",description:"合法反撃1発動の解決完了後、生存同陣営なら成長後ATK固定+5。次攻撃から有効、Hit数非依存、戦闘中累積無上限。捕獲・所属変更・消滅・終了で解除。"},suppa:{id:"suppa",archiveId:"PAS-00013",name:"透波",description:"自身以外の盤上同陣営生存透波持ち1体ごと基礎HP/ATK各+10、Lv/★倍率前。HP比率維持、階層終了時に解除。"},command:{id:"command",archiveId:"PAS-00014",buffId:"BUF-00008",name:"指揮",description:"自軍完了5/10/15…ターンで自身以外の盤上味方全員へ成長後ATK+5。戦闘内累積、対象の捕獲・消滅・戦闘終了で解除。"},assassination:{id:"assassination",archiveId:"PAS-00015",name:"暗殺",description:"実命中Hitごと、通常ダメージで生存した敵非王の実受け手を独立2%で即死。回避・王には抽選なし、通常捕獲・EXP処理。"},flight:{id:'flight',archiveId:'PAS-00012',name:'飛行',description:'MOV以内のマンハッタン距離で敵味方駒を飛び越える。着地は空きマスのみ、足止め有効。奇襲の移動も共通判定。'},"heavyArmor":{"id":"heavyArmor","name":"重装甲","minDistance":2,"damageReduction":0.5,"description":"実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。"},"meikyoShisui":{"id":"meikyoShisui","archiveId":"PAS-00001","name":"明鏡","buffId":"meikyoShisui","description":"実HP減少を与えたHitごとに＋1、最大10・各回避10%。回避成功で現在スタックの半分（切上げ）を消費。絶対領域解放の直接Hitでは蓄積しない。"},"evasionCounter":{"id":"evasionCounter","name":"見切","trigger":"evadedHit","description":"回避消費後に明鏡が1以上残り、攻撃者が生存敵対・射程内なら追加1消費でATK100%の見切。二刀で2Hit。反撃・見切由来Hitから見切は連鎖しない。支援・ターン消費なし、発動でゲージ＋1。"},"supportAttack":{"id":"supportAttack","name":"支援","trigger":"allyNormalAttack","damageMultiplier":0.5,"description":"味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。降臨王を除く全個体共通。自身の攻撃と支援からは連鎖しない。"},"inspiration":{"id":"inspiration","name":"鼓舞","trigger":"adjacentAllyAttack","bonusMultiplier":0.5,"description":"上下左右に隣接する味方のATKを基礎値の50%強化。複数の鼓舞の効果は加算し、最後に端数切り捨て。"},"stoneWall":{"id":"stoneWall","name":"守護","trigger":"adjacentAllyHit","damageShare":1,"description":"上下左右の生存味方へのダメージを全量肩代わり。仁王立ち中は距離2。絶対守護・挑発支援転送・護衛に次ぐ優先。現在HP最大→ID順、1Hit1回、連鎖・超過転送なし。"},"ironWall":{"id":"ironWall","name":"鉄壁","damageReduction":0.2,"description":"常時20%軽減。重装甲等と加算し最大100%。100%未満の正の攻撃は最低1ダメージ。"},"taunt":{"id":"taunt","name":"挑発","description":"周囲8マスの敵を常時挑発。直接攻撃・攻撃必殺は挑発者のみ。複数は現在HP最大→ID順。支援Hitも転送、範囲を離れると解除。"},"counter":{"id":"counter","name":"反撃","description":"実HP減少を受け生存し、攻撃者が生存敵対かつ射程内なら各Hit50%でATK100%反撃。二刀で2Hit。反撃への反撃も可能、支援・行動消費なし。"},"dualWield":{"id":"dualWield","name":"二刀","description":"通常・支援・反撃・見切を2Hitにする。必殺には適用しない。発動側ゲージ増加は各発動1回。"},"merge":{"id":"merge","name":"合体","description":"自力移動直後、上下左右の味方スライム全員を吸収。現在HP・最大HP・外部強化を除くATKを別々に加算。吸収側ゲージだけ維持、負傷分は回復しない。"},"ambush":{"id":"ambush","name":"奇襲","description":"自力移動＋移動後の合法通常攻撃を1行動で確定。通常支援あり。合法な移動と通常攻撃に使う共通基盤。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
-const TRAIT_LOADOUTS=Object.freeze({dragon:["flight","ironWall"],orc:["counter"],hamster:["dualWield","ambush"],hathor:["counter","intercept"],baal:["counter","intercept","rage"],nandi:["counter","intercept"],nagi:["meikyoShisui","evasionCounter","suppa","command"],yuzu:["meikyoShisui","evasionCounter","suppa","assassination","dualWield"],"kirin":["ambush", "flight", "inspiration"],"fenrir":["ambush", "counter"],"dullahan":["ambush", "ironWall"],"kunoichi":["ambush", "dualWield"],"wyvern":["ambush", "flight"],"bandit":["ambush"],"wolf":["ambush"],"mikoto": ["meikyoShisui", "evasionCounter", "dualWield", "suppa"], "adamantiteGolem": ["taunt", "ironWall", "stoneWall", "counter"], "goldenBehemoth": ["ironWall", "taunt", "counter"], "ironGolem": ["ironWall", "stoneWall"], "stoneTurtle": ["taunt", "ironWall"], "shieldSoldier": ["stoneWall"], "gargoyle": ["ironWall"], "royalGuard": ["ironWall"], "heavyKnight": ["heavyArmor", "ironWall"], "golem": ["stoneWall", "ironWall"], "knight": ["inspiration"], "slime": ["merge"]});
+const PASSIVES = Object.freeze(Object.fromEntries(Object.entries({cowKin:{id:"cowKin",archiveId:"PAS-00018",name:"牛娘",description:"他の同陣営生存盤上BOV1体ごとに成長・覚醒後の通常最大HPを1.2倍（乗算・最終切捨て）。自身・駒台・控え・敵・消滅を除外、ATK不変。補正変化時だけ基礎残HP比率を維持、階層終了解除。"},intercept:{id:"intercept",archiveId:"PAS-00016",name:"迎撃",description:"奇襲の合法移動後の直接通常攻撃Hitの実受け手として通常反撃条件を満たすと100%反撃。支援・反応・移動なしは通常確率。"},rage:{id:"rage",archiveId:"PAS-00017",buffId:"BUF-00011",name:"憤怒",description:"合法反撃1発動の解決完了後、生存同陣営なら成長後ATK固定+5。次攻撃から有効、Hit数非依存、戦闘中累積無上限。捕獲・所属変更・消滅・終了で解除。"},suppa:{id:"suppa",archiveId:"PAS-00013",name:"透波",description:"自身以外の盤上同陣営生存透波持ち1体ごと基礎HP/ATK各+10、Lv/★倍率前。HP比率維持、階層終了時に解除。"},command:{id:"command",archiveId:"PAS-00014",buffId:"BUF-00008",name:"指揮",description:"自軍完了5/10/15…ターンで自身以外の盤上味方全員へ成長後ATK+5。戦闘内累積、対象の捕獲・消滅・戦闘終了で解除。"},assassination:{id:"assassination",archiveId:"PAS-00015",name:"暗殺",description:"実命中Hitごと、通常ダメージで生存した敵非王の実受け手を独立2%で即死。回避・王には抽選なし、通常捕獲・EXP処理。"},flight:{id:'flight',archiveId:'PAS-00012',name:'飛行',description:'MOV以内のマンハッタン距離で敵味方駒を飛び越える。着地は空きマスのみ、足止め有効。奇襲の移動も共通判定。'},"heavyArmor":{"id":"heavyArmor","name":"重装甲","minDistance":2,"damageReduction":0.5,"description":"実際の攻撃者から2マス以上離れた攻撃の被ダメージ50%軽減。鉄壁と加算し最大100%軽減、0ダメージを許容。"},"meikyoShisui":{"id":"meikyoShisui","archiveId":"PAS-00001","name":"明鏡","buffId":"meikyoShisui","description":"実HP減少を与えたHitごとに＋1、最大10・各回避10%。回避成功で現在スタックの半分（切上げ）を消費。絶対領域解放の直接Hitでは蓄積しない。"},"evasionCounter":{"id":"evasionCounter","name":"見切","trigger":"evadedHit","description":"回避消費後に明鏡が1以上残り、攻撃者が生存敵対・射程内なら追加1消費でATK100%の見切。二刀で2Hit。反撃・見切由来Hitから見切は連鎖しない。支援・ターン消費なし、発動でゲージ＋1。"},"supportAttack":{"id":"supportAttack","name":"支援","trigger":"allyNormalAttack","damageMultiplier":0.5,"description":"味方の通常攻撃対象が自身の射程内なら、補正後ATK50%（切り捨て・最低1）で1回支援。降臨王を除く全個体共通。自身の攻撃と支援からは連鎖しない。"},"inspiration":{"id":"inspiration","name":"鼓舞","trigger":"adjacentAllyAttack","bonusMultiplier":0.5,"description":"上下左右に隣接する味方のATKを基礎値の50%強化。複数の鼓舞の効果は加算し、最後に端数切り捨て。"},"stoneWall":{"id":"stoneWall","name":"守護","trigger":"adjacentAllyHit","damageShare":1,"description":"上下左右の生存味方へのダメージを全量肩代わり。仁王立ち中は距離2。絶対守護・挑発支援転送・護衛に次ぐ優先。現在HP最大→ID順、1Hit1回、連鎖・超過転送なし。"},"ironWall":{"id":"ironWall","name":"鉄壁","damageReduction":0.2,"description":"常時20%軽減。重装甲等と加算し最大100%。100%未満の正の攻撃は最低1ダメージ。"},"taunt":{"id":"taunt","name":"挑発","description":"周囲8マスの敵を常時挑発。直接攻撃・攻撃必殺は挑発者のみ。複数は現在HP最大→ID順。支援Hitも転送、範囲を離れると解除。"},"counter":{"id":"counter","name":"反撃","description":"実HP減少を受け生存し、攻撃者が生存敵対かつ射程内なら各Hit50%でATK100%反撃。二刀で2Hit。反撃への反撃も可能、支援・行動消費なし。"},"dualWield":{"id":"dualWield","name":"二刀","description":"通常・支援・反撃・見切を2Hitにする。必殺には適用しない。発動側ゲージ増加は各発動1回。"},"merge":{"id":"merge","name":"合体","description":"自力移動直後、上下左右の味方スライム全員を吸収。現在HP・最大HP・外部強化を除くATKを別々に加算。吸収側ゲージだけ維持、負傷分は回復しない。"},"ambush":{"id":"ambush","name":"奇襲","description":"自力移動＋移動後の合法通常攻撃を1行動で確定。通常支援あり。合法な移動と通常攻撃に使う共通基盤。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
+const TRAIT_LOADOUTS=Object.freeze({dragon:["flight","ironWall"],orc:["counter"],hamster:["dualWield","ambush"],hathor:["counter","intercept","cowKin"],baal:["counter","intercept","rage","cowKin"],nandi:["counter","intercept","cowKin"],nagi:["meikyoShisui","evasionCounter","suppa","command"],yuzu:["meikyoShisui","evasionCounter","suppa","assassination","dualWield"],"kirin":["ambush", "flight", "inspiration"],"fenrir":["ambush", "counter"],"dullahan":["ambush", "ironWall"],"kunoichi":["ambush", "dualWield"],"wyvern":["ambush", "flight"],"bandit":["ambush"],"wolf":["ambush"],"mikoto": ["meikyoShisui", "evasionCounter", "dualWield", "suppa"], "adamantiteGolem": ["taunt", "ironWall", "stoneWall", "counter"], "goldenBehemoth": ["ironWall", "taunt", "counter"], "ironGolem": ["ironWall", "stoneWall"], "stoneTurtle": ["taunt", "ironWall"], "shieldSoldier": ["stoneWall"], "gargoyle": ["ironWall"], "royalGuard": ["ironWall"], "heavyKnight": ["heavyArmor", "ironWall"], "golem": ["stoneWall", "ironWall"], "knight": ["inspiration"], "slime": ["merge"]});
 const PASSIVE_LOADOUTS=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type=>[type,Object.freeze(['supportAttack',...(TRAIT_LOADOUTS[type]||[])])])));
 
 /* Individual growth is separate from the unchanged base character master. */
@@ -178,7 +178,8 @@ const Growth = (() => {
   const stars=piece=>piece.type==='king'?1:Number.isInteger(piece.awakening)&&piece.awakening>=1&&piece.awakening<=5?piece.awakening:1;
   const stats = piece => {
     const king=piece.type==='king',numerator=(level(piece)+4)*(king?1:stars(piece)+5),denominator=king?5:25,base=characterInfo(piece);
-    return {hp:Math.floor((base.hp+(piece.suppaBonus||0))*numerator/denominator)*kingHpScale(piece),atk:Math.floor((base.atk+(piece.suppaBonus||0))*numerator/denominator)};
+    const normalHP=Math.floor((base.hp+(piece.suppaBonus||0))*numerator/denominator)*kingHpScale(piece),cowCount=base.species==='BOV'?piece.cowAllies||0:0;
+    return {hp:Math.floor(normalHP*6**cowCount/5**cowCount),atk:Math.floor((base.atk+(piece.suppaBonus||0))*numerator/denominator)};
   };
   function ensure(piece) {
     piece.level = level(piece);
@@ -350,15 +351,17 @@ const Engine = (() => {
   function syncBattle(state,events=[],allowDescent=true,enableSuppa=true) {
     const board=state.units.filter(p=>p.hp>0);
     for(const p of allBattleUnits(state)){
-      const bonus=enableSuppa&&board.includes(p)&&hasPassive(p,'suppa')?BALANCE_RULES.suppaPerAlly*board.filter(q=>q.id!==p.id&&q.side===p.side&&hasPassive(q,'suppa')).length:0;
-      if((p.suppaBonus||0)!==bonus){
-        const oldMax=Math.max(1,p.maxHp||Growth.stats(p).hp),oldHP=p.hp;
-        p.suppaBonus=bonus;p.maxHp=battleStats(p).hp;
-        p.hp=oldHP>0?Math.min(p.maxHp,Math.max(1,Math.floor(oldHP*p.maxHp/oldMax))):0;
-        if(p.battleBonus)p.battleBonus.currentHp=Math.min(p.battleBonus.currentHp||0,p.hp);
+      const onBoard=enableSuppa&&board.includes(p),bonus=onBoard&&hasPassive(p,'suppa')?BALANCE_RULES.suppaPerAlly*board.filter(q=>q.id!==p.id&&q.side===p.side&&hasPassive(q,'suppa')).length:0;
+      const cows=onBoard&&hasPassive(p,'cowKin')?board.filter(q=>q.id!==p.id&&q.side===p.side&&characterInfo(q).species==='BOV').length:0;
+      if((p.suppaBonus||0)!==bonus||(p.cowAllies||0)!==cows){
+        const extraMax=p.battleBonus?.hp||0,extraHP=Math.min(Math.max(0,p.hp),p.battleBonus?.currentHp||0),oldMax=Math.max(1,(p.maxHp||battleStats(p).hp)-extraMax),oldHP=Math.max(0,p.hp-extraHP);
+        p.suppaBonus=bonus;p.cowAllies=cows;p.maxHp=battleStats(p).hp;
+        const nextBase=p.maxHp-extraMax;
+        p.hp=p.hp<=0?0:Math.min(p.maxHp,(oldHP>0?Math.max(1,Math.floor(oldHP*nextBase/oldMax)):0)+extraHP);
       }
     }
-    if(allowDescent)for(const p of board.filter(p=>p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&10*p.hp<=3*p.maxHp)){
+    // Only committed live battles can transform. Hands and other kings never prevent isolation.
+    if(allowDescent&&active(state))for(const p of board.filter(p=>p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&!board.some(q=>q.id!==p.id&&q.side===p.side&&q.type!=='king'))){
       const before={...p};p.divineForm='ascended';p.royalGrowth=0;p.royalGrowthClock=completedTurns(state,p.side);
       RoyalDiscovery.observe(state,p);
       events.push({type:'transform',unitId:p.id,form:characterKey(p),skillId:p.side==='enemy'?'luciferDescent':'valkyrieDescent',before,automatic:true});
@@ -419,6 +422,7 @@ const Engine = (() => {
     if(piece?.rageBonus)result.push({id:'BUF-00011',kind:'rage',name:'憤怒 ATK＋'+piece.rageBonus*BALANCE_RULES.fixedAttackPerActivation,icon:'✹',remaining:null});
     if(piece?.commandBonus)result.push({id:'command',name:'指揮 ATK＋'+piece.commandBonus*BALANCE_RULES.fixedAttackPerActivation,icon:'⚑',remaining:null});
     if(piece?.mistVeil)result.push({id:'mistVeil',name:'雲散霧消',icon:'◇',remaining:Math.max(0,piece.mistVeil.expiresAt-completedTurns(state,piece.mistVeil.expiresSide)),detail:'次の相手ターン中だけ確定回避・明鏡無消費'});
+    if(piece?.cowAllies)result.push({id:'cowKin',name:'牛娘 HP×'+(6**piece.cowAllies/5**piece.cowAllies).toFixed(2),icon:'🐄',remaining:null});
     if(piece?.type==='king'&&piece.divineForm==='ascended')result.push({id:'royalGrowth',name:'降臨成長 ATK固定＋'+(piece.royalGrowth||0)*BALANCE_RULES.fixedAttackPerActivation,icon:'♛',remaining:null});
     if(taunter)result.push({id:'taunt',kind:'taunt',name:'挑発',icon:'◉',sourceId:taunter.id,role:'target',remaining:null});
     return result;
@@ -469,7 +473,7 @@ const Engine = (() => {
     if(piece?.type==='king'){
       const enemy=piece.side==='enemy',allies=state.units.some(p=>p.hp>0&&p.side===piece.side&&p.id!==piece.id);
       if(piece.divineForm==='ascended')id=enemy?'catastrophe':'ragnarok';
-      else {id=enemy?'devilsWhisper':'revelation';if(!allies)royalReason='盤上の他味方が必要（降臨はHP30%以下で自動）';}
+      else {id=enemy?'devilsWhisper':'revelation';if(!allies)royalReason='盤上の他味方が必要（盤上非王が0体なら自動降臨）';}
     }
     if(!id)return {};
     const info=SKILLS[id],range=info.rangeFromUnit?characterInfo(piece).range:info.range;
@@ -847,9 +851,8 @@ const Engine = (() => {
     if(piece.location==='annihilated')return {hp:0,unavailable:true};
     if (piece.currentSide !== 'player') return {hp:0,unavailable:true,enemyHeld:true};
     if (piece.location === 'hand') return {hp:piece.handKind==='stock'?Math.min(Growth.stats(piece).hp,piece.hp):Growth.stats(piece).hp,unavailable:piece.handKind==='stock'&&piece.hp<=0};
-    const oldMax=Math.max(1,piece.maxHp),copy={...piece,suppaBonus:0},withoutAura=Growth.stats(copy).hp+(piece.battleBonus?.hp||0);
-    const normalized=piece.suppaBonus&&piece.hp>0?Math.max(1,Math.floor(piece.hp*withoutAura/oldMax)):piece.hp;
-    const hp=Math.max(0,normalized-Math.min(piece.battleBonus?.currentHp||0,normalized));
+    const extraMax=piece.battleBonus?.hp||0,extraHP=Math.min(Math.max(0,piece.hp),piece.battleBonus?.currentHp||0),oldMax=Math.max(1,piece.maxHp-extraMax),baseHP=Math.max(0,piece.hp-extraHP),copy={...piece,suppaBonus:0,cowAllies:0};
+    const hp=(piece.suppaBonus||piece.cowAllies)&&baseHP>0?Math.min(Growth.stats(copy).hp,Math.max(1,Math.floor(baseHP*Growth.stats(copy).hp/oldMax))):baseHP;
     return {hp,unavailable:hp<=0};
   }
 
@@ -1013,7 +1016,7 @@ const Engine = (() => {
 
   function passivesFor(value) {
     const type=typeof value==='string'?value:value?.type;
-    if(type==='king'&&value?.divineForm==='ascended')return [];
+    if(type==='king'&&value?.divineForm==='ascended')return [PASSIVES.ambush];
     return (PASSIVE_LOADOUTS[type]||[]).map(id=>PASSIVES[id]);
   }
 
