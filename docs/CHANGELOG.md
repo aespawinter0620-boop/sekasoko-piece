@@ -608,3 +608,5 @@
 - 瞑想は本人合法待機のみ＋1・上限5／盤内ボタン／AI充填。高位死霊魔法は距離5単体350%、絶対零度は距離3全敵200%＋実HP減少生存実受け手に足止め2完了・長期期限維持、魔導砲は論理4方向から4マス貫通200%／方向・範囲・確定。発動時ATK固定・共通防護／反応／停止・原子的保存。
 - 正式12PNGの登録／Drive SHA256一致・原本保持・既存透過等比WebP。魔女Attack右向きv02、他v01。独立4ロール／描画基準・既存magic色分け／速度OFFスキップ。既存性能／素材／保存／052維持、非公開原本情報は公開しない。
 - 必要差分・既存必須CIのみ。[実績・12素材パス](VER053_ARCHIVE_HANDOFF.md)。追加CI／大規模検証／独立監査／サブエージェントなし。iPhone Safari／ホーム画面・Google実画面・商用権利未確認。
+
+- 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48181962224（検証コミットf8a78541e80bb8672df3e13340228a0c33a0a9a1）はverify／package_site／deploy全成功。engine73／UI25／responsive32、固定oracle500盤13,264攻撃／inventory80を通過。公開HTML20,732,105 bytesが手元と一致、追加12WebPはHTTP200／SHA256一致。公開ChromiumでVER.053／HOME名・34所有種類／新3体のキーと特性・既存052王／解禁／成長／牛娘・縦横起動／編成保存再開・例外0を確認。 正本・関連マスターはAPI読戻しで反映確認、実画面未確認。
