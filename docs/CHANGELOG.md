@@ -600,3 +600,11 @@
 - 既存必須CIと指定差分のみ。[実装・検証・公開](VER052_ARCHIVE_HANDOFF.md)。実機Safari／ホーム画面・Google実画面未確認、別案件・過去履歴維持。
 
 - 公開実績：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48049758043（検証コミットd000e8f6d6d8fdd24c4f5e6dc13879e4f1d0777d）はverify／package_site／deploy全成功。engine73／UI25／responsive32・固定oracle500盤13,264攻撃／inventory80を通過。公開HTML18,749,112 bytesが手元と一致し、公開ChromiumでVER.052／HOME名・王Lv10 HP140／王HP移行マーカー52・解禁F1/E11/D21/C31/B41/A51/S61とヘルプ表示／全体必殺0.25／既存牛娘と成長／縦横起動・編成保存再開・例外0を確認。 正本／累積履歴・関連マスター・BL71〜74・TASK92／93同期。
+
+## VER.053 — 2026年12月9日
+
+- Gitタグ：`v0.0.53`、対応コードコミット：`f38d2467434eb720915cf6e8e89f985816512bc0`。
+- [Issue #58](https://github.com/aespawinter0620-boop/sekasoko-piece/issues/58)：上位魔法型3体lichLord／iceWitch／magicGolem、通常A/A/B・瞑想／瞑想／鉄壁と共通成長／捕獲／獲得／合成／図鑑／敵抽選へ統合、初期付与なし。
+- 瞑想は本人合法待機のみ＋1・上限5／盤内ボタン／AI充填。高位死霊魔法は距離5単体350%、絶対零度は距離3全敵200%＋実HP減少生存実受け手に足止め2完了・長期期限維持、魔導砲は論理4方向から4マス貫通200%／方向・範囲・確定。発動時ATK固定・共通防護／反応／停止・原子的保存。
+- 正式12PNGの登録／Drive SHA256一致・原本保持・既存透過等比WebP。魔女Attack右向きv02、他v01。独立4ロール／描画基準・既存magic色分け／速度OFFスキップ。既存性能／素材／保存／052維持、非公開原本情報は公開しない。
+- 必要差分・既存必須CIのみ。[実績・12素材パス](VER053_ARCHIVE_HANDOFF.md)。追加CI／大規模検証／独立監査／サブエージェントなし。iPhone Safari／ホーム画面・Google実画面・商用権利未確認。
