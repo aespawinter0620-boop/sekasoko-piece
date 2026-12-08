@@ -598,3 +598,5 @@
 - 王降臨は盤上非王0かつ再出撃可能な同陣営駒台0へ。既存恒常再出撃条件を共有し、手番／空き／演出非依存。通常捕獲HP0は出撃待ち、HP0ストックは除外。旧降臨維持・HP0決着優先・他機構不変。
 - ラグナロク／カタストロフィは発動時実効ATK25%へ、他の共通Hit／固定参照／合法／反応／停止・全体技は維持。ヘルプ／バージョン／HOME名更新、全画像・牛娘／戻る・既存進行保持。
 - 既存必須CIと指定差分のみ。[実装・検証・公開](VER052_ARCHIVE_HANDOFF.md)。実機Safari／ホーム画面・Google実画面未確認、別案件・過去履歴維持。
+
+- 公開実績：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48049758043（検証コミットd000e8f6d6d8fdd24c4f5e6dc13879e4f1d0777d）はverify／package_site／deploy全成功。engine73／UI25／responsive32・固定oracle500盤13,264攻撃／inventory80を通過。公開HTML18,749,112 bytesが手元と一致し、公開ChromiumでVER.052／HOME名・王Lv10 HP140／王HP移行マーカー52・解禁F1/E11/D21/C31/B41/A51/S61とヘルプ表示／全体必殺0.25／既存牛娘と成長／縦横起動・編成保存再開・例外0を確認。 正本／累積履歴・関連マスター・BL71〜74・TASK92／93同期。
