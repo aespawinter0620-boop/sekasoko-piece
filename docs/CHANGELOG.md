@@ -587,3 +587,5 @@
 - 王のHP条件を撤廃し、生存盤上非王0体で敵味方共通自動降臨。駒台無関係・HP0決着優先・配置中抑止・既降臨維持。降臨MOV4／RNG1・奇襲だけ、支援参加なし。HP／成長／ゲージ／ボス／技・他の味方判定維持。
 - 強化は上下固定の戻るを共用し、独立フォームスクロール・安全領域内で片手操作。従来戻り先／SHOWCASE条件・位置／戦闘選択・行動／保存を保持。
 - 既存必須CIと短い変更箇所のみ。原固定500盤のoracle13,264攻撃へ必要期待更新、追加シミュレーションなし。[実装・検証・公開](VER051_ARCHIVE_HANDOFF.md)。全素材・既存所有／育成／進行・別案件維持。実機Safari／ホーム画面・Google実画面未確認。
+
+- 公開実績：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47953308094（検証コミットdd7feaf071e3c4a8172de12370cd576dc268ffd6）はverify／package_site／deploy全成功。engine73／UI25／responsive32・固定oracle500盤13,264攻撃／inventory80を通過。公開HTML18,746,686 bytesが手元と一致し、公開ChromiumでVER.051／HOME名・牛娘3体HP100/86/95／王RNG1・奇襲／既存成長式・縦横起動／編成保存再開・例外0を確認。 正本／累積履歴・関連マスター・BL67/69/70・TASK90/91同期。
