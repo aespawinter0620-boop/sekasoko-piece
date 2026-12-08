@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.51",
+  "version": "0.0.52",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.051 cow kin HP, isolated royal ambush and training navigation",
+  "description": "セカソコ！～手駒編～ VER.052 early floors and royal HP, reserves and ultimate balance",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

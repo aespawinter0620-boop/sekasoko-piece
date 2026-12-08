@@ -1,10 +1,10 @@
 /* セカソコ！ 手駒編 VER.001 — common character master (all prototype values). */
 // Forms share the existing king ownership/type. Only battle presentation and stats switch.
 const ROYAL_FORMS=Object.freeze(Object.fromEntries(Object.entries({
-  king:{name:'女神像',icon:'♚︎',number:'00500',speciesNumber:'DIV-0001',hp:100,atk:10,move:0,range:1},
-  valkyrie:{name:'戦女神ヴァルキリー',icon:'🪽',number:'00501',speciesNumber:'DIV-0002',hp:100,atk:10,move:4,range:1},
-  evilKing:{name:'邪神像',icon:'♜',number:'00502',speciesNumber:'DIV-0003',hp:100,atk:10,move:0,range:1},
-  lucifer:{name:'邪神ルシファー',icon:'😈',number:'00503',speciesNumber:'DIV-0004',hp:100,atk:10,move:4,range:1}
+  king:{name:'女神像',icon:'♚︎',number:'00500',speciesNumber:'DIV-0001',hp:50,atk:10,move:0,range:1},
+  valkyrie:{name:'戦女神ヴァルキリー',icon:'🪽',number:'00501',speciesNumber:'DIV-0002',hp:50,atk:10,move:4,range:1},
+  evilKing:{name:'邪神像',icon:'♜',number:'00502',speciesNumber:'DIV-0003',hp:50,atk:10,move:0,range:1},
+  lucifer:{name:'邪神ルシファー',icon:'😈',number:'00503',speciesNumber:'DIV-0004',hp:50,atk:10,move:4,range:1}
 }).map(([key,value])=>[key,Object.freeze({...value,species:'DIV',named:false})])));
 const characterKey=value=>typeof value==='string'?value:value?.type==='king'?(value.side==='enemy'?(value.divineForm==='ascended'?'lucifer':'evilKing'):(value.divineForm==='ascended'?'valkyrie':'king')):value?.type;
 const characterInfo=value=>ROYAL_FORMS[characterKey(value)]||MASTER[characterKey(value)];
@@ -140,10 +140,10 @@ const BUFFS = Object.freeze({
 const DIVINE_SKILLS=Object.freeze({
   revelation:{id:'revelation',archiveId:'SKL-00017',name:'天啓',kind:'ultimate',effect:'divineBlessing',range:10,target:'ally',description:'自身以外の盤上味方1体を距離無制限で強化。当戦闘中ATK＋20%を加算、重複上限なし。鼓舞と加算して最後に切捨て。対象撃破・捕獲・戦闘終了で解除。ゲージ5・1行動。'},
   devilsWhisper:{id:'devilsWhisper',archiveId:'SKL-00020',name:'悪魔の囁き',kind:'ultimate',effect:'divineBlessing',range:10,target:'ally',description:'天啓と同じ効果。自身以外の盤上味方1体へ距離無制限の戦闘中ATK＋20%、加算重複。対象撃破・捕獲・戦闘終了で解除。ゲージ5・1行動。'},
-  valkyrieDescent:{id:'valkyrieDescent',archiveId:'SKL-00018',name:'戦女神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像以外の同陣営生存盤上非王が0体で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG1・奇襲、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
-  luciferDescent:{id:'luciferDescent',archiveId:'SKL-00021',name:'邪神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像以外の同陣営生存盤上非王が0体で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG1・奇襲、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
-  ragnarok:{id:'ragnarok',archiveId:'SKL-00019',name:'ラグナロク',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'},
-  catastrophe:{id:'catastrophe',archiveId:'SKL-00022',name:'カタストロフィ',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:1,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK100%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'}
+  valkyrieDescent:{id:'valkyrieDescent',archiveId:'SKL-00018',name:'戦女神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像以外の同陣営生存盤上非王0体かつ再出撃可能な同陣営駒台手駒0体で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG1・奇襲、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
+  luciferDescent:{id:'luciferDescent',archiveId:'SKL-00021',name:'邪神降臨',kind:'ultimate',effect:'descent',automatic:true,description:'生存石像以外の同陣営生存盤上非王0体かつ再出撃可能な同陣営駒台手駒0体で即時自動降臨。ゲージ・HP・位置・成長維持、行動消費なし。MOV4/RNG1・奇襲、自軍完了ターン毎にLv/覚醒補正後ATK固定+5（割合補正前）。次階層は石像・成長0。手動発動不可。'},
+  ragnarok:{id:'ragnarok',archiveId:'SKL-00019',name:'ラグナロク',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:.25,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK25%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'},
+  catastrophe:{id:'catastrophe',archiveId:'SKL-00022',name:'カタストロフィ',kind:'ultimate',effect:'globalStrike',area:10,allEnemies:true,hits:1,damageMultiplier:.25,description:'降臨中、全階層で敵盤上全員へ発動時実効ATK25%各1Hit。味方・駒台対象外。挑発・守護・回避・軽減・反撃/見切有効、通常捕獲。ゲージ5・1行動・再充填で再使用可。'}
 });
 const SKILLS = Object.freeze(Object.fromEntries(Object.entries({...DIVINE_SKILLS,dragonFlame:{"archiveId": "SKL-00023", "name": "竜炎", "effect": "thunder", "centerRange": 3, "square": true, "hits": 1, "damageMultiplier": 2, "description": "距離3以内の指定中心3×3の合法敵へ200%各1Hit。空き中心可、盤外除外、最大到達5。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "dragonFlame", "kind": "ultimate"},fireball:{"archiveId": "SKL-00024", "name": "火球", "effect": "damage", "range": 4, "hits": 1, "damageMultiplier": 3, "description": "距離4の合法敵単体へ300%×1Hit。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "fireball", "kind": "ultimate"},snipe:{"archiveId": "SKL-00025", "name": "狙撃", "effect": "damage", "range": 5, "hits": 1, "damageMultiplier": 2.5, "description": "距離5の合法敵単体へ250%×1Hit。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "snipe", "kind": "ultimate"},companionship:{"archiveId": "SKL-00026", "name": "仲良し", "effect": "damage", "range": 1, "hits": 2, "damageMultiplier": 4.3, "description": "距離1の合法敵単体へ430%×2Hit。各Hit切捨て、二刀の追加Hitなし。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "companionship", "kind": "ultimate"},maternalBlessing:{"archiveId": "SKL-00029", "name": "母神の加護", "effect": "maternalBlessing", "counterAllies": true, "opposingTurns": 3, "description": "発動時の盤上生存同陣営反撃持ち全員（自身含む）へ反撃率100%。敵軍完了3ターン、後出撃対象外、再付与は期限更新。回復なし。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "maternalBlessing", "kind": "ultimate"},earthShatter:{"archiveId": "SKL-00030", "name": "大地粉砕", "effect": "globalStrike", "area": 1, "square": true, "hits": 1, "damageMultiplier": 2, "description": "自身周囲8マスの合法敵へ200%各1Hit。斜め・王を含む、味方対象外。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "earthShatter", "kind": "ultimate"},cherryBlossom:{"archiveId": "SKL-00031", "name": "桜花旋風", "effect": "damage", "range": 3, "hits": 2, "damageMultiplier": 2, "description": "距離3の合法敵単体へ200%×2Hit。 ゲージ5・1行動、再充填可。支援・二刀追加なし、通常の挑発・守護・回避・軽減・反応を共用。", "id": "cherryBlossom", "kind": "ultimate"},massVolley:{id:"massVolley",archiveId:"SKL-00027",name:"一世掃射",kind:"ultimate",effect:"globalStrike",area:10,allEnemies:true,hits:1,damageMultiplier:.5,description:"距離無制限、合法な敵盤上全体へ実効ATK50%各1Hit。挑発・守護・回避・軽減・反応有効、味方/駒台・支援・二刀なし。ゲージ5。"},mistDissolution:{id:"mistDissolution",archiveId:"SKL-00028",name:"雲散霧消",kind:"ultimate",effect:"mistStrike",range:5,hits:1,damageMultiplier:2.5,description:"距離5の合法敵単体へ250%×1Hit・暗殺適用。攻撃後も生存同陣営・戦闘継続なら次の相手1ターンだけ全Hit確定回避。明鏡消費なしで射程内見切、反応から見切連鎖なし。ゲージ5。"},thunderstrike:{id:'thunderstrike',archiveId:'SKL-00015',name:'雷撃',kind:'ultimate',effect:'thunder',centerRange:3,hits:1,damageMultiplier:2,description:'距離3以内の中心（空き可）と上下左右の十字5マス。合法敵のみ実効ATK200%×各1Hit、味方・支援・二刀なし。挑発制約・守護・回避・軽減・反撃は有効。合法敵を含む中心のみ選択、ゲージ5・1行動。'},shuriken:{id:'shuriken',archiveId:'SKL-00016',name:'手裏剣',kind:'ultimate',effect:'damage',range:4,hits:1,damageMultiplier:2.5,description:'距離4以内の合法敵単体へ実効ATK250%×1Hit。挑発・守護・回避・軽減・反撃は共通。味方・支援・二刀なし。ゲージ5・1行動、再充填で再使用可。'},fortress:{id:'fortress',archiveId:'SKL-00014',name:'堅牢',kind:'ultimate',effect:'fortress',opposingTurns:3,description:'敵軍3ターン（3回の行動完了）まで被ダメージ50%追加軽減。鉄壁と加算70%、軽減上限100%。重複は加算せず期限更新、撃破・捕獲・消滅・所属変更・戦闘終了で解除。ゲージ5・1行動、再充填で再使用可。'},"absoluteGuard":{"id":"absoluteGuard","name":"絶対守護","kind":"ultimate","effect":"absoluteGuard","opposingTurns":3,"description":"敵軍3ターン終了まで、距離不問で味方の攻撃ダメージを肩代わり。王も対象。自身への攻撃は対象外。 必殺ゲージ5を消費。再充填で再使用可。"},"mightyBlow":{"id":"mightyBlow","name":"豪腕","kind":"ultimate","range":1,"hits":1,"damageMultiplier":2,"effect":"push","description":"隣接敵に実効ATK200%の1Hit。元対象へ実ダメージを与え、生存時のみ攻撃方向へ最大2マス押出。支援・衝突ダメージなし。 必殺ゲージ5を消費。再充填で再使用可。"},"taunt":{"id":"taunt","name":"挑発","kind":"ultimate","area":2,"effect":"taunt","opposingTurns":3,"usesPerBattle":1,"description":"距離2以内の全敵を敵軍3ターン終了まで挑発。直接攻撃・攻撃必殺は挑発者のみ。他の味方への支援Hitも肩代わり（絶対守護優先）。移動・非攻撃技・反撃は制限しない。1戦闘1回。","deprecated":true},"positionSwap":{"id":"positionSwap","name":"位置交換","kind":"ultimate","range":3,"target":"ally","effect":"swap","description":"距離3以内の味方1体と位置交換。王も可、経路無視。自身が足止め中は発動不可。対象の足止めは交換を妨げない。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"immobilize":{"id":"immobilize","name":"足止め","kind":"ultimate","range":3,"effect":"immobilize","opposingTurns":3,"description":"距離3以内の敵1体を敵軍3ターン終了まで足止め。自力移動・自発的な位置交換だけ禁止。攻撃・技・支援・外部からの強制移動は可能。重複は時間更新。 必殺ゲージ5を消費。再充填で再使用可。"},"escort":{"id":"escort","name":"護衛","kind":"ultimate","range":1,"target":"ally","effect":"escort","opposingTurns":3,"description":"隣接味方1体への攻撃を敵軍3ターン終了まで肩代わり。離れると一時停止し、再隣接で再開。王も可。支援なし。 必殺ゲージ5を消費。再充填で再使用可。"},"unyieldingStance":{"id":"unyieldingStance","name":"仁王立ち","kind":"ultimate","effect":"unyieldingStance","opposingTurns":3,"description":"敵軍3ターン終了まで守護の石壁の範囲を距離1から2へ拡張。終了後は距離1。 必殺ゲージ5を消費。再充填で再使用可。"},"merge":{"id":"merge","name":"合体","kind":"unique","ct":0,"range":1,"effect":"merge","target":"ally","targetType":"slime","description":"隣接する味方スライムへ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。CTなし。次戦闘に本来のHP残量で復帰。","deprecated":true},"royalAspiration":{"id":"royalAspiration","name":"王への憧れ","kind":"ultimate","range":1,"effect":"merge","target":"ally","targetType":"king","description":"隣接する味方の王へ自身の最大HP・現在HP・外部強化を除くATKを加算し、使用者は戦闘中消滅。 必殺ゲージ5を消費。再充填で再使用可。"},"ironWall":{"id":"ironWall","name":"鉄壁","kind":"unique","ct":6,"duration":2,"damageReduction":0.5,"description":"被ダメージ50%軽減。発動を含む2自軍ターン、CT6。重装甲と加算し最大100%軽減。","deprecated":true},"indomitableStrike":{"id":"indomitableStrike","name":"不屈の一撃","kind":"ultimate","range":1,"hits":1,"effect":"missingHp","requiresMissingHp":true,"description":"最大HP－現在HPの1Hit、射程1、支援なし。負傷時のみ回避・軽減・身代わり可能。 必殺ゲージ5を消費。再充填で再使用可。"},"absoluteDomain":{"id":"absoluteDomain","name":"絶対領域展開","kind":"unique","ct":5,"duration":2,"hits":2,"attackHits":2,"description":"自己強化。発動ターンを含む2自軍ターン、通常攻撃・支援・カウンターが2Hit。CT5。","deprecated":true},"absoluteRelease":{"id":"absoluteRelease","name":"絶対領域解放","kind":"ultimate","effect":"release","area":2,"hits":1,"damageMultiplier":3,"description":"ゲージ5と明鏡の全量（0可）を消費。距離1〜2の合法な敵全員へ実効ATK300%×1Hit。挑発中は挑発者のみ。支援・二刀・直接Hitの明鏡蓄積なし。"},"heavyStrike":{"id":"heavyStrike","name":"強撃","kind":"ultimate","effect":"damage","rangeFromUnit":true,"hits":1,"damageMultiplier":2,"description":"自身のRNG以内の敵1体へ実効ATK200%×1Hit。ゲージ5、支援・二刀なし。"}}).map(([id,entry])=>[id,Object.freeze(entry)])));
 const SKILL_LOADOUTS = Object.freeze(Object.fromEntries(Object.entries({dragon:"dragonFlame",mage:"fireball",knight:"heavyStrike",archer:"snipe",orc:"mightyBlow",goblin:"heavyStrike",hamster:"companionship",hathor:"maternalBlessing",baal:"earthShatter",nandi:"cherryBlossom",nagi:"massVolley",yuzu:"mistDissolution","kirin":"thunderstrike","fenrir":"mightyBlow","dullahan":"indomitableStrike","kunoichi":"shuriken","wyvern":"heavyStrike","bandit":"immobilize","wolf":"heavyStrike","king":"revelation", "golem": "unyieldingStance", "adamantiteGolem": "absoluteGuard", "goldenBehemoth": "mightyBlow", "ironGolem": "indomitableStrike", "stoneTurtle": "fortress", "shieldSoldier": "positionSwap", "gargoyle": "immobilize", "royalGuard": "escort", "mikoto": "absoluteRelease", "slime": "royalAspiration", "heavyKnight": "indomitableStrike"}).map(([type,id])=>[type,Object.freeze({ultimate:id})])));
@@ -282,6 +282,7 @@ const OwnedData = Object.freeze({
 
 const EXPLORATION_RULES = Object.freeze({maxFloor:100,checkpointFloors:Object.freeze([5,10,20,30,40,50,60,70,80,90,100])});
 
+const ENEMY_RANK_UNLOCKS=Object.freeze({F:1,E:11,D:21,C:31,B:41,A:51,S:61});
 const ENCOUNTER_RULES = Object.freeze({stepFloors:10,maxSteps:9,ranks:Object.freeze([
   ['S',1,.5],['A',2,.5],['B',5,1],['C',10,1],['D',17,0],['E',25,-1],['F',40,-2]
 ].map(([rank,base,step])=>Object.freeze({rank,base,step})))});
@@ -360,8 +361,8 @@ const Engine = (() => {
         p.hp=p.hp<=0?0:Math.min(p.maxHp,(oldHP>0?Math.max(1,Math.floor(oldHP*nextBase/oldMax)):0)+extraHP);
       }
     }
-    // Only committed live battles can transform. Hands and other kings never prevent isolation.
-    if(allowDescent&&active(state))for(const p of board.filter(p=>p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&!board.some(q=>q.id!==p.id&&q.side===p.side&&q.type!=='king'))){
+    // Only committed battles transform; intrinsic hand readiness ignores turn and board occupancy.
+    if(allowDescent&&active(state))for(const p of board.filter(p=>p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&!board.some(q=>q.id!==p.id&&q.side===p.side&&q.type!=='king')&&!handFor(state,p.side).some(q=>redeployableHand(state,q,p.side)))){
       const before={...p};p.divineForm='ascended';p.royalGrowth=0;p.royalGrowthClock=completedTurns(state,p.side);
       RoyalDiscovery.observe(state,p);
       events.push({type:'transform',unitId:p.id,form:characterKey(p),skillId:p.side==='enemy'?'luciferDescent':'valkyrieDescent',before,automatic:true});
@@ -473,7 +474,7 @@ const Engine = (() => {
     if(piece?.type==='king'){
       const enemy=piece.side==='enemy',allies=state.units.some(p=>p.hp>0&&p.side===piece.side&&p.id!==piece.id);
       if(piece.divineForm==='ascended')id=enemy?'catastrophe':'ragnarok';
-      else {id=enemy?'devilsWhisper':'revelation';if(!allies)royalReason='盤上の他味方が必要（盤上非王が0体なら自動降臨）';}
+      else {id=enemy?'devilsWhisper':'revelation';if(!allies)royalReason='盤上の他味方が必要（盤上非王・再出撃可能な駒台が共に0体なら自動降臨）';}
     }
     if(!id)return {};
     const info=SKILLS[id],range=info.rangeFromUnit?characterInfo(piece).range:info.range;
@@ -638,7 +639,7 @@ const Engine = (() => {
     const n=Math.min(ENCOUNTER_RULES.maxSteps,Math.max(0,Math.floor((depth-1)/ENCOUNTER_RULES.stepFloors))),b=Math.min(100,Math.max(0,playerRank-1));
     return ENCOUNTER_RULES.ranks.map(({rank,base,step})=>({rank,weight:base+n*step+(rank==='S'?.01*b:rank==='A'?.02*b:rank==='F'?-.03*b:0),
       types:Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false&&Growth.rank(type)===rank)
-    })).filter(entry=>entry.types.length>0&&entry.weight>0&&depth>=({F:1,E:1,D:1,C:10,B:20,A:30,S:50}[entry.rank]||1));
+    })).filter(entry=>entry.types.length>0&&entry.weight>0&&depth>=ENEMY_RANK_UNLOCKS[entry.rank]);
   }
   function drawCharacter(entries,draw=Math.random) {
     let roll=draw()*entries.reduce((sum,e)=>sum+e.weight,0),chosen=entries[entries.length-1];
@@ -671,7 +672,7 @@ const Engine = (() => {
     rememberGauges(state);
     Discovery.migrate(state);
     state.namedFormationVersion=1;
-    state.floorFlow=null;state.hands = { player: [], enemy: [] };state.consumedUnits=[];state.annihilatedUnits=[];state.kingRulesVersion=46;state.hpRulesVersion=48;state.balanceRulesVersion=50;state.tacticalEffects=[];state.completedTurns={player:0,enemy:0};state.commandClocks={player:0,enemy:0};
+    state.floorFlow=null;state.hands = { player: [], enemy: [] };state.consumedUnits=[];state.annihilatedUnits=[];state.kingRulesVersion=46;state.hpRulesVersion=48;state.balanceRulesVersion=50;state.royalHpRulesVersion=52;state.tacticalEffects=[];state.completedTurns={player:0,enemy:0};state.commandClocks={player:0,enemy:0};
     state.battleFinalized = false;
     state.lastRewardDetails = [];
     state.lastReturns = [];
@@ -716,7 +717,7 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
     OwnedData.ensureAll([king,...roster]);
-    const collection = { kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    const collection = { kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
   }
 
@@ -725,7 +726,7 @@ const Engine = (() => {
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
+      kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
@@ -773,13 +774,34 @@ const Engine = (() => {
     }
     for(const p of [...(state.acquisition?.candidates||[]),...(state.lastRewardDetails||[]),...(state.player?.pendingRewards||[]),...(state.expeditionResult?.acquired||[])])if(Number.isFinite(p.hp))migrate(p);
     if(Array.isArray(state.units))state.commandClocks??={player:completedTurns(state,'player'),enemy:completedTurns(state,'enemy')};
-    state.kingRulesVersion=46;state.hpRulesVersion=48;state.balanceRulesVersion=BALANCE_RULES.version;return state;
+    state.kingRulesVersion=46;state.hpRulesVersion=48;state.balanceRulesVersion=BALANCE_RULES.version;state.royalHpRulesVersion=52;return state;
+  }
+  // HP100 saves convert before any new maximum is calculated. Temporary HP stays separate.
+  function migrateRoyalHP(state) {
+    if(state.royalHpRulesVersion>=52)return state;
+    const seen=new Set(),convert=piece=>{
+      if(!piece||piece.type!=='king'||seen.has(piece))return;seen.add(piece);
+      if(!Number.isFinite(piece.hp))return;
+      const extraMax=piece.battleBonus?.hp||0,extraHP=Math.min(Math.max(0,piece.hp),piece.battleBonus?.currentHp||0);
+      const oldMax=Number.isFinite(piece.maxHp)&&piece.maxHp>0?piece.maxHp:Math.floor(100*(Growth.level(piece)+4)/5)*kingHpScale(piece)+extraMax;
+      const next=Growth.stats(piece).hp,remaining=Math.max(0,piece.hp-extraHP);
+      piece.maxHp=next+extraMax;piece.hp=piece.hp<=0?0:Math.min(piece.maxHp,(remaining>0?Math.max(1,Math.floor(remaining*next/Math.max(1,oldMax-extraMax))):0)+extraHP);
+    };
+    for(const piece of Array.isArray(state.units)?allBattleUnits(state):[])convert(piece);
+    for(const piece of [state.king,...(state.roster||[])].filter(Boolean)){
+      if(piece.type==='king'){
+        const v=state.expeditionVitals?.[piece.id];if(v&&Number.isFinite(v.hp)){const old=Math.floor(100*(Growth.level(piece)+4)/5),next=Growth.stats({...piece,bossHpMultiplier:1,suppaBonus:0}).hp;v.hp=v.hp<=0?0:Math.min(next,Math.max(1,Math.floor(v.hp*next/old)));}
+        convert(piece);
+      }
+    }
+    for(const piece of [...(state.acquisition?.candidates||[]),...(state.lastRewardDetails||[]),...(state.player?.pendingRewards||[]),...(state.expeditionResult?.acquired||[])])convert(piece);
+    state.royalHpRulesVersion=52;return state;
   }
   const migrateKings=migrateBalance,migrateDurableHP=migrateBalance;
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
-    migrateBalance(state);state.annihilatedUnits ||= [];
+    migrateBalance(state);migrateRoyalHP(state);state.annihilatedUnits ||= [];
     const player=PlayerProgress.ensure(state);
     ensureExpedition(state);
     state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
@@ -1347,11 +1369,14 @@ const Engine = (() => {
     finalizeBattle(state, events,draw);
   }
 
+  function redeployableHand(state,piece,side) {
+    return !!piece&&piece.type!=='king'&&piece.location==='hand'&&piece.side===side&&piece.currentSide===side
+      &&!namedDeploymentError(state,piece)&&!(piece.handKind==='stock'&&piece.hp<=0);
+  }
   function deploymentSquares(state, unitId) {
     if (!active(state)) return [];
     const piece = handFor(state, state.phase).find(other => other.id === unitId);
-    if (!piece || piece.type === 'king' || piece.location !== 'hand' || piece.side !== state.phase || piece.currentSide !== state.phase) return [];
-    if(namedDeploymentError(state,piece)||piece.handKind==='stock'&&piece.hp<=0)return [];
+    if (!redeployableHand(state,piece,state.phase)) return [];
     const occupied = new Set(state.units.map(other => `${other.x},${other.y}`));
     const squares = [];
     for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
@@ -1761,7 +1786,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

@@ -56,7 +56,7 @@ function action(s, a) { const r = E.act(s, a); assert.equal(r.ok, true, r.error)
 function json(v) { return JSON.parse(JSON.stringify(v)); }
 
 test('All thirty-one master characters match their approved values', () => {
-  const expected = {"king":[100,10,0,1],"mikoto":[45,28,5,1],"adamantiteGolem":[94,33,1,2],"kirin":[81,34,5,1],"dragon":[70,30,2,2],"hathor":[59,28,2,4],"goldenBehemoth":[51,31,1,1],"fenrir":[48,29,4,1],"nagi":[39,21,2,4],"yuzu":[38,22,4,1],"baal":[50,30,2,1],"ironGolem":[50,18,1,1],"dullahan":[34,23,4,1],"golem":[45,19,1,1],"heavyKnight":[51,18,1,1],"nandi":[55,21,2,3],"stoneTurtle":[50,15,1,1],"kunoichi":[40,20,3,1],"mage":[38,18,1,3],"shieldSoldier":[48,12,1,1],"wyvern":[47,16,3,1],"knight":[46,14,2,1],"archer":[32,13,1,3],"orc":[45,15,1,1],"gargoyle":[41,11,1,1],"bandit":[34,14,3,1],"goblin":[33,12,2,1],"royalGuard":[38,10,1,1],"wolf":[32,12,2,1],"slime":[25,8,1,1],"hamster":[30,10,3,1]};
+  const expected = {"king":[50,10,0,1],"mikoto":[45,28,5,1],"adamantiteGolem":[94,33,1,2],"kirin":[81,34,5,1],"dragon":[70,30,2,2],"hathor":[59,28,2,4],"goldenBehemoth":[51,31,1,1],"fenrir":[48,29,4,1],"nagi":[39,21,2,4],"yuzu":[38,22,4,1],"baal":[50,30,2,1],"ironGolem":[50,18,1,1],"dullahan":[34,23,4,1],"golem":[45,19,1,1],"heavyKnight":[51,18,1,1],"nandi":[55,21,2,3],"stoneTurtle":[50,15,1,1],"kunoichi":[40,20,3,1],"mage":[38,18,1,3],"shieldSoldier":[48,12,1,1],"wyvern":[47,16,3,1],"knight":[46,14,2,1],"archer":[32,13,1,3],"orc":[45,15,1,1],"gargoyle":[41,11,1,1],"bandit":[34,14,3,1],"goblin":[33,12,2,1],"royalGuard":[38,10,1,1],"wolf":[32,12,2,1],"slime":[25,8,1,1],"hamster":[30,10,3,1]};
   assert.equal(Object.keys(MASTER).length, 31);
   for (const [type, stats] of Object.entries(expected)) {
     const m = MASTER[type];
@@ -295,12 +295,12 @@ test('AI prefers a lethal nonking target when the friendly king cannot be killed
   assert.equal(s.phase,'player'); assert.ok(s.units.some(u=>u.id==='pk'));
 });
 
-test('A committed isolated king descends at full HP despite stock; allies prevent HP-based descent', () => {
-  const s=setup([unit('pk','king','player',0,0),unit('pa','slime','player',0,1),unit('ek','king','enemy',6,4,30),unit('ea','slime','enemy',5,4)],'enemy');
+test('A committed isolated king needs no deployable hand; allies prevent HP-based descent', () => {
+  const s=setup([unit('pk','king','player',0,0),unit('pa','slime','player',0,1),unit('ek','king','enemy',6,4,10),unit('ea','slime','enemy',5,4)],'enemy');
   const descent=[];Core.syncBattle(s,descent);assert.equal(descent.length,0);
   const ally=s.units.find(p=>p.id==='ea');s.units=s.units.filter(p=>p.id!=='ea');Object.assign(ally,{location:'hand',x:null,y:null,hp:0});s.hands.enemy.push(ally);
-  const king=s.units.find(p=>p.id==='ek');king.hp=100;king.ultimateGauge=5;s.phase='placement';Core.syncBattle(s,descent);assert.equal(descent.length,0);
-  s.phase='enemy';Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);assert.equal(king.hp,100);assert.equal(king.ultimateGauge,5);
+  const king=s.units.find(p=>p.id==='ek');king.hp=50;king.ultimateGauge=5;s.phase='placement';Core.syncBattle(s,descent);assert.equal(descent.length,0);
+  s.phase='enemy';Core.syncBattle(s,descent);assert.equal(descent.length,0);s.hands.enemy=[];Core.syncBattle(s,descent);assert.equal(descent.filter(e=>e.automatic).length,1);assert.equal(king.hp,50);assert.equal(king.ultimateGauge,5);
   assert.equal(king.divineForm,'ascended');assert.deepEqual(json(Core.passivesFor(king).map(p=>p.id)),['ambush']);
   king.ultimateGauge=0;s.hands.enemy=[];const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');action(s,mobile);
 });
@@ -425,7 +425,7 @@ test('Floors 1–10 independently draw rank then character with unchanged army s
     const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,22);
     calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,22);
     const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,12);
-    assert.deepEqual(json(army.slice(1).map(u=>u.type)),floor<10?shallow:ten);
+    assert.deepEqual(json(army.slice(1).map(u=>u.type)),Array(11).fill('slime'));
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots));
     assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);
     assert.equal(new Set(s.units.map(u=>u.id)).size,24);assert.ok(s.units.every(u=>u.x!==3));
@@ -446,7 +446,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
   const privateFunctions=[
-    ['encounterWeights','drawCharacter','6f96c530c8812732f2dbdf8c0e27c87688576e8a0e92cee726adf7b9322db35b']
+    ['encounterWeights','drawCharacter','f8aaf8e570a435c5d22ef78fedac34dc38735319be941b17da6224600b9d4d9d']
   ];
   for(const [name,next,fingerprint] of privateFunctions) {
     const start=source.indexOf(`  function ${name}(`), end=source.indexOf(`  function ${next}(`,start);

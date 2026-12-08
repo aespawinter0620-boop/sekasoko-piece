@@ -22,7 +22,7 @@ function load() {
       PlayerProgress.ensure(c,legacyCleared);s.player ||= clone(c.player);PlayerProgress.ensure(s,legacyCleared);
       c.crystals ??= 0; s.crystals ??= c.crystals;
       // Migrate before recalculating maxHp so the original saved HP ratio is available.
-      Engine.migrateBalance(s);Engine.migrateBalance(c); c.kingRulesVersion = 46;
+      Engine.migrateBalance(s);Engine.migrateBalance(c);Engine.migrateRoyalHP(s);Engine.migrateRoyalHP(c); c.kingRulesVersion = 46;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
       for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])]) {
@@ -76,6 +76,7 @@ function sync(collection, state) {
   collection.kingRulesVersion = state.kingRulesVersion = 46;
   collection.hpRulesVersion = state.hpRulesVersion = 48;
   collection.balanceRulesVersion = state.balanceRulesVersion = 50;
+  collection.royalHpRulesVersion = state.royalHpRulesVersion = 52;
   collection.debugSettings={allCharacters:state.debugSettings?.allCharacters===true};
   const catalog=Discovery.merge(Discovery.migrate(collection),Discovery.migrate(state));
   // Ownership never disappears when an individual changes side in battle.

@@ -111,7 +111,7 @@ function reference(source, actorId, targetId) {
         s.hands[attacker.side].push(target);
       }
     }
-    if(!ended)for(const p of s.units)if(p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&!s.units.some(q=>q.id!==p.id&&q.side===p.side&&q.hp>0&&q.type!=='king')){p.divineForm='ascended';p.royalGrowth=0;}
+    if(!ended)for(const p of s.units)if(p.type==='king'&&p.hp>0&&p.divineForm!=='ascended'&&!s.units.some(q=>q.id!==p.id&&q.side===p.side&&q.hp>0&&q.type!=='king')&&!s.hands[p.side].some(q=>q.type!=='king'&&q.location==='hand'&&q.side===p.side&&q.currentSide===p.side&&!(q.handKind==='stock'&&q.hp<=0))){p.divineForm='ascended';p.royalGrowth=0;}
   }
   strike(actorId, false);
   const origin = get(actorId);
@@ -167,7 +167,7 @@ for (let game = 0; game < 500; game++) {
   }
   s.roster=s.units.filter(p=>p.rosterId!=null).map(p=>({id:p.rosterId,type:p.type}));
   s.formation=s.roster.map(p=>p.id);
-  for(const p of s.units)if(p.type==='king'&&p.hp>0&&!s.units.some(q=>q.id!==p.id&&q.side===p.side&&q.hp>0&&q.type!=='king')){p.divineForm='ascended';p.royalGrowth=0;}
+  for(const p of s.units)if(p.type==='king'&&p.hp>0&&!s.units.some(q=>q.id!==p.id&&q.side===p.side&&q.hp>0&&q.type!=='king')&&!s.hands[p.side].some(q=>q.type!=='king'&&q.location==='hand'&&q.side===p.side&&q.currentSide===p.side&&!(q.handKind==='stock'&&q.hp<=0))){p.divineForm='ascended';p.royalGrowth=0;}
   for (const actor of s.units.filter(p => p.side === s.phase)) {
     for (const target of Engine.targets(s, actor.id)) {
       const before = JSON.stringify(s);
