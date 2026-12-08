@@ -579,3 +579,11 @@
 - 既存必須CI同規模・旧期待値更新と変更箇所の短い確認のみ。実績と公開／正本同期結果は [VER050_ARCHIVE_HANDOFF.md](VER050_ARCHIVE_HANDOFF.md)。実機Safari／ホーム画面・Google実画面未確認、既存未確認事項と過去履歴維持。
 
 - 公開実績：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/47855954466（検証コミット08d61484441b2c5bebf9cf33999df76cc684c334）はverify／package_site／deploy全成功。engine73／UI25／responsive32・oracle固定500盤14,156攻撃／inventory80を通過。公開HTML18,744,346 bytesが手元と一致し、公開ChromiumでVER.050・指定3成長例・マーカー50／MASTER31・縦横起動／編成保存再開・例外0を確認。 現行正本・累積履歴・関連マスター・BL65／TASK85同期。
+
+## VER.051 — 2026年12月8日
+
+- Issue #56／BL-00067・69・70／TASK-00091、作業元v0.0.50、実装コード616ffbbbeefbe7b9f6fc16e5d7e181c180c3ba3a、保存版v0.0.51。
+- 牛娘3体へcowKin／PAS-00018追加。他同陣営生存盤上BOV数に応じ成長後通常最大HP×1.2^n・最終floor。人数変化だけ基礎残HP比率floor、一時HP別保持・育成増分／再読込の二重換算なし、階層間は基礎残量持越し。
+- 王のHP条件を撤廃し、生存盤上非王0体で敵味方共通自動降臨。駒台無関係・HP0決着優先・配置中抑止・既降臨維持。降臨MOV4／RNG1・奇襲だけ、支援参加なし。HP／成長／ゲージ／ボス／技・他の味方判定維持。
+- 強化は上下固定の戻るを共用し、独立フォームスクロール・安全領域内で片手操作。従来戻り先／SHOWCASE条件・位置／戦闘選択・行動／保存を保持。
+- 既存必須CIと短い変更箇所のみ。原固定500盤のoracle13,264攻撃へ必要期待更新、追加シミュレーションなし。[実装・検証・公開](VER051_ARCHIVE_HANDOFF.md)。全素材・既存所有／育成／進行・別案件維持。実機Safari／ホーム画面・Google実画面未確認。
