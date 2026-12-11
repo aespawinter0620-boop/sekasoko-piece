@@ -118,7 +118,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Menu exposes help and restart; help lists all thirty-one master characters and returns to the board',async()=>{
     const b=await rect();await openMenu();await fixed(b);assert.equal(await page.locator('#helpBtn').isVisible(),true);assert.equal(await page.locator('#restartBtn').isVisible(),true);
-    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),38);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
+    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),60);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#overlay').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'menuBtn');await fixed(b);
     await openMenu();await page.locator('#closeMenuBtn').click();assert.equal(await page.locator('#menuPanel').isVisible(),false);await fixed(b);
   });

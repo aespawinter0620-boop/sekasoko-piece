@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.58",
+  "version": "0.0.59",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.056 two selectable starting companions with legacy save protection",
+  "description": "セカソコ！～手駒編～ VER.059 adopted characters and shared music skills",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
