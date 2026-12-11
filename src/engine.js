@@ -167,7 +167,7 @@ const SKILL_LOADOUTS = Object.freeze(Object.fromEntries(Object.entries({luna:"so
 /* VER.005 army scale. Character values and battle algorithms stay independent. */
 const ARMY_RULES = Object.freeze({
   maxHandPieces: 11,
-  startingTypes: Object.freeze(['knight', 'archer', 'mikoto']),
+  initialChoiceCount: 2,
   playerSlots: Object.freeze([
     [2,0], [2,1], [2,2], [2,3], [2,4], [1,1], [1,3],
     [0,0], [0,1], [0,3], [0,4]
@@ -724,6 +724,7 @@ const Engine = (() => {
   }
 
   function startBattle(state,recordRoyal=true) {
+    if(initialChoicePending(state))return {ok:false,error:'最初の手駒2体を確定してね。',events:[]};
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
     const party=ensureExpedition(state);if(recordRoyal&&party.fixedIds==null)party.fixedIds=[state.kingId,...state.formation];
@@ -773,10 +774,22 @@ const Engine = (() => {
   function createCollection() {
     const ids = { nextId: 1 };
     const king = rosterPiece(ids, 'king');
-    const roster = ARMY_RULES.startingTypes.map(type => rosterPiece(ids, type));
+    const roster = [];
     OwnedData.ensureAll([king,...roster]);
-    const collection = { kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true} };
+    const collection = { kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true},initialChoice:{version:58,complete:false} };
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
+  }
+
+  const initialChoicePending=state=>state.initialChoice?.version===58&&state.initialChoice.complete===false;
+  const initialCandidates=()=>Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false).sort((a,b)=>Number(MASTER[a].number)-Number(MASTER[b].number));
+  function completeInitialChoice(state,types) {
+    const fail=error=>({ok:false,error});
+    if(!initialChoicePending(state)||state.phase!=='preparation'||state.roster.length||state.units.length)return fail('初期選択は新規データの開始時だけだよ。');
+    const candidates=initialCandidates();if(!Array.isArray(types)||types.length!==ARMY_RULES.initialChoiceCount||types.some(t=>!candidates.includes(t)))return fail('実装済みの手駒をちょうど2体選んでね。');
+    if(types[0]===types[1]&&MASTER[types[0]].named)return fail('同じNAMEDは1体まで。別の手駒を選んでね。');
+    state.roster=types.map(type=>rosterPiece(state,type));OwnedData.ensureAll(state.roster);state.formation=state.roster.map(p=>p.id);
+    state.expeditionVitals ||= {};for(const p of state.roster){state.expeditionVitals[p.id]={hp:Growth.stats(p).hp,unavailable:false};Discovery.acquire(state,p.type);}
+    state.initialChoice={version:58,complete:true,types:types.slice()};return {ok:true,ids:state.formation.slice()};
   }
 
   function createRun(collection = createCollection(), preparation = false) {
@@ -784,6 +797,7 @@ const Engine = (() => {
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
+      ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
       floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
@@ -801,7 +815,7 @@ const Engine = (() => {
     state.roster = collection.roster.map(piece => Growth.ensure({ ...piece }));
     OwnedData.ensureAll([state.king,...state.roster]);
     state.formation = collection.formation.slice();
-    if (preparation) state.phase = 'preparation';
+    if (preparation||initialChoicePending(state)) state.phase = 'preparation';
     else startBattle(state);
     return state;
   }
@@ -1845,7 +1859,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

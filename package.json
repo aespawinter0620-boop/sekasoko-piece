@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.57",
+  "version": "0.0.58",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.056 silver and gold awakening stars with adopted Ver.03 showcase bases",
+  "description": "セカソコ！～手駒編～ VER.056 two selectable starting companions with legacy save protection",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

@@ -10,7 +10,7 @@ function load() {
   readError = false;
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
+    if (raw == null) return null;
     const data = JSON.parse(raw), c = data.collection, s = data.exploration;
     // Additive VER.010 migration: keep ownership, IDs and progress; fill only new fields.
     if (c && s && Array.isArray(c.roster) && Array.isArray(s.roster)) {
@@ -42,6 +42,7 @@ function load() {
       || JSON.stringify(s.formation) !== JSON.stringify(c.formation)
       || c.formation.length > ARMY_RULES.maxHandPieces || new Set(c.formation).size !== c.formation.length
       || c.formation.some(id => !c.roster.some(p => p.id === id))) throw Error('Invalid ownership');
+    if(c.initialChoice||s.initialChoice){const q=c.initialChoice;if(q?.version!==58||typeof q.complete!=='boolean'||q.complete&&(!Array.isArray(q.types)||q.types.length!==2||q.types.some(t=>!MASTER[t]||t==='king')))throw Error('Invalid initial choice marker');if(JSON.stringify(c.initialChoice)!==JSON.stringify(s.initialChoice))throw Error('Invalid initial choice');if(Engine.initialChoicePending(c)&&(c.roster.length||c.formation.length||s.units.length||s.phase!=='preparation'))throw Error('Invalid pending choice');}
     const pieces = [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])];
     if (new Set(pieces.map(p => p.id)).size !== pieces.length
       || pieces.some(p => !MASTER[p.type] || !['player','enemy'].includes(p.originSide) || p.currentSide !== p.side)
@@ -73,6 +74,7 @@ function load() {
 }
 
 function sync(collection, state) {
+  if(state.initialChoice)collection.initialChoice=clone(state.initialChoice);
   collection.kingRulesVersion = state.kingRulesVersion = 46;
   collection.hpRulesVersion = state.hpRulesVersion = 48;
   collection.balanceRulesVersion = state.balanceRulesVersion = 50;
@@ -119,5 +121,5 @@ function clear() {
   catch (_) { return false; }
 }
 
-globalThis.Sekasoko.Storage = Object.freeze({ load, save, sync, clear });
+globalThis.Sekasoko.Storage = Object.freeze({ load, save, sync, clear, readFailed:()=>readError });
 })();

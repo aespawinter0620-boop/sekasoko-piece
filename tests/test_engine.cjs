@@ -65,13 +65,15 @@ test('All thirty-eight master characters match their approved values', () => {
   }
 });
 
-test('New ownership includes Mikoto; the full-army fixture still deploys 24 pieces without a cost limit', () => {
+test('New data chooses exactly two companions; legacy Mikoto migration and the full-army fixture remain intact', () => {
   const fresh = Core.createRun(), collection = Core.createCollection();
-  assert.equal(collection.king.type,'king'); assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','archer','mikoto']);
+  assert.equal(collection.king.type,'king');assert.equal(collection.roster.length,0);assert.equal(Core.initialChoicePending(fresh),true);
+  assert.equal(Core.initialCandidates().length,37);assert.equal(Core.completeInitialChoice(fresh,['knight','mikoto']).ok,true);
+  assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','mikoto']);assert.equal(Core.begin(fresh).ok,true);
   assert.equal(fresh.units.filter(p=>p.side==='player').length,3);
-  // Extend this existing ownership case to the additive save migration, using an isolated in-memory record.
-  const legacyCollection=Core.createCollection();delete legacyCollection.grants;
-  legacyCollection.roster=legacyCollection.roster.filter(p=>p.type!=='mikoto');
+  // Real pre-058 data has no initial-choice marker and keeps the old additive gift migration.
+  const legacyCollection=Core.createCollection();delete legacyCollection.grants;delete legacyCollection.initialChoice;
+  legacyCollection.roster=[{id:'r2',type:'knight',level:1,exp:0,awakening:1},{id:'r3',type:'archer',level:1,exp:0,awakening:1}];legacyCollection.nextId=4;
   legacyCollection.formation=legacyCollection.roster.map(p=>p.id);
   const legacy=Core.createRun(legacyCollection);legacyCollection.nextId=legacy.nextId;
   const oldUnits=json(legacy.units),oldFormation=json(legacy.formation);
@@ -441,7 +443,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'d49ffb8a1556194cbf7fe68f2f64953be21c5caf0698be521cddd07d1a639450',ARMY_RULES:'2e8d4139f8e777476092b5f8a39ce4f1c2b49be37f9b36c90fd3c60386aa7107'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'d49ffb8a1556194cbf7fe68f2f64953be21c5caf0698be521cddd07d1a639450',ARMY_RULES:'9583e08e04f4a20268fd88978c4b52feff99d21de16b39dae37a9cad6f816d18'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
