@@ -656,3 +656,5 @@
 - 2枠・詳細／特性／必殺・解除／再選択・開始を既存部品で表示。固定の騎士／弓兵／命3体配布を選択2体へ置換し、未選択の命を後付けしない。既存セーブは置換／再表示なし、旧命補完は保持。
 - initialChoice version58の未確定／確定を所有・編成と同じ記録へ保存、未確定再開・連打防止・保存失敗の巻戻し・破損／読込不能保護。保存キー／schema1・056マーカー・既存性能／戦闘／進行／素材は維持。
 - 必要差分・縦横／保存／旧データ確認、ローカルengine73／oracle通過。既存必須CI同規模・必要期待値のみ更新、新CIなし。CI・公開結果は確認後に記録する。実機Safari／ホーム画面・Google実画面未確認。058公開／正本同期後に059へ連続着手。
+
+- 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48833122655（検証コミットf49877c3168f840d9d2339b8aea0d6ff3b8dfe3c）はverify／package_site／deploy全成功。engine73／UI25／responsive32と既存oracle／inventoryを同規模で通過。公開HTML24,801,423 bytesが手元と一致。公開Chromiumで058／HOME名・初期37候補→選択2体→配置→戦闘、縦横の開始操作、保存再読込で再選択なし・例外0を確認。正本／管理表はAPI読戻しで反映確認、Google実画面・実機Safari／ホーム画面未確認。
