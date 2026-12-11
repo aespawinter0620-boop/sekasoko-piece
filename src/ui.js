@@ -51,7 +51,7 @@ const namedBadge=type=>MASTER[type]?.named?'<span class="named-label">NAMED</spa
 const rankText=p=>p?.type==='king'?'KING':Growth.rank(p);
 const starText=p=>p?.type==='king'?'覚醒対象外':`★${Growth.stars(p)}`;
 // Shared five-position stars; the numeric stage stays available to assistive tech.
-const starHTML=p=>p?.type==='king'?'覚醒対象外':`<span class="awakening-stars" aria-label="覚醒★${Growth.stars(p)}"><span aria-hidden="true">${Array.from({length:Math.min(5,Growth.stars(p))},(_,i)=>`<i class="${i<Math.max(0,Growth.stars(p)-5)?'red':''}">★</i>`).join('')}</span><small aria-hidden="true">${Growth.stars(p)}</small></span>`;
+const starHTML=p=>p?.type==='king'?'覚醒対象外':`<span class="awakening-stars" aria-label="覚醒★${Growth.stars(p)}"><span aria-hidden="true">${Array.from({length:Math.min(5,Growth.stars(p))},(_,i)=>`<em class="${i<Math.max(0,Growth.stars(p)-5)?'red':''}">★</em>`).join('')}</span><small aria-hidden="true">${Growth.stars(p)}</small></span>`;
 const tacticalInfo=piece=>piece?Engine.statusEffects(state,piece.id).map(e=>`${e.icon}${e.name}${e.role==='source'&&e.targetId?'（付与元）':''}${e.remaining==null?(e.detail?`（${e.detail}）`:'（隣接中）'):` 残り${e.remaining}敵軍ターン`}`).join(' ／ '):'';
 const mirrorInfo=piece=>piece&&Engine.passivesFor(piece).some(p=>p.id==='meikyoShisui')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece)*100)}%`:'';
 const board = $('board'), pieceLayer = $('pieceLayer'), cells = $('cells'), overlay = $('overlay'), modal = $('modal');

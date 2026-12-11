@@ -554,7 +554,7 @@ body.in-board-commands #menuBtn,#menuBtn{color:#f3d493;border-color:#c6a25d;back
 .training-footer{border-top:1px solid #baa36760;padding-top:10px}.training-footer button{width:100%}
 @media(max-height:390px){.modal.training-modal{padding:10px 14px;gap:8px}.training-header .eyebrow{margin-top:4px;font-size:9px}.training-header h2{font-size:18px;margin-top:4px}.training-footer{padding-top:6px}}
 .buff-badge .effect-poison,.status-damage.poison{color:#cf9dff}.buff-badge .effect-attention{color:#ffe56c}.buff-badge .effect-charm,.status-damage.charm{color:#ff9cd9}
-.awakening-stars{display:inline-flex;align-items:center;gap:1px;white-space:nowrap;color:#f5cc67}.awakening-stars i{font-style:normal}.awakening-stars i.red{color:#ff5969}.awakening-stars small{font-size:.82em;color:inherit;margin-left:2px}
+.awakening-stars{display:inline-flex;align-items:center;gap:1px;white-space:nowrap;color:#f5cc67}.awakening-stars em{font-style:normal}.awakening-stars em.red{color:#ff5969}.awakening-stars small{font-size:.82em;color:inherit;margin-left:2px}
 </style>
 </head>
 <body>
@@ -2612,7 +2612,7 @@ const namedBadge=type=>MASTER[type]?.named?'<span class="named-label">NAMED</spa
 const rankText=p=>p?.type==='king'?'KING':Growth.rank(p);
 const starText=p=>p?.type==='king'?'覚醒対象外':`★${Growth.stars(p)}`;
 // Shared five-position stars; the numeric stage stays available to assistive tech.
-const starHTML=p=>p?.type==='king'?'覚醒対象外':`<span class="awakening-stars" aria-label="覚醒★${Growth.stars(p)}"><span aria-hidden="true">${Array.from({length:Math.min(5,Growth.stars(p))},(_,i)=>`<i class="${i<Math.max(0,Growth.stars(p)-5)?'red':''}">★</i>`).join('')}</span><small aria-hidden="true">${Growth.stars(p)}</small></span>`;
+const starHTML=p=>p?.type==='king'?'覚醒対象外':`<span class="awakening-stars" aria-label="覚醒★${Growth.stars(p)}"><span aria-hidden="true">${Array.from({length:Math.min(5,Growth.stars(p))},(_,i)=>`<em class="${i<Math.max(0,Growth.stars(p)-5)?'red':''}">★</em>`).join('')}</span><small aria-hidden="true">${Growth.stars(p)}</small></span>`;
 const tacticalInfo=piece=>piece?Engine.statusEffects(state,piece.id).map(e=>`${e.icon}${e.name}${e.role==='source'&&e.targetId?'（付与元）':''}${e.remaining==null?(e.detail?`（${e.detail}）`:'（隣接中）'):` 残り${e.remaining}敵軍ターン`}`).join(' ／ '):'';
 const mirrorInfo=piece=>piece&&Engine.passivesFor(piece).some(p=>p.id==='meikyoShisui')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece)*100)}%`:'';
 const board = $('board'), pieceLayer = $('pieceLayer'), cells = $('cells'), overlay = $('overlay'), modal = $('modal');
@@ -3734,7 +3734,7 @@ function showcaseSlot(entry,tab){
   const frame=SHOWCASE_FRAMES[frameState],decoration=frame?'<span class="sc-state-frame" data-frame-state="'+frameState+'" aria-hidden="true">'+Object.entries(frame).map(([role,src])=>'<img class="sc-frame-'+role+'" src="'+src+'" alt="" draggable="false">').join('')+'</span>':'';
   const exception=!catalog&&id!==state.kingId&&(health?.unavailable||!chosen&&Engine.stockOwned(state,id))?'<span class="sc-state-exception" aria-hidden="true">'+status+'</span>':'';
 
-  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span></span><span class="sc-caption"><b>${caption}</b><small>${subtitle}${!catalog&&representative?` · ${starHTML(representative)}`:''}</small>${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i>🔒</i>':''}</span></button></div>`;
+  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span></span><span class="sc-caption"><b>${caption}</b><small>${!catalog&&!group?subtitle.replace(/ · ★\d+$/,''):subtitle}${!catalog&&representative?` · ${starHTML(representative)}`:''}</small>${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i>🔒</i>':''}</span></button></div>`;
 }
 function rememberShowcasePosition(){
   const shelf=$('showcaseShelf'),g=showcaseView.geometry;if(!shelf||!shelf.dataset.laidOut||!g||!showcaseView.rows)return;
