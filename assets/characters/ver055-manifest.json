@@ -1,0 +1,343 @@
+{
+  "version": "VER.055",
+  "sourcePolicy": "All16 approved registered PNG originals unchanged; adoption/Drive/download SHA256 matched. Private originals retained. No source URLs or private IDs published.",
+  "derivation": "Existing Pillow LANCZOS/alpha/aspect preserved; WebP quality86 method6. No new artwork.",
+  "materials": [
+    {
+      "number": "00034",
+      "key": "luna",
+      "role": "piece",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00034七瀬月_piece.png",
+        "sha256": "d5b2733a1a6ed7c60af702235f544e3c0456df7d150aa38b88ae905bab13c30e",
+        "bytes": 1277238,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00034/00034_luna_piece.webp",
+        "sha256": "749d3d3850271eb455c570ff09955b550fb7b5a8e6765e0688064a0200becacc",
+        "bytes": 40598,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00034",
+      "key": "luna",
+      "role": "art",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00034七瀬月_art.png",
+        "sha256": "eff632b5c239850aa11139aef580b8e69b09bfc4c03e0ebc77d644f9972aa071",
+        "bytes": 806094,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00034/00034_luna_art.webp",
+        "sha256": "1a0943e943760c1aea89ca2bc9531185718d0adbac4f0a3c89b0ee6c9840e27c",
+        "bytes": 53204,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00034",
+      "key": "luna",
+      "role": "face",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00034七瀬月_face.png",
+        "sha256": "a7028457eddb99a9229e2c7993b6152de0a8dd123745fecca0df7fa8487ec0d3",
+        "bytes": 398604,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00034/00034_luna_face.webp",
+        "sha256": "43923c89c86ecb42450c27058da3def6b2d183b8e36ddce68d003dd66515cb00",
+        "bytes": 54518,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00034",
+      "key": "luna",
+      "role": "attack",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00034七瀬月_attack.png",
+        "sha256": "8d198bfc8eb1fd96b7f175f25287052b67798eb0bd364d5a941e41be007e30d8",
+        "bytes": 1349311,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00034/00034_luna_attack.webp",
+        "sha256": "01973276c2bcfe9c417a72a12f714e48e02b235a840d2eaa3cff7575c74aad1f",
+        "bytes": 122518,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00035",
+      "key": "meilin",
+      "role": "piece",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00035ミーリン_piece.png",
+        "sha256": "ed6eb58ca7e46b80e8e5f006d4cb43a7bbb3ee67ac5e10c73ee0647891557793",
+        "bytes": 1135736,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00035/00035_meilin_piece.webp",
+        "sha256": "76aa1832f8802f8dfcfdadb0af6b5c2dd9d86288f2dd707a3be1aee286f694a1",
+        "bytes": 33938,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00035",
+      "key": "meilin",
+      "role": "art",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00035ミーリン_art.png",
+        "sha256": "941b16a6b67e8809ea8251a04d65c5e1e94e0e6608cf8b8c294728bcf93e5801",
+        "bytes": 2539698,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00035/00035_meilin_art.webp",
+        "sha256": "6dae8fb23eaf0100dc25dad9f208c7e0137f5cce7f5016dd680e05b0b8aaf191",
+        "bytes": 132534,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00035",
+      "key": "meilin",
+      "role": "face",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00035ミーリン_face.png",
+        "sha256": "17dd64ae8b261cc2224a39b4dd9402eb863d68fad15e7668cb7332c4c9e33bee",
+        "bytes": 437704,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00035/00035_meilin_face.webp",
+        "sha256": "7da7f1c087981025fcda86521eaa96fc0db2c9141123f48e28b3996345bf82ac",
+        "bytes": 104728,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00035",
+      "key": "meilin",
+      "role": "attack",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00035ミーリン_attack.png",
+        "sha256": "c4dd9a249b46b970374ebaf77110a9ad60137dabefa3847f20955302c221da19",
+        "bytes": 2460770,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00035/00035_meilin_attack.webp",
+        "sha256": "24915e90962cc4f74939020c667fdffde0e17d8629caccb3509051df83a73a3b",
+        "bytes": 167990,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00036",
+      "key": "lucrezia",
+      "role": "piece",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00036ルクレシア_piece.png",
+        "sha256": "cdad0a5ce6cecea7e3346cd379113105577167da209ea717796c6642464e4279",
+        "bytes": 1695258,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00036/00036_lucrezia_piece.webp",
+        "sha256": "5573347236d9e14ab7670b05ab8d9b8826ea371ae6ce7fbcb791175f6fb6ebc5",
+        "bytes": 42652,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00036",
+      "key": "lucrezia",
+      "role": "art",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00036ルクレシア_art.png",
+        "sha256": "9966dcc8563104bc76723eca7cddd2b4eee08e2a5d36eac6117f4b4b64f7f8e5",
+        "bytes": 2784697,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00036/00036_lucrezia_art.webp",
+        "sha256": "a0daa9e47398fe1b8fe51a925bff623dd093f64de3eea31a350ed5b56ef6f9f0",
+        "bytes": 145988,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00036",
+      "key": "lucrezia",
+      "role": "face",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00036ルクレシア_face.png",
+        "sha256": "78791cd4aa417ed80111d03e62c25a4ce86c9ef4981c3d9161171d787133a55a",
+        "bytes": 489258,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00036/00036_lucrezia_face.webp",
+        "sha256": "ecc2c82e48f21aaa495bae11260b2bc33e852ba8b93261dd5e91f9f2ebb1e423",
+        "bytes": 80976,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00036",
+      "key": "lucrezia",
+      "role": "attack",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00036ルクレシア_attack.png",
+        "sha256": "6677c97ee765d7644e6fe5e63ac6684af1be1c7ca6bfab2ac0183bffdcc62788",
+        "bytes": 2874979,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00036/00036_lucrezia_attack.webp",
+        "sha256": "50bc711305908d8f5c1c3c20bd5fd4a36f87b841c44550134ce50dd43e22fbf1",
+        "bytes": 208440,
+        "width": 567,
+        "height": 850
+      }
+    },
+    {
+      "number": "00037",
+      "key": "melusine",
+      "role": "piece",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00037メリュジーヌ_piece.png",
+        "sha256": "ee64f08e2f46fbe0f49c7cd695b67e556e7fbd24a8ccbe1168a389b60042d4bc",
+        "bytes": 1957178,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00037/00037_melusine_piece.webp",
+        "sha256": "5b114419a8a0dbed6410438e5b2de29c8a22cee0eabc05541e046dcf67da5766",
+        "bytes": 49708,
+        "width": 384,
+        "height": 384
+      }
+    },
+    {
+      "number": "00037",
+      "key": "melusine",
+      "role": "art",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00037メリュジーヌ_art.png",
+        "sha256": "4fb728ab98f8c2e14d939cc5a8094a9f0cace65dc44f226b9d4cfcbd71f5cf65",
+        "bytes": 3189534,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00037/00037_melusine_art.webp",
+        "sha256": "e79cc4958d3633a47a16ec182763d5db22c02744224aa600674950c506a76c3d",
+        "bytes": 176778,
+        "width": 512,
+        "height": 768
+      }
+    },
+    {
+      "number": "00037",
+      "key": "melusine",
+      "role": "face",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00037メリュジーヌ_face.png",
+        "sha256": "7ee634860e4a6ad782d31d90feb103582087b31f1a1f7e2cee7d03c79df5896f",
+        "bytes": 608144,
+        "width": 512,
+        "height": 512,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00037/00037_melusine_face.webp",
+        "sha256": "b724de778b17d4f836769f4302b0a095562999cf2988c3d205d3597497f35b8c",
+        "bytes": 111922,
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "number": "00037",
+      "key": "melusine",
+      "role": "attack",
+      "adoptedVersion": "latest formally registered PNG",
+      "source": {
+        "file": "00037メリュジーヌ_attack.png",
+        "sha256": "0195117527811cf301032b54c0ee16575fc6a02882efa68e4efc304d18f234eb",
+        "bytes": 3008058,
+        "width": 1024,
+        "height": 1536,
+        "mode": "RGBA"
+      },
+      "public": {
+        "path": "assets/characters/00037/00037_melusine_attack.webp",
+        "sha256": "fce9ad3be11df5bc41599bb91c225768b80f4e81f233caae4e4b8c012a17ab14",
+        "bytes": 213390,
+        "width": 567,
+        "height": 850
+      }
+    }
+  ]
+}

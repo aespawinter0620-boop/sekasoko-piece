@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.54",
+  "version": "0.0.55",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.054 SHOWCASE royal and deployed decorations",
+  "description": "セカソコ！～手駒編～ VER.055 poison characters, Nanase Luna and shared status effects",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
