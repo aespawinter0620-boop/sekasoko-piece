@@ -648,3 +648,11 @@
 - 差分70段階参照・銀金／F B／alpha／★0・王／favorite／代表・縦横・保存再開を確認。既存必須CI同規模のみ・追加ケース／監査／大規模検証／サブエージェントなし。CI・公開結果は確認後に記録する。実機Safari／ホーム画面・Google実画面未確認。
 
 - 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48791718747（検証コミットd22b59a5afa129840ecfc4f5c53d7ad7deb10b6d）はverify／package_site／deploy全成功。engine73／UI25／responsive32と既存oracle／inventoryを同規模で通過。公開HTML24,792,399 bytesが手元と一致、7WebPと配置JSONもHTTP取得・全バイト／SHA一致。公開Chromiumで057／HOME名・初期銀星・縦横起動・編成保存再開・例外0、statRulesVersion56維持を確認。 正本／管理表はAPI読戻しで反映確認、Google実画面未確認。
+
+## VER.058 — 2026年12月12日
+
+- Gitタグ：`v0.0.58`、対応コードコミット：`e8fee3659362bf5f14e3f9f429c3947750933f3e`。
+- [Issue #63](https://github.com/aespawinter0620-boop/sekasoko-piece/issues/63)：新規データ／確認済み全初期化後だけ、王固定＋実装済み非王2体を自由選択。通常種重複可・同種NAMED1体、Lv1／EXP0／★1・別所有ID・初期編成。37候補をマスターから動的に生成、候補閲覧は所有／図鑑へ登録しない。
+- 2枠・詳細／特性／必殺・解除／再選択・開始を既存部品で表示。固定の騎士／弓兵／命3体配布を選択2体へ置換し、未選択の命を後付けしない。既存セーブは置換／再表示なし、旧命補完は保持。
+- initialChoice version58の未確定／確定を所有・編成と同じ記録へ保存、未確定再開・連打防止・保存失敗の巻戻し・破損／読込不能保護。保存キー／schema1・056マーカー・既存性能／戦闘／進行／素材は維持。
+- 必要差分・縦横／保存／旧データ確認、ローカルengine73／oracle通過。既存必須CI同規模・必要期待値のみ更新、新CIなし。CI・公開結果は確認後に記録する。実機Safari／ホーム画面・Google実画面未確認。058公開／正本同期後に059へ連続着手。
