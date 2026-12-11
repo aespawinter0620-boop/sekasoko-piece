@@ -638,3 +638,11 @@
 - 差分7群・縦横の共通星／選択・保存再読込を確認。既存必須CI同規模・必要期待値だけ更新、新CIケース・追加大規模検証・独立監査・サブエージェントなし。CI・公開結果は公開確認後に追記する。実機Safari／ホーム画面・Google実画面・実機バランス未確認。
 
 - 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48758255088（検証コミット3c3107078577bd22ea6ae319facdb1042d66a11b）はverify／package_site／deploy全成功。engine73／UI25／responsive32、既存固定oracle500盤13,264攻撃／inventory80を通過。公開HTML23,488,938 bytesが手元と一致。公開Chromiumで056／HOME名・新基礎と成長式／★10／深度境界／F獲得率、縦横起動・編成保存再開・例外0を確認。新規素材なし。 正本・関連マスターはAPI読戻しで反映確認、Google実画面未確認。
+
+## VER.057 — 2026年12月11日
+
+- Gitタグ：`v0.0.57`、対応コードコミット：`5775bc60849a066be486bf1d61a13cb984390e31`。
+- [Issue #62](https://github.com/aespawinter0620-boop/sekasoko-piece/issues/62)：TASK118全7ランク・F B正式登録確認後、銀星1〜5→金星1〜5／実段階の数値・aria表示へ統一。★0なし・王対象外、性能計算に表示数を使わない。
+- SHOWCASE Ver.03実装用v01の7正式RGBAアトラス・JSONをSHA／容量照合・原本保持・透過lossless派生。銀／金base、正式中央拡大・偶数配置をJSON通り。F5／10は全金色B variant優先・中央44px／xy218,154、他段階蒼玉。旧素材・KING／favorite／SCF／棚／Piece接地・倍率・操作・12枠維持。
+- 合成順・元base alpha置換・キャッシュ・古い非同期結果抑止を維持。056 Engine／Storageは無変更、成長・素材換算・確率・敵段階・保存／所有ID・移行は変更なし。
+- 差分70段階参照・銀金／F B／alpha／★0・王／favorite／代表・縦横・保存再開を確認。既存必須CI同規模のみ・追加ケース／監査／大規模検証／サブエージェントなし。CI・公開結果は確認後に記録する。実機Safari／ホーム画面・Google実画面未確認。
