@@ -617,3 +617,5 @@
 - [Issue #59](https://github.com/aespawinter0620-boop/sekasoko-piece/issues/59)：所有SHOWCASEの王／出撃中だけ正式SCF四隅・上中央プレート。控え無装飾・通常状態行廃止、出撃不可／探索ストック文字は上部へ。代表ID・状態優先・aria・操作／補助情報維持。
 - Piece／台座／棚・接地・レスポンシブ計算を維持。装飾は背面・非入力、狭幅／狭高は装飾だけ等比制限。正式10PNG／配置JSONをハッシュ照合・原本保持、lossless WebP・独立参照。
 - 既存戦闘／キャラ性能／保存／成長／素材は維持。必要差分4サイズ・既存必須CIのみ、[実績・公開パス](VER054_ARCHIVE_HANDOFF.md)。実機／Google実画面未確認。
+
+- 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48690727711（検証コミットebe412992ebc35d413a90d52545c64824fb86168）はverify／package_site／deploy全成功。engine73／UI25／responsive32、既存固定oracle500盤13,264攻撃／inventory80を通過。公開HTML21,155,330 bytesが手元と一致、SCF10派生はHTTP200／SHA256一致。公開Chromiumで054／HOME名、王装飾・通常状態行廃止、縦横起動・編成保存再開、既存053性能・例外0を確認。 正本／関連マスターはAPI読戻しで反映確認、Google実画面未確認。
