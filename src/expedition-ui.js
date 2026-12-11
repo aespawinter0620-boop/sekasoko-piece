@@ -29,7 +29,7 @@ function showFloorResult(){
 function showStockDetails(id){
   const p=ownedPiece(id),live=Engine.developmentUnit(state,id);if(busy||state.phase!=='player'||!p||!live)return;
   stockDetailId=id;const v=Engine.expeditionStatus(state,id);
-  openModal('stockPiece',`<div class="eyebrow">${live.location==='board'?'FIXED ARMY':'EXPLORATION STOCK'} · #${id}</div><h2 id="modalTitle">${characterInfo(p).name}</h2><p>${rankText(p)} · Lv.${Growth.level(p)} · ${starText(p)}<br>HP ${live.hp}/${live.maxHp} · ゲージ ${Engine.gauge(live)}/5<br>${live.location==='board'?'初期固定軍団の盤上個体。素材には使えない。':'味方駒台で待機中。'}育成・覚醒はターンを使わず、HPは最大HPの増加分だけ増える。</p><div class="modal-actions"><button id="stockBack">戦闘へ戻る</button><button id="stockTrain">Lv強化</button><button id="stockAwaken" ${p.type==='king'?'disabled':''}>覚醒</button></div>`);
+  openModal('stockPiece',`<div class="eyebrow">${live.location==='board'?'FIXED ARMY':'EXPLORATION STOCK'} · #${id}</div><h2 id="modalTitle">${characterInfo(p).name}</h2><p>${rankText(p)} · Lv.${Growth.level(p)} · ${starHTML(p)}<br>HP ${live.hp}/${live.maxHp} · ゲージ ${Engine.gauge(live)}/5<br>${live.location==='board'?'初期固定軍団の盤上個体。素材には使えない。':'味方駒台で待機中。'}育成・覚醒はターンを使わず、HPは最大HPの増加分だけ増える。</p><div class="modal-actions"><button id="stockBack">戦闘へ戻る</button><button id="stockTrain">Lv強化</button><button id="stockAwaken" ${p.type==='king'?'disabled':''}>覚醒</button></div>`);
   $('stockBack').onclick=closeModal;$('stockTrain').onclick=()=>showTraining(id,()=>showStockDetails(id));$('stockAwaken').onclick=()=>showAwakening(id);
 }
 function showDebugSettings(){

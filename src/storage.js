@@ -77,6 +77,7 @@ function sync(collection, state) {
   collection.hpRulesVersion = state.hpRulesVersion = 48;
   collection.balanceRulesVersion = state.balanceRulesVersion = 50;
   collection.royalHpRulesVersion = state.royalHpRulesVersion = 52;
+  collection.statRulesVersion = state.statRulesVersion = 56;
   collection.debugSettings={allCharacters:state.debugSettings?.allCharacters===true};
   const catalog=Discovery.merge(Discovery.migrate(collection),Discovery.migrate(state));
   // Ownership never disappears when an individual changes side in battle.

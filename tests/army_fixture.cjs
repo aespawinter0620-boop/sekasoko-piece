@@ -28,7 +28,7 @@ module.exports.enemyTypes = Object.freeze(['slime','slime','slime','slime','slim
 module.exports.seedEnemies = function seedEnemies(s,master) {
   const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
   s.units.filter(p=>p.side==='enemy'&&p.type!=='king').forEach((p,i)=>{
-    p.type=types[i];p.hp=p.maxHp=Math.floor(master[p.type].hp*((p.level||1)+4)*((p.awakening||1)+5)/25);
+    p.type=types[i];p.hp=p.maxHp=Math.floor(master[p.type].hp*(100+8*((p.level||1)-1)+10*Math.min((p.awakening||1)-1,4)+20*Math.max((p.awakening||1)-5,0))/100);
   });
   // This fresh fixture discards the generated enemies; its receipts must use the fixed enemies too.
   if(globalThis.Sekasoko?.Discovery){delete s.catalog;globalThis.Sekasoko.Discovery.migrate(s);}

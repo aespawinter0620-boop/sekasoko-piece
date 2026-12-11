@@ -54,7 +54,7 @@ const cmp = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 // Independent from Engine.act/Engine.predictAttack and all production helpers.
 // Only the shared base character values are read from MASTER.
 const card=p=>p.type==='king'&&p.divineForm==='ascended'?{...MASTER.king,range:1}:MASTER[p.type];
-const stat=(p,key)=>Math.floor(card(p)[key]*((p.level||1)+4)*(p.type==='king'?1:(p.awakening||1)+5)/(p.type==='king'?5:25))*(key==='hp'&&p.bossHpMultiplier===3?3:1);
+const stat=(p,key)=>{const star=p.type==='king'?1:p.awakening||1,g=Math.min(star-1,4),r=Math.max(0,star-5),lv=(p.level||1)-1;return Math.floor(card(p)[key]*(100+(key==='hp'?8*lv+10*g+20*r:10*lv+5*g+10*r))/100)*(key==='hp'&&p.bossHpMultiplier===3?3:1);};
 function reference(source, actorId, targetId) {
   const s = clone(source), hits = [], deaths = [], captures = [];
   s.hands = clone(source.hands || {player:[],enemy:[]});
@@ -86,7 +86,7 @@ function reference(source, actorId, targetId) {
     if (ended || !attacker || !original) return;
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
       && p.side === attacker.side && dist(p, attacker) === 1).length;
-    const effective = Math.floor((stat(attacker,'atk')+(attacker.type==='king'&&attacker.divineForm==='ascended'?(attacker.royalGrowth||0)*5:0)) * (1 + boost * .5));
+    const effective = Math.floor((stat(attacker,'atk')+(attacker.type==='king'&&attacker.divineForm==='ascended'?attacker.royalAttackBonus??(attacker.royalGrowth||0):0)) * (1 + boost * .5));
     let damage = Math.max(1,Math.floor(effective * (follow ? .5 : 1)));
     const guard = s.units.filter(p => p.hp > 0 && p.type === 'golem'
       && p.side === original.side && dist(p, original) === 1)
@@ -225,7 +225,7 @@ assert.equal(guardBadThreat.kingKilledId, 'eK');
 // Counterexample 2: king (5,2)->(4,2) enters the goblin's range. Its normal
 // damage is 14, but the archer at (5,0) supplies another 7, killing HP20.
 const supportBoard = fixture([
-  piece('eK', 'king', 'enemy', 5, 2, 20),
+  piece('eK', 'king', 'enemy', 5, 2, 4),
   piece('pG', 'goblin', 'player', 3, 2),
   piece('pA', 'archer', 'player', 5, 0),
   piece('pK', 'king', 'player', 0, 4)
@@ -244,7 +244,7 @@ const supportBadThreat = Engine.predictAttack(supportBad, 'pG', 'eK');
 assert.equal(chosenThreats.some(p => p.kingKilledId === 'eK'), false);
 assert.equal(supportBadThreat.kingKilledId, 'eK');
 assert.deepEqual(Array.from(supportBadThreat.events.filter(e => e.type === 'attack'), e =>
-  [e.unitId, e.damage, e.followUp]), [['pG', 14, false], ['pA', 7, true]]);
+  [e.unitId, e.damage, e.followUp]), [['pG', 3, false], ['pA', 1, true]]);
 
 console.log(JSON.stringify({
   seedStart: 6007,
