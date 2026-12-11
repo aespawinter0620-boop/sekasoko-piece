@@ -1,0 +1,86 @@
+{
+  "version": "VER.057",
+  "designVersion": "Ver.03",
+  "implementationVersion": "v01",
+  "sourcePlacementSHA256": "a271f9b1ddeb3524dd55de90e5cb662fba4ae11447daba030aa62d19427135f6",
+  "fFinalVariant": "all_gold",
+  "assets": [
+    {
+      "key": "S",
+      "path": "assets/showcase/awakening/v03/scb-s-atlas-v01.webp",
+      "width": 960,
+      "height": 502,
+      "bytes": 385366,
+      "sha256": "29a9b7df499269d0103fea75ee213945110d758c854f3dc15681388f8910e3c2",
+      "sourceFile": "TASK-00117_s_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "065eff1bbb13a5afd097a1a65d92f5354a2eda898fc3e3882c2a9541cb5ab1d2",
+      "sourceBytes": 502398
+    },
+    {
+      "key": "A",
+      "path": "assets/showcase/awakening/v03/scb-a-atlas-v01.webp",
+      "width": 960,
+      "height": 316,
+      "bytes": 236740,
+      "sha256": "774daa5cc575ce7c0462f0412be2e340b019ce41ee600033474767772b2fd75d",
+      "sourceFile": "TASK-00117_a_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "613b4b7a47bdeb04f4568a6aa6d4f29e46476da5594bf2ac27dd8e222f8d9969",
+      "sourceBytes": 320504
+    },
+    {
+      "key": "B",
+      "path": "assets/showcase/awakening/v03/scb-b-atlas-v01.webp",
+      "width": 960,
+      "height": 529,
+      "bytes": 375020,
+      "sha256": "3d00903c668193052f36ff2a08565eda69de51435f24001581d8cf83e3053b27",
+      "sourceFile": "TASK-00117_b_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "8afde2d7678d6d385f1c31f28924b8479c2de7ddc2c390381bfb3303c87b3364",
+      "sourceBytes": 495706
+    },
+    {
+      "key": "C",
+      "path": "assets/showcase/awakening/v03/scb-c-atlas-v01.webp",
+      "width": 960,
+      "height": 506,
+      "bytes": 353088,
+      "sha256": "9cca79da99773c14db1850e87b242626e1edb25225366d661ce07445e3f60dc6",
+      "sourceFile": "TASK-00117_c_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "dbc1121a0fa1903aaf721c92d59f127b8bbab6fa02d4ef11e9a4495e55dbca78",
+      "sourceBytes": 495009
+    },
+    {
+      "key": "D",
+      "path": "assets/showcase/awakening/v03/scb-d-atlas-v01.webp",
+      "width": 960,
+      "height": 504,
+      "bytes": 342190,
+      "sha256": "9cbcc2097a6dbbf45339e26c6ddb4ebc78d78fccb6447fd15dd747c763f3ae2c",
+      "sourceFile": "TASK-00117_d_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "3dbc4c73a61b30f6f30e5ffb5c6dd4c100e18aed9c626aec7e6c2aec2ac4c620",
+      "sourceBytes": 465407
+    },
+    {
+      "key": "E",
+      "path": "assets/showcase/awakening/v03/scb-e-atlas-v01.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 209846,
+      "sha256": "84855e84fa3db10f0088a880b12e8f2401c6dd922782863410fe61c6c0a20c2a",
+      "sourceFile": "TASK-00117_e_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "50a8044da35f9fd336940750a950fa154e90f6a568c6c2c5d34df5e2497665d6",
+      "sourceBytes": 273081
+    },
+    {
+      "key": "F",
+      "path": "assets/showcase/awakening/v03/scb-f-atlas-v01.webp",
+      "width": 960,
+      "height": 308,
+      "bytes": 198668,
+      "sha256": "341efd48b77e56a74399ad3f75926589717e26961fe14bc0012c82aa26612575",
+      "sourceFile": "TASK-00117_f_silver_gold_atlas_candidate_v01.png",
+      "sourceSHA256": "ef8b22a925f41f9febe70b3e5d3b2efcb666134b48b8319569f40f3417a2fa93",
+      "sourceBytes": 257634
+    }
+  ]
+}

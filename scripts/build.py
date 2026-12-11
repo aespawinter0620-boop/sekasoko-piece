@@ -19,7 +19,7 @@ def render():
         javascript = (SOURCE / filename).read_text(encoding="utf-8")
         if filename == "ui.js":
             showcase = (SOURCE / "showcase.js").read_text(encoding="utf-8")
-            placement = json.loads((ROOT / "assets/showcase/awakening/placement-v01.json").read_text(encoding="utf-8"))
+            placement = json.loads((ROOT / "assets/showcase/awakening/v03/placement-v03.json").read_text(encoding="utf-8"))
             showcase = showcase.replace("// SHOWCASE_DECORATION_SOURCE", "const SHOWCASE_DECORATION = Object.freeze(" + json.dumps(placement, ensure_ascii=False, separators=(",", ":")) + ");")
             javascript = javascript.replace("// SHOWCASE_SOURCE", showcase)
             javascript = javascript.replace("// EXPEDITION_UI_SOURCE", (SOURCE / "expedition-ui.js").read_text(encoding="utf-8"))

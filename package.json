@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.56",
+  "version": "0.0.57",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.056 ten-star awakening, additive growth and low-ATK balance",
+  "description": "セカソコ！～手駒編～ VER.056 silver and gold awakening stars with adopted Ver.03 showcase bases",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
