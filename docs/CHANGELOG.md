@@ -619,3 +619,10 @@
 - 既存戦闘／キャラ性能／保存／成長／素材は維持。必要差分4サイズ・既存必須CIのみ、[実績・公開パス](VER054_ARCHIVE_HANDOFF.md)。実機／Google実画面未確認。
 
 - 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48690727711（検証コミットebe412992ebc35d413a90d52545c64824fb86168）はverify／package_site／deploy全成功。engine73／UI25／responsive32、既存固定oracle500盤13,264攻撃／inventory80を通過。公開HTML21,155,330 bytesが手元と一致、SCF10派生はHTTP200／SHA256一致。公開Chromiumで054／HOME名、王装飾・通常状態行廃止、縦横起動・編成保存再開、既存053性能・例外0を確認。 正本／関連マスターはAPI読戻しで反映確認、Google実画面未確認。
+
+## VER.055 — 2026年12月11日
+
+- Gitタグ：`v0.0.55`、対応コードコミット：`3fc22b58e12a83ac4d86c12f7a883eb735d9e690`。
+- [Issue #60](https://github.com/aespawinter0620-boop/sekasoko-piece/issues/60)：公開・正本同期済み054を継承し七瀬 月luna／ミーリンmeilin／ルクレシアlucrezia／メリュジーヌmelusine、全NAMED・正式16素材を共通基盤へ追加。A51/S61・既存率／成長・初期配布なし。
+- 猛毒・手番末の毒、注目の合法誘導／実受け手Hit・ATK加算、幻惑30%／魅了1抽選・二刀自傷・10完了・帰属と解除、毒属3必殺と独擅場の固定ATK・後加算。共通攻撃／防護／反応／捕獲／EXP／保存と既存演出を流用。
+- 必要差分11群・4技画面／保存再起動・既存必須CIのみ。[実績・16素材パス](VER055_ARCHIVE_HANDOFF.md)。054装飾と旧性能／保存／素材維持、新規CI／大規模検証／独立監査／サブエージェントなし。実機／Google実画面・権利未確認。

@@ -17,3 +17,7 @@ VER.043：No.00009～00015の正式28WebPを追加。独立4ロール／heroBoun
 ## VER.053 上位魔法型正式素材
 
 00031 lichLord／00032 iceWitch／00033 magicGolemの独立Piece・Art・Face・Attack各4点。採用登録＝Drive＝取得原本SHA256全一致・原本無変更保持。魔女Attack右向きv02、他v01。既存透過等比WebP／可視範囲・足元整列を維持。公開パス・寸法／ハッシュはver053-manifest.jsonとdocs/VER053_ARCHIVE_HANDOFF.md。非公開原本リンク／IDなし。
+
+## VER.055 正式4体16素材
+
+00034 luna／00035 meilin／00036 lucrezia／00037 melusine、各Piece／Art／Face／Attackを最新登録PNGから独立参照。採用登録＝Drive＝取得SHA256一致、RGBA原本無変更保持、従来透過等比WebP。旧Face／JPEG採用原本・試作・既存全素材を上書きしない。公開パスと寸法／ハッシュはver055-manifest.json、技別FXは性能と分離。詳細docs/VER055_ARCHIVE_HANDOFF.md。非公開Driveリンク／IDは公開しない。
