@@ -658,3 +658,13 @@
 - 必要差分・縦横／保存／旧データ確認、ローカルengine73／oracle通過。既存必須CI同規模・必要期待値のみ更新、新CIなし。CI・公開結果は確認後に記録する。実機Safari／ホーム画面・Google実画面未確認。058公開／正本同期後に059へ連続着手。
 
 - 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48833122655（検証コミットf49877c3168f840d9d2339b8aea0d6ff3b8dfe3c）はverify／package_site／deploy全成功。engine73／UI25／responsive32と既存oracle／inventoryを同規模で通過。公開HTML24,801,423 bytesが手元と一致。公開Chromiumで058／HOME名・初期37候補→選択2体→配置→戦闘、縦横の開始操作、保存再読込で再選択なし・例外0を確認。正本／管理表はAPI読戻しで反映確認、Google実画面・実機Safari／ホーム画面未確認。
+
+## VER.059作業版（未公開） — 2026年12月12日
+
+- Issue #64／BL77/83／TASK130、コード `65af15e09516ba5207049efd06cc33278e9ab3fa`。058公開・正本同期完成版から順番に着手。
+- 新22体・4特性・6必殺を既存共通Hit／対象／AI／保存／収集へ接続。通常59＋王4形態、INS追加。既存性能・保存・056移行・成長／率・素材／盤面／台座は保持。
+- 音楽4完了固定＋1／軽音他1体HP＋5%／拍動自軍完了ゲージ＋1／奇跡5%、共通時計・比率・解除・保存。6必殺は既存FX、対象別0〜300%は実行時だけ抽選・0は0・予測平均150%で確定撃破扱いなし。
+- 正式登録済59PNGだけ原本保持・既存等比透過WebPへ変換、対応はVER059_ASSET_MANIFEST.json。着手時Art21/Piece15/Face14/Attack9、88素材未達。本番058・タグ58維持、059正式公開と公開後正本同期は素材完了待ち。
+- engine73・必要な簡単な発動／保存復帰確認を通過。既存必須CI実行中、新CIケース・独立監査・大量シミュレーションなし。実機Safari／ホーム画面・Google実画面・操作性／バランスは未確認。
+
+- 作業版検証結果：既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48837466140 はverify成功（engine73／UI25／responsive32・既存oracle／inventory）、作業ブランチのためpackage_site／deployは予定どおりskip。公開を行っていない。Chromiumで59候補→新キャラ2体選択→配置→戦闘・保存再開・例外0を確認。 管理表に作業版・素材待ちを反映。公開後の現行正本／関連マスター最終同期は88点条件待ち。
