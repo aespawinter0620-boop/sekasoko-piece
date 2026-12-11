@@ -1,5 +1,6 @@
 // SHOWCASE presentation uses the existing owned individuals and engine operations.
 // SHOWCASE_DECORATION_SOURCE
+const SHOWCASE_FRAMES=Object.freeze({"king":{"tl":"assets/showcase/status/scf-king-tl-v01.webp","tr":"assets/showcase/status/scf-king-tr-v01.webp","bl":"assets/showcase/status/scf-king-bl-v01.webp","br":"assets/showcase/status/scf-king-br-v01.webp","plate":"assets/showcase/status/scf-king-plate-v01.webp"},"deployed":{"tl":"assets/showcase/status/scf-dep-tl-v01.webp","tr":"assets/showcase/status/scf-dep-tr-v01.webp","bl":"assets/showcase/status/scf-dep-bl-v01.webp","br":"assets/showcase/status/scf-dep-br-v01.webp","plate":"assets/showcase/status/scf-dep-plate-v01.webp"}});
 // Cache display states, never individual IDs or ownership. All compositing is at adopted 480x260.
 const showcaseBaseCache=new Map(),showcaseImageCache=new Map();
 const emptyShowcaseBase='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -63,7 +64,11 @@ function showcaseSlot(entry,tab){
   const action=catalog?`data-catalog-key="${entry.key}"`:group?`data-collection-type="${p.type}"`:`data-owned-id="${id}"`;
   const caption=unknown?'？？？':m.name,subtitle=catalog?(unknown?'未遭遇':`${rank} · ${entry.acquired?'⭐ 永久獲得':'遭遇済み'}`):group?`${rank} · 最高Lv.${p.level} ×${p.count}`:`${rank} · Lv.${Growth.level(p)} · ${starText(p)}`;
   const status=catalog?'':id===state.kingId?'♛ 王固定':health?.unavailable?'出撃不可':chosen?'出撃中':Engine.stockOwned(state,id)?'◆ 探索ストック':'控え';
-  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}"><img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span></span><span class="sc-caption"><b>${caption}</b><small>${subtitle}</small>${!catalog?`<span class="sc-state">${group?'代表 · ':''}${status}</span>`:''}${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i>🔒</i>':''}</span></button></div>`;
+  const frameState=catalog?'':id===state.kingId?'king':health?.unavailable?'':chosen?'deployed':'';
+  const frame=SHOWCASE_FRAMES[frameState],decoration=frame?'<span class="sc-state-frame" data-frame-state="'+frameState+'" aria-hidden="true">'+Object.entries(frame).map(([role,src])=>'<img class="sc-frame-'+role+'" src="'+src+'" alt="" draggable="false">').join('')+'</span>':'';
+  const exception=!catalog&&id!==state.kingId&&(health?.unavailable||!chosen&&Engine.stockOwned(state,id))?'<span class="sc-state-exception" aria-hidden="true">'+status+'</span>':'';
+
+  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span></span><span class="sc-caption"><b>${caption}</b><small>${subtitle}</small>${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i>🔒</i>':''}</span></button></div>`;
 }
 function rememberShowcasePosition(){
   const shelf=$('showcaseShelf'),g=showcaseView.geometry;if(!shelf||!shelf.dataset.laidOut||!g||!showcaseView.rows)return;
@@ -86,6 +91,13 @@ function activateShowcaseCard(button,longPress=false){
   showcaseView.selectedId=id;
   if(longPress||id===state.kingId||!showcaseFormationEditable())showOwnedDetails(id);else toggleShowcaseFormation(id);
 }
+function fitShowcaseFrames(){
+  for(const layer of modal.querySelectorAll('.sc-state-frame')){
+    const stage=layer.parentElement,w=stage.closest('.sc-card').clientWidth,h=stage.clientHeight,pad=4/3;
+    const k=Math.max(0,Math.min(w/900,(w-2*pad)/750,(h-2*pad)/394));
+    layer.style.setProperty('--sc-corner-width',165*k+'px');layer.style.setProperty('--sc-plate-width',420*k+'px');
+  }
+}
 function fitShowcaseFigures(){
   const portrait=matchMedia('(orientation:portrait)').matches,panel=modal.querySelector('.sc-filter-panel'),tabs=modal.querySelector('.sc-tabs');if(panel&&tabs)panel.style.top=(tabs.offsetTop+tabs.offsetHeight+2)+'px';
   for(const stage of modal.querySelectorAll('.sc-stage')){
@@ -96,6 +108,7 @@ function fitShowcaseFigures(){
     if(img&&meta){img.decoding='async';const[l,t,r,b]=meta.bounds,bw=(r-l)*meta.width,bh=(b-t)*meta.height,k=Math.min(w*.91/bw,Math.max(8,anchor-3)/bh);Object.assign(img.style,{position:'absolute',width:meta.width*k+'px',height:meta.height*k+'px',left:(w-bw*k)/2-l*meta.width*k+'px',top:anchor-b*meta.height*k+'px',maxWidth:'none',maxHeight:'none'});}
     else Object.assign(fig.style,{height:Math.max(8,anchor)+'px',fontSize:Math.min(w*.6,anchor*.78)+'px'});
   }
+  fitShowcaseFrames();
   const shelf=$('showcaseShelf'),g=showcaseView.geometry;if(shelf&&g)for(const line of shelf.querySelectorAll('.sc-glass')){line.style.top=((Number(line.dataset.row)+1)*g.rowHeight-36)+'px';line.style.borderImageSource='url("'+Sekasoko.SHOWCASE_MEDIA.shelves[portrait?'portrait':'landscape']+'")';}
 }
 function renderShowcaseWindow(force=false){

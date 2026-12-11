@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.53",
+  "version": "0.0.54",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.053 upper magic characters, meditation and ultimates",
+  "description": "セカソコ！～手駒編～ VER.054 SHOWCASE royal and deployed decorations",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

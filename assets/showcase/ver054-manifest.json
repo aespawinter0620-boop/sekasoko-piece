@@ -1,0 +1,117 @@
+{
+  "version": "VER.054",
+  "sourcePlacementSHA256": "230fdc3952f325528d79e7a2486cb29d9aeedfbcb40ec44d89c16d7c8f4c4fdf",
+  "policy": "Approved unchanged RGBA originals retained privately. Lossless WebP preserves exact pixels. Candidate filenames are officially adopted. No private URLs or IDs published.",
+  "materials": [
+    {
+      "id": "SCF-DEP-TL",
+      "path": "assets/showcase/status/scf-dep-tl-v01.webp",
+      "sourceFile": "TASK-00089_deployed_tl_candidate_v01.png",
+      "sourceSHA256": "33e52097e5392f64da55e3c0b8809df389c6bd262197dd71312656cfc83ba57c",
+      "sourceBytes": 47014,
+      "width": 165,
+      "height": 200,
+      "sha256": "f53b3c206089b291ded16944a855b86ee595c0fe6fcd0ec384754c29f144d3ee",
+      "bytes": 33322
+    },
+    {
+      "id": "SCF-DEP-TR",
+      "path": "assets/showcase/status/scf-dep-tr-v01.webp",
+      "sourceFile": "TASK-00089_deployed_tr_candidate_v01.png",
+      "sourceSHA256": "0f018197fdfd1a4208046990a9706607a60bd195b8eb6607758d1525bc3986ce",
+      "sourceBytes": 48106,
+      "width": 165,
+      "height": 204,
+      "sha256": "2db32ddecc7b6ae459d9e994b61180261cbdce3dac0aca11390b1e156c46aeec",
+      "bytes": 34848
+    },
+    {
+      "id": "SCF-DEP-BL",
+      "path": "assets/showcase/status/scf-dep-bl-v01.webp",
+      "sourceFile": "TASK-00089_deployed_bl_candidate_v01.png",
+      "sourceSHA256": "1af661bcc5e7eb2bd4db78f3ac91f6971be6ce4ca67d98ab92281c8f6695fa79",
+      "sourceBytes": 44652,
+      "width": 165,
+      "height": 190,
+      "sha256": "43d55d07aa33bbc665caa3770fa33bfb991c353e44fa8d5f45b1f25455fe6b73",
+      "bytes": 32104
+    },
+    {
+      "id": "SCF-DEP-BR",
+      "path": "assets/showcase/status/scf-dep-br-v01.webp",
+      "sourceFile": "TASK-00089_deployed_br_candidate_v01.png",
+      "sourceSHA256": "caddf272fe1204b8df8027920b33e185e953aca3020398d96277bc92cefc8956",
+      "sourceBytes": 44280,
+      "width": 165,
+      "height": 188,
+      "sha256": "386381d0bb1d26cba6b95673961e5939e5c37d77508e991f57f59b96cb1e8c07",
+      "bytes": 31912
+    },
+    {
+      "id": "SCF-DEP-PLATE",
+      "path": "assets/showcase/status/scf-dep-plate-v01.webp",
+      "sourceFile": "TASK-00089_deployed_plate_candidate_v01.png",
+      "sourceSHA256": "dc25d4b72f26d5e053d19eae6c3282a9a80a1cd9a942aa0570bb8524203ba5e5",
+      "sourceBytes": 42259,
+      "width": 420,
+      "height": 136,
+      "sha256": "d4cc69a8777689106dbc64698232247520b4133ca6128c22f31ed9482bf2c6bd",
+      "bytes": 28336
+    },
+    {
+      "id": "SCF-KING-TL",
+      "path": "assets/showcase/status/scf-king-tl-v01.webp",
+      "sourceFile": "TASK-00089_king_tl_candidate_v01.png",
+      "sourceSHA256": "a0acf4a7ebd1146439b045d3b2322cd09564c1b3f2d016abebecee60ee5a9f51",
+      "sourceBytes": 47159,
+      "width": 165,
+      "height": 200,
+      "sha256": "fa0570c574bfea362ad1f8405e689139e537f4e198edc028b918fe379807a99b",
+      "bytes": 33052
+    },
+    {
+      "id": "SCF-KING-TR",
+      "path": "assets/showcase/status/scf-king-tr-v01.webp",
+      "sourceFile": "TASK-00089_king_tr_candidate_v01.png",
+      "sourceSHA256": "6546ece4b4c9a2904ebceb0c22dcd3a7a4db88239a3d2c016554cca75195ec60",
+      "sourceBytes": 48250,
+      "width": 165,
+      "height": 204,
+      "sha256": "3651c51e7536b648b52dba7a6bd896b62f5bafd35a2d7f89e635ee860fcea083",
+      "bytes": 34406
+    },
+    {
+      "id": "SCF-KING-BL",
+      "path": "assets/showcase/status/scf-king-bl-v01.webp",
+      "sourceFile": "TASK-00089_king_bl_candidate_v01.png",
+      "sourceSHA256": "8739d694042323cf3a66e8268515628aa1b63373010803989597ae46a32f5d44",
+      "sourceBytes": 44895,
+      "width": 165,
+      "height": 190,
+      "sha256": "6c34adf3c451eabf1a1ec3acb2b515a7fa57d6f5e8c74bbc08741cf3d0ff28b7",
+      "bytes": 31794
+    },
+    {
+      "id": "SCF-KING-BR",
+      "path": "assets/showcase/status/scf-king-br-v01.webp",
+      "sourceFile": "TASK-00089_king_br_candidate_v01.png",
+      "sourceSHA256": "56553a72570b7113d6d597a4e546d674fa01162c8f43e1ac0f51b8737a9c14cc",
+      "sourceBytes": 44397,
+      "width": 165,
+      "height": 188,
+      "sha256": "7ded6a60d8ab0353ec8cdc0a1178b7a6cc919af56fcc979b1eea4afeb6e1eb8e",
+      "bytes": 31388
+    },
+    {
+      "id": "SCF-KING-PLATE",
+      "path": "assets/showcase/status/scf-king-plate-v01.webp",
+      "sourceFile": "TASK-00089_king_plate_candidate_v01.png",
+      "sourceSHA256": "2aeb604df82e4154377f27402273e6d9df83e5ef791e43a16aed4b47612b5cc4",
+      "sourceBytes": 37355,
+      "width": 420,
+      "height": 136,
+      "sha256": "b4de6bc5c97b74da2183a2aca00d397defb76b62eb20ad84d274d2b39a9e3ed2",
+      "bytes": 24622
+    }
+  ]
+}
