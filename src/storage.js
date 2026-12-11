@@ -54,6 +54,7 @@ function load() {
     const unlocked=Engine.availableStarts({records:{maxClearedFloor:Math.max(c.records?.maxClearedFloor||0,restoredProgress.records?.maxClearedFloor||0)},unlockedStarts:[...(c.unlockedStarts||[]),...(restoredProgress.unlockedStarts||[])]});
     c.unlockedStarts=restoredProgress.unlockedStarts=unlocked;
     c.startFloor=restoredProgress.startFloor;
+    if(c.initialChoice?.version===58)c.grants={...c.grants,mikoto017:true};
     if(!c.grants?.mikoto017) {
       const restored=data.exploration;
       if(!c.roster.some(p=>p.type==='mikoto')) {
