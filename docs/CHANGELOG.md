@@ -646,3 +646,5 @@
 - SHOWCASE Ver.03実装用v01の7正式RGBAアトラス・JSONをSHA／容量照合・原本保持・透過lossless派生。銀／金base、正式中央拡大・偶数配置をJSON通り。F5／10は全金色B variant優先・中央44px／xy218,154、他段階蒼玉。旧素材・KING／favorite／SCF／棚／Piece接地・倍率・操作・12枠維持。
 - 合成順・元base alpha置換・キャッシュ・古い非同期結果抑止を維持。056 Engine／Storageは無変更、成長・素材換算・確率・敵段階・保存／所有ID・移行は変更なし。
 - 差分70段階参照・銀金／F B／alpha／★0・王／favorite／代表・縦横・保存再開を確認。既存必須CI同規模のみ・追加ケース／監査／大規模検証／サブエージェントなし。CI・公開結果は確認後に記録する。実機Safari／ホーム画面・Google実画面未確認。
+
+- 公開結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48791718747（検証コミットd22b59a5afa129840ecfc4f5c53d7ad7deb10b6d）はverify／package_site／deploy全成功。engine73／UI25／responsive32と既存oracle／inventoryを同規模で通過。公開HTML24,792,399 bytesが手元と一致、7WebPと配置JSONもHTTP取得・全バイト／SHA一致。公開Chromiumで057／HOME名・初期銀星・縦横起動・編成保存再開・例外0、statRulesVersion56維持を確認。 正本／管理表はAPI読戻しで反映確認、Google実画面未確認。

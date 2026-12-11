@@ -16,6 +16,8 @@
 - F：`assets/showcase/awakening/v03/scb-f-atlas-v01.webp`（960×308、198,668 bytes、SHA256 `341efd48b77e56a74399ad3f75926589717e26961fe14bc0012c82aa26612575`）。
 - 配置：`assets/showcase/awakening/v03/placement-v03.json`。F5／10はvariant_f_all_goldを優先、原本の旧statusやA選択待ち表記は履歴。
 
-確認：全70段階参照・銀金／個数／元alpha・F B中央／★0・王／favorite・代表／縦横・編成操作／保存再開・例外0。必須CIは既存同規模、新CIケースなし。CI・公開結果は確認後に記録する。
+確認：全70段階参照・銀金／個数／元alpha・F B中央／★0・王／favorite・代表／縦横・編成操作／保存再開・例外0。必須CIは既存同規模、新CIケースなし。必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48791718747（検証コミットd22b59a5afa129840ecfc4f5c53d7ad7deb10b6d）はverify／package_site／deploy全成功。engine73／UI25／responsive32と既存oracle／inventoryを同規模で通過。公開HTML24,792,399 bytesが手元と一致、7WebPと配置JSONもHTTP取得・全バイト／SHA一致。公開Chromiumで057／HOME名・初期銀星・縦横起動・編成保存再開・例外0、statRulesVersion56維持を確認。
 
 未確認：iPhone Safari／ホーム画面・Google実画面・微小端末の最終視認性。新キャラ／初心者UI／駒台ボタン等は対象外。
+
+正本同期：現行仕様／累積履歴Native Docs、覚醒／戦闘規格、展示台座7行／運用規格、TASK117／118・BL82へ実績と公開パスを同期。API読戻しで値・書式／検証規則・履歴保持を確認。Google実画面未確認。
