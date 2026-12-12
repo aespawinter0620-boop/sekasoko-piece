@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.62",
+  "version": "0.0.63",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.062 support combos and SHOWCASE interaction fixes",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.063 vampire clan and 黒咲 美歌",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
