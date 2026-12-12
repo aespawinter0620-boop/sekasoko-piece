@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.60",
+  "version": "0.0.61",
   "private": true,
-  "description": "セカソコ！～手駒編～ VER.060 accessible management UI and tray commands",
+  "description": "セカソコ！～手駒編～ VER.061 ambush presentation coordinates and foreground king plate",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
