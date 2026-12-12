@@ -1,9 +1,9 @@
 {
-  "version": "VER.059 working, unpublished",
+  "version": "VER.059",
   "releaseGate": {
     "required": 88,
-    "registered": 84,
-    "ready": false
+    "registered": 88,
+    "ready": true
   },
   "assets": [
     {
@@ -765,6 +765,82 @@
       ],
       "publicBytes": 28094,
       "publicSHA256": "3e7b2e460037fa627e4b2a83e7ae00ad11f36fae4bfb11c05d77b377d2fce15d"
+    },
+    {
+      "number": "00048",
+      "key": "delinquent",
+      "role": "art",
+      "sourceName": "00048不良学生_art.png",
+      "sourceBytes": 1955146,
+      "sourceSHA256": "2572603ffeed7c61d336cec5711d7577415cf806ca331115b524ad9c3eb4a5af",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00048/00048_delinquent_art.webp",
+      "publicSize": [
+        512,
+        768
+      ],
+      "publicBytes": 107780,
+      "publicSHA256": "fd4bd57d256ea3233cc8d1a900ecaf0330e29579715d090164ef7ca4e25f96cf"
+    },
+    {
+      "number": "00048",
+      "key": "delinquent",
+      "role": "attack",
+      "sourceName": "00048不良学生_attack.png",
+      "sourceBytes": 1624981,
+      "sourceSHA256": "c7b24fc7e9d7565cec159f52355058379c9b0e6cb62e6ac719f58f5858c7e9d3",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00048/00048_delinquent_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 111534,
+      "publicSHA256": "5e1ef282612a80dde566a70e89436027350fe8710102525fdb891642afd9c5d7"
+    },
+    {
+      "number": "00048",
+      "key": "delinquent",
+      "role": "face",
+      "sourceName": "00048不良学生_face.png",
+      "sourceBytes": 356869,
+      "sourceSHA256": "e6444481838b5b167f1b939babae3676ad8c0de26fc179d82740c39084a2374a",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00048/00048_delinquent_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 61776,
+      "publicSHA256": "3bf778a1290d28c4b9a477890a5b2a714b58f4d1a678840d8dca0cb1fce55c80"
+    },
+    {
+      "number": "00048",
+      "key": "delinquent",
+      "role": "piece",
+      "sourceName": "00048不良学生_piece.png",
+      "sourceBytes": 1558962,
+      "sourceSHA256": "afe7f11b464f69bef305d583bd7426740999a7a41687152ab4b16f8a99a69157",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00048/00048_delinquent_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 41844,
+      "publicSHA256": "71d905b93ff23db7a6e832e4e12fdfcbaead41b0dc312601d043e4cca4fb3868"
     },
     {
       "number": "00049",
