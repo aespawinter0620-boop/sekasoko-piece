@@ -684,3 +684,5 @@
 - 出撃プレートだけ中央下部・独立前面・入力透過、王／四隅／全寸法維持。注目①は開始時の距離3・最寄りID固定、射程外でも他対象へ戻らず、0件保存／旧保存補完／全開始経路・支援・予測へ接続。②被Hit蓄積とATK10%は維持。
 - 正式88PNGの採用・保存・archive登録完了後、00048残4点を反映。原本95,250,343 bytes保持、等比透過WebP88点／5,444,270 bytes、公開パスはVER059_ASSET_MANIFEST.json。オウルの同一ID差替Art／Faceは新版、旧原本保持。TASK122は解消済・再照合なし。
 - 最小差分確認・既存必須CI同規模だけ、新CI／追加監査／大量シミュレーションなし。最終CI・公開結果は確認後に追記。実機Safari／ホーム画面・Google実画面・バランス未確認。059公開・正本同期後に060へ。
+
+- 最終結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48932165723（検証コミット8e95073f5e2e1e1dc4af8b325b9ab45bac8d19d4）はverify／package_site／deploy全成功。engine73／UI25／responsive32と既存oracle／inventoryを同規模で通過。公開HTML32,084,553 bytesが手元と一致、追加4WebPはHTTP200・SHA256一致。公開Chromiumで059／HOME名・59候補、新規2体選択→配置→戦闘・不良学生4ロール表示・注目snapshot保存再開・例外0を確認。正本・関連マスターはAPI読戻しで反映確認、実機Safari／ホーム画面・Google実画面・バランス未確認。
