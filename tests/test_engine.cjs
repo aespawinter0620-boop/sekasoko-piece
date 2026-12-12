@@ -532,8 +532,8 @@ test('Every in-range supporting archer fires once in lexical ID order with no fo
   const beforeActions=s.totalActions, beforeTurn=s.turn;
   const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
   assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.targetId,e.originalTargetId,e.followUp,e.damage])),
-    [['actor','target','target',false,3],['u10','target','target',true,1],['u2','target','target',true,1]]);
-  assert.equal(hp(s,'target'),85); assert.equal(s.totalActions,beforeActions+1); assert.equal(s.turn,beforeTurn+1); assert.equal(s.phase,'enemy');
+    [['actor','target','target',false,3],['u10','target','target',true,2],['u2','target','target',true,2]]);
+  assert.equal(hp(s,'target'),83); assert.equal(s.totalActions,beforeActions+1); assert.equal(s.turn,beforeTurn+1); assert.equal(s.phase,'enemy');
 });
 
 test('An archer initiating an attack excludes itself from support attack and does not start support chains', () => {
@@ -541,15 +541,15 @@ test('An archer initiating an attack excludes itself from support attack and doe
     unit('supporter','archer','player',1,2),unit('target','golem','enemy',3,2),unit('ek','king','enemy',6,4)]);
   const r=action(s,{type:'attack',unitId:'starter',targetId:'target'});
   assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.followUp])),[['starter',false],['supporter',true]]);
-  assert.equal(hp(s,'target'),87);
+  assert.equal(hp(s,'target'),86);
 });
 
-test('Support attack uses its own current inspired ATK at fifty percent with flooring and minimum one', () => {
+test('Support attack uses its own current inspired ATK at the shared combo percentage with flooring and minimum one', () => {
   const s=setup([unit('pk','king','player',0,4),unit('actor','orc','player',2,2),
     unit('archer','archer','player',0,2),unit('knight','knight','player',0,1),
     unit('target','golem','enemy',3,2),unit('ek','king','enemy',6,4)]);
   const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
-  assert.deepEqual(json(hits(r).map(e=>e.damage)),[3,1]); assert.equal(hp(s,'target'),86);
+  assert.deepEqual(json(hits(r).map(e=>e.damage)),[3,3]); assert.equal(hp(s,'target'),84);
 });
 
 test('A protected original target stays the range reference even after its first guard dies', () => {
@@ -558,8 +558,8 @@ test('A protected original target stays the range reference even after its first
     unit('guard','golem','enemy',4,2,1),unit('ek','king','enemy',6,4)]);
   const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
   assert.deepEqual(json(hits(r).map(e=>[e.unitId,e.targetId,e.originalTargetId,e.damage])),
-    [['actor','guard','target',3],['support','target','target',1]]);
-  assert.equal(hp(s,'guard'),0); assert.equal(hp(s,'target'),49);
+    [['actor','guard','target',3],['support','target','target',3]]);
+  assert.equal(hp(s,'guard'),0); assert.equal(hp(s,'target'),47);
   assert.deepEqual(json(s.candidates),['golem']);
 });
 
@@ -605,8 +605,8 @@ test('Guard priority uses current HP descending and then lexical ID order, exclu
     unit('hostile','golem','player',3,3),unit('ek','king','enemy',6,4)]);
   assert.deepEqual(json(E.combatInfo(s,'target').guardIds),['u10','u2','lower']);
   const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
-  assert.equal(guards(r)[0].unitId,'u10'); assert.equal(hp(s,'u10'),30); assert.equal(hp(s,'u2'),29);
-  assert.equal(E.combatInfo(s,'target').guardId,'u10');
+  assert.equal(guards(r)[0].unitId,'u10'); assert.equal(hp(s,'u10'),27); assert.equal(hp(s,'u2'),29);
+  assert.equal(E.combatInfo(s,'target').guardId,'u2');
   const lone=setup([unit('target','golem','enemy',3,2),unit('pk','king','player',0,4),unit('ek','king','enemy',6,4)]);
   assert.equal(E.combatInfo(lone,'target').guardId,null);
 });
@@ -617,7 +617,7 @@ test('Guard selection is recalculated before every hit even while all guards sur
     unit('gA','golem','enemy',3,1,31),unit('gB','golem','enemy',4,2,30),unit('ek','king','enemy',6,4)]);
   const r=action(s,{type:'attack',unitId:'starter',targetId:'target'});
   assert.deepEqual(json(guards(r).map(e=>e.unitId)),['gA','gB','gA']);
-  assert.deepEqual([hp(s,'gA'),hp(s,'gB'),hp(s,'target')],[28,29,50]);
+  assert.deepEqual([hp(s,'gA'),hp(s,'gB'),hp(s,'target')],[27,28,50]);
 });
 
 test('A redirected hit never redirects recursively to a second golem', () => {
@@ -686,7 +686,7 @@ test('Nonterminal prediction includes dynamic guard reselection and inspired sup
       unit('gB','golem',other,4,2,30),unit('ek','king',other,6,4)],side);
     const p=predictMatchesAct(s,'actor','target');
     assert.equal(p.terminal,false); assert.equal(p.kingKilledId,null);
-    assert.deepEqual(json(p.damageById),{gA:5}); assert.equal(hp(p.state,'target'),50);
+    assert.deepEqual(json(p.damageById),{gA:12}); assert.equal(hp(p.state,'target'),50);
   }
 });
 
@@ -772,13 +772,13 @@ test('AI includes enemy support attack when predicting the king danger after its
     unit('pA','archer','player',5,0),unit('pK','king','player',0,4)],'enemy');
   const unsafe=json(s);Object.assign(unsafe.units.find(p=>p.id==='eK'),{x:4,y:2});unsafe.phase='player'; // Hypothetical unsafe candidate; stone kings themselves cannot move.
   const threat=E.predictAttack(unsafe,'pG','eK');
-  assert.equal(threat.kingKilledId,'eK'); assert.deepEqual(json(hits(threat).map(e=>e.damage)),[3,1]);
+  assert.equal(threat.kingKilledId,'eK'); assert.deepEqual(json(hits(threat).map(e=>e.damage)),[3,3]);
   const before=json(s), selected=E.chooseAI(s); assert.deepEqual(json(s),before);
   action(s,selected); assertNoImmediateKingKill(s,'eK'); assert.equal(hp(s,'eK'),4);
 });
 
 
-test('A legal king plus eleven archers resolves all twelve hits once with full guard absorption and exact prediction', () => {
+test('A legal king plus eleven archers resolves all twelve combo hits once with guard absorption and exact prediction', () => {
   const occupied=new Set(['2,2','3,2','4,2','6,4']), positions=[];
   for(let y=0;y<5;y++) for(let x=0;x<7;x++) {
     if(Math.abs(x-3)+Math.abs(y-2)<=3&&!occupied.has(`${x},${y}`)) positions.push({x,y});
@@ -790,16 +790,16 @@ test('A legal king plus eleven archers resolves all twelve hits once with full g
   s.roster=archerIds.map((id,i)=>({id:`owned${i}`,type:'archer'})); s.formation=s.roster.map(r=>r.id);
   assert.equal(s.units.filter(u=>u.side==='player').length,12);
   assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,s.units.length);
-  const p=predictMatchesAct(s,'actor','target'); assert.deepEqual(json(p.damageById),{guard:13});
+  const p=predictMatchesAct(s,'actor','target'); assert.deepEqual(json(p.damageById),{guard:13,target:41});
   const beforeTurn=s.turn, beforeActions=s.totalActions;
   const r=action(s,{type:'attack',unitId:'actor',targetId:'target'});
   assert.equal(hits(r).length,12); assert.deepEqual(json(hits(r).map(e=>e.unitId)),['actor',...archerIds]);
   assert.deepEqual(json(hits(r).map(e=>e.followUp)),[false,...Array(11).fill(true)]);
-  assert.deepEqual(json(hits(r).map(e=>e.damage)),[2,...Array(11).fill(1)]);assert.ok(hits(r).every(e=>e.originalTargetId==='target'));
-  assert.deepEqual(json(hits(r).map(e=>e.targetId)),Array(12).fill('guard'));
-  assert.equal(guards(r).length,12); assert.deepEqual(json(s.candidates),['golem']);
+  assert.deepEqual(json(hits(r).map(e=>e.damage)),[2,2,2,3,4,4,4,5,6,7,7,8]);assert.ok(hits(r).every(e=>e.originalTargetId==='target'));
+  assert.deepEqual(json(hits(r).map(e=>e.targetId)),[...Array(5).fill('guard'),...Array(7).fill('target')]);
+  assert.equal(guards(r).length,5); assert.deepEqual(json(s.candidates),['golem']);
   assert.equal(r.events.filter(e=>e.type==='death'&&e.unitId==='guard').length,1);
-  assert.equal(hp(s,'guard'),0); assert.equal(hp(s,'target'),90); assert.equal(s.phase,'enemy');
+  assert.equal(hp(s,'guard'),0); assert.equal(hp(s,'target'),49); assert.equal(s.phase,'enemy');
   assert.equal(s.totalActions,beforeActions+1); assert.equal(s.turn,beforeTurn+1);
 });
 
@@ -941,7 +941,7 @@ test('A captured archer cannot support from hand but supports immediately after 
   const first=action(s,{type:'attack',unitId:'actor',targetId:'target'}); assert.equal(hits(first).length,1); assert.equal(hp(s,'target'),94);
   action(s,{type:'wait'}); action(s,{type:'deploy',unitId:'a',x:0,y:4}); assert.equal(hp(s,'a'),64);
   action(s,{type:'wait'}); const second=action(s,{type:'attack',unitId:'actor',targetId:'target'});
-  assert.deepEqual(json(hits(second).map(e=>[e.unitId,e.followUp])),[['actor',false],['a',true]]); assert.equal(hp(s,'target'),87);
+  assert.deepEqual(json(hits(second).map(e=>[e.unitId,e.followUp])),[['actor',false],['a',true]]); assert.equal(hp(s,'target'),86);
 });
 
 test('A captured golem in hand cannot guard, and redeployment protects its new king immediately', () => {
@@ -1025,7 +1025,7 @@ test('Guardian and follow-up captures take the actual struck individuals exactly
   assert.deepEqual(json(preview.events.filter(e=>e.type==='capture').map(e=>e.unitId)),['guard','target']);
   const result=action(s,{type:'attack',unitId:'actor',targetId:'target'});
   assert.deepEqual(json(result.events.filter(e=>e.type==='capture').map(e=>e.unitId)),['guard','target']);
-  assert.deepEqual(json(s.hands.player.map(u=>u.id)),['guard','target']); assert.equal(hits(result).length,3);
+  assert.deepEqual(json(s.hands.player.map(u=>u.id)),['guard','target']); assert.equal(hits(result).length,2);
   assert.equal(s.units.some(u=>u.id==='guard'||u.id==='target'),false); assert.equal(s.totalActions,1); assertInventory(s);
 });
 

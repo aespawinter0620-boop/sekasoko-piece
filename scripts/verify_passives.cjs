@@ -3,7 +3,7 @@
 /*
  * VER.007 independent passive-resolution and capture oracle, captured from the original
  * read-only audit, adapted for VER.007 capture/return bookkeeping. The original
- * random generation stays unchanged; VER.016 updates the existing oracle to all-character support at half effective ATK.
+ * random generation stays unchanged; VER.016 updates the existing oracle to all-character support; VER.062 updates the same cases to sequential 100% + 25pt support.
  * No production code, repository state, or network is changed.
  *
  * Run from the repository root:
@@ -58,7 +58,7 @@ const stat=(p,key)=>{const star=p.type==='king'?1:p.awakening||1,g=Math.min(star
 function reference(source, actorId, targetId) {
   const s = clone(source), hits = [], deaths = [], captures = [];
   s.hands = clone(source.hands || {player:[],enemy:[]});
-  let ended = false;
+  let ended = false, combo = 0;
   const get = id => s.units.find(p => p.id === id);
   // Extend the existing oracle for immediate growth; keep its original boards and attack cases.
   const rankCost = { king:100, slime:100, hamster:100, goblin:200, knight:300, archer:300, orc:300, mage:400, golem:500, dragon:1000, mikoto:1000 };
@@ -78,16 +78,16 @@ function reference(source, actorId, targetId) {
     }
   }
   function strike(id, follow) {
-    const count=get(id)?.type==='hamster'?2:1;
-    for(let i=0;i<count;i++)strikeOnce(id,follow);
+    const count=get(id)?.type==='hamster'?2:1,percent=follow?100+25*combo++:100;
+    for(let i=0;i<count;i++)strikeOnce(id,follow,percent);
   }
-  function strikeOnce(id, follow) {
+  function strikeOnce(id, follow, percent) {
     const attacker = get(id), original = get(targetId);
     if (ended || !attacker || !original) return;
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
       && p.side === attacker.side && dist(p, attacker) === 1).length;
     const effective = Math.floor((stat(attacker,'atk')+(attacker.type==='king'&&attacker.divineForm==='ascended'?attacker.royalAttackBonus??(attacker.royalGrowth||0):0)) * (1 + boost * .5));
-    let damage = Math.max(1,Math.floor(effective * (follow ? .5 : 1)));
+    let damage = Math.max(1,Math.floor(effective * percent / 100));
     const guard = s.units.filter(p => p.hp > 0 && p.type === 'golem'
       && p.side === original.side && dist(p, original) === 1)
       .sort((a, b) => b.hp - a.hp || cmp(a, b))[0];
@@ -244,7 +244,7 @@ const supportBadThreat = Engine.predictAttack(supportBad, 'pG', 'eK');
 assert.equal(chosenThreats.some(p => p.kingKilledId === 'eK'), false);
 assert.equal(supportBadThreat.kingKilledId, 'eK');
 assert.deepEqual(Array.from(supportBadThreat.events.filter(e => e.type === 'attack'), e =>
-  [e.unitId, e.damage, e.followUp]), [['pG', 3, false], ['pA', 1, true]]);
+  [e.unitId, e.damage, e.followUp]), [['pG', 3, false], ['pA', 3, true]]);
 
 console.log(JSON.stringify({
   seedStart: 6007,
