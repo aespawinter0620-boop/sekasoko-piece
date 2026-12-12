@@ -1583,6 +1583,7 @@ const Engine = (() => {
     const ids=state.units.filter(p=>p.hp>0&&p.side===actorSide&&p.id!==actorId&&hasPassive(p,'supportAttack')).sort(byId).map(p=>p.id);
     for(const id of ids){const p=find(state,id),target=find(state,targetId);if(!active(state)||!target||target.hp<=0||target.side===actorSide)break;if(!p||p.hp<=0||p.side!==actorSide||distance(p,target)>characterInfo(p).range)continue;const recipient=attentionFor(state,p)||target;if(distance(p,recipient)>characterInfo(p).range)continue;addGauge(p);resolveHits(state,id,recipient.id,true,events,draw,evadeDraw,normalHitCount(state,id));}
   }
+  function canWait(state,id=null){return ['player','enemy'].includes(state.phase)&&(!id||state.units.some(u=>u.id===id&&u.side===state.phase&&u.hp>0));}
   function act(state, action, draw = Math.random, evadeDraw = draw) {
     const preview=arguments[4]===true;
     const events = [];
@@ -1591,7 +1592,7 @@ const Engine = (() => {
     if (!action || !['move','ambush','attack','wait','deploy','ultimate'].includes(action.type)) return invalid('行動を選んでね。');
     let actor = action.unitId ? find(state, action.unitId) : null;
     if (!['wait', 'deploy'].includes(action.type) && (!actor || actor.side !== state.phase || actor.hp <= 0)) return invalid('今の陣営の駒を選んでね。');
-    if (action.type === 'wait' && action.unitId && (!actor || actor.side !== state.phase || actor.hp <= 0)) return invalid('今の陣営の駒を選んでね。');
+    if (action.type === 'wait' && !canWait(state,action.unitId)) return invalid('今の陣営の駒を選んでね。');
 
     const actingSide=state.phase;
     const sideName = state.phase === 'player' ? '味方' : '敵';
@@ -1903,7 +1904,7 @@ const Engine = (() => {
     const opponents=state.units.filter(p=>p.side==='player'),danger=p=>opponents.reduce((n,e)=>n+(distance(e,p)<=characterInfo(e).range+characterInfo(e).move?battleStats(e).atk:0),0);
     const offer=(action,n)=>{n=Math.min(action.type==='ambush'||skillInfo(state,action.unitId).ultimate?.hits?1999999:9999,n);if(n>value){best=action;value=n;}};
     for(const piece of state.units.filter(p=>p.side==='enemy').sort(byId)){
-      if(piece.hp>0&&hasPassive(piece,'meditation')&&gauge(piece)<5&&!targets(state,piece.id).length&&danger(piece)<piece.hp)offer({type:'wait',unitId:piece.id},6+gauge(piece)*2);
+      if(canWait(state,piece.id)&&hasPassive(piece,'meditation')&&gauge(piece)<5&&!targets(state,piece.id).length&&danger(piece)<piece.hp)offer({type:'wait',unitId:piece.id},6+gauge(piece)*2);
       if(hasPassive(piece,'ambush'))for(const move of moves(state,piece.id))for(const target of ambushTargets(state,piece.id,move.x,move.y)){const action={type:'ambush',unitId:piece.id,x:move.x,y:move.y,targetId:target.id};offer(action,score(predictAction(state,action)));}
       if(hasPassive(piece,'merge')&&value<50)for(const move of moves(state,piece.id)){const absorbed=state.units.filter(p=>p.side===piece.side&&p.id!==piece.id&&p.type==='slime'&&distance(move,p)===1);if(absorbed.length)offer({type:'move',unitId:piece.id,x:move.x,y:move.y},absorbed.reduce((n,p)=>n+p.hp+battleStats(p).atk,0));}
       const info=skillInfo(state,piece.id).ultimate;if(!info?.usable)continue;
@@ -1947,7 +1948,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

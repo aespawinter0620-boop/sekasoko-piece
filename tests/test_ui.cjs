@@ -15,7 +15,7 @@ assert.notEqual(qaHTML,html);
  const page=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce',deviceScaleFactor:1});
  const errors=[],requests=[];let passed=0;
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
- async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#kingWaitBtn').click();}
+ async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#trayWait').click();}
  async function formationTap(id){await page.evaluate(id=>{const rows=globalThis.__qaShowcaseRows(),index=rows.findIndex(p=>p.id===id),shelf=document.querySelector('#showcaseShelf'),columns=innerHeight>=innerWidth?3:6;shelf.scrollTop=Math.floor(index/columns)*parseFloat(shelf.style.getPropertyValue('--sc-row-height'));shelf.dispatchEvent(new Event('scroll'));},id);await page.locator(`[data-owned-id="${id}"]`).click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
  async function load(classic=true){await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});await page.waitForSelector('.unit');if(classic)await sparseBattle();}
@@ -107,7 +107,7 @@ assert.notEqual(qaHTML,html);
     const after=await state();assert.equal(after.totalActions,before.totalActions+2);assert.equal(after.turn,before.turn+2);const n=after.units.find(u=>u.type==='knight'&&u.side==='player');assert.deepEqual([n.x,n.y],[2,1]);await fixed(b);
     await page.waitForTimeout(150);assert.deepEqual(await state(),after);
   });
-  await check('King-cell wait is available after selection and clears targeting without extra actions',async()=>{
+  await check('Tray wait is available after selection and clears targeting without extra actions',async()=>{
     const before=await state();assert.equal(await page.locator('.unit.is-selected').count(),0);await waitWithKing();await ready();assert.equal((await state()).totalActions,before.totalActions+2);
     await load();await ranged();await select('archer');const attacking=await state();await waitWithKing();await ready();assert.equal(await mode(),false);assert.equal((await state()).totalActions,attacking.totalActions+2);
   });
