@@ -668,3 +668,11 @@
 - engine73・必要な簡単な発動／保存復帰確認を通過。既存必須CI実行中、新CIケース・独立監査・大量シミュレーションなし。実機Safari／ホーム画面・Google実画面・操作性／バランスは未確認。
 
 - 作業版検証結果：既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48837466140 はverify成功（engine73／UI25／responsive32・既存oracle／inventory）、作業ブランチのためpackage_site／deployは予定どおりskip。公開を行っていない。Chromiumで59候補→新キャラ2体選択→配置→戦闘・保存再開・例外0を確認。 管理表に作業版・素材待ちを反映。公開後の現行正本／関連マスター最終同期は88点条件待ち。
+
+## VER.059作業版 追加差分（未公開） — 2026年12月12日
+
+- Issue #65／BL85／TASK132：出撃プレートだけ台座基準の中央下部・独立前面へ。正式SCF-DEP-PLATE・幅／比率、王／四隅・Piece／台座／棚／全寸法・代表ID／判定／操作／ariaを維持、入力透過。
+- Issue #66／BL86／TASK133：注目①をフェーズ開始の距離3・最寄りID順で固定。RNG／技条件で選出除外なし、途中の距離変化では解除せず、射程外の他対象への復帰なし。固定解除後は再選定なし、移動／非攻撃／反応・実受け手転送と②Hit蓄積／ATK10%は維持。開始／初手／次階層、0件保存・旧保存補完・支援／予測／次陣営コピーへ共通接続。
+- 新規正式25点＋同一ID差替オウルArt／Faceを取得、原本を別保存して派生27点追加更新。正式84/88、原本89,754,385 bytes／WebP5,121,336 bytes。残00048の4点が公開条件。TASK122旧Art照合は完了解消・重複実施なし。
+- 新戦闘で音楽／拍動時計を0へリセットし、次階層での発動遅延を解消。既存22体実装・性能・保存・素材規格を保持。
+- コード `7120859c739c13a2f07a65ad0174e7aee2176daa`、必要差分と既存engine73成功。必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48923101631 はverify成功（engine73／UI25／responsive32・既存oracle／inventory）。作業ブランチのためpackage_site／deployは予定どおりskip、本番公開なし。公開／タグ59／公開後正本同期は素材条件待ち、本番058維持。060は059完了後。追加監査・新CI・大量撮影／戦闘なし、実機・Google実画面未確認。
