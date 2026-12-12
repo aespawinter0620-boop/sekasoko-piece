@@ -704,3 +704,5 @@
 - 正常完了したmoveだけDOM配置とcontext.positionsをイベントの着地点へ同時同期。奇襲後の反撃／見切・支援方向・ダメージ・状態ダメージ・撃破等が移動元へ残る表示不具合を修正。既存generation／revision／取消保護を維持し、最終座標一括参照・戦闘計算・乱数・HP／ゲージ・順序・保存・演出速度は変更しない。
 - 所有SHOWCASEの王専用SCF-KING-PLATEも出撃プレートと同じ独立前面レイヤーへ移し、幅420×k・420:136・台座top＋185×scale・中央揃え／ステージ内clampを共用。各専用素材・四隅背面・台座／Piece／接地／棚／カード寸法／列数／名前／仮想スクロールと既存出撃プレートの位置・寸法を保持。z4・入力透過・aria-hidden、王の重複表示なし。図鑑・盤上・詳細は対象外、新規素材なし。
 - build／check成功。使い捨てChromiumの縦390×844／横844×390で移動→奇襲→反撃の着地点表示、王／出撃の前面位置・画像別参照・入力非干渉を最小確認、例外0。必須CI・公開結果は確認後追記。新CIケース・追加監査・大量撮影・サブエージェント・大規模戦闘なし。iPhone実機Safari／ホーム画面・Google実画面は未確認。
+
+- 最終結果：必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/48940986440（検証コミット1c7d19cbcbb814254ea308dbea6cdf5340281aa0）はverify／package_site／deploy全成功。engine73／UI25／responsive32・既存oracle／inventoryを同規模で通過。公開HTML32,097,392 bytesが手元と一致、公開Chromiumで061／HOME名・王／出撃プレートの縦横中央下部前面・タップ非干渉・例外0を確認。実機Safari／ホーム画面・Google実画面は未確認。
