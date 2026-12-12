@@ -2,29 +2,10 @@
   "version": "VER.059 working, unpublished",
   "releaseGate": {
     "required": 88,
-    "registeredAtStart": 59,
+    "registered": 84,
     "ready": false
   },
   "assets": [
-    {
-      "number": "00038",
-      "key": "kobold",
-      "role": "piece",
-      "sourceName": "00038コボルト_piece.png",
-      "sourceBytes": 1708117,
-      "sourceSHA256": "06872103530f7fb091fd9593659da4a75cea080f51e984dc3e1d625cdbb132cf",
-      "sourceSize": [
-        1254,
-        1254
-      ],
-      "publicPath": "assets/characters/00038/00038_kobold_piece.webp",
-      "publicSize": [
-        384,
-        384
-      ],
-      "publicBytes": 42268,
-      "publicSHA256": "262b677986b0893ff3278379dff57dbf302c41b8bf1325255f2d4304c7575dc1"
-    },
     {
       "number": "00038",
       "key": "kobold",
@@ -43,6 +24,25 @@
       ],
       "publicBytes": 65388,
       "publicSHA256": "e263bf48e74ae54099aceb8ba2dbf96a50d27cf84087eeca94f5813b412aa5e9"
+    },
+    {
+      "number": "00038",
+      "key": "kobold",
+      "role": "attack",
+      "sourceName": "00038コボルト_attack.png",
+      "sourceBytes": 2173776,
+      "sourceSHA256": "4c83ef462d52107beb492fd660a4e498b49a16c0ae026f1df1d2455c88cd5b55",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00038/00038_kobold_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 102042,
+      "publicSHA256": "575d468dffd8ee6a6157ac52a093b95684a3de80401ca17ec2b266f687efa688"
     },
     {
       "number": "00038",
@@ -66,40 +66,21 @@
     {
       "number": "00038",
       "key": "kobold",
-      "role": "attack",
-      "sourceName": "00038コボルト_attack.png",
-      "sourceBytes": 2173776,
-      "sourceSHA256": "4c83ef462d52107beb492fd660a4e498b49a16c0ae026f1df1d2455c88cd5b55",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00038/00038_kobold_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 102042,
-      "publicSHA256": "575d468dffd8ee6a6157ac52a093b95684a3de80401ca17ec2b266f687efa688"
-    },
-    {
-      "number": "00039",
-      "key": "mandragora",
       "role": "piece",
-      "sourceName": "00039マンドラゴラ_piece.png",
-      "sourceBytes": 1479379,
-      "sourceSHA256": "462f5df3ed3c04718852d6f89cf60ec2690ba0a2c87bd1d1ba21259b736b9053",
+      "sourceName": "00038コボルト_piece.png",
+      "sourceBytes": 1708117,
+      "sourceSHA256": "06872103530f7fb091fd9593659da4a75cea080f51e984dc3e1d625cdbb132cf",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00039/00039_mandragora_piece.webp",
+      "publicPath": "assets/characters/00038/00038_kobold_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 35478,
-      "publicSHA256": "c2e3910e5b3dd0a3eef84dd11d7edea84d4ee65c483d73c28cbf51b2ed99bcd9"
+      "publicBytes": 42268,
+      "publicSHA256": "262b677986b0893ff3278379dff57dbf302c41b8bf1325255f2d4304c7575dc1"
     },
     {
       "number": "00039",
@@ -123,6 +104,25 @@
     {
       "number": "00039",
       "key": "mandragora",
+      "role": "attack",
+      "sourceName": "00039マンドラゴラ_attack.png",
+      "sourceBytes": 1745801,
+      "sourceSHA256": "1b6808f6bf81cb552a8c33b9a0b3c92c084238c0ce5c92f2bf567b21fa3fb54e",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00039/00039_mandragora_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 74826,
+      "publicSHA256": "1fb08c1d92180a38833b4a984e3f351eee7f93e19371a4842e8553bf3173cc96"
+    },
+    {
+      "number": "00039",
+      "key": "mandragora",
       "role": "face",
       "sourceName": "00039マンドラゴラ_face.png",
       "sourceBytes": 364171,
@@ -142,40 +142,21 @@
     {
       "number": "00039",
       "key": "mandragora",
-      "role": "attack",
-      "sourceName": "00039マンドラゴラ_attack.png",
-      "sourceBytes": 1745801,
-      "sourceSHA256": "1b6808f6bf81cb552a8c33b9a0b3c92c084238c0ce5c92f2bf567b21fa3fb54e",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00039/00039_mandragora_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 74826,
-      "publicSHA256": "1fb08c1d92180a38833b4a984e3f351eee7f93e19371a4842e8553bf3173cc96"
-    },
-    {
-      "number": "00040",
-      "key": "metalSpider",
       "role": "piece",
-      "sourceName": "00040メタルスパイダー_piece.png",
-      "sourceBytes": 888493,
-      "sourceSHA256": "c1ba43055b972e3cd603e5fb9ac5751443a54458b702c0e3734c294f6d21cfcb",
+      "sourceName": "00039マンドラゴラ_piece.png",
+      "sourceBytes": 1479379,
+      "sourceSHA256": "462f5df3ed3c04718852d6f89cf60ec2690ba0a2c87bd1d1ba21259b736b9053",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00040/00040_metalSpider_piece.webp",
+      "publicPath": "assets/characters/00039/00039_mandragora_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 27834,
-      "publicSHA256": "bd703df20889372b1bee42425b28690c17d0de22632fd9078e674aeadc60c710"
+      "publicBytes": 35478,
+      "publicSHA256": "c2e3910e5b3dd0a3eef84dd11d7edea84d4ee65c483d73c28cbf51b2ed99bcd9"
     },
     {
       "number": "00040",
@@ -199,6 +180,25 @@
     {
       "number": "00040",
       "key": "metalSpider",
+      "role": "attack",
+      "sourceName": "00040メタルスパイダー_attack.png",
+      "sourceBytes": 1016224,
+      "sourceSHA256": "9a83cd67288764e809c80c89ea06017617fca4f68f61920f882225641f6a50d9",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00040/00040_metalSpider_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 63074,
+      "publicSHA256": "d70ba6106f8545f48704ec40d3846d5efacf94ad27cd2678cb07bde106f544fa"
+    },
+    {
+      "number": "00040",
+      "key": "metalSpider",
       "role": "face",
       "sourceName": "00040メタルスパイダー_face.png",
       "sourceBytes": 387492,
@@ -218,40 +218,21 @@
     {
       "number": "00040",
       "key": "metalSpider",
-      "role": "attack",
-      "sourceName": "00040メタルスパイダー_attack.png",
-      "sourceBytes": 1016224,
-      "sourceSHA256": "9a83cd67288764e809c80c89ea06017617fca4f68f61920f882225641f6a50d9",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00040/00040_metalSpider_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 63074,
-      "publicSHA256": "d70ba6106f8545f48704ec40d3846d5efacf94ad27cd2678cb07bde106f544fa"
-    },
-    {
-      "number": "00041",
-      "key": "apprenticeSwordsman",
       "role": "piece",
-      "sourceName": "00041見習い剣士_piece.png",
-      "sourceBytes": 1211842,
-      "sourceSHA256": "57e00375c6bbc7e395a12bf444ba0eb42ee8422fbc8f518600500480e6d4082c",
+      "sourceName": "00040メタルスパイダー_piece.png",
+      "sourceBytes": 888493,
+      "sourceSHA256": "c1ba43055b972e3cd603e5fb9ac5751443a54458b702c0e3734c294f6d21cfcb",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00041/00041_apprenticeSwordsman_piece.webp",
+      "publicPath": "assets/characters/00040/00040_metalSpider_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 33504,
-      "publicSHA256": "74232eb30c77e3005130c3be35e6a22dfb54cf47286636da67046de12810afb1"
+      "publicBytes": 27834,
+      "publicSHA256": "bd703df20889372b1bee42425b28690c17d0de22632fd9078e674aeadc60c710"
     },
     {
       "number": "00041",
@@ -275,6 +256,25 @@
     {
       "number": "00041",
       "key": "apprenticeSwordsman",
+      "role": "attack",
+      "sourceName": "00041見習い剣士_attack.png",
+      "sourceBytes": 1544579,
+      "sourceSHA256": "5f5548f20f26c119247a8443622cb6df54ae9b71666587410f01e958dfaae996",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00041/00041_apprenticeSwordsman_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 83360,
+      "publicSHA256": "a58523d8ab6617123172a4587fb1108c76bc7901436fadc5defd397837d2a857"
+    },
+    {
+      "number": "00041",
+      "key": "apprenticeSwordsman",
       "role": "face",
       "sourceName": "00041見習い剣士_face.png",
       "sourceBytes": 334422,
@@ -292,23 +292,23 @@
       "publicSHA256": "757c38c0a68b00b31f4bccfa98368a92610518c21c974c3b1619fec3c3718a1c"
     },
     {
-      "number": "00042",
-      "key": "apprenticeMage",
+      "number": "00041",
+      "key": "apprenticeSwordsman",
       "role": "piece",
-      "sourceName": "00042見習い魔術師_piece.png",
-      "sourceBytes": 1543618,
-      "sourceSHA256": "4cde0467e389db62933acc93c4e8381771dd20d40dd8a309fbd7477f1cab0f01",
+      "sourceName": "00041見習い剣士_piece.png",
+      "sourceBytes": 1211842,
+      "sourceSHA256": "57e00375c6bbc7e395a12bf444ba0eb42ee8422fbc8f518600500480e6d4082c",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00042/00042_apprenticeMage_piece.webp",
+      "publicPath": "assets/characters/00041/00041_apprenticeSwordsman_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 41366,
-      "publicSHA256": "804ccf0bfd88615a06a19ade9b0a40c341e9b16333e9c59ec2598c97fcc03554"
+      "publicBytes": 33504,
+      "publicSHA256": "74232eb30c77e3005130c3be35e6a22dfb54cf47286636da67046de12810afb1"
     },
     {
       "number": "00042",
@@ -332,6 +332,25 @@
     {
       "number": "00042",
       "key": "apprenticeMage",
+      "role": "attack",
+      "sourceName": "00042見習い魔術師_attack.png",
+      "sourceBytes": 1837092,
+      "sourceSHA256": "e8ae3cfeb9c30ad67f64f54a0338e96942625a3ba169f3071f57429847aed3d2",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00042/00042_apprenticeMage_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 91084,
+      "publicSHA256": "a717e98904c61403f43a73220d314f52b0cc61fcf4e15cae856647a411ae5cf5"
+    },
+    {
+      "number": "00042",
+      "key": "apprenticeMage",
       "role": "face",
       "sourceName": "00042見習い魔術師_face.png",
       "sourceBytes": 400182,
@@ -349,23 +368,23 @@
       "publicSHA256": "6110b6bdc3f1d48598b91009200cf81214ed744f7329f035ed81bde74b37e454"
     },
     {
-      "number": "00043",
-      "key": "foxCub",
+      "number": "00042",
+      "key": "apprenticeMage",
       "role": "piece",
-      "sourceName": "00043子狐_piece.png",
-      "sourceBytes": 669931,
-      "sourceSHA256": "a7127a4c63b322569d3490977399bc8c7ba05bd5fd01cb8690a270a5c9d557fa",
+      "sourceName": "00042見習い魔術師_piece.png",
+      "sourceBytes": 1543618,
+      "sourceSHA256": "4cde0467e389db62933acc93c4e8381771dd20d40dd8a309fbd7477f1cab0f01",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00043/00043_foxCub_piece.webp",
+      "publicPath": "assets/characters/00042/00042_apprenticeMage_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 19514,
-      "publicSHA256": "bbfd195a1311e4dc48e703eca9887c67bfadbfb2e4c78339e4d4a2a7bcacc6b2"
+      "publicBytes": 41366,
+      "publicSHA256": "804ccf0bfd88615a06a19ade9b0a40c341e9b16333e9c59ec2598c97fcc03554"
     },
     {
       "number": "00043",
@@ -389,6 +408,25 @@
     {
       "number": "00043",
       "key": "foxCub",
+      "role": "attack",
+      "sourceName": "00043子狐_attack.png",
+      "sourceBytes": 964714,
+      "sourceSHA256": "73592ce63adfa4ede6a05fb22ce3e1da306aeaee8fa1d58a8fa261d50de42b0f",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00043/00043_foxCub_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 51744,
+      "publicSHA256": "ac60b6ee02b6b5793f7f85bccfb8c695ebd1eafdf0f33329462fa334fc22a090"
+    },
+    {
+      "number": "00043",
+      "key": "foxCub",
       "role": "face",
       "sourceName": "00043子狐_face.png",
       "sourceBytes": 274470,
@@ -404,6 +442,25 @@
       ],
       "publicBytes": 34424,
       "publicSHA256": "f250e6e2019e5cdd322cd2a98e35022080e5e3d3ec2b403f865bf1508cbb611c"
+    },
+    {
+      "number": "00043",
+      "key": "foxCub",
+      "role": "piece",
+      "sourceName": "00043子狐_piece.png",
+      "sourceBytes": 669931,
+      "sourceSHA256": "a7127a4c63b322569d3490977399bc8c7ba05bd5fd01cb8690a270a5c9d557fa",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00043/00043_foxCub_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 19514,
+      "publicSHA256": "bbfd195a1311e4dc48e703eca9887c67bfadbfb2e4c78339e4d4a2a7bcacc6b2"
     },
     {
       "number": "00044",
@@ -425,6 +482,63 @@
       "publicSHA256": "93cdeb9bec1b42e0105929e56530f171bf4ccdf08f6992d64311029ae0be5ce7"
     },
     {
+      "number": "00044",
+      "key": "yuito",
+      "role": "attack",
+      "sourceName": "00044流離う結人_attack.png",
+      "sourceBytes": 1332897,
+      "sourceSHA256": "f28840ab791ac2e7bc1b19b13e5e952c36d5ed596396307996622381092bd76a",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00044/00044_yuito_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 64404,
+      "publicSHA256": "aa915f1c1b58d7bdcf2df9dfcf55af3cb7492c3073c0f22dd3842643990a2a62"
+    },
+    {
+      "number": "00044",
+      "key": "yuito",
+      "role": "face",
+      "sourceName": "00044流離う結人_face.png",
+      "sourceBytes": 307912,
+      "sourceSHA256": "42996af1b03a338294cc7aba9933a58f6c7768b42307a5d4e3c1e7f3b2a9472b",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00044/00044_yuito_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 46736,
+      "publicSHA256": "a09886c8ccbdbca766dcbac1cfd91cd312055a51f312b7fa16948402396e8a8c"
+    },
+    {
+      "number": "00044",
+      "key": "yuito",
+      "role": "piece",
+      "sourceName": "00044流離う結人_piece.png",
+      "sourceBytes": 1418451,
+      "sourceSHA256": "f1421168ffe73100a86901e6936c196a0ca8a828e3495896ac22b65e3a786f61",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00044/00044_yuito_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 31004,
+      "publicSHA256": "57b5493283058ca3fdc9bb3f4de1630550d17b5257da5d5df115e0b7c2a9c836"
+    },
+    {
       "number": "00045",
       "key": "iori",
       "role": "art",
@@ -442,6 +556,63 @@
       ],
       "publicBytes": 40948,
       "publicSHA256": "4696775f1c15b41c6824ecd3609d4b62d945e38f8a65a8561055f8f28823f64a"
+    },
+    {
+      "number": "00045",
+      "key": "iori",
+      "role": "attack",
+      "sourceName": "00045神影伊織_attack.png",
+      "sourceBytes": 849299,
+      "sourceSHA256": "31b867449110169c454714440e534ec3f3e252d6f8b4a99ad2fab7aa19fb38db",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00045/00045_iori_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 68160,
+      "publicSHA256": "5ce4877c001772167c7c79a29ea3671c6de96a796b63abcd1469548e4500c161"
+    },
+    {
+      "number": "00045",
+      "key": "iori",
+      "role": "face",
+      "sourceName": "00045神影伊織_face.png",
+      "sourceBytes": 335125,
+      "sourceSHA256": "5745c2fdc23cba6f1ab0975700f9c8007b93fe284d627ea3f025c7150e2f322d",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00045/00045_iori_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 48468,
+      "publicSHA256": "aee3782fea19b1b928c0bd5623a43d4f0f80144edf67de02278c8d3710a7cefd"
+    },
+    {
+      "number": "00045",
+      "key": "iori",
+      "role": "piece",
+      "sourceName": "00045神影伊織_piece.png",
+      "sourceBytes": 1245056,
+      "sourceSHA256": "7b83d83f1d8fd78a216e4ff65dfb5a70dcafc5011b700a12d3f1d4509707f377",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00045/00045_iori_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 26730,
+      "publicSHA256": "a35b8a311f9c7b235ef91e124c911a0a4d3b5b7dad4dbde52b80d24bc378714f"
     },
     {
       "number": "00046",
@@ -463,6 +634,63 @@
       "publicSHA256": "01305656f9c747a2f192a100fb24f9b49e8d44954d602c59ab06f0a725c9c321"
     },
     {
+      "number": "00046",
+      "key": "kyudoGirl",
+      "role": "attack",
+      "sourceName": "00046弓道少女_attack.png",
+      "sourceBytes": 1006952,
+      "sourceSHA256": "dc4f26a6e29bd47785c27915b8b99db0a72fd5a9d1cb52e0ac0b3939d58a7901",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00046/00046_kyudoGirl_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 83416,
+      "publicSHA256": "597971d192468cecf3e81f33ac79bd0a36a1239b173353f339a247fbf0a5c20c"
+    },
+    {
+      "number": "00046",
+      "key": "kyudoGirl",
+      "role": "face",
+      "sourceName": "00046弓道少女_face.png",
+      "sourceBytes": 370797,
+      "sourceSHA256": "e310555bfb802bf2ba7004966e43a9ac8e27a8e5faf5c6ba11d5a6d0ea55baba",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00046/00046_kyudoGirl_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 57558,
+      "publicSHA256": "e1711b92268513731dfca35f6c264533850a8916969488656512a1981d87cc79"
+    },
+    {
+      "number": "00046",
+      "key": "kyudoGirl",
+      "role": "piece",
+      "sourceName": "00046弓道少女_piece.png",
+      "sourceBytes": 1480655,
+      "sourceSHA256": "bce6a357905c79a35f40e5e4c797e90263b9f0bbf0799205f6ec0b318cbb4d6a",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00046/00046_kyudoGirl_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 38302,
+      "publicSHA256": "85d651fc3733b4a7ccfb4bcc5b02ca7e7644fb09fc4a3964eb5eadd4f47e72ad"
+    },
+    {
       "number": "00047",
       "key": "trackGirl",
       "role": "art",
@@ -482,23 +710,61 @@
       "publicSHA256": "cb3da361ce5806e36a8ca1860e6bc14b253882fa886545a32c4bb02f48caf0fc"
     },
     {
-      "number": "00049",
-      "key": "skeleton",
+      "number": "00047",
+      "key": "trackGirl",
+      "role": "attack",
+      "sourceName": "00047陸上少女_attack.png",
+      "sourceBytes": 851694,
+      "sourceSHA256": "58dde869df79382a92da6b1c8e668c5de81bae9410e5ff0dc5d72f3f9aa210bb",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00047/00047_trackGirl_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 65414,
+      "publicSHA256": "4bf88fd9e9b6ce9f27781a967549628df94498930d9d4f29744cfe37fe08b79f"
+    },
+    {
+      "number": "00047",
+      "key": "trackGirl",
+      "role": "face",
+      "sourceName": "00047陸上少女_face.png",
+      "sourceBytes": 331647,
+      "sourceSHA256": "b110536bc10835d06b961c142d3874b71c7d85cfb3c7c3be4e9e1148abe7ab31",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00047/00047_trackGirl_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 58638,
+      "publicSHA256": "530b04ceb7724e8796508465c9460bad8064dae017a26738d2ece1e676e19313"
+    },
+    {
+      "number": "00047",
+      "key": "trackGirl",
       "role": "piece",
-      "sourceName": "00049スケルトン_piece.png",
-      "sourceBytes": 1028026,
-      "sourceSHA256": "5c76e66183291880176b9f211657bfa28c76e4e33248d1781933704284a43a5e",
+      "sourceName": "00047陸上少女_piece.png",
+      "sourceBytes": 1014366,
+      "sourceSHA256": "8d3d6ab285102531c942b6bb6d9fd2c9bf573d1270eed90ddfb0cc37553754fb",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00049/00049_skeleton_piece.webp",
+      "publicPath": "assets/characters/00047/00047_trackGirl_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 32118,
-      "publicSHA256": "79bb06e3a9dbd2b63071d3da7f3e85a4d1c588cd0c0d01366663fc451643ecad"
+      "publicBytes": 28094,
+      "publicSHA256": "3e7b2e460037fa627e4b2a83e7ae00ad11f36fae4bfb11c05d77b377d2fce15d"
     },
     {
       "number": "00049",
@@ -522,6 +788,25 @@
     {
       "number": "00049",
       "key": "skeleton",
+      "role": "attack",
+      "sourceName": "00049スケルトン_attack.png",
+      "sourceBytes": 1418459,
+      "sourceSHA256": "838f1f6d21f4df014b0300da32ed420da4db05dee910046f243015f8187f2a8f",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00049/00049_skeleton_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 89430,
+      "publicSHA256": "57fdf1779a68d651a36bcc0ca14b50e799643a17c6ef04caee8df7b9bba75a0e"
+    },
+    {
+      "number": "00049",
+      "key": "skeleton",
       "role": "face",
       "sourceName": "00049スケルトン_face.png",
       "sourceBytes": 266782,
@@ -541,40 +826,21 @@
     {
       "number": "00049",
       "key": "skeleton",
-      "role": "attack",
-      "sourceName": "00049スケルトン_attack.png",
-      "sourceBytes": 1418459,
-      "sourceSHA256": "838f1f6d21f4df014b0300da32ed420da4db05dee910046f243015f8187f2a8f",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00049/00049_skeleton_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 89430,
-      "publicSHA256": "57fdf1779a68d651a36bcc0ca14b50e799643a17c6ef04caee8df7b9bba75a0e"
-    },
-    {
-      "number": "00050",
-      "key": "lizardman",
       "role": "piece",
-      "sourceName": "00050リザードマン_piece.png",
-      "sourceBytes": 1333775,
-      "sourceSHA256": "8ea88eb4ffac899b173f63887843736437c879c352fa9541e31dda367daa5734",
+      "sourceName": "00049スケルトン_piece.png",
+      "sourceBytes": 1028026,
+      "sourceSHA256": "5c76e66183291880176b9f211657bfa28c76e4e33248d1781933704284a43a5e",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00050/00050_lizardman_piece.webp",
+      "publicPath": "assets/characters/00049/00049_skeleton_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 41980,
-      "publicSHA256": "217972c5f5a437dbac3d978a6e25af43da190c4eb74d0496398a39d6fc3c7fcf"
+      "publicBytes": 32118,
+      "publicSHA256": "79bb06e3a9dbd2b63071d3da7f3e85a4d1c588cd0c0d01366663fc451643ecad"
     },
     {
       "number": "00050",
@@ -598,6 +864,25 @@
     {
       "number": "00050",
       "key": "lizardman",
+      "role": "attack",
+      "sourceName": "00050リザードマン_attack.png",
+      "sourceBytes": 985788,
+      "sourceSHA256": "9f27bf71887d6dcfa24bfa19fe6edcc6c2f371e9b23cde9eed774ffc0805bd95",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00050/00050_lizardman_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 68540,
+      "publicSHA256": "00f99cbcf71edbb3f08fbacb2a15ecd458f39510988bcb7f7a9ee73d85fe2e30"
+    },
+    {
+      "number": "00050",
+      "key": "lizardman",
       "role": "face",
       "sourceName": "00050リザードマン_face.png",
       "sourceBytes": 359480,
@@ -617,40 +902,21 @@
     {
       "number": "00050",
       "key": "lizardman",
-      "role": "attack",
-      "sourceName": "00050リザードマン_attack.png",
-      "sourceBytes": 985788,
-      "sourceSHA256": "9f27bf71887d6dcfa24bfa19fe6edcc6c2f371e9b23cde9eed774ffc0805bd95",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00050/00050_lizardman_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 68540,
-      "publicSHA256": "00f99cbcf71edbb3f08fbacb2a15ecd458f39510988bcb7f7a9ee73d85fe2e30"
-    },
-    {
-      "number": "00051",
-      "key": "killerBee",
       "role": "piece",
-      "sourceName": "00051キラービー_piece.png",
-      "sourceBytes": 1134009,
-      "sourceSHA256": "d57ae782bed6ad30b0cef8feb905b973c4b067c77b1d2427263ec1ab7dd3219c",
+      "sourceName": "00050リザードマン_piece.png",
+      "sourceBytes": 1333775,
+      "sourceSHA256": "8ea88eb4ffac899b173f63887843736437c879c352fa9541e31dda367daa5734",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00051/00051_killerBee_piece.webp",
+      "publicPath": "assets/characters/00050/00050_lizardman_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 35226,
-      "publicSHA256": "2a253f28b0e17ee1809dc99dc4d1973e7bc39b9949b43a2f9bb0eed7fff4b8f1"
+      "publicBytes": 41980,
+      "publicSHA256": "217972c5f5a437dbac3d978a6e25af43da190c4eb74d0496398a39d6fc3c7fcf"
     },
     {
       "number": "00051",
@@ -674,6 +940,25 @@
     {
       "number": "00051",
       "key": "killerBee",
+      "role": "attack",
+      "sourceName": "00051キラービー_attack.png",
+      "sourceBytes": 1445263,
+      "sourceSHA256": "9bd0a6ef16c9ae5ba858939af71ff1cabe59ebafd1deaf794de414b509ab285b",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00051/00051_killerBee_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 90464,
+      "publicSHA256": "c6642b2178b93f128840ff664318ba671f0f84acd648429e7c1bb4cab2487b0e"
+    },
+    {
+      "number": "00051",
+      "key": "killerBee",
       "role": "face",
       "sourceName": "00051キラービー_face.png",
       "sourceBytes": 333947,
@@ -693,40 +978,21 @@
     {
       "number": "00051",
       "key": "killerBee",
-      "role": "attack",
-      "sourceName": "00051キラービー_attack.png",
-      "sourceBytes": 1445263,
-      "sourceSHA256": "9bd0a6ef16c9ae5ba858939af71ff1cabe59ebafd1deaf794de414b509ab285b",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00051/00051_killerBee_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 90464,
-      "publicSHA256": "c6642b2178b93f128840ff664318ba671f0f84acd648429e7c1bb4cab2487b0e"
-    },
-    {
-      "number": "00052",
-      "key": "mimic",
       "role": "piece",
-      "sourceName": "00052ミミック_piece.png",
-      "sourceBytes": 1874096,
-      "sourceSHA256": "24f1b726949f3674c9a86a12a55cdbc91a01b5ed076b9f42633e3c0f0259ef0a",
+      "sourceName": "00051キラービー_piece.png",
+      "sourceBytes": 1134009,
+      "sourceSHA256": "d57ae782bed6ad30b0cef8feb905b973c4b067c77b1d2427263ec1ab7dd3219c",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00052/00052_mimic_piece.webp",
+      "publicPath": "assets/characters/00051/00051_killerBee_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 43722,
-      "publicSHA256": "303b858a40afccd02285be8f515641224df2f373fe44a2a0d110edcf73012c23"
+      "publicBytes": 35226,
+      "publicSHA256": "2a253f28b0e17ee1809dc99dc4d1973e7bc39b9949b43a2f9bb0eed7fff4b8f1"
     },
     {
       "number": "00052",
@@ -750,6 +1016,25 @@
     {
       "number": "00052",
       "key": "mimic",
+      "role": "attack",
+      "sourceName": "00052ミミック_attack.png",
+      "sourceBytes": 2191591,
+      "sourceSHA256": "6739d829ef51849955802c13b73cc7f8ea5619f47e58e6888376bc8cdec6aec2",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00052/00052_mimic_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 82798,
+      "publicSHA256": "a26bad2a9d9ad2c82094b12b35f6f7914ba3b1ae30d500aea97c3ad0630b6934"
+    },
+    {
+      "number": "00052",
+      "key": "mimic",
       "role": "face",
       "sourceName": "00052ミミック_face.png",
       "sourceBytes": 450323,
@@ -769,40 +1054,21 @@
     {
       "number": "00052",
       "key": "mimic",
-      "role": "attack",
-      "sourceName": "00052ミミック_attack.png",
-      "sourceBytes": 2191591,
-      "sourceSHA256": "6739d829ef51849955802c13b73cc7f8ea5619f47e58e6888376bc8cdec6aec2",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00052/00052_mimic_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 82798,
-      "publicSHA256": "a26bad2a9d9ad2c82094b12b35f6f7914ba3b1ae30d500aea97c3ad0630b6934"
-    },
-    {
-      "number": "00053",
-      "key": "thief",
       "role": "piece",
-      "sourceName": "00053シーフ_piece.png",
-      "sourceBytes": 1087096,
-      "sourceSHA256": "d54babe5043d394f3275ae3fb6a25a903592469c7211aef1ff664826e6e9b416",
+      "sourceName": "00052ミミック_piece.png",
+      "sourceBytes": 1874096,
+      "sourceSHA256": "24f1b726949f3674c9a86a12a55cdbc91a01b5ed076b9f42633e3c0f0259ef0a",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00053/00053_thief_piece.webp",
+      "publicPath": "assets/characters/00052/00052_mimic_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 35166,
-      "publicSHA256": "29ce770c976efa54db6c78ca39d6c45bd7f606f72ee5636c97534cf78e588fbd"
+      "publicBytes": 43722,
+      "publicSHA256": "303b858a40afccd02285be8f515641224df2f373fe44a2a0d110edcf73012c23"
     },
     {
       "number": "00053",
@@ -826,6 +1092,25 @@
     {
       "number": "00053",
       "key": "thief",
+      "role": "attack",
+      "sourceName": "00053シーフ_attack.png",
+      "sourceBytes": 1266249,
+      "sourceSHA256": "bab644c210be663fe6c13e807a1aed8ca1aa7f30b83f758192b54300c00855fd",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00053/00053_thief_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 78012,
+      "publicSHA256": "0bfcdcb66214cb71b24596065baa73cffdae32cac2b4e8071defc1922e43de29"
+    },
+    {
+      "number": "00053",
+      "key": "thief",
       "role": "face",
       "sourceName": "00053シーフ_face.png",
       "sourceBytes": 396871,
@@ -845,40 +1130,21 @@
     {
       "number": "00053",
       "key": "thief",
-      "role": "attack",
-      "sourceName": "00053シーフ_attack.png",
-      "sourceBytes": 1266249,
-      "sourceSHA256": "bab644c210be663fe6c13e807a1aed8ca1aa7f30b83f758192b54300c00855fd",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00053/00053_thief_attack.webp",
-      "publicSize": [
-        567,
-        850
-      ],
-      "publicBytes": 78012,
-      "publicSHA256": "0bfcdcb66214cb71b24596065baa73cffdae32cac2b4e8071defc1922e43de29"
-    },
-    {
-      "number": "00054",
-      "key": "nun",
       "role": "piece",
-      "sourceName": "00054修道女_piece.png",
-      "sourceBytes": 1013960,
-      "sourceSHA256": "0edff96c66356181d699ef89e97d1875ea08967b48172f1c0dd9b15cd8ade105",
+      "sourceName": "00053シーフ_piece.png",
+      "sourceBytes": 1087096,
+      "sourceSHA256": "d54babe5043d394f3275ae3fb6a25a903592469c7211aef1ff664826e6e9b416",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00054/00054_nun_piece.webp",
+      "publicPath": "assets/characters/00053/00053_thief_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 28006,
-      "publicSHA256": "ac58afe8e4949f32e5628777ada80fe384d3dfc1b6c89c9170ad845dd79b244e"
+      "publicBytes": 35166,
+      "publicSHA256": "29ce770c976efa54db6c78ca39d6c45bd7f606f72ee5636c97534cf78e588fbd"
     },
     {
       "number": "00054",
@@ -902,6 +1168,25 @@
     {
       "number": "00054",
       "key": "nun",
+      "role": "attack",
+      "sourceName": "00054修道女_attack.png",
+      "sourceBytes": 1397979,
+      "sourceSHA256": "fee355f153223724e70f8d2e1bd9c5dfabf5e038c6940129139434a0d6ca5196",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00054/00054_nun_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 55666,
+      "publicSHA256": "3b08ba7c28adaee7c084ad564290427bf810931ba69f8949d5fa638decc2cc48"
+    },
+    {
+      "number": "00054",
+      "key": "nun",
       "role": "face",
       "sourceName": "00054修道女_face.png",
       "sourceBytes": 370937,
@@ -921,21 +1206,78 @@
     {
       "number": "00054",
       "key": "nun",
-      "role": "attack",
-      "sourceName": "00054修道女_attack.png",
-      "sourceBytes": 1397979,
-      "sourceSHA256": "fee355f153223724e70f8d2e1bd9c5dfabf5e038c6940129139434a0d6ca5196",
+      "role": "piece",
+      "sourceName": "00054修道女_piece.png",
+      "sourceBytes": 1013960,
+      "sourceSHA256": "0edff96c66356181d699ef89e97d1875ea08967b48172f1c0dd9b15cd8ade105",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00054/00054_nun_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 28006,
+      "publicSHA256": "ac58afe8e4949f32e5628777ada80fe384d3dfc1b6c89c9170ad845dd79b244e"
+    },
+    {
+      "number": "00055",
+      "key": "owl",
+      "role": "art",
+      "sourceName": "00055オウル_art.png",
+      "sourceBytes": 2265460,
+      "sourceSHA256": "167c7bce65fe71a5e828c1b66945cff756dd3c32a0874be3af6bebe930b5a142",
       "sourceSize": [
         1024,
         1536
       ],
-      "publicPath": "assets/characters/00054/00054_nun_attack.webp",
+      "publicPath": "assets/characters/00055/00055_owl_art.webp",
+      "publicSize": [
+        512,
+        768
+      ],
+      "publicBytes": 79264,
+      "publicSHA256": "61da6d6a7deca0a1777746372836b0a753a2d0757030ac3e1fa4640fb66accd7"
+    },
+    {
+      "number": "00055",
+      "key": "owl",
+      "role": "attack",
+      "sourceName": "00055オウル_attack.png",
+      "sourceBytes": 1235467,
+      "sourceSHA256": "7611d84204aabd9b8fbbbd06928eee551b577c4c8fc2e03e1e8795f96abb6874",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00055/00055_owl_attack.webp",
       "publicSize": [
         567,
         850
       ],
-      "publicBytes": 55666,
-      "publicSHA256": "3b08ba7c28adaee7c084ad564290427bf810931ba69f8949d5fa638decc2cc48"
+      "publicBytes": 85358,
+      "publicSHA256": "82a175cc3035f96a221870362722f0b10c04748b047bbeaaa05dc5eab531bf28"
+    },
+    {
+      "number": "00055",
+      "key": "owl",
+      "role": "face",
+      "sourceName": "00055オウル_face.png",
+      "sourceBytes": 500760,
+      "sourceSHA256": "8fc6e9ecd75ab2cf83be86195888c47e2bf6012dc32dea10af53ad1a6b3a27a2",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00055/00055_owl_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 65058,
+      "publicSHA256": "8378690e578622476856c0e71ae9aa4a519ab214698154e036f9ac3162f123d5"
     },
     {
       "number": "00055",
@@ -955,63 +1297,6 @@
       ],
       "publicBytes": 37790,
       "publicSHA256": "e43622e2cc8b030718743138f34602714e64ed01542c5c110945363058a6a7fe"
-    },
-    {
-      "number": "00055",
-      "key": "owl",
-      "role": "art",
-      "sourceName": "00055オウル_art.png",
-      "sourceBytes": 1736949,
-      "sourceSHA256": "d839bbf8b7262deeb0dba68287aaf91f1c875b08d0e696d14dc4bd6236279a91",
-      "sourceSize": [
-        1024,
-        1536
-      ],
-      "publicPath": "assets/characters/00055/00055_owl_art.webp",
-      "publicSize": [
-        512,
-        768
-      ],
-      "publicBytes": 109078,
-      "publicSHA256": "2be794d0742ee89464fb0c4444306650e651e68a6b13aca6ce5e4f7dd904a82e"
-    },
-    {
-      "number": "00055",
-      "key": "owl",
-      "role": "face",
-      "sourceName": "00055オウル_face.png",
-      "sourceBytes": 505812,
-      "sourceSHA256": "62e11ce988cace021e4ed4d4433a830b0766517c650266a90df02d4513cbb903",
-      "sourceSize": [
-        512,
-        512
-      ],
-      "publicPath": "assets/characters/00055/00055_owl_face.webp",
-      "publicSize": [
-        512,
-        512
-      ],
-      "publicBytes": 99592,
-      "publicSHA256": "579731e2ee1f1559fc48700e444448508eca7150efa864d5370f9c4078a2f101"
-    },
-    {
-      "number": "00056",
-      "key": "highMage",
-      "role": "piece",
-      "sourceName": "00056高位魔術師_piece.png",
-      "sourceBytes": 2318088,
-      "sourceSHA256": "73fbca9e8ef455d9af5c66746299692e879ef29e9829fba0c9a591909fae3757",
-      "sourceSize": [
-        1254,
-        1254
-      ],
-      "publicPath": "assets/characters/00056/00056_highMage_piece.webp",
-      "publicSize": [
-        384,
-        384
-      ],
-      "publicBytes": 41938,
-      "publicSHA256": "d871da5c6175df5283e985ae1f869bb0813e53db739b43e343c7695c99ecef12"
     },
     {
       "number": "00056",
@@ -1035,6 +1320,25 @@
     {
       "number": "00056",
       "key": "highMage",
+      "role": "attack",
+      "sourceName": "00056高位魔術師_attack.png",
+      "sourceBytes": 1549527,
+      "sourceSHA256": "a5cf0d2cb02403ce061ec5a2a53e5fd1a3b4bc8b397f3d27835f035cdf646865",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00056/00056_highMage_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 118780,
+      "publicSHA256": "cc3119c34082facc6d65260bfd1acc5ff7a9cf3232e409eb365c81228ad06c57"
+    },
+    {
+      "number": "00056",
+      "key": "highMage",
       "role": "face",
       "sourceName": "00056高位魔術師_face.png",
       "sourceBytes": 447772,
@@ -1052,23 +1356,23 @@
       "publicSHA256": "ca8542d8e2f7f70ebc3a4b6e86d8029329076d028c7635694b138c801eef8706"
     },
     {
-      "number": "00057",
-      "key": "kotone",
+      "number": "00056",
+      "key": "highMage",
       "role": "piece",
-      "sourceName": "00057桜庭琴音_piece.png",
-      "sourceBytes": 1003658,
-      "sourceSHA256": "aa9447ca845c6b5879a1575fe7a5e3e678765146abd373efbb23e85b063e77e7",
+      "sourceName": "00056高位魔術師_piece.png",
+      "sourceBytes": 2318088,
+      "sourceSHA256": "73fbca9e8ef455d9af5c66746299692e879ef29e9829fba0c9a591909fae3757",
       "sourceSize": [
         1254,
         1254
       ],
-      "publicPath": "assets/characters/00057/00057_kotone_piece.webp",
+      "publicPath": "assets/characters/00056/00056_highMage_piece.webp",
       "publicSize": [
         384,
         384
       ],
-      "publicBytes": 26104,
-      "publicSHA256": "3757e69865be29e4889cc2a101b87477b93d5a4daa1344c17638cac86ab37e0f"
+      "publicBytes": 41938,
+      "publicSHA256": "d871da5c6175df5283e985ae1f869bb0813e53db739b43e343c7695c99ecef12"
     },
     {
       "number": "00057",
@@ -1090,6 +1394,63 @@
       "publicSHA256": "e13d8e931e6ad88f08d347413022053dc6c5f5cebf0cf58741ae3c11095f3227"
     },
     {
+      "number": "00057",
+      "key": "kotone",
+      "role": "attack",
+      "sourceName": "00057桜庭琴音_attack.png",
+      "sourceBytes": 952019,
+      "sourceSHA256": "2a27539989433a603705e6f1dd7852d48c5ed422b1c1f8cba34f7bfdbf6d0192",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00057/00057_kotone_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 73494,
+      "publicSHA256": "c62c56dacc4595eb06a6aebc8528c011353db864657b5fb11d0becf18732874b"
+    },
+    {
+      "number": "00057",
+      "key": "kotone",
+      "role": "face",
+      "sourceName": "00057桜庭琴音_face.png",
+      "sourceBytes": 378168,
+      "sourceSHA256": "05245f7ab132ed7343b11e18ddd3071383c62051e8da7c9125167854a7444298",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00057/00057_kotone_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 63618,
+      "publicSHA256": "592be81ac4f0cfb6d365aed38eec9a7143a867df6cd6c664c1b3ee12cc8478bb"
+    },
+    {
+      "number": "00057",
+      "key": "kotone",
+      "role": "piece",
+      "sourceName": "00057桜庭琴音_piece.png",
+      "sourceBytes": 1003658,
+      "sourceSHA256": "aa9447ca845c6b5879a1575fe7a5e3e678765146abd373efbb23e85b063e77e7",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00057/00057_kotone_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 26104,
+      "publicSHA256": "3757e69865be29e4889cc2a101b87477b93d5a4daa1344c17638cac86ab37e0f"
+    },
+    {
       "number": "00058",
       "key": "shion",
       "role": "art",
@@ -1109,6 +1470,63 @@
       "publicSHA256": "0a41858ad136c1fa14d187d19f0804560f3586c24ae2f583c9594006f1466062"
     },
     {
+      "number": "00058",
+      "key": "shion",
+      "role": "attack",
+      "sourceName": "00058月代詩音_attack.png",
+      "sourceBytes": 1173188,
+      "sourceSHA256": "37a9f86159e5dc938b0ef846f16a0413850c250a00543058273b1fbf5e22a14e",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00058/00058_shion_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 98330,
+      "publicSHA256": "59038a3195372ee72a7cc7d9bdd7c47e44114b7972cb627c461f709c9f1918e8"
+    },
+    {
+      "number": "00058",
+      "key": "shion",
+      "role": "face",
+      "sourceName": "00058月代詩音_face.png",
+      "sourceBytes": 396018,
+      "sourceSHA256": "5fe8c3400acfb4207a9f1908eeff4f9aa89a4870b6c726aea5e34a3b39f62278",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00058/00058_shion_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 74678,
+      "publicSHA256": "c5e3600c7a19ee1bb3929fdac51194be354e0b48345044d5f8c83e98c6e6d731"
+    },
+    {
+      "number": "00058",
+      "key": "shion",
+      "role": "piece",
+      "sourceName": "00058月代詩音_piece.png",
+      "sourceBytes": 1681105,
+      "sourceSHA256": "371ac337a6f4f9acbf14838e092823b595c65e84fbd897c30588ed7fa66c864b",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00058/00058_shion_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 42270,
+      "publicSHA256": "52e9233e9a52576dabd7bcf8dc6065ba4940feee713ee73a2a2c4bd9b7faf308"
+    },
+    {
       "number": "00059",
       "key": "kanade",
       "role": "art",
@@ -1126,6 +1544,63 @@
       ],
       "publicBytes": 103104,
       "publicSHA256": "881069e8ad31f0affd0c455a20dda15db7b398a8186d78bbd1c8af591d6cac8d"
+    },
+    {
+      "number": "00059",
+      "key": "kanade",
+      "role": "attack",
+      "sourceName": "00059朝比奈奏_attack.png",
+      "sourceBytes": 1385523,
+      "sourceSHA256": "7d748289e8655c8a02bef67de6ffa7bd1cdb920cf0247b773422153370821c89",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "publicPath": "assets/characters/00059/00059_kanade_attack.webp",
+      "publicSize": [
+        567,
+        850
+      ],
+      "publicBytes": 123574,
+      "publicSHA256": "a138ab9dae9297ce4c8d6c43adfb831f9db3b9fce4156587074aa3541e8541df"
+    },
+    {
+      "number": "00059",
+      "key": "kanade",
+      "role": "face",
+      "sourceName": "00059朝比奈奏_face.png",
+      "sourceBytes": 422139,
+      "sourceSHA256": "5d3b192bc903561a76b1b6f560e57bf22e6a7ec0a5b483deefa1f9400bf4b701",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "publicPath": "assets/characters/00059/00059_kanade_face.webp",
+      "publicSize": [
+        512,
+        512
+      ],
+      "publicBytes": 94186,
+      "publicSHA256": "ca0dca35755689bfc310d7dce34e7432253e32ffb4bca7c4b4b0fc686523fa30"
+    },
+    {
+      "number": "00059",
+      "key": "kanade",
+      "role": "piece",
+      "sourceName": "00059朝比奈奏_piece.png",
+      "sourceBytes": 2160930,
+      "sourceSHA256": "627cf517337c47ed8b6d9b3761ce0a9c5f4ee384f597591ca0ba0a524d6d9064",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "publicPath": "assets/characters/00059/00059_kanade_piece.webp",
+      "publicSize": [
+        384,
+        384
+      ],
+      "publicBytes": 68166,
+      "publicSHA256": "e7a7b920921afc1972cd32c1161e2e24b69bd23315ec328eeeb38590a11a9a40"
     }
   ]
 }
