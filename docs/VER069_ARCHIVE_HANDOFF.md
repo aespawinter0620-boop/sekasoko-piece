@@ -66,3 +66,11 @@
 |00210|azureDragonPrincess|`assets/characters/00210/00210_azureDragonPrincess_piece.webp`|`assets/characters/00210/00210_azureDragonPrincess_art.webp`|`assets/characters/00210/00210_azureDragonPrincess_face.webp`|`assets/characters/00210/00210_azureDragonPrincess_attack.webp`|
 
 各パスの先頭に `https://aespawinter0620-boop.github.io/sekasoko-piece/` を付ける。寸法・容量・SHA256は [素材マニフェスト](VER069_ASSET_MANIFEST.json)。全33体とも既存の技演出と独立4ロールを使用。通常1.5秒・高速0.75秒・OFF／スキップを維持。
+
+## 公開記録
+
+- コード：`92b53d77ddd20f1e543265c892e31fc8ad0698b6`、保存版：`v0.0.69`。
+- [必須CI・Pages](https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/49132995867)：verify／package_site／deploy成功。
+- 公開HTML76,679,292 bytesは検証生成物と完全一致。240WebPの配信SHA256一致、公開Chromiumで240画像decode・例外0。
+- 現行仕様・累積履歴、60人の4素材・実装キー・演出、吸血族4人の現行HP／割当／必殺、新規必殺19／特性19／効果7、DMI、戦闘共通規格、BL105〜110・TASK244を正本へ同期・読み戻し確認。既存書式・入力規則と履歴を保持。
+- 原本PNGは非公開のまま無変更保持。既存4人の画像は変更なし。実機iPhone Safari／ホーム画面・プレイのバランス／テンポ・Google実画面は未確認。
