@@ -36,3 +36,12 @@
 |00117|spellbook|`assets/characters/00117/00117_spellbook_piece.webp`|`assets/characters/00117/00117_spellbook_art.webp`|`assets/characters/00117/00117_spellbook_face.webp`|`assets/characters/00117/00117_spellbook_attack.webp`|
 
 各パスの先頭に `https://aespawinter0620-boop.github.io/sekasoko-piece/` を付ける。寸法・容量・SHA256は [素材マニフェスト](VER067_ASSET_MANIFEST.json)。全30体とも既存の技演出と独立4ロールを使用。通常1.5秒・高速0.75秒・OFF／スキップを維持。
+
+## 公開記録
+
+- 保存版：v0.0.67。対応コード：f03cd378a082ba40a77cdb2fa93702666c33974f。
+- 必須CI：https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/49082861426 。verify／package_site／deploy全成功、既存engine73／UI25／responsive32・oracle／inventoryを維持。
+- 公開HTML：49,253,233 bytes、SHA256 `10aca220a6928a4d57ab23ff1e4f722bcf2f9b8a67c2c724bcf7c32adce0e341`。検証済み生成物と完全一致、120WebPも公開配信SHA256一致。公開Chromium起動・067表示・120画像decode・例外0。
+- 指定3体のSKL-00006《挑発》は既存効果を現行のゲージ制へ接続。旧保存の廃止済み効果は復活させず、現行パッシブ挑発を維持。母鶏／岩ころ等の既存特性・技を流用。
+- 現行仕様・累積改訂履歴、キャラ／画像管理／制作進捗／スキル演出、関連するSKL-00006／DEB-00001／戦闘共通規格、BL-00101、TASK-00189の反映・API読戻し完了。既存書式・入力規則・過去履歴を保持。
+- 未確認：iPhone実機Safari／ホーム画面、実プレイのバランス／テンポ、Google実画面。追加の大規模検証・独立監査・サブエージェントは使用していない。
