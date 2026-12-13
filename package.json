@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.68",
+  "version": "0.0.69",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.068 festival and time tribe expansion",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.069 character and vampire update",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
