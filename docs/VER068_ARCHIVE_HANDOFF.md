@@ -39,3 +39,11 @@
 |00150|estelle|`assets/characters/00150/00150_estelle_piece.webp`|`assets/characters/00150/00150_estelle_art.webp`|`assets/characters/00150/00150_estelle_face.webp`|`assets/characters/00150/00150_estelle_attack.webp`|
 
 各パスの先頭に `https://aespawinter0620-boop.github.io/sekasoko-piece/` を付ける。寸法・容量・SHA256は [素材マニフェスト](VER068_ASSET_MANIFEST.json)。全33体とも既存の技演出と独立4ロールを使用。通常1.5秒・高速0.75秒・OFF／スキップを維持。
+
+## 公開記録
+
+- コード：`5ab0a189c5d83e1926918c947fa909dc836c49c4`、保存版：`v0.0.68`。
+- [必須CI・Pages](https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/49093137938)：verify／package_site／deploy成功。
+- 公開HTML59,149,218 bytesは検証生成物と完全一致。132WebPの配信SHA256一致、公開Chromiumで132画像decode・例外0。
+- 現行仕様・累積履歴、33体の4素材・実装キー・演出、必殺18／特性20／効果8、TIM、戦闘共通規格、BL102〜104・TASK211を正本へ同期・読み戻し確認済み。既存の書式・入力規則を保持。
+- 原本PNGは非公開のまま無変更保持。実機iPhone Safari／ホーム画面・プレイのバランス・Google実画面は未確認。
