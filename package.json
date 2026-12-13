@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.67",
+  "version": "0.0.68",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.067 thirty new F and E companions",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.068 festival and time tribe expansion",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
