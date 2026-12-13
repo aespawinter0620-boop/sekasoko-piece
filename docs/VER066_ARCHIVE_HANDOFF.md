@@ -22,3 +22,11 @@
 公開URLは各パスの前に `https://aespawinter0620-boop.github.io/sekasoko-piece/` を付ける。詳細な容量・寸法・SHA256は [素材マニフェスト](VER066_ASSET_MANIFEST.json)。
 
 《反撃開始》counterStart／SKL-00054／BUF-00021は既存selfBuff・shield、《毒胞子》poisonSpores／SKL-00053は既存magic・bindingを使用。既存12必殺は共通演出を流用し、全14体のFace／Art／Attackを独立参照する。通常1.5秒・高速0.75秒・OFF／タップスキップを維持。
+
+## 公開記録
+
+- 保存版：v0.0.66。対応コード：48385b639068bf5cfb6c289f8144af8c5a5b14de。
+- 必須CI：https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/49078382881 。verify／package_site／deploy全成功、既存engine73／UI25／responsive32・oracle／inventoryを維持。
+- 公開HTML：40,638,214 bytes、SHA256 `4ae084edec955098d0493e20ead632710a2d93b8499b8e4cc1dceb3274b70eb3`。手元の検証済み生成物と完全一致、上記56WebPも公開配信SHA256一致。公開Chromium起動・066表示・全56画像decode・例外0。
+- 現行仕様・累積改訂履歴、キャラ／種族／スキル／効果／画像／演出／制作進捗／戦闘共通規格、BL-00099・00100、TASK-00162・00188の反映とAPI読戻し確認完了。既存書式・入力規則・過去履歴を保持。
+- 未確認：iPhone実機Safari／ホーム画面、実プレイのバランス／テンポ、Google実画面。追加の大規模検証・独立監査・サブエージェントは使用していない。
