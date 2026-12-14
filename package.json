@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.69",
+  "version": "0.0.70",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.069 character and vampire update",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.070 vampire skill adjustment",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
