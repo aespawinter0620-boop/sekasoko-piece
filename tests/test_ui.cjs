@@ -2,7 +2,8 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const artifacts=path.join(__dirname,'..','artifacts');fs.mkdirSync(artifacts,{recursive:true});
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const {readGameHTML,serveFixture}=require('./html_fixture.cjs');
+const html=readGameHTML();
 // In-memory fixtures keep captures certain and uncertain reactions off (same as prediction); production stays untouched.
 const armyCollection=require('./army_fixture.cjs');
 const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','function acquire(state,unitId,draw=()=>0)').replace("let skillEffectsMode='normal'","let skillEffectsMode='off'").replace('function act(state, action, draw = Math.random, evadeDraw = draw)', 'function act(state, action, draw = () => 0, evadeDraw = () => 1)').replace('let state = initialState(), selectedId',`globalThis.__qaSeedCaptures = ${armyCollection.seedCaptures.toString()};globalThis.__qaSeedEnemies = ${armyCollection.seedEnemies.toString()};let state = (globalThis.__qaState = __qaSeedEnemies(Engine.createRun(${JSON.stringify(armyCollection())}),MASTER)), selectedId`)
@@ -11,15 +12,16 @@ const qaHTML=html.replace('function acquire(state,unitId,draw=Math.random)','fun
   .replace('function saveState() {',"function saveState() { collection={player:JSON.parse(JSON.stringify(state.player)),king:{...state.king,id:state.kingId,type:'king'},crystals:state.crystals||0,deploymentLayout:{...state.deploymentLayout},roster:state.roster.map(p=>({...p})),formation:state.formation.slice(),nextId:state.nextId}; return true;").replace('globalThis.Sekasoko.inspect =','globalThis.__qaFormation=showFormation;globalThis.__qaShowcaseRows=()=>showcaseView.rows;globalThis.Sekasoko.inspect =');
 assert.notEqual(qaHTML,html);
 (async()=>{
+ const fixture=await serveFixture(qaHTML);
  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce',deviceScaleFactor:1});
  const errors=[],requests=[];let passed=0;
- page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(/^https?:/.test(r.url())&&!(r.isNavigationRequest()&&r.url()===fixture.url))requests.push(r.url());});
  async function openPlayerTray(){const button=page.locator('#trayHands');if(await button.isVisible())await button.click();}
  async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#trayWait').click();}
  async function formationTap(id){await page.evaluate(id=>{const rows=globalThis.__qaShowcaseRows(),index=rows.findIndex(p=>p.id===id),shelf=document.querySelector('#showcaseShelf'),columns=innerHeight>=innerWidth?3:6;shelf.scrollTop=Math.floor(index/columns)*parseFloat(shelf.style.getPropertyValue('--sc-row-height'));shelf.dispatchEvent(new Event('scroll'));},id);await page.locator(`[data-owned-id="${id}"]`).click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
- async function load(classic=true){await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});if(await page.locator('#homeSurface').isVisible())await page.locator('#homeScene [data-home-action="explore"]').click();await page.waitForSelector('.unit');if(classic)await sparseBattle();}
+ async function load(classic=true){await page.goto('about:blank');await page.goto(fixture.url,{waitUntil:'load'});if(await page.locator('#homeSurface').isVisible())await page.locator('#homeScene [data-home-action="explore"]').click();await page.waitForSelector('.unit');if(classic)await sparseBattle();}
  async function normaliseBattle(){await page.evaluate(()=>{
    const s=__qaState;s.hands??={player:[],enemy:[]};let changed=false;const pieces=[...s.units,...s.hands.player,...s.hands.enemy],used=new Set(pieces.filter(u=>u.originSide==='player'&&u.rosterId).map(u=>u.rosterId));
    for(const u of pieces){if(!Object.hasOwn(u,'originSide')){u.originSide=u.side;changed=true;}if(!Object.hasOwn(u,'currentSide')){u.currentSide=u.side;changed=true;}if(!Object.hasOwn(u,'location')){u.location=s.units.includes(u)?'board':'hand';changed=true;}if(!Object.hasOwn(u,'rosterId')){u.rosterId=null;changed=true;if(u.originSide==='player'&&u.type!=='king'){let owned=s.roster.find(p=>p.type===u.type&&!used.has(p.id));if(!owned){owned={id:`qa-owned-${u.id}`,type:u.type};s.roster.push(owned);}u.rosterId=owned.id;used.add(owned.id);}}}
@@ -119,7 +121,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Menu exposes help and restart; help lists all thirty-one master characters and returns to the board',async()=>{
     const b=await rect();await openMenu();await fixed(b);assert.equal(await page.locator('#helpBtn').isVisible(),true);assert.equal(await page.locator('#restartBtn').isVisible(),true);
-    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),274);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
+    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),304);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#overlay').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'menuBtn');await fixed(b);
     await openMenu();await page.locator('#closeMenuBtn').click();assert.equal(await page.locator('#menuPanel').isVisible(),false);await fixed(b);
   });
