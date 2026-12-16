@@ -19,7 +19,7 @@ assert.notEqual(qaHTML,html);
  async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#trayWait').click();}
  async function formationTap(id){await page.evaluate(id=>{const rows=globalThis.__qaShowcaseRows(),index=rows.findIndex(p=>p.id===id),shelf=document.querySelector('#showcaseShelf'),columns=innerHeight>=innerWidth?3:6;shelf.scrollTop=Math.floor(index/columns)*parseFloat(shelf.style.getPropertyValue('--sc-row-height'));shelf.dispatchEvent(new Event('scroll'));},id);await page.locator(`[data-owned-id="${id}"]`).click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
- async function load(classic=true){await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});await page.waitForSelector('.unit');if(classic)await sparseBattle();}
+ async function load(classic=true){await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});if(await page.locator('#homeSurface').isVisible())await page.locator('#homeScene [data-home-action="explore"]').click();await page.waitForSelector('.unit');if(classic)await sparseBattle();}
  async function normaliseBattle(){await page.evaluate(()=>{
    const s=__qaState;s.hands??={player:[],enemy:[]};let changed=false;const pieces=[...s.units,...s.hands.player,...s.hands.enemy],used=new Set(pieces.filter(u=>u.originSide==='player'&&u.rosterId).map(u=>u.rosterId));
    for(const u of pieces){if(!Object.hasOwn(u,'originSide')){u.originSide=u.side;changed=true;}if(!Object.hasOwn(u,'currentSide')){u.currentSide=u.side;changed=true;}if(!Object.hasOwn(u,'location')){u.location=s.units.includes(u)?'board':'hand';changed=true;}if(!Object.hasOwn(u,'rosterId')){u.rosterId=null;changed=true;if(u.originSide==='player'&&u.type!=='king'){let owned=s.roster.find(p=>p.type===u.type&&!used.has(p.id));if(!owned){owned={id:`qa-owned-${u.id}`,type:u.type};s.roster.push(owned);}u.rosterId=owned.id;used.add(owned.id);}}}
@@ -119,7 +119,7 @@ assert.notEqual(qaHTML,html);
   });
   await check('Menu exposes help and restart; help lists all thirty-one master characters and returns to the board',async()=>{
     const b=await rect();await openMenu();await fixed(b);assert.equal(await page.locator('#helpBtn').isVisible(),true);assert.equal(await page.locator('#restartBtn').isVisible(),true);
-    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),241);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
+    await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),274);assert.match(await page.locator('.rules-grid').textContent(),/Rank.45で最大12体/);assert.ok(!(await page.locator('.rules-grid').textContent()).includes('コスト'));assert.equal(await page.locator('#overlay').isVisible(),true);
     await page.keyboard.press('Escape');assert.equal(await page.locator('#overlay').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'menuBtn');await fixed(b);
     await openMenu();await page.locator('#closeMenuBtn').click();assert.equal(await page.locator('#menuPanel').isVisible(),false);await fixed(b);
   });

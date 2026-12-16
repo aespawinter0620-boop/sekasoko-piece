@@ -31,7 +31,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
  async function waitWithKing(){const id=await page.evaluate(()=>Sekasoko.inspect().units.find(u=>u.side==='player'&&u.type==='king').id);const king=page.locator(`[data-unit-id="${id}"]`);if(await king.getAttribute('aria-pressed')!=='true')await king.click();await page.locator('#trayWait').click();}
  async function check(name,fn){await fn();passed++;console.log(`PASS ${name}`);}
  async function resize(viewport){await page.setViewportSize(viewport);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
- async function load(viewport=PORTRAIT,classic=true){await resize(viewport);await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});await page.waitForSelector('.unit');if(classic)await sparseBattle();}
+ async function load(viewport=PORTRAIT,classic=true){await resize(viewport);await page.goto('about:blank');await page.setContent(qaHTML,{waitUntil:'load'});if(await page.locator('#homeSurface').isVisible())await page.locator('#homeScene [data-home-action="explore"]').click();await page.waitForSelector('.unit');if(classic)await sparseBattle();}
  async function normaliseBattle(){await page.evaluate(()=>{
    const s=__qaState;s.hands??={player:[],enemy:[]};let changed=false;const pieces=[...s.units,...s.hands.player,...s.hands.enemy],used=new Set(pieces.filter(u=>u.originSide==='player'&&u.rosterId).map(u=>u.rosterId));
    for(const u of pieces){if(!Object.hasOwn(u,'originSide')){u.originSide=u.side;changed=true;}if(!Object.hasOwn(u,'currentSide')){u.currentSide=u.side;changed=true;}if(!Object.hasOwn(u,'location')){u.location=s.units.includes(u)?'board':'hand';changed=true;}if(!Object.hasOwn(u,'rosterId')){u.rosterId=null;changed=true;if(u.originSide==='player'&&u.type!=='king'){let owned=s.roster.find(p=>p.type===u.type&&!used.has(p.id));if(!owned){owned={id:`qa-owned-${u.id}`,type:u.type};s.roster.push(owned);}u.rosterId=owned.id;used.add(owned.id);}}}
@@ -365,7 +365,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      }
    });
    await check('Help dialog survives both orientations and its return CTA remains scroll accessible',async()=>{
-     await load();await page.locator('#menuBtn').click();await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),241);
+     await load();await page.locator('#menuBtn').click();await page.locator('#helpBtn').click();assert.equal(await page.locator('.master-table tbody tr').count(),274);
      await rotateModal('#backToBoardBtn');await page.locator('#backToBoardBtn').click();assert.equal(await page.locator('#overlay').isVisible(),false);
    });
    await check('All11 long-name rewards and102 owned pieces remain individually reachable with next-floor CTA at small portrait and landscape',async()=>{

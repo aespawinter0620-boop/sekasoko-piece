@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.71",
+  "version": "0.0.72",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.071 abyss characters and skills",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.072 school and wraith characters with HOME",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

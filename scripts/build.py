@@ -23,13 +23,20 @@ def render():
             showcase = showcase.replace("// SHOWCASE_DECORATION_SOURCE", "const SHOWCASE_DECORATION = Object.freeze(" + json.dumps(placement, ensure_ascii=False, separators=(",", ":")) + ");")
             javascript = javascript.replace("// SHOWCASE_SOURCE", showcase)
             javascript = javascript.replace("// EXPEDITION_UI_SOURCE", (SOURCE / "expedition-ui.js").read_text(encoding="utf-8"))
+            home = (SOURCE / "home-motion.js").read_text(encoding="utf-8") + "\n" + (SOURCE / "home-ui.js").read_text(encoding="utf-8")
+            guide = json.loads((ROOT / "assets/home/guide/00070/rig-v01.json").read_text(encoding="utf-8"))
+            home = home.replace("null; // HOME_GUIDE_DATA", json.dumps(guide, ensure_ascii=False, separators=(",", ":")) + ";")
+            javascript = javascript.replace("// HOME_UI_SOURCE", home)
+
         html = html.replace(token, "<script>\n" + javascript + "\n</script>")
     def embed(match):
         asset = ROOT / match.group(0)
         if not asset.is_file():
             return match.group(0)  # Optional future media can fall back at runtime.
         return "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
-    html = re.sub(r"assets/(?:characters|board-skins|showcase)/[^\s'\"<>]+\.webp", embed, html)
+    html = re.sub(r"assets/(?:characters|board-skins|showcase|home)/[^\s'\"<>]+\.webp", embed, html)
+    crest = ROOT / "assets/board-skins/00001/originals/00001_royal_gold_emblem.png"
+    html = html.replace(crest.relative_to(ROOT).as_posix(), "data:image/png;base64," + base64.b64encode(crest.read_bytes()).decode("ascii"))
     return html.encode("utf-8")
 
 

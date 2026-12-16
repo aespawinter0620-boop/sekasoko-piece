@@ -1,0 +1,112 @@
+{
+  "version": "VER.072",
+  "assets": [
+    {
+      "path": "assets/home/home_bg_a_v01.webp",
+      "sha256": "7787e16f588526ac64ef955bae12ddd4a32dd476a7b72b62ede01ea2dae6215d",
+      "originalName": "TASK-00292_HOME_BG_A_月夜の古城_v01.png",
+      "originalSHA256": "43266ec1c23a2e9752deeaeb4cda24b5a5c4d1ed295071052f1c437884bd9e88",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "assets/home/home_bg_c_v01.webp",
+      "sha256": "3353b5ffada1ff3672ca2af1835976222e0ede5c95e7a9c3ebd1e01dbc3284a5",
+      "originalName": "TASK-00292_HOME_BG_C_暖炉の私室_v01.png",
+      "originalSHA256": "190efdfc3c23096f4ef0c402c6a512ea4ea87f586b37c80a23e5be454a257290",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "assets/home/home_bg_d_v01.webp",
+      "sha256": "f96453600a31ec41303532296fb7529902b5e1dbe6a4e46b1b663e5713ed317b",
+      "originalName": "TASK-00292_HOME_BG_D_星空の回廊_v01.png",
+      "originalSHA256": "39efa511de5ff633d07a237a86c65deab10910488a965bf4f697999c07e43a71",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "assets/home/home_bg_e_v01.webp",
+      "sha256": "0f6a00b1bf11421f2d1e4f9ba19cfcc8afe2555b8228b676302f33f92752b6d4",
+      "originalName": "TASK-00292_HOME_BG_E_奈落を望むテラス_v01.png",
+      "originalSHA256": "fd8479435c98560cb63337b55f703b53589ca7b4472df6ea03c5f61f9508ca5d",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "assets/home/home-a.svg",
+      "sha256": "b4dca0c4432e9baf412516a38278d09f022d9d796b8f1b5cc7ead6747df2c2ba"
+    },
+    {
+      "path": "assets/home/layout-v01.json",
+      "sha256": "de5256588e716b8515c6795ae34000d047faa14cb7e9d68e814c770dffc124b6"
+    },
+    {
+      "path": "assets/home/guide/00070/rig-v01.json",
+      "sha256": "8611f4ea24ae273625a45fdc0975ec7e3ac19c3db390ed2264f91ce6743a6619"
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_00.webp",
+      "sha256": "5fa97b35ab48820b3218e12e2cda0ee5be37d93d84b7112537ea1741db5b9ac3",
+      "sourcePNG_SHA256": "3b45f25508727a6d229659217099c3ae6271a443c2a25b0cbe3837d9b3d00f94",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_01.webp",
+      "sha256": "597913e95a1a66c56b65db75a10baf4a3e2b6d19114e1a7bb6e848e17311a330",
+      "sourcePNG_SHA256": "36355e330a1d7c825732539d97e77570f159aa19e0621106597ffa087bfbb051",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_02.webp",
+      "sha256": "89ad6184f698d6a76f44cb61e6a3c984e5f15c93a93a2009bcb89093b6ef8715",
+      "sourcePNG_SHA256": "978a2ffd09c693963fd2e3fb7c6c65f78e3f8ec5096a1585e0e30dcdeec538dd",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_03.webp",
+      "sha256": "02f00d1820ed75ef789c63c418235c853c86b4acb9c2207a2a4a911e55fe60c0",
+      "sourcePNG_SHA256": "21f9aa37a876be49596aaac873d94f51d0e51570b12bd4fbf30d0eb4b200dba5",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_04.webp",
+      "sha256": "a2ee64495f9ccfd7e576d8b18671028ac3df8a81237eacbe0f36e58f76b0e328",
+      "sourcePNG_SHA256": "de6e81ee21ee846978b0b768a1d6920cbb477e41dc1db18436bd56b9ebf4a02c",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_05.webp",
+      "sha256": "2c18bc5b542ed8ce884a094774cd83793e554be9e34406b86354098b60020318",
+      "sourcePNG_SHA256": "bd7bf488bbb6297956fb8ea69931929580a3c659108823773eea064c26ccc8ca",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_06.webp",
+      "sha256": "e4ac0c0c411a3ade276d894cfc78f153295903253e6dabf8ea6774ba6d283234",
+      "sourcePNG_SHA256": "5b0f43cb1175a4d71bbfd7b7dac7d73a2afef24423f9adb8761c38d5fbeddc8e",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_07.webp",
+      "sha256": "056d0f932462dde739d0b7e71e007d481d88cf8ab2f9742128e193db9fdfa79b",
+      "sourcePNG_SHA256": "8dade950302af52b52537574eceb29c5d786652e7f499c56160bf50ecad0ae4c",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "path": "assets/home/guide/00070/00070_guide_layer_08.webp",
+      "sha256": "04a28c5eb55c71ceff941279bf28137210bc54411ec88dc23f9e636519d651fa",
+      "sourcePNG_SHA256": "5fc7aa0fe515431c95abb1d484d049dbf7d4487506e041aab0c72cd1b97639fe",
+      "width": 1024,
+      "height": 1536
+    }
+  ]
+}
