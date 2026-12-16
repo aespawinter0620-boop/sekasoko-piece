@@ -2331,6 +2331,7 @@ const Engine = (() => {
     return !!piece&&!piece.sacrificed069&&!state.sacrificedOwned069?.includes(playerOwnedId(state,piece))&&piece.type!=='king'&&piece.location==='hand'&&piece.side===side&&piece.currentSide===side
       &&(ignoreLingering||!lingering072(state,piece.id).length)&&!namedDeploymentError(state,piece)&&!(piece.handKind==='stock'&&piece.hp<=0);
   }
+  function deploymentBlockReason(state,piece){return namedDeploymentError(state,piece)||(piece&&lingering072(state,piece.id).length?'《未練》により次の自軍ターン終了まで再出撃不可':'');}
   function deploymentSquares(state, unitId) {
     if (!active(state)) return [];
     const piece = handFor(state, state.phase).find(other => other.id === unitId);
@@ -2551,7 +2552,7 @@ const Engine = (() => {
       if(info.id==='cheers')for(const p of state.units.filter(p=>p.hp>0&&p.side===actingSide&&p.id!==actor.id&&hasPassive(p,'recollection')))addGauge(p);
       if(actor.hp>0&&actor.side===actingSide&&find(state,actor.id)&&hasPassive(actor,'frugal'))addGauge(actor);
     } else if (action.type === 'deploy') {
-      const reason=namedDeploymentError(state,handFor(state,state.phase).find(p=>p.id===action.unitId));if(reason)return invalid(reason);
+      const reason=deploymentBlockReason(state,handFor(state,state.phase).find(p=>p.id===action.unitId));if(reason)return invalid(reason);
       if (!inside(action.x, action.y) || !deploymentSquares(state, action.unitId).some(square => square.x === action.x && square.y === action.y)) return invalid('その手駒はそこへ再出撃できないよ。');
       const side = state.phase;
       const piece = handFor(state, side).find(other => other.id === action.unitId);
@@ -2869,7 +2870,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ canAmbush,normalRange069,sacrificePreview,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ deploymentBlockReason,canAmbush,normalRange069,sacrificePreview,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
