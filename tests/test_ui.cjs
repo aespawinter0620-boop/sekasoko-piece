@@ -132,7 +132,7 @@ assert.notEqual(qaHTML,html);
   await check('A real capture shows a nonmodal popup and keeps ownership unchanged until the victory lottery',async()=>{
     await load();await ranged();await page.evaluate(()=>{const king=__qaState.units.find(p=>p.type==='king'&&p.side==='enemy');king.x=6;king.y=0;__qaState.roster.push({id:'qa-dragon',type:'dragon'},{id:'qa-mage',type:'mage'});__qaState.units.filter(u=>u.side==='enemy'&&u.type==='slime').forEach(u=>u.hp=1);});
     const b=await rect();await select('archer');const target=await page.evaluate(()=>__qaState.units.find(u=>u.side==='enemy'&&u.type==='slime').id);await page.locator(`[data-unit-id="${target}"]`).click();await ready();
-    assert.deepEqual((await state()).candidates,['slime']);assert.equal((await state()).roster.length,5);assert.match(await page.locator('#toast').textContent(),/捕獲！/);assert.match(await page.locator('#toast').textContent(),/スライム/);assert.match(await page.locator('#toast').textContent(),/💧/);assert.equal(await page.locator('#overlay').isVisible(),false);await fixed(b);
+    assert.deepEqual((await state()).candidates,['slime']);assert.equal((await state()).roster.length,5);assert.match(await page.locator('#toast').textContent(),/捕獲！/);assert.match(await page.locator('#toast').textContent(),/スライム/);assert.equal(await page.locator('#toast .capture-face img').getAttribute('data-character-type'),'slime');assert.equal(await page.locator('#overlay').isVisible(),false);await fixed(b);
     await select('knight');assert.equal(await page.locator('.unit.is-selected').count(),1);await fixed(b);
     await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'),null,{timeout:5000});await fixed(b);assert.deepEqual((await state()).candidates,['slime']);
   });
