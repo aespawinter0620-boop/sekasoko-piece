@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.73",
+  "version": "0.0.74",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.073 dragons and shared SVG UI",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.074 HOME viewport and shading fix",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
