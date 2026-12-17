@@ -1177,7 +1177,7 @@ const Engine = (() => {
 
   function outgoing069(s,p,t,follow,reaction,opts){
     let n=opts.normalBonus069||1;
-    if(!reaction&&(opts.normalAttack||follow||opts.skillId)&&hasPassive(p,'hostessKiller')&&HOSTESSES075.has(t.type))n*=2;
+    if(hasPassive(p,'hostessKiller')&&HOSTESSES075.has(t.type))n*=2;
     if(opts.reverseScale073)n*=2;if(opts.hunting073)n*=1.5;if(opts.skillId&&s.skillHeat073?.actorId===p.id)n*=1.5;
     if(hasPassive(p,'competitive')&&combatInfo(s,p.id).atk<combatInfo(s,t.id).atk)n*=1.5;
     if(follow&&hasPassive(p,'showoff')&&opts.supportNumber>=2)n*=1.5;
