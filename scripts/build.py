@@ -18,7 +18,7 @@ def portable_wrapper(html, encoded):
 
 
 def decode_archive(encoded):
-    lookup = {byte: i for i, byte in enumerate(b for b in range(33, 127) if b != 60)}
+    lookup = {byte: i for i, byte in enumerate(b for b in range(1, 128) if b not in (13, 60))}
     decoded = bytearray()
     buffer = bits = 0
     value = -1
@@ -27,9 +27,9 @@ def decode_archive(encoded):
         if value < 0:
             value = digit
             continue
-        value += digit * 93
+        value += digit * 125
         buffer |= value << bits
-        bits += 13 if value & 8191 > 456 else 14
+        bits += 13 if value & 8191 > 7432 else 14
         while bits >= 8:
             decoded.append(buffer & 255)
             buffer >>= 8
@@ -73,7 +73,7 @@ def render(portable=True):
         return raw
     # GitHub rejects blobs above 100 MiB. Keep every original media byte inside
     # one offline HTML; the startup archive changes only its transport encoding.
-    alphabet = bytes(i for i in range(33, 127) if i != 60)
+    alphabet = bytes(i for i in range(1, 128) if i not in (13, 60))
     encoded = bytearray()
     buffer = bits = 0
     archive = bytearray(gzip.compress(raw, compresslevel=9, mtime=0))
@@ -83,16 +83,16 @@ def render(portable=True):
         bits += 8
         if bits > 13:
             value = buffer & 8191
-            take = 13 if value > 456 else 14
+            take = 13 if value > 7432 else 14
             if take == 14:
                 value = buffer & 16383
             buffer >>= take
             bits -= take
-            encoded.extend((alphabet[value % 93], alphabet[value // 93]))
+            encoded.extend((alphabet[value % 125], alphabet[value // 125]))
     if bits:
-        encoded.append(alphabet[buffer % 93])
-        if bits > 7 or buffer > 92:
-            encoded.append(alphabet[buffer // 93])
+        encoded.append(alphabet[buffer % 125])
+        if bits > 7 or buffer > 124:
+            encoded.append(alphabet[buffer // 125])
     result = portable_wrapper(html, encoded)
     if len(result) >= 100 * 1024 * 1024:
         raise ValueError(f'Portable HTML ({len(result):,} bytes) exceeds the GitHub 100 MiB limit; optimize new derivatives before publishing.')

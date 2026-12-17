@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.74",
+  "version": "0.0.75",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.074 HOME viewport and shading fix",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.075 Tatsuya and gamblers",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

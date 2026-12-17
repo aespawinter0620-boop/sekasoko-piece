@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),http=require('node:http');
-const {decodePortable93}=require('../src/portable-loader.js');
-function readGameHTML(){const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),packed=html.match(/<script type="application\/octet-stream" id="portablePayload">([\s\S]*?)<\/script>/);return packed?zlib.gunzipSync(decodePortable93(packed[1])).toString('utf8'):html;}
+const {decodePortable125}=require('../src/portable-loader.js');
+function readGameHTML(){const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),packed=html.match(/<script type="application\/octet-stream" id="portablePayload">([\s\S]*?)<\/script>/);return packed?zlib.gunzipSync(decodePortable125(packed[1])).toString('utf8'):html;}
 async function serveFixture(html){
   // Metadata icons previously had no URL at about:blank. Embed the same bytes
   // in the HTTP fixture so the existing zero external-request assertion stays.

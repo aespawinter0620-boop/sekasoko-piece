@@ -1,0 +1,325 @@
+{
+  "version": "VER.075",
+  "assets": [
+    {
+      "number": "00304",
+      "key": "youngTatsuya",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00304/00304_youngTatsuya_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 28168,
+      "sha256": "b682d0b5e51fc20a6826c2874e493b5c51eb0d730e302a43d2ff69568dbc2063",
+      "originalSHA256": "8b346b58bbc93de3d71973eed1b4aaed4cdeb2ed141fc2f0eec4f3416f82a9dc",
+      "bounds": {
+        "x": 0.08854166666666667,
+        "y": 0.044270833333333336,
+        "width": 0.7916666666666666,
+        "height": 0.9166666666666666
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00304",
+      "key": "youngTatsuya",
+      "role": "art",
+      "version": "v02",
+      "path": "assets/characters/00304/00304_youngTatsuya_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 55116,
+      "sha256": "d3a2a255f815cf046adb41b4dfb2b52846a9425fd106c9881a2ca55f7bbc2e7b",
+      "originalSHA256": "56a7f70cc74fee7bc3d4af72cd5823e18db5c064bc77bd66262566f69eac6e29",
+      "bounds": {
+        "x": 0.119140625,
+        "y": 0.046875,
+        "width": 0.763671875,
+        "height": 0.90625
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00304",
+      "key": "youngTatsuya",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00304/00304_youngTatsuya_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 44798,
+      "sha256": "676ad55f60c202cbb9f4ac8620e0c7f9af69c36595ab1b4de429a9afc85bd092",
+      "originalSHA256": "ac8b0148b5a292a24f4ef84b4954c642ede19e83d701696f67956ef820ee1d1d",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0390625,
+        "width": 0.91796875,
+        "height": 0.9609375
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00304",
+      "key": "youngTatsuya",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00304/00304_youngTatsuya_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 72054,
+      "sha256": "97755c081d4bc8090bb8c37a1f903a07a91e71a349c13cd2c0a8b95c6c273354",
+      "originalSHA256": "e6db903d646431f48382c958443559717a41b16bbad051ef48f352bbbc1e8778",
+      "bounds": {
+        "x": 0.021164021164021163,
+        "y": 0.024705882352941175,
+        "width": 0.9488536155202821,
+        "height": 0.9352941176470588
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00305",
+      "key": "luciana",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00305/00305_luciana_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 24670,
+      "sha256": "be9d5ab39decfe95888591d5cee61a6e1bccef388097034e844a24d2e3109065",
+      "originalSHA256": "f0806f1bd6afbc7fdc88851e92356411ddfc96c498ac9b2414c334d47a5c857a",
+      "bounds": {
+        "x": 0.20833333333333334,
+        "y": 0.044270833333333336,
+        "width": 0.5598958333333334,
+        "height": 0.9114583333333334
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00305",
+      "key": "luciana",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00305/00305_luciana_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 71660,
+      "sha256": "15e00a494953a99c16d724076c76c5fc84ef28b4601072bd6621fb8c8b2cae1e",
+      "originalSHA256": "bfb0c037e8013a8acc423c5768444ea6604f7fed63468699ef2c93d077db8b54",
+      "bounds": {
+        "x": 0.138671875,
+        "y": 0.046875,
+        "width": 0.701171875,
+        "height": 0.9075520833333334
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00305",
+      "key": "luciana",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00305/00305_luciana_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 72130,
+      "sha256": "13b7448f24f4501d378b33944ba8f46628a72166183311344f52640590212c3c",
+      "originalSHA256": "19515568847ab6eec18fc78595a2a3839481e8b6e79dba897a4efd8aad63b191",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1.0,
+        "height": 1.0
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00305",
+      "key": "luciana",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00305/00305_luciana_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 93356,
+      "sha256": "57645e01d7e516643096118f4b34bd077c0be5a9c6ea99ea076a7095486cf350",
+      "originalSHA256": "efa05ac6fa7c549ac284f11dcb8126d8300ee88a6512ae1656b374ccd2f81066",
+      "bounds": {
+        "x": 0.029982363315696647,
+        "y": 0.04470588235294118,
+        "width": 0.9294532627865961,
+        "height": 0.908235294117647
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00306",
+      "key": "rose",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00306/00306_rose_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 23604,
+      "sha256": "2af87c5738d59a2fc75603cf0d57d7e729d24f1fac5e7944ba3c8706c81f28cc",
+      "originalSHA256": "f4f5fc0c9738176c455ae212e8f13218c9ec05079ba7c408045fd18979644667",
+      "bounds": {
+        "x": 0.1875,
+        "y": 0.044270833333333336,
+        "width": 0.7447916666666666,
+        "height": 0.9166666666666666
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00306",
+      "key": "rose",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00306/00306_rose_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 49468,
+      "sha256": "281d06638657633651d0f58e3b37b38a8f13edb9e725ce21caa06d3867f608de",
+      "originalSHA256": "db700fcedd0a80ef2f89d53e0f985f0af17a9b9f29c3e48fb37de82a7b805684",
+      "bounds": {
+        "x": 0.26171875,
+        "y": 0.046875,
+        "width": 0.6953125,
+        "height": 0.90625
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00306",
+      "key": "rose",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00306/00306_rose_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 68750,
+      "sha256": "81dc2a0fff95072318c7fdc93f115e887bf7ab5f5c681c36f72b56b27868fd95",
+      "originalSHA256": "2c383859da8748c171f41ceb8e3a9deb97b52830774878a9d28028befff7989f",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1.0,
+        "height": 1.0
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00306",
+      "key": "rose",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00306/00306_rose_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 81902,
+      "sha256": "6ed2b9a74608dc432440226bbc6771d08aff7f0139ca3fd627c59a078c8417dc",
+      "originalSHA256": "ff934321908d3ef747d4fb5c11841b9cc283e8c4056fcd509f30d64026b56cb0",
+      "bounds": {
+        "x": 0.13932980599647266,
+        "y": 0.047058823529411764,
+        "width": 0.8324514991181657,
+        "height": 0.9188235294117647
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00307",
+      "key": "milly",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00307/00307_milly_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 22690,
+      "sha256": "150350b8b2e0ad299ce3a348e9973a296fd3500bffcd67af5b10dca17e66f2fd",
+      "originalSHA256": "426742ef05b0f78120b5846ec234f7ad58de7bd793e8c25e8495650e16bd9e78",
+      "bounds": {
+        "x": 0.2552083333333333,
+        "y": 0.044270833333333336,
+        "width": 0.4895833333333333,
+        "height": 0.9114583333333334
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00307",
+      "key": "milly",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00307/00307_milly_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 54314,
+      "sha256": "122c9c5030a7c44cd40796d92822b27537c77d746a0503e500299a53e9d07066",
+      "originalSHA256": "94cafdb74a8c50374260d87714580fa1a455883ed37af286ad4070b5b821a304",
+      "bounds": {
+        "x": 0.255859375,
+        "y": 0.044270833333333336,
+        "width": 0.48828125,
+        "height": 0.91015625
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00307",
+      "key": "milly",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00307/00307_milly_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 65404,
+      "sha256": "a7e4eaced9be5b4d6ed2a5cff98768c9b95df132b89b39bbb2688df4a4af3742",
+      "originalSHA256": "0e0a33e050494f27d0cfd8b8a1074a9bb33e5e15db5b12e532392bab9f89ace1",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1.0,
+        "height": 1.0
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00307",
+      "key": "milly",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00307/00307_milly_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 92698,
+      "sha256": "29ae181d85b30297421e3809bc3e372c9e4b99cb19fa71b6d8d2430cfae5cff3",
+      "originalSHA256": "ac9cf50cfea0221f087a40cfc1451acf25b5820bd220f0fc99c4cb18c67bce7a",
+      "bounds": {
+        "x": 0.024691358024691357,
+        "y": 0.02235294117647059,
+        "width": 0.9365079365079365,
+        "height": 0.9447058823529412
+      },
+      "webpQuality": 82,
+      "webpMethod": 4
+    }
+  ]
+}
