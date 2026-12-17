@@ -1332,10 +1332,10 @@ const Engine = (() => {
       role:e.targetId===id?'target':'source',remaining:['protectiveCharm','fullCheer'].includes(e.kind)&&e.expiresAt===Number.MAX_SAFE_INTEGER?null:e.expiresAt-completedTurns(state,e.expiresSide),...(['protectiveCharm','fullCheer'].includes(e.kind)?{detail:(e.kind==='protectiveCharm'?'次の対象1Hitのダメージを0にする':'次の通常攻撃ダメージ＋100%')+'／付与元：'+characterInfo(find(state,e.sourceId)).name}:{})
     }));
     const piece=find(state,id),taunter=piece&&taunterFor(state,piece);
-    for(const [key,name,detail]of[["reverseScale073","逆鱗","次の通常攻撃＋100%"],["heatStorage073","蓄熱","次の攻撃系必殺＋50%"],["metamorphosis073","変貌","ATK＋30%・MOV＋1"]])if(piece?.[key]?.side===piece.side)result.push({id:key,kind:key,name,icon:"✦",remaining:null,detail});
+    for(const [key,name,detail]of[["reverseScale073","逆鱗","次の通常攻撃＋100%"],["heatStorage073","蓄熱","次の攻撃系必殺＋50%"],["metamorphosis073","変貌","ATK＋30%・MOV＋1"]])if(piece&&piece[key]?.side===piece.side)result.push({id:key,kind:key,name,icon:"✦",remaining:null,detail});
     const breath=(state.breaths073||[]).find(e=>e.sourceId===id);if(breath)result.push({id:"scorchingBreath",kind:"scorchingBreath",name:"灼熱の息吹・予告",icon:"✦",remaining:1,detail:"次の自軍ターン開始時に予告マスへ発射。移動・捕獲・時間停止で中止"});
     if(piece&&hasPassive(piece,'morningPractice')&&ownTurn072(state,piece.side)<=3)result.push({id:'morningPractice',kind:'morningPractice',name:'朝練',icon:'✦',remaining:4-ownTurn072(state,piece.side),detail:'MOV＋1・通常ダメージ＋50%'});
-    if(piece?.studyAhead072?.side===piece?.side)result.push({id:'studyAhead',kind:'studyAhead',name:'予習',icon:'✦',remaining:null,detail:'次の通常攻撃RNG＋2'});
+    if(piece?.studyAhead072&&piece.studyAhead072.side===piece.side)result.push({id:'studyAhead',kind:'studyAhead',name:'予習',icon:'✦',remaining:null,detail:'次の通常攻撃RNG＋2'});
     if(lateActive072(state,piece))result.push({id:'lateHabit',kind:'lateHabit',name:'遅刻常習犯',icon:'✦',remaining:1,detail:'この自軍ターンだけMOV＋2・奇襲'});
     if(piece?.bottleGauge071)result.push({id:'bottleKeep',kind:'bottleKeep',name:'ボトルキープ',icon:'✦',stacks:piece.bottleGauge071,remaining:null,detail:'保管'+piece.bottleGauge071+'/3・必殺発動直後に還元'});
     if(piece?.imperialOrderStacks)result.push({id:'BUF-00017',kind:'imperialOrder',name:'帝王の号令 ATK＋'+piece.imperialOrderStacks*10+'%',icon:'♛',remaining:null});
