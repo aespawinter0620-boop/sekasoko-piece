@@ -815,7 +815,7 @@ const Discovery=(()=>{
     const order=Object.values(typeKeys);return {version:1,encountered:order.filter(k=>encountered.has(k)),acquired:order.filter(k=>acquired.has(k))};
   }
   function encounter(source,...types){source.catalog=merge(source.catalog,{encountered:types.map(value=>keyForType(value?.kingType077||value)).filter(Boolean)});return source.catalog;}
-  function acquire(source,...types){source.catalog=merge(source.catalog,{acquired:types.map(keyForType).filter(Boolean)});return source.catalog;}
+  function acquire(source,...types){const before=merge(source.catalog).acquired;source.catalog=merge(source.catalog,{acquired:types.map(keyForType).filter(Boolean)});Library.onAcquire(source,source.catalog.acquired.filter(t=>!before.includes(t)));return source.catalog;}
   function migrate(source){
     const legacy=source.catalog?.version!==1;
     source.catalog=merge(source.catalog);
@@ -880,6 +880,48 @@ const Economy=(()=>{
     return journey.last;
   }
   return Object.freeze({ensure,run,award});
+})();
+
+/* Royal Archive: species-level records and manual WD claims, separate from runs. */
+const Library=(()=>{
+  const normalTypes=Object.freeze(Object.keys(MASTER).filter(t=>t!=='king'&&MASTER[t].implemented!==false)),normalSet=new Set(normalTypes);
+  const types=()=>normalTypes.slice();
+  const valid=a=>Array.isArray(a)?[...new Set(a.filter(t=>normalSet.has(t)))]:[];
+  function merge(...records){
+    const union=k=>valid(records.flatMap(r=>r?.[k]||[])),notified=union('notified'),achieved=union('achieved');
+    return {version:79,claimedTypes:union('claimedTypes'),claimedMilestones:[...new Set(records.flatMap(r=>Array.isArray(r?.claimedMilestones)?r.claimedMilestones:[]).filter(n=>Number.isSafeInteger(n)&&n>0&&n<=Math.floor(types().length/10)))].sort((a,b)=>a-b),wanted:union('wanted').filter(t=>!achieved.includes(t)),achieved,notified};
+  }
+  function ensure(source){source.library079=merge(source.library079);return source.library079;}
+  function onAcquire(source,added){
+    const q=ensure(source);for(const t of valid(added))if(q.wanted.includes(t)&&!q.achieved.includes(t))q.achieved.push(t);
+    q.wanted=q.wanted.filter(t=>!q.achieved.includes(t));
+  }
+  function reconcile(source){const q=ensure(source),c=Discovery.merge(source.catalog);onAcquire(source,c.acquired);source.library079.wanted=source.library079.wanted.filter(t=>c.encountered.includes(t)&&!c.acquired.includes(t));return source.library079;}
+  function stats(source){
+    const all=types(),c=Discovery.merge(source.catalog),royals=RoyalDiscovery.keys,unlocked=RoyalDiscovery.merge(source.royalCatalog).unlocked;
+    const owned=all.filter(t=>c.acquired.includes(t)),met=all.filter(t=>c.encountered.includes(t)),forms=royals.filter(k=>unlocked.includes(k));
+    return {normal:all.length,owned:owned.length,met:met.length,forms:forms.length,royals:royals.length,complete:owned.length+forms.length,total:all.length+royals.length,percent:((owned.length+forms.length)/(all.length+royals.length)*100).toFixed(1)};
+  }
+  function pending(source){
+    const q=merge(source.library079),record=Discovery.merge(source.catalog),acquired=types().filter(t=>record.acquired.includes(t));
+    const entries=acquired.filter(t=>!q.claimedTypes.includes(t)),milestones=Array.from({length:Math.floor(acquired.length/10)},(_,i)=>i+1).filter(n=>!q.claimedMilestones.includes(n));
+    return {entries,milestones,individual:entries.length*20,bonus:milestones.length*100,total:entries.length*20+milestones.length*100};
+  }
+  function claim(source){
+    const p=pending(source);if(!p.total)return {ok:false,error:'未受取の図鑑報酬はないよ。'};
+    const q=ensure(source),e=Economy.ensure(source),before=e.wd;
+    q.claimedTypes.push(...p.entries);q.claimedMilestones.push(...p.milestones);e.wd+=p.total;
+    return {ok:true,...p,before,balance:e.wd};
+  }
+  function wanted(source,type,on){
+    const q=ensure(source),c=Discovery.merge(source.catalog);if(!on){q.wanted=q.wanted.filter(t=>t!==type);return {ok:true};}
+    if(!types().includes(type)||!c.encountered.includes(type)||c.acquired.includes(type))return {ok:false,error:'遭遇済みで永久未入手の通常種だけ登録できるよ。'};
+    if(!q.wanted.includes(type))q.wanted.push(type);return {ok:true};
+  }
+  const isWanted=(source,p)=>merge(source.library079).wanted.includes(p?.kingType077||p?.type||p);
+  const notifications=source=>{const q=merge(source.library079);return q.achieved.filter(t=>!q.notified.includes(t));};
+  function acknowledge(source){const entries=notifications(source),q=ensure(source);q.notified.push(...entries);return {ok:true,entries};}
+  return Object.freeze({types,merge,ensure,onAcquire,reconcile,stats,pending,claim,wanted,isWanted,notifications,acknowledge});
 })();
 
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
@@ -1812,12 +1854,12 @@ const Engine = (() => {
   }
 
   function createRun(collection = createCollection(), preparation = false) {
-    Economy.ensure(collection);
+    Economy.ensure(collection);Library.reconcile(collection);
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
+      library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
@@ -3021,4 +3063,4 @@ const Engine = (() => {
   return Object.freeze({ deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

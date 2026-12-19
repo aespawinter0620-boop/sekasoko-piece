@@ -359,7 +359,7 @@ function toggleFlyout(name) {
 }
 function parkSettingsControls(){for(const id of ["settingsControls","dataControls"]){const node=$(id);if(node)$("settingsDepot").append(node);}}
 function openModal(mode, html) {
-  modal.classList.remove('wd-reward-modal');
+  modal.classList.remove('wd-reward-modal','library-modal');
   parkSettingsControls();
   stopFloorTimer();
   if(!['training','awakening','awakeningConfirm'].includes(mode))battleDevelopmentReturn=null;
@@ -376,6 +376,7 @@ function openModal(mode, html) {
   document.body.style.overflow = 'hidden'; syncPrimaryControls();paintTrayCommands();modal.focus();
 }
 function closeModal() {
+  if(modalMode.startsWith('library')){backLibrary079();return;}
   if(homeModalReturn&&homeVisible&&!Storage.readFailed()){showcaseResizeObserver.disconnect();restoreFormationActions();parkSettingsControls();overlay.hidden=true;modalMode='';document.body.style.overflow='';homeModalReturn=false;fitHome();queueViewportRefresh(true);syncHomeGuide();return;}
 
   if(Engine.initialChoicePending(state)&&['initialChoice','loadError'].includes(modalMode))return;
@@ -672,7 +673,7 @@ function render(skipUnits=false) {
   $('boardHint').dataset.mode=attackMode?'attack':'normal';
   $('boardHint').textContent=busy?'一手の行方を見届けよう。':state.phase==='enemy'?'敵が次の一手を考えている…':state.phase==='placement'?'駒を選択 → 自陣の空きマスへ。味方をタップで交換。':state.phase==='preparation'?'所有駒から軍団を編成して出撃しよう。':state.phase!=='player'?'この階層の戦いは決着した。':selectedHand()?(u.side==='enemy'?(Engine.deploymentBlockReason(state,u)||'敵の捕獲手駒を確認中。'):Engine.deploymentBlockReason(state,u)||(deploySquares().length?'光る空きマスへ出撃。1ターンを使う。':'空きマスがないため、今は出撃できない。')):pairTargeting()?`交換する対象を2体選択（${pairSelection.length}/2）。再タップで解除、2体選択後「発動」で確定。`:ambushDestination?'仮移動：赤い敵で奇襲 ／ 同じ青マスで移動。':centerTargeting()?(skillCenter?`${Engine.skillInfo(state,u.id).ultimate.fan?'扇状3列':Engine.skillInfo(state,u.id).ultimate.lineRange?'直線4マス':Engine.skillInfo(state,u.id).ultimate.square?'3×3':'十字'}：範囲 ／ 紫：合法敵。同じ候補か「発動」で確定。`:`黄金の候補マスを選んで${Engine.skillInfo(state,u.id).ultimate.fan?'扇状3列':Engine.skillInfo(state,u.id).ultimate.lineRange?'直線4マス':Engine.skillInfo(state,u.id).ultimate.square?'3×3':'十字'}範囲を確認。方向／中心は論理座標で維持。`):areaPreview()?(Engine.skillInfo(state,u.id).ultimate.allEnemies?'全体必殺：紫の合法敵が対象。盤内の「発動」で確定。':'薄紫：範囲 ／ 紫：合法対象。盤内の「発動」で確定。'):attackMode?(['ultimate'].includes(attackKind)?`光る対象をタップして${Engine.skillInfo(state,u?.id)[attackKind]?.name||'技'}。`:'赤い敵をタップして攻撃。'):u?(u.side==='enemy'?'敵の能力を確認中。':'青へ移動 ／ 赤い敵を攻撃。'):'';
   $('logList').innerHTML=state.log.map(text=>`<li>${Icon.text(text.replaceAll('手番','ターン').replaceAll('支援攻撃','支援'),13)}</li>`).join('');
-  if(!skipUnits) paintUnits(); paintHands();paintInspector();paintHighlights();
+  if(!skipUnits) paintUnits(); paintHands();paintInspector();paintHighlights();paintWantedUnits079();notifyWanted079();
 }
 function placeSelected(x,y) {
   const result=Engine.placeUnit(state,selectedId,x,y);
@@ -1132,6 +1133,7 @@ function showAcquisition() {
 // WD_UI_SOURCE
 // EXPEDITION_UI_SOURCE
 // SHOWCASE_SOURCE
+// LIBRARY_UI_SOURCE
 let initialChoices=[];
 function initialChoiceAllowed(type){return initialChoices.length<ARMY_RULES.initialChoiceCount&&(!MASTER[type].named||!initialChoices.includes(type));}
 function selectInitialChoice(type){if(!initialChoiceAllowed(type))return;initialChoices.push(type);showInitialChoice();}
@@ -1312,7 +1314,7 @@ function showResult() {
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${characterInfo(p).name} · ${rankText(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
   const wd=result.wd||Sekasoko.Economy.run(state),e=Sekasoko.Economy.ensure(state),piece=acquired[0];
   const data={total:wd.earned||0,balance:e.wd,rights:wdRights078(),rankNotice:wdRankNotice078(),reason:`終了理由：${won?`${state.floor}F踏破`:returned?'途中帰還':'敗北'}`,endingTitle:won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。',stats:[['到達世界深度',result.maxDepth+'F'],['突破階層数',result.clearedFloors+'階'],['新規獲得手駒数',acquired.length+'体'],['経験の結晶・総獲得量',result.crystalsEarned+' EXP'],['敵撃破数',result.enemyKills+'体'],['合計Lv上昇数','＋'+result.levelUps]],piece:piece?{...piece,asset:'loot0',name:characterInfo(piece).name,rank:rankText(piece)}:null,piecesCount:acquired.length,lootHTML:loot,keptText:`返還 ${state.lastReturns?.length||0}体 · 所有・EXP・結晶を保持`};
-  showWDScene078('ending','Return',data,()=>resetRun(),rankRewardsHTML()+`${loot?'':'新規獲得なし'}<p>成果は反映済み。報酬の再付与はない。新規探索は解放済みの開始地点から全回復・復帰して開始。</p>`);
+  showWDScene078('ending','Return',data,id=>id==='library'?openLibrary079():resetRun(),rankRewardsHTML()+`${loot?'':'新規獲得なし'}<p>成果は反映済み。報酬の再付与はない。新規探索は解放済みの開始地点から全回復・復帰して開始。</p>`);
   acknowledgeRankRewards();
 
 }
@@ -1405,6 +1407,7 @@ document.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(event.key==='Escape'&&modalMode.startsWith('library')){backLibrary079();return;}
   if(event.key==='Escape'&&modalMode==='initialDetails'){showInitialChoice();return;}
   if(event.key==='Escape'&&['stockPiece','debug'].includes(modalMode)){closeModal();return;}
   if(event.key==='Escape'&&state.phase==='player'&&['training','awakening','awakeningConfirm'].includes(modalMode)){if(battleDevelopmentReturn)battleDevelopmentReturn();else showStockDetails(stockDetailId);return;}

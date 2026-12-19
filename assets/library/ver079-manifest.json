@@ -1,0 +1,48 @@
+{
+  "version": "VER.079",
+  "style": "HOME A / Royal Library A / jade bookmark with golden feather",
+  "originals": [
+    {
+      "bytes": 24304,
+      "sha256": "af5730980696d8d50323f296b13abbcceaff083d66e1bb4328c76b76256394b2",
+      "role": "archive-wish-parts_v01.zip"
+    },
+    {
+      "bytes": 2695211,
+      "sha256": "56a2cf6bc9fe09257471897620dc0db906cafa5cd40543b652e70c11f34eb6d2",
+      "role": "portrait_v01.png"
+    },
+    {
+      "bytes": 2732618,
+      "sha256": "5ebf3344bd78d16da41203fd9bf343927f673b75f7a983074d2d7cee5945c8d5",
+      "role": "landscape_v01.png"
+    },
+    {
+      "bytes": 21298,
+      "sha256": "6bc843db96fe2c91baec209c8a1499b50272fdc8217ad11c0ea1cf5f2a397183",
+      "role": "home-archive-parts_v01.zip"
+    }
+  ],
+  "gameAssets": [
+    {
+      "path": "assets/library/royal-library-landscape-v01.webp",
+      "bytes": 236846,
+      "sha256": "19d3bc01dc7164b42ab05c138653ba463c1f3e1fe7f93d7f6c66fe3f93012446"
+    },
+    {
+      "path": "assets/library/royal-library-portrait-v01.webp",
+      "bytes": 262868,
+      "sha256": "ebcb199948058e7b9edaab4ec6be9460c763dd09d118479b378004b9206040da"
+    }
+  ],
+  "parts": [
+    "src/library-visuals.js",
+    "src/library-ui.js"
+  ],
+  "reuse": [
+    "assets/economy/wd-a5-v01.webp",
+    "assets/home/",
+    "assets/board/",
+    "assets/characters/"
+  ]
+}

@@ -2,7 +2,7 @@
 (function(root){
 'use strict'
 function view(canvas,orientation,images,sourceRects,options={}){
- const P=orientation==='P', F=P?'P':'L',W=P?390:844,H=P?844:390,dpr=options.dpr||2
+ const P=orientation==='P', F=P?'P':'L',W=options.width||(P?390:844),H=options.height||(P?844:390),dpr=options.dpr||2
  canvas.width=W*dpr;canvas.height=H*dpr
  const c=canvas.getContext('2d'); c.scale(dpr,dpr);c.imageSmoothingQuality='high';c.lineCap='round';c.lineJoin='round'
  const jp='"Noto Serif CJK JP","Yu Mincho","Hiragino Mincho ProN",serif',rom='"Cormorant Garamond","Times New Roman",serif',sans='"Noto Sans CJK JP","Yu Gothic","Meiryo",sans-serif',num='"Lora",Georgia,serif'

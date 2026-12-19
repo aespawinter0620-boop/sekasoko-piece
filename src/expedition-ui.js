@@ -25,7 +25,7 @@ function showFloorResult(){
     selectedId=selectedHandId=null;attackMode=false;closeModal();render();await presentAutomaticDescents(r.events);
   };
   const manage=()=>commitExplorationChange(()=>Engine.markFloorResult(state,true));
-  showWDScene078('floorResult',r.bonus?'Streak':'Win',data,id=>{if(id==='next'){progress();return;}if(busy||!manage())return;if(id==='return')confirmReturn();else showShowcase('owned');},rankRewardsHTML()+`<div class="rewards">${rewardsHTML()}</div><p id="floorProgress" role="status">残HP・ゲージを引き継ぎ、自動で${state.floor+1}Fへ。帰還確認・管理中は停止。</p>`);
+  showWDScene078('floorResult',r.bonus?'Streak':'Win',data,id=>{if(id==='library'){openLibrary079();return;}if(id==='next'){progress();return;}if(busy||!manage())return;if(id==='return')confirmReturn();else showShowcase('owned');},rankRewardsHTML()+`<div class="rewards">${rewardsHTML()}</div><p id="floorProgress" role="status">残HP・ゲージを引き継ぎ、自動で${state.floor+1}Fへ。帰還確認・管理中は停止。</p>`);
   token=floorGeneration;acknowledgeRankRewards();
   const delay=reducedMotion?650:{normal:2400,fast:1200,off:650}[skillEffectsMode];floorTimer=setTimeout(progress,delay);
 }

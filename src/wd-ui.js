@@ -37,8 +37,8 @@ function victory(){
  rewardArt();layer('earnings',earnings);layer('totals',totals);note(d.summary,P?195:577,P?225:37,11,S);note(d.rights,P?195:577,P?616:266,11,C);if(d.rankNotice)note(d.rankNotice,P?195:577,P?239:50,11,C,'center',P?310:300)
  if(P){
    rect(0,661,390,183,ver(661,183,'#04102000','#071024f8','#040b17'));note('次の階層',195,690);t(d.next+' F',195,720,23,G,num)
-   line(20,750,350);btn('return','帰還',17,766,117,51);btn('next','次の階層へ  ›',145,766,228,51,true,17);btn('manage','手駒管理・育成',53,641,284,38,false,13)
- }else{btn('return','帰還',440,284,96,49);btn('next','次の階層へ  ›',546,284,171,49,true);btn('manage','手駒管理・育成',440,344,277,28,false,12)}
+   line(20,750,350);btn('return','帰還',17,766,117,51);btn('next','次の階層へ  ›',145,766,228,51,true,17);btn('manage','手駒管理・育成',53,641,180,38,false,13);btn('library','図鑑',243,641,94,38,false,13)
+ }else{btn('return','帰還',440,284,96,49);btn('next','次の階層へ  ›',546,284,171,49,true);btn('manage','手駒管理・育成',440,344,174,28,false,12);btn('library','図鑑',623,344,94,28,false,12)}
 }
 function recap(x,y,w){plate(x,y,w,120,1,9,true);gem(x+41,y+47,52);note('探索で獲得したWD',x+80,y+25,13,U,'left')
  nm(fmt(d.total),x+80,y+59,31,C,'left',69);en('WD',x+165,y+61,16,U,.5);line(x+7,y+80,w-14);numberLabel(x+17,y+99,d.balance,'反映後の所持残高',w-34)}
@@ -50,8 +50,8 @@ function returned(){
  en('EXPEDITION RESULTS',x,P?111:49,12,G,2);t(d.endingTitle||'仲間と成果を持ち帰った。',x,P?145:83,21);note(d.reason,x,P?177:112,13,G);if(d.rankNotice)note(d.rankNotice,x,P?194:128,11,C,'center',P?310:312)
  layer('totals',()=>recap(P?41:77,P?203:137,P?308:312))
  note('獲得分は残高に反映済みです。',x,P?345:276);note(d.rights,P?195:602,P?368:365,11,C)
- if(P){stats(47,389,296,34);loot(41,591,308);btn('formation','所有駒で編成し直す  ›',40,722,310,51,true)}
- else{stats(449,54,306,32);loot(446,245,312);btn('formation','所有駒で編成し直す  ›',77,302,312,46,true)}
+ if(P){stats(47,389,296,34);loot(41,591,308);btn('formation','編成し直す  ›',40,722,204,51,true);btn('library','図鑑',254,722,96,51)}
+ else{stats(449,54,306,32);loot(446,245,312);btn('formation','編成し直す  ›',77,302,206,46,true);btn('library','図鑑',293,302,96,46)}
  note(d.keptText||'所有駒・経験値・経験の結晶は保持されます。',P?195:602,P?686:335)
 }
 layer('background',backdrop)
@@ -78,7 +78,7 @@ async function paintWD078(){
   if(images.loot0){const b=CHARACTER_MEDIA[view.data.piece.type].pieceBounds?.bounds;if(b)crops.loot0=[b[0]*images.loot0.naturalWidth,b[1]*images.loot0.naturalHeight,(b[2]-b[0])*images.loot0.naturalWidth,(b[3]-b[1])*images.loot0.naturalHeight];}
   const ui=RoyalUI.view(canvas,P?'P':'L',images,crops,{dpr:Math.min(2,devicePixelRatio||1)});drawWDScene078(ui,view.key,view.data);stage.replaceChildren(canvas);
   if(view.key==='Return'&&view.data.lootHTML){const loot=document.createElement('div');loot.className='rewards wd-loot78';Object.assign(loot.style,{left:(P?41:446)+'px',top:(P?591:245)+'px',width:(P?308:312)+'px',height:'68px'});loot.setAttribute('aria-label','探索で新規獲得した全手駒');loot.innerHTML=view.data.lootHTML;stage.append(loot);}
-  for(const hit of ui.report().hits){const button=document.createElement('button'),[x,y,w,h]=hit.box,hh=Math.max(h,44/k);Object.assign(button.style,{left:x+'px',top:y+(h-hh)/2+'px',width:w+'px',height:hh+'px'});button.className='wd-hit78';button.setAttribute('aria-label',hit.label);button.dataset.wdAction=hit.id;button.id=hit.id==='formation'?'retryBtn':hit.id==='next'?'floorNext':hit.id==='return'?'floorReturn':'floorManage';button.onclick=()=>view.actions(hit.id);stage.append(button);}
+  for(const hit of ui.report().hits){const button=document.createElement('button'),[x,y,w,h]=hit.box,hh=Math.max(h,44/k);Object.assign(button.style,{left:x+'px',top:y+(h-hh)/2+'px',width:w+'px',height:hh+'px'});button.className='wd-hit78';button.setAttribute('aria-label',hit.label);button.dataset.wdAction=hit.id;button.id=hit.id==='library'?'resultLibrary79':hit.id==='formation'?'retryBtn':hit.id==='next'?'floorNext':hit.id==='return'?'floorReturn':'floorManage';button.onclick=()=>view.actions(hit.id);stage.append(button);}
   stage.dataset.scene=view.key;stage.dataset.scale=k;stage.dataset.gain=view.data.gain||0;stage.dataset.total=view.data.total;
 }
 window.addEventListener('resize',()=>{if(modal.classList.contains('wd-reward-modal'))requestAnimationFrame(paintWD078);});

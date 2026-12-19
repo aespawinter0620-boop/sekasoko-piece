@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, RoyalDiscovery, Economy, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, RoyalDiscovery, Economy, Library, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -71,6 +71,7 @@ function load() {
     const catalog=Discovery.merge(Discovery.migrate(c),Discovery.migrate(restoredProgress));
     c.catalog=clone(catalog);restoredProgress.catalog=clone(catalog);
     const royal=RoyalDiscovery.merge(RoyalDiscovery.migrate(c),RoyalDiscovery.migrate(restoredProgress));c.royalCatalog=clone(royal);restoredProgress.royalCatalog=clone(royal);
+    c.library079=Library.merge(c.library079,restoredProgress.library079);restoredProgress.library079=clone(c.library079);Library.reconcile(restoredProgress);c.library079=clone(restoredProgress.library079);
     return data;
   } catch (_) { readError = true; return null; }
 }
@@ -107,6 +108,7 @@ function sync(collection, state) {
   collection.formation = state.formation.slice();
   collection.catalog=clone(catalog);state.catalog=clone(catalog);
   const royal=RoyalDiscovery.merge(RoyalDiscovery.migrate(collection),RoyalDiscovery.migrate(state));collection.royalCatalog=clone(royal);state.royalCatalog=clone(royal);
+  const permanent=Library.merge(collection.library079,state.library079);permanent.wanted=Library.merge(state.library079).wanted;state.library079=permanent;Library.reconcile(state);collection.library079=clone(state.library079);
   collection.nextId = Math.max(collection.nextId, state.nextId);
   state.nextId = collection.nextId;
 }
