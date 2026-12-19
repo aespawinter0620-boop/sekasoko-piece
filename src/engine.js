@@ -2064,6 +2064,8 @@ const Engine = (() => {
     state.playerCapturedIds ||= allBattleUnits(state).filter(p=>p.originSide==='enemy'&&(p.capturedOnce||p.currentSide==='player'||playerOwnedId(state,p))).map(p=>p.id);
     state.captureEXPGranted ||= allBattleUnits(state).filter(p=>p.originSide==='enemy'&&playerOwnedId(state,p)).map(p=>p.id);
     if(!Object.hasOwn(state,'acquisition'))state.acquisition=null; // Ended legacy battles never gain a retrospective draw.
+    // Refresh only future draws; saved results and already acquired candidates stay final.
+    for(const candidate of state.acquisition?.candidates||[])if(!candidate.acquiredId)candidate.chance=Acquisition.chance(candidate,state.acquisition.referenceRank);
     for (const piece of allBattleUnits(state)) Object.defineProperties(piece, {
       originSide: { value: piece.originSide, enumerable: true, writable: false, configurable: false },
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
