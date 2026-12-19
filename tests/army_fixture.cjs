@@ -28,12 +28,13 @@ module.exports.enemyTypes = Object.freeze(['slime','slime','slime','slime','slim
 module.exports.seedEnemies = function seedEnemies(s,master) {
   // Fixed interaction scenarios retain the already-generated legacy royal form.
   const king=s.units.find(p=>p.side==='enemy'&&p.type==='king');
-  if(king){delete king.kingType077;delete king.kingHpMultiplier077;Object.assign(king,{divineForm:'statue',royalGrowth:0,bossHpMultiplier:s.floor%10===0?3:1});king.hp=king.maxHp=Math.floor(master.king.hp*(100+8*((king.level||1)-1))/100)*king.bossHpMultiplier;}
+  if(king){delete king.kingType077;delete king.kingHpMultiplier077;delete king.suppaBonus;delete king.cowAllies;delete king.lightMusicAllies;king.ultimateGauge=0;Object.assign(king,{divineForm:'statue',royalGrowth:0,bossHpMultiplier:s.floor%10===0?3:1});king.hp=king.maxHp=Math.floor(master.king.hp*(100+8*((king.level||1)-1))/100)*king.bossHpMultiplier;}
   const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
   s.units.filter(p=>p.side==='enemy'&&p.type!=='king').forEach((p,i)=>{
     p.ultimateGauge=0;
     p.type=types[i];p.hp=p.maxHp=Math.floor(master[p.type].hp*(100+8*((p.level||1)-1)+10*Math.min((p.awakening||1)-1,4)+20*Math.max((p.awakening||1)-5,0))/100);
   });
+  s.enemyKingFloors077={};s.sBossHistory077=[]; // The fixed legacy royal replaces the generated KING and its receipt.
   s.earlyBirdApplied068={}; // Replaced armies have no earlyBird units or their opening receipts.
   // This fresh fixture discards the generated enemies; its receipts must use the fixed enemies too.
   if(globalThis.Sekasoko?.Discovery){delete s.catalog;globalThis.Sekasoko.Discovery.migrate(s);}
