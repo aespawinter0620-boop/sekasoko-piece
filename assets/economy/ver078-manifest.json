@@ -1,0 +1,29 @@
+{
+  "version": "VER.078",
+  "assets": [
+    {
+      "role": "wdIcon",
+      "path": "assets/economy/wd-a5-v01.webp",
+      "width": 384,
+      "height": 384,
+      "format": "WebP RGBA",
+      "bytes": 27260,
+      "sha256": "149fff43c3f96389d49ecde941e4f535e69f5e6712c48e3f2833b6b23a1d657f"
+    }
+  ],
+  "rewardScenes": [
+    "Win",
+    "Streak",
+    "Return"
+  ],
+  "referenceViewports": [
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ]
+  ]
+}

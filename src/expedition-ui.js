@@ -14,18 +14,23 @@ function showAcquisitionDestination(){
 function showFloorResult(){
   if(state.phase!=='victory'||Engine.acquisitionPending(state))return;
   if(!commitExplorationChange(()=>Engine.markFloorResult(state)))return;
-  openModal('floorResult',`<div class="eyebrow">${state.floor}F CLEAR</div><h2 id="modalTitle">さらに、世界の底へ。</h2><p>経験の結晶 ＋${state.lastCrystalReward} EXP<br>永久獲得 ${state.lastRewardDetails.length}体 · 探索ストック ${state.expeditionParty.stockIds.length}体</p><div class="rewards">${rewardsHTML()}</div>${rankRewardsHTML()}<p>残HP・ゲージと初期陣形を引き継ぎ、自動で${state.floor+1}Fへ。<br>帰還・手駒管理を開いている間は進まないよ。</p><div class="modal-actions"><button id="floorReturn">帰還</button><button id="floorManage">手駒管理・育成</button></div><p id="floorProgress" role="status">次の階層を準備中…</p>`);
-  acknowledgeRankRewards();
-  const manage=()=>commitExplorationChange(()=>Engine.markFloorResult(state,true));
-  $('floorReturn').onclick=()=>{if(manage())confirmReturn();};$('floorManage').onclick=()=>{if(manage())showShowcase('owned');};
-  const token=floorGeneration,delay=reducedMotion?650:{normal:2400,fast:1200,off:650}[skillEffectsMode];
+  const wd=Sekasoko.Economy.run(state),e=Sekasoko.Economy.ensure(state),r=wd.last?.floor===state.floor?wd.last:{base:0,bonus:0,amount:0,before:e.wd,count:wd.cleared};
+  const rank=state.player.pendingRewards||[],rankLine=rank.length?` · Rank.${rank[0].rank-1}→${rank.at(-1).rank}`:'';
+  const data={floor:state.floor,next:state.floor+1,streak:r.bonus>0,head:r.bonus?`${r.count}階連続踏破！`:'さらに、世界の底へ。',gain:r.amount,total:wd.earned,before:r.before,balance:e.wd,lines:[[state.floor%10===0?'ボス階':'通常階',r.base],...(r.bonus?[['連続踏破',r.bonus]]:[])],summary:`経験の結晶 ＋${state.lastCrystalReward} EXP · 獲得 ${state.lastRewardDetails.length}体${rankLine}`,rights:wdRights078()};
+  let advancing=false,token;
   const progress=async()=>{
-    if(token!==floorGeneration||modalMode!=='floorResult'||state.phase!=='victory'||busy)return;
-    if(state.player.pendingRewards?.length){floorTimer=setTimeout(progress,150);return;}
-    const r=commitExplorationChange(()=>Engine.advance(state));if(!r){$('floorProgress').textContent='保存設定を確認して、探索へ戻ってね。';return;}
+    if(advancing||token!==floorGeneration||modalMode!=='floorResult'||state.phase!=='victory'||busy)return;
+    if(state.player.pendingRewards?.length){clearTimeout(floorTimer);floorTimer=setTimeout(progress,150);return;}
+    clearTimeout(floorTimer);floorTimer=null;advancing=true;
+    const r=commitExplorationChange(()=>Engine.advance(state));if(!r){advancing=false;toast('保存設定を確認して、次の階層へを押してね。');return;}
     selectedId=selectedHandId=null;attackMode=false;closeModal();render();await presentAutomaticDescents(r.events);
-  };floorTimer=setTimeout(progress,delay);
+  };
+  const manage=()=>commitExplorationChange(()=>Engine.markFloorResult(state,true));
+  showWDScene078('floorResult',r.bonus?'Streak':'Win',data,id=>{if(id==='next'){progress();return;}if(busy||!manage())return;if(id==='return')confirmReturn();else showShowcase('owned');},rankRewardsHTML()+`<div class="rewards">${rewardsHTML()}</div><p id="floorProgress" role="status">残HP・ゲージを引き継ぎ、自動で${state.floor+1}Fへ。帰還確認・管理中は停止。</p>`);
+  token=floorGeneration;acknowledgeRankRewards();
+  const delay=reducedMotion?650:{normal:2400,fast:1200,off:650}[skillEffectsMode];floorTimer=setTimeout(progress,delay);
 }
+
 function showStockDetails(id){
   const p=ownedPiece(id),live=Engine.developmentUnit(state,id);if(busy||state.phase!=='player'||!p||!live)return;
   stockDetailId=id;const v=Engine.expeditionStatus(state,id);

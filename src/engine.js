@@ -854,6 +854,34 @@ const RoyalDiscovery=(()=>{
   return Object.freeze({keys,merge,observe,migrate});
 })();
 
+/* Permanent WD and lifetime clears are independent of crystals and exploration history. */
+const Economy=(()=>{
+  const number=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+  function ensure(source,fallback=null){
+    if(source.economy?.version!==78)source.economy={version:78,wd:number(fallback?.wd),clearedFloors:number(fallback?.clearedFloors),freeRefreshes:number(fallback?.freeRefreshes)};
+    return source.economy;
+  }
+  function run(state){
+    ensure(state);
+    // Old completed victories never enter award(); migration grants no historical rewards.
+    if(state.wdRun078?.version!==78)state.wdRun078={version:78,cleared:0,earned:0,awardedFloors:[],last:null};
+    return state.wdRun078;
+  }
+  function award(state){
+    const balance=ensure(state),journey=run(state);
+    if(journey.awardedFloors.includes(state.floor))return journey.last;
+    const count=journey.cleared+1,base=state.floor%10===0?50:10;
+    const bonus=count%10===0?(count===10?50:100):count%10===5?10:0;
+    const before=balance.wd,totalBefore=balance.clearedFloors;
+    balance.wd+=base+bonus;balance.clearedFloors++;
+    const rights=Math.floor(balance.clearedFloors/10)-Math.floor(totalBefore/10);
+    balance.freeRefreshes+=rights;journey.cleared=count;journey.earned+=base+bonus;journey.awardedFloors.push(state.floor);
+    journey.last={floor:state.floor,count,base,bonus,amount:base+bonus,before,balance:balance.wd,total:journey.earned,rights};
+    return journey.last;
+  }
+  return Object.freeze({ensure,run,award});
+})();
+
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
 const OwnedData = Object.freeze({
   ensureAll(pieces) {
@@ -866,7 +894,7 @@ const OwnedData = Object.freeze({
   species:type=>MASTER[type].species||'UNSET'
 });
 
-const EXPLORATION_RULES = Object.freeze({maxFloor:100,checkpointFloors:Object.freeze([5,10,20,30,40,50,60,70,80,90,100])});
+const EXPLORATION_RULES = Object.freeze({maxFloor:100,checkpointFloors:Object.freeze([10,20,30,40,50,60,70,80,90])});
 
 const ENEMY_RANK_UNLOCKS=Object.freeze({F:1,E:11,D:21,C:31,B:41,A:51,S:61});
 const ENCOUNTER_RULES = Object.freeze({stepFloors:10,maxSteps:9,ranks:Object.freeze([
@@ -1555,9 +1583,8 @@ const Engine = (() => {
   }
 
   function availableStarts(source) {
-    const allowed=[1,...EXPLORATION_RULES.checkpointFloors],saved=Array.isArray(source.unlockedStarts)?source.unlockedStarts:[];
     const cleared=source.records?.maxClearedFloor||0;
-    return [...new Set([1,...saved,...EXPLORATION_RULES.checkpointFloors.filter(f=>f<=cleared)])].filter(f=>allowed.includes(f)).sort((a,b)=>a-b);
+    return [1,...EXPLORATION_RULES.checkpointFloors.filter(f=>f<=cleared).map(f=>f+1)];
   }
   // Exploration membership is independent of ownership and each battle's allegiance.
   function ensureExpedition(state) {
@@ -1631,7 +1658,7 @@ const Engine = (() => {
     if (state.expeditionResult) return;
     const progress=ensureJourney(state);
     const party=ensureExpedition(state);party.ended=true;party.stockIds=[];party.reserveIds=[];state.floorFlow=null;
-    state.expeditionResult={...JSON.parse(JSON.stringify(progress)),reason,
+    state.expeditionResult={...JSON.parse(JSON.stringify(progress)),reason,wd:JSON.parse(JSON.stringify(Economy.run(state))),
       acquired:progress.newOwnedIds.map(id=>state.roster.find(p=>p.id===id)).filter(Boolean).map(p=>({...p}))};
   }
 
@@ -1768,7 +1795,7 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = [];
     OwnedData.ensureAll([king,...roster]);
-    const collection = { kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true},initialChoice:{version:58,complete:false} };
+    const collection = { economy:{version:78,wd:0,clearedFloors:0,freeRefreshes:0},kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true},initialChoice:{version:58,complete:false} };
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
   }
 
@@ -1785,10 +1812,12 @@ const Engine = (() => {
   }
 
   function createRun(collection = createCollection(), preparation = false) {
+    Economy.ensure(collection);
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
+      economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
@@ -1847,6 +1876,7 @@ const Engine = (() => {
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
+    Economy.ensure(state);Economy.run(state);
     ensureBleedTotal076(state);
     migrateBalance(state);migrateRoyalHP(state);state.annihilatedUnits ||= [];
     const player=PlayerProgress.ensure(state);
@@ -1900,7 +1930,9 @@ const Engine = (() => {
       if(!active(state)){clearBattleBonus(piece);clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
-    ensureJourney(state);Discovery.migrate(state);RoyalDiscovery.migrate(state);
+    ensureJourney(state);
+    if(state.phase==='preparation'&&!availableStarts(state).includes(state.startFloor)){state.floor=state.startFloor=state.journey.startFloor=1;}
+    Discovery.migrate(state);RoyalDiscovery.migrate(state);
     syncBattle(state,[],active(state),active(state)||state.phase==='placement');
     if(active(state)&&(state.attentionPhase?.version!==1||state.attentionPhase.side!==state.phase||state.attentionPhase.turn!==state.turn||!state.attentionPhase.locks))beginAttentionPhase(state);
     if (['defeat','clear'].includes(state.phase)&&!acquisitionPending(state)) finishExpedition(state,state.phase);
@@ -2218,6 +2250,7 @@ const Engine = (() => {
       state.lastCrystalReward = PlayerProgress.crystalReward(state.floor,player.rank);
       state.crystals = (state.crystals || 0) + state.lastCrystalReward;
       const progress=ensureJourney(state);progress.crystalsEarned+=state.lastCrystalReward;progress.clearedFloors++;progress.maxClearedFloor=Math.max(progress.maxClearedFloor,state.floor);ensureJourney(state);
+      const wd=Economy.award(state);append(state,`WD ＋${wd.amount}（階層${wd.base}＋連続${wd.bonus}）。探索累計${wd.total} WD。`);
       for(const floor of state.unlockedStarts)if(!previousStarts.has(floor))append(state,`チェックポイント ${floor}F 解放。新しい探索で開始可能。`);
       append(state, `経験の結晶 ${state.lastCrystalReward} EXPを獲得。`);
       append(state, state.phase === 'clear' ? `${state.floor}F踏破！ 探索クリア！ 手駒${rewards.length}体を正式獲得。`
@@ -2988,4 +3021,4 @@ const Engine = (() => {
   return Object.freeze({ deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
