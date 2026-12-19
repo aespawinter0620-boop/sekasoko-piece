@@ -1,0 +1,54 @@
+{
+  "version": "VER.081.1",
+  "sources": [
+    {
+      "file": "TASK-00386_Summon_adopted_v01.js",
+      "sha256": "381d4e1eb2e955bde42ca86bca31eb3087e4bd8ab8021dca72a90b0f4d46e976"
+    },
+    {
+      "file": "TASK-00386_Summon_parts_adopted_v01.zip",
+      "sha256": "bc90308081acb5de993a10c2d61b897c8d511e45050e88bae6788370fc0df4af"
+    },
+    {
+      "file": "TASK-00386_connect386_adopted_v02.js",
+      "sha256": "d582f30449a7c117453e615ac6ccd56ae22ca0c6d75229d37b5ec67e34c50743"
+    },
+    {
+      "file": "TASK-00386_connections_adopted_v02.json",
+      "sha256": "40f21b43b3406fcedb6d94b06612bb2ef1486de02d21cc59e50e990a51c61f6c"
+    },
+    {
+      "file": "TASK-00387_Motion_check_v01.zip",
+      "sha256": "e7aa1f9d80cce2f72520579a18f55632f32b3bfe7376f7d2f9d56708377c4c99"
+    },
+    {
+      "file": "TASK-00387_Summon_timing_v01.zip",
+      "sha256": "b37ef410d0bcbccb7ddb6eec4924fc9b2bb88e0138885876d10383d86bce421e"
+    },
+    {
+      "file": "TASK-00392_Shop_connections_adopted_v02.zip",
+      "sha256": "99315dbb42bdae4fe212199644de7b53d9f65ca287ff7c9f5afd4c20099951f8"
+    },
+    {
+      "file": "TASK-00392_connections_adopted_v02.json",
+      "sha256": "57ed1f2f7173bc489a5b42a4afc767df4bc4d8d8088289ce4f514bb044273b3d"
+    },
+    {
+      "file": "TASK-00392_placement389_adopted_v02.json",
+      "sha256": "880cc705f4ac648415f7f8ede894051812c3625974c99ab19eeb5cf348eee0ef"
+    },
+    {
+      "file": "TASK-00392_sale392_adopted_v02.js",
+      "sha256": "4ea88c82b9575eb1386a0c68e97110a4acb867161b0df0c637f06a189e2fcde9"
+    },
+    {
+      "file": "TASK-00393_Motion_check_v01.zip",
+      "sha256": "5dfa1335addb1103370f1dc24dc60977128387eccaffcf9ff270e07105518acb"
+    },
+    {
+      "file": "TASK-00393_Shop_Upgrade_timing_v01.zip",
+      "sha256": "e720b24a486631981fd20ad8a2d45f19b6dbd875fb7d2b1377c97f184782c250"
+    }
+  ],
+  "scope": "00386 v02 / 00387 v01 / 00392 v02 / 00393 v01; presentation-only. Existing image paths unchanged. Registered individual JS and JSON used for 00386 v02; ZIP was unavailable."
+}
