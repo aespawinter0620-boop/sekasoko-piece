@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.79",
+  "version": "0.0.80",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.079 HOME and Royal Archive",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.080 moonlit temple summons",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

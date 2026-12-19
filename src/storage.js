@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, RoyalDiscovery, Economy, Library, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, RoyalDiscovery, Economy, Library, Summoning, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -49,7 +49,7 @@ function load() {
       || s.units.some(p => !Number.isInteger(p.x) || !Number.isInteger(p.y) || p.x < 0 || p.x > 6 || p.y < 0 || p.y > 4 || p.hp <= 0)
       || new Set(s.units.map(p => `${p.x},${p.y}`)).size !== s.units.length
       || (['victory','clear','defeat','returned'].includes(s.phase) && !s.battleFinalized)) throw Error('Invalid battle');
-    Economy.ensure(c);Economy.ensure(s,c.economy);
+    Economy.ensure(c);Economy.ensure(s,c.economy);Summoning.ensure(c);Summoning.ensure(s,c.summon080);
     data.exploration = Engine.restoreRun(s);
     const restoredProgress=data.exploration;
     const unlocked=Engine.availableStarts({records:{maxClearedFloor:Math.max(c.records?.maxClearedFloor||0,restoredProgress.records?.maxClearedFloor||0)},unlockedStarts:[...(c.unlockedStarts||[]),...(restoredProgress.unlockedStarts||[])]});
@@ -95,6 +95,7 @@ function sync(collection, state) {
   collection.king = { ...Growth.ensure(state.king || collection.king) };
   collection.crystals = state.crystals || 0;
   Economy.ensure(collection);collection.economy=clone(Economy.ensure(state,collection.economy));Economy.run(state);
+  collection.summon080=clone(Summoning.ensure(state,collection.summon080));
   collection.player=clone(PlayerProgress.ensure(state));
   collection.records={maxDepth:Math.max(collection.records?.maxDepth||0,state.records?.maxDepth||0),
     maxClearedFloor:Math.max(collection.records?.maxClearedFloor||0,state.records?.maxClearedFloor||0)};

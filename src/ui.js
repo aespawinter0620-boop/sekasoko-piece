@@ -359,7 +359,7 @@ function toggleFlyout(name) {
 }
 function parkSettingsControls(){for(const id of ["settingsControls","dataControls"]){const node=$(id);if(node)$("settingsDepot").append(node);}}
 function openModal(mode, html) {
-  modal.classList.remove('wd-reward-modal','library-modal');
+  stopSummon080();modal.classList.remove('wd-reward-modal','library-modal','commerce-modal');
   parkSettingsControls();
   stopFloorTimer();
   if(!['training','awakening','awakeningConfirm'].includes(mode))battleDevelopmentReturn=null;
@@ -376,6 +376,7 @@ function openModal(mode, html) {
   document.body.style.overflow = 'hidden'; syncPrimaryControls();paintTrayCommands();modal.focus();
 }
 function closeModal() {
+  if(modalMode.startsWith('summon')){closeSummon080();return;}
   if(modalMode.startsWith('library')){backLibrary079();return;}
   if(homeModalReturn&&homeVisible&&!Storage.readFailed()){showcaseResizeObserver.disconnect();restoreFormationActions();parkSettingsControls();overlay.hidden=true;modalMode='';document.body.style.overflow='';homeModalReturn=false;fitHome();queueViewportRefresh(true);syncHomeGuide();return;}
 
@@ -1134,6 +1135,7 @@ function showAcquisition() {
 // EXPEDITION_UI_SOURCE
 // SHOWCASE_SOURCE
 // LIBRARY_UI_SOURCE
+// SUMMON_UI_SOURCE
 let initialChoices=[];
 function initialChoiceAllowed(type){return initialChoices.length<ARMY_RULES.initialChoiceCount&&(!MASTER[type].named||!initialChoices.includes(type));}
 function selectInitialChoice(type){if(!initialChoiceAllowed(type))return;initialChoices.push(type);showInitialChoice();}
@@ -1407,6 +1409,7 @@ document.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(event.key==='Escape'&&modalMode.startsWith('summon')){closeSummon080();return;}
   if(event.key==='Escape'&&modalMode.startsWith('library')){backLibrary079();return;}
   if(event.key==='Escape'&&modalMode==='initialDetails'){showInitialChoice();return;}
   if(event.key==='Escape'&&['stockPiece','debug'].includes(modalMode)){closeModal();return;}
@@ -1427,7 +1430,8 @@ document.addEventListener('keydown',event=>{
 });
 // HOME_UI_SOURCE
 fitBattleLayout();paintProjection();render();saveState();
-if(state.rankFusionResult?.pending&&['preparation','victory'].includes(state.phase)&&!Engine.acquisitionPending(state))showRankFusionResult();
+if(state.summon080?.pending){showHome();homeModalReturn=true;stopHomeGuide();openSummon080();}
+else if(state.rankFusionResult?.pending&&['preparation','victory'].includes(state.phase)&&!Engine.acquisitionPending(state))showRankFusionResult();
 else if(Storage.readFailed())showFormation();
 else if(state.phase==='preparation'){if(Engine.acquisitionPending(state))showFormation();else showHome();}
 else if(['victory','defeat','clear','returned'].includes(state.phase))showResult();

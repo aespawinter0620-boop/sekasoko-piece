@@ -1,0 +1,170 @@
+{
+  "version": "VER.080",
+  "assets": [
+    {
+      "path": "assets/summon/fx/normal-A_L.webp",
+      "bytes": 118526,
+      "sha256": "6a082aea65b598bcaca14958fab4b4028d7a24a6168844b9ed09dac4519be857"
+    },
+    {
+      "path": "assets/summon/fx/normal-A_P.webp",
+      "bytes": 145040,
+      "sha256": "d394bbd36e1e1e78998966c17f1a5045a3fc742a069e68251a9a61ad8b093811"
+    },
+    {
+      "path": "assets/summon/fx/normal-B_P.webp",
+      "bytes": 68328,
+      "sha256": "ef97aefefb6330efdade122c05b518e3407c841cd05736db2235c89d7305d6c9"
+    },
+    {
+      "path": "assets/summon/fx/normal-C_P.webp",
+      "bytes": 53946,
+      "sha256": "e48750d11aedf3e59c12c4399304669d4889c20a94583f719f541c9cfdf4f6b1"
+    },
+    {
+      "path": "assets/summon/fx/normal-Core.webp",
+      "bytes": 18232,
+      "sha256": "67c53e2b7dcc8c69b32cf95ad27502717fd4fc52f85ea0a9987df945450002f3"
+    },
+    {
+      "path": "assets/summon/fx/normal-D_L.webp",
+      "bytes": 11844,
+      "sha256": "c1e866483ccc82b47de619b7a2e1eb5df24b3776a137c049ef6b09bacf6a51d7"
+    },
+    {
+      "path": "assets/summon/fx/normal-D_P.webp",
+      "bytes": 25840,
+      "sha256": "871b277db0886cdd9260f69e55b368d9481a3f0e39e7abc53969c11d34583229"
+    },
+    {
+      "path": "assets/summon/fx/normal-E_P.webp",
+      "bytes": 21938,
+      "sha256": "f59394c597f86725a8f2db3be123a4042df78717d7bba108340727bacc725f4f"
+    },
+    {
+      "path": "assets/summon/fx/normal-F_P.webp",
+      "bytes": 7872,
+      "sha256": "7df8d610646da1a6ed5bf8b6ef27130e5ee9856316496245754626592fc0ef2f"
+    },
+    {
+      "path": "assets/summon/fx/s-Moon_L.webp",
+      "bytes": 30316,
+      "sha256": "a1afd3e78c77b5fc4258387dc10ab6bea5016d8b14013d4a78bf358b216078f0"
+    },
+    {
+      "path": "assets/summon/fx/s-Moon_P.webp",
+      "bytes": 125182,
+      "sha256": "34eabf85692a0bcaf42f623c4d8ba754876c038943068b83680885627c68ac9b"
+    },
+    {
+      "path": "assets/summon/fx/s-Orrery_L.webp",
+      "bytes": 98606,
+      "sha256": "7322e7a1e3dad91f0b926bd007aff14b3dcc5bb4cae6fa57c314cdaa858c90a2"
+    },
+    {
+      "path": "assets/summon/fx/s-Orrery_P.webp",
+      "bytes": 68472,
+      "sha256": "f68a8ea699aa89c73ce7e6f9fa291c56e056029846e394cf669ea4b04e84e463"
+    },
+    {
+      "path": "assets/summon/fx/s-Pillar_L.webp",
+      "bytes": 184420,
+      "sha256": "af5858ee6ea055393a81f31fb349b57fe3b8600df5412fb810812cd1c7d9c645"
+    },
+    {
+      "path": "assets/summon/fx/s-Pillar_P.webp",
+      "bytes": 268940,
+      "sha256": "ee5ce961bf554a54cf2d943e612b7467e87ed40a00f617bb61515732c1a531f7"
+    },
+    {
+      "path": "assets/summon/fx/s-Reveal_L.webp",
+      "bytes": 41946,
+      "sha256": "a5ed82afc6e1e76852d078ea2eef71f6f9193d0847ef606a83563af82c6b3f3f"
+    },
+    {
+      "path": "assets/summon/fx/s-Reveal_P.webp",
+      "bytes": 55700,
+      "sha256": "45b129b46535895733430c1ff9689efd87a58551b02248d0b10406258243b33b"
+    },
+    {
+      "path": "assets/summon/fx/s-Sky_L.webp",
+      "bytes": 237848,
+      "sha256": "63708056daeb8fff1421afcbfe8da5683ae051278b979f58b8bdc4024386e2ec"
+    },
+    {
+      "path": "assets/summon/fx/s-Sky_P.webp",
+      "bytes": 282508,
+      "sha256": "939152ed84e59013f0af1713b1f632d9cdc0791db78185f3b924a3f14fd83ae2"
+    },
+    {
+      "path": "assets/summon/fx/sisters-DuetLight_L.webp",
+      "bytes": 88378,
+      "sha256": "3ae44f4a551e5a948edce304b51c598fd198f98d2a25f9e166bb7da3bc81ea20"
+    },
+    {
+      "path": "assets/summon/fx/sisters-DuetLight_P.webp",
+      "bytes": 115988,
+      "sha256": "d7fa30cd59f7a2b7a3e165b72c1cda5128b13cf3e2a152420f6c96107435455e"
+    },
+    {
+      "path": "assets/summon/fx/sisters-DuetLink_L.webp",
+      "bytes": 15046,
+      "sha256": "fac673511171ce3a7adf17b4552d39520f24730cc8eca40b78c9eda72fd51fd4"
+    },
+    {
+      "path": "assets/summon/fx/sisters-DuetLink_P.webp",
+      "bytes": 20640,
+      "sha256": "bd202f688982f02a5eb502caf99379b3c8afdeed2d74f70b52a3d0c6a0c103c3"
+    },
+    {
+      "path": "assets/summon/fx/sisters-EntryLight_L.webp",
+      "bytes": 88778,
+      "sha256": "58e7534ab63715c308786ec401b77790d2b5a95c42a45d9ce23d8b3d747b5eab"
+    },
+    {
+      "path": "assets/summon/fx/sisters-EntryLight_P.webp",
+      "bytes": 109332,
+      "sha256": "c893e47fd65369e6b205273ca44950f6a4c97c469808132c5063eacb76cd3694"
+    },
+    {
+      "path": "assets/summon/fx/sisters-EntryLink_L.webp",
+      "bytes": 15114,
+      "sha256": "b1271040e0d00024211d4b93982f424532f85c4e565ccdbe7c6904bb06b6a648"
+    },
+    {
+      "path": "assets/summon/fx/sisters-EntryLink_P.webp",
+      "bytes": 22006,
+      "sha256": "c79a03d116f010146f1a33ce920afbd224483bfca18ff68f0165de2a81cdc64c"
+    },
+    {
+      "path": "assets/summon/fx/sisters-L.webp",
+      "bytes": 5826,
+      "sha256": "8174e8a9acd03c870b4bae77b1cbfec47035ace4cbbc42527fc9dba5c40c71b4"
+    },
+    {
+      "path": "assets/summon/fx/sisters-P.webp",
+      "bytes": 7502,
+      "sha256": "0870b121ca9a37838286aa3dbd05518dd291b77dba8d00e119da79024b947f7e"
+    },
+    {
+      "path": "assets/summon/luminaria.webp",
+      "bytes": 166322,
+      "sha256": "91518f099a50c6a1e22630183ebb73d838ccc002872107370eb3803677b9de72"
+    },
+    {
+      "path": "assets/summon/meltya.webp",
+      "bytes": 132676,
+      "sha256": "321fae213fdbff59246c979c5b8b8602870e2c6e2584cacd3598c6558ddd19a4"
+    },
+    {
+      "path": "assets/summon/temple-L.webp",
+      "bytes": 107526,
+      "sha256": "4ac8c976b4841bba1fc9db4994b6650573f5ad8a198753150191c08ca8e14f6b"
+    },
+    {
+      "path": "assets/summon/temple-P.webp",
+      "bytes": 69688,
+      "sha256": "2d9c7645cc756dfb9818728f94fc1273b1f080e323891ba907ec6c4c408bdc0b"
+    }
+  ]
+}

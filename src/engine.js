@@ -924,6 +924,30 @@ const Library=(()=>{
   return Object.freeze({types,merge,ensure,onAcquire,reconcile,stats,pending,claim,wanted,isWanted,notifications,acknowledge});
 })();
 
+/* Summons are committed before presentation and never join an active expedition. */
+const Summoning=(()=>{
+  const ranks=Object.freeze([['S',3],['A',7],['B',15],['C',25],['D',25],['E',15],['F',10]]);
+  function ensure(source,fallback){if(source.summon080?.version!==80)source.summon080=fallback?.version===80?JSON.parse(JSON.stringify(fallback)):{version:80,sinceS:0,total:0,nextId:1,pending:null,last:null};return source.summon080;}
+  function draw(source,count,random=Math.random){
+    const q=ensure(source),e=Economy.ensure(source),cost=count*200;
+    if(![1,10].includes(count)||q.pending)return {ok:false,error:'確定済みの召喚結果を先に確認してね。'};
+    if(Engine.initialChoicePending(source))return {ok:false,error:'探索で最初の手駒2体を選んでから召喚できるよ。'};
+    if(e.wd<cost)return {ok:false,error:'WDが足りないよ。'};
+    const before=e.wd,items=[],acquiredBefore=Discovery.merge(source.catalog).acquired.filter(t=>t!=='king'&&MASTER[t].implemented!==false),wantedBefore=Library.merge(source.library079).wanted.slice();
+    for(let i=0;i<count;i++){
+      let rank='S';if(q.sinceS<29){let roll=random()*100;for(const[r,w]of ranks){if(roll<w){rank=r;break;}roll-=w;}}
+      const pool=Library.types().filter(t=>Growth.rank(t)===rank),type=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))],first=Discovery.status(source,type)!=='acquired';
+      const acquired=Engine.acquireExternal(source,type);if(!acquired.ok)throw Error(acquired.error);
+      let variant='normal',tease=null;if(rank==='S'){const v=random();variant=v<.5?'rainbow':v<.9?'promotion':'sisters';if(variant==='promotion')tease=['F','E','D','C','B','A'][Math.min(5,Math.floor(random()*6))];}
+      q.sinceS=rank==='S'?0:q.sinceS+1;q.total++;items.push({type,ownedId:acquired.piece.id,first,wish:first&&wantedBefore.includes(type),rank,variant,tease});
+    }
+    e.wd-=cost;for(const item of items)item.ownedCount=source.roster.filter(p=>p.type===item.type).length;
+    q.pending={id:'summon-'+q.nextId++,count,cost,before,balance:e.wd,acquiredBefore,wantedBefore,items};return {ok:true,transaction:JSON.parse(JSON.stringify(q.pending))};
+  }
+  function finish(source,id){const q=ensure(source);if(!q.pending||q.pending.id!==id)return {ok:false,error:'この召喚は確認済みだよ。'};q.last=q.pending;q.pending=null;return {ok:true};}
+  return Object.freeze({ranks,ensure,draw,finish});
+})();
+
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
 const OwnedData = Object.freeze({
   ensureAll(pieces) {
@@ -1832,6 +1856,14 @@ const Engine = (() => {
     return { ok: true, events: [{ type: 'start', floor: state.floor },...openingEvents] };
   }
 
+  function acquireExternal(state,type){
+    if(type==='king'||!MASTER[type]||MASTER[type].implemented===false)return {ok:false,error:'入手対象外だよ。'};
+    const first=Discovery.status(state,type)!=='acquired',piece=rosterPiece(state,type);Growth.ensure(piece);OwnedData.ensureAll([state.king,...state.roster,piece]);piece.isNew=first;state.roster.push(piece);Discovery.acquire(state,type);
+    const ongoing=state.phase!=='preparation';state.expeditionVitals||={};state.expeditionVitals[piece.id]={hp:ongoing?0:Growth.stats(piece).hp,unavailable:ongoing};
+    if(ongoing){const party=ensureExpedition(state);if(!party.reserveIds.includes(piece.id))party.reserveIds.push(piece.id);}
+    return {ok:true,piece:{...piece},first};
+  }
+
   function createCollection() {
     const ids = { nextId: 1 };
     const king = rosterPiece(ids, 'king');
@@ -1854,12 +1886,12 @@ const Engine = (() => {
   }
 
   function createRun(collection = createCollection(), preparation = false) {
-    Economy.ensure(collection);Library.reconcile(collection);
+    Economy.ensure(collection);Library.reconcile(collection);Summoning.ensure(collection);
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
+      summon080:JSON.parse(JSON.stringify(collection.summon080)),library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
@@ -3060,7 +3092,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Summoning, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
