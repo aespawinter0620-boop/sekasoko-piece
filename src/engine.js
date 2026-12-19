@@ -821,7 +821,7 @@ const Discovery=(()=>{
     source.catalog=merge(source.catalog);
     // Currently owned individuals and explicit grants are authoritative evidence.
     acquire(source,...[source.king,...(source.roster||[])]);
-    if(source.grants?.mikoto017===true)acquire(source,'mikoto');
+    if(source.grants?.mikoto017===true&&source.initialChoice?.version!==58)acquire(source,'mikoto');
     if(legacy){
       for(const reward of [...(source.lastRewardDetails||[]),...(source.player?.pendingRewards||[])])if(typeof reward.rosterId==='string'&&reward.rosterId)acquire(source,reward.type);
       for(const piece of source.expeditionResult?.acquired||[])if(typeof piece.id==='string'&&piece.id)acquire(source,piece.type);

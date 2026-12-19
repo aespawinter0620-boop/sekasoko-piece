@@ -66,6 +66,7 @@ test('All three hundred eight master characters match their approved values', ()
 });
 
 test('New data chooses exactly two companions; legacy Mikoto migration and the full-army fixture remain intact', () => {
+  assert.ok(!Core.createCollection().catalog.acquired.includes('mikoto'),'the initial-choice migration receipt is not evidence of Mikoto ownership');
   const fresh = Core.createRun(), collection = Core.createCollection();
   assert.equal(collection.king.type,'king');assert.equal(collection.roster.length,0);assert.equal(Core.initialChoicePending(fresh),true);
   assert.equal(Core.initialCandidates().length,307);assert.equal(Core.completeInitialChoice(fresh,['knight','mikoto']).ok,true);
