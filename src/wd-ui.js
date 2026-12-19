@@ -52,7 +52,7 @@ function returned(){
  note('獲得分は残高に反映済みです。',x,P?345:276);note(d.rights,P?195:602,P?368:365,11,C)
  if(P){stats(47,389,296,34);loot(41,591,308);btn('formation','所有駒で編成し直す  ›',40,722,310,51,true)}
  else{stats(449,54,306,32);loot(446,245,312);btn('formation','所有駒で編成し直す  ›',77,302,312,46,true)}
- note('所有駒・経験値・経験の結晶は保持されます。',P?195:602,P?686:335)
+ note(d.keptText||'所有駒・経験値・経験の結晶は保持されます。',P?195:602,P?686:335)
 }
 layer('background',backdrop)
 if(key==='Return')returned();else victory()
@@ -63,7 +63,7 @@ const wdImages078=new Map();let wdActive078=null,wdPaint078=0;
 function wdImage078(src){if(!wdImages078.has(src))wdImages078.set(src,new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src;}));return wdImages078.get(src);}
 function wdRights078(){const e=Sekasoko.Economy.ensure(state);return `無料入れ替え権 ${e.freeRefreshes}回 · 次まで ${10-e.clearedFloors%10}階`;} 
 function showWDScene078(mode,key,data,actions,extra=''){
-  openModal(mode,`<h2 id="modalTitle" class="wd-data78">${data.endingTitle||data.head}</h2><div id="wdViewport78"><div id="wdStage78"></div></div><div class="wd-data78" aria-live="polite">${data.reason||data.summary||''}${data.stats?'<dl class="result-stats">'+data.stats.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>':''}${data.floor?`${data.floor}F：今回 ${data.gain} WD／内訳 ${data.lines.map(([n,v])=>n+' '+v).join('、')}。`:''}探索累計 ${data.total} WD。所持残高 ${data.balance} WD。${data.rights}${extra}</div>`);
+  openModal(mode,`<h2 id="modalTitle" class="wd-data78">${data.endingTitle||data.head}</h2><div id="wdViewport78"><div id="wdStage78"></div></div><div class="wd-data78" aria-live="polite">${data.reason||data.summary||''}${data.keptText||''}${data.stats?'<dl class="result-stats">'+data.stats.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>':''}${data.floor?`${data.floor}F：今回 ${data.gain} WD／内訳 ${data.lines.map(([n,v])=>n+' '+v).join('、')}。`:''}探索累計 ${data.total} WD。所持残高 ${data.balance} WD。${data.rights}${extra}</div>`);
   modal.classList.add('wd-reward-modal');wdActive078={mode,key,data,actions};paintWD078();
 }
 async function paintWD078(){
