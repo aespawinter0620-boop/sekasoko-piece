@@ -50,8 +50,8 @@ function returned(){
  en('EXPEDITION RESULTS',x,P?111:49,12,G,2);t(d.endingTitle||'仲間と成果を持ち帰った。',x,P?145:83,21);note(d.reason,x,P?177:112,13,G);if(d.rankNotice)note(d.rankNotice,x,P?194:128,11,C,'center',P?310:312)
  layer('totals',()=>recap(P?41:77,P?203:137,P?308:312))
  note('獲得分は残高に反映済みです。',x,P?345:276);note(d.rights,P?195:602,P?368:365,11,C)
- if(P){stats(47,389,296,34);loot(41,591,308);btn('formation','編成し直す  ›',40,722,204,51,true);btn('library','図鑑',254,722,96,51)}
- else{stats(449,54,306,32);loot(446,245,312);btn('formation','編成し直す  ›',77,302,206,46,true);btn('library','図鑑',293,302,96,46)}
+ if(P){stats(47,389,296,34);loot(41,591,308);btn('formation','HOMEへ戻る  ›',40,722,204,51,true);btn('library','図鑑',254,722,96,51)}
+ else{stats(449,54,306,32);loot(446,245,312);btn('formation','HOMEへ戻る  ›',77,302,206,46,true);btn('library','図鑑',293,302,96,46)}
  note(d.keptText||'所有駒・経験値・経験の結晶は保持されます。',P?195:602,P?686:335)
 }
 layer('background',backdrop)

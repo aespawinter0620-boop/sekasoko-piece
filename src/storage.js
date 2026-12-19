@@ -12,6 +12,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw == null) return null;
     const data = JSON.parse(raw), c = data.collection, s = data.exploration;
+    let awakeningMigrated=false;
     // Additive VER.010 migration: keep ownership, IDs and progress; fill only new fields.
     if (c && s && Array.isArray(c.roster) && Array.isArray(s.roster)) {
       Growth.ensure(c.king); c.roster.forEach(Growth.ensure); s.roster.forEach(Growth.ensure);
@@ -23,6 +24,7 @@ function load() {
       c.crystals ??= 0; s.crystals ??= c.crystals;
       // Migrate before recalculating maxHp so the original saved HP ratio is available.
       Engine.migrateBalance(s);Engine.migrateBalance(c);Engine.migrateRoyalHP(s);Engine.migrateRoyalHP(c); c.kingRulesVersion = 46;
+      awakeningMigrated=!!(Engine.migrateAwakening083(s)+Engine.migrateAwakening083(c));
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
       for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])]) {
@@ -60,7 +62,7 @@ function load() {
       const restored=data.exploration;
       if(!c.roster.some(p=>p.type==='mikoto')) {
         let id;do{id='r'+c.nextId++;}while(c.roster.some(p=>p.id===id));
-        const gift={id,type:'mikoto',level:1,exp:0};
+        const gift={id,type:'mikoto',level:1,exp:0,awakeningRulesVersion:83};
         c.roster.push(gift);restored.roster.push({...gift});restored.nextId=c.nextId;
         // Keep an ongoing expedition intact. The gift becomes deployable on a new exploration.
         restored.expeditionVitals[id]={hp:0,unavailable:true};
@@ -72,6 +74,7 @@ function load() {
     c.catalog=clone(catalog);restoredProgress.catalog=clone(catalog);
     const royal=RoyalDiscovery.merge(RoyalDiscovery.migrate(c),RoyalDiscovery.migrate(restoredProgress));c.royalCatalog=clone(royal);restoredProgress.royalCatalog=clone(royal);
     c.library079=Library.merge(c.library079,restoredProgress.library079);restoredProgress.library079=clone(c.library079);Library.reconcile(restoredProgress);c.library079=clone(restoredProgress.library079);
+    if(awakeningMigrated)localStorage.setItem(KEY,JSON.stringify(data));
     return data;
   } catch (_) { readError = true; return null; }
 }

@@ -794,8 +794,9 @@ const Growth = (() => {
 })();
 
 const Awakening=Object.freeze({
-  thresholds:Object.freeze([1,2,4,7,11,16,22,29,37,46]),
-  value(piece){return this.thresholds[Growth.stars(piece)-1]+(piece.awakeningCarry||0);},
+  thresholds:Object.freeze([1,2,3,4,5,6,7,8,9,10]),
+  legacyThresholds:Object.freeze([1,2,4,7,11,16,22,29,37,46]),
+  value(piece){return Growth.stars(piece);},
   roll(depth){return Math.min(10,Math.max(1,Math.ceil(depth/10)));}
 });
 
@@ -1017,7 +1018,7 @@ const Acquisition=Object.freeze({
   attempts:rank=>Math.min(5,1+Math.floor(rank/25)),
   nextUnlock:rank=>rank>=100?null:(Math.floor(rank/25)+1)*25,
   bonus:rank=>(rank-1)*.1,
-  chance(piece,rank){const [base,cap]=this.rates[Growth.rank(piece)];return Math.min(cap,base+this.bonus(rank))/Awakening.thresholds[Growth.stars(piece)-1]/100;}
+  chance(piece,rank){const [base,cap]=this.rates[Growth.rank(piece)];return Math.min(cap,base+this.bonus(rank))/Awakening.value(piece)/100;}
 });
 
 /* Pure battle rules. UI and animation are deliberately outside this module. */
@@ -1032,7 +1033,7 @@ const Engine = (() => {
     state.log.length = Math.min(state.log.length, 60);
   };
   const nextID = (state, prefix) => prefix + state.nextId++;
-  const rosterPiece = (state, type, progress = {}) => Growth.ensure({ id: nextID(state, 'r'), type, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
+  const rosterPiece = (state, type, progress = {}) => Growth.ensure({ id: nextID(state, 'r'), type, awakeningRulesVersion:83, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
   const unit = (state, type, side, x, y, rosterId = null, progress = {}) => {
     const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
     if(type==='king'&&progress.kingType077){piece.kingType077=progress.kingType077;piece.kingHpMultiplier077=progress.kingHpMultiplier077;}
@@ -1756,6 +1757,13 @@ const Engine = (() => {
       acquired:progress.newOwnedIds.map(id=>state.roster.find(p=>p.id===id)).filter(Boolean).map(p=>({...p}))};
   }
 
+  // Acknowledging results never starts a new run or heals the expedition.
+  function acknowledgeExpeditionResult(state) {
+    if(!['clear','defeat','returned'].includes(state.phase)||!state.expeditionResult||acquisitionPending(state))return {ok:false,error:'探索結果の確認後にHOMEへ戻れるよ。'};
+    state.expeditionResult.acknowledged=true;
+    return {ok:true};
+  }
+
   function returnHome(state) {
     if (state.phase!=='victory' || !state.battleFinalized || acquisitionPending(state)) return {ok:false,error:'帰還は階層勝利後にできるよ。'};
     finishExpedition(state,'return');state.phase='returned';
@@ -1975,6 +1983,38 @@ const Engine = (() => {
   }
   const migrateRoyalHP=migrateBalance;
   const migrateKings=migrateBalance,migrateDurableHP=migrateBalance;
+
+  // Owned IDs alone receive the one-time relief; unowned enemies/candidates keep their stars.
+  // Read legacy carry before normalization, then persist the new stars and marker atomically.
+  function migrateAwakening083(state) {
+    const migrated=new Map();
+    for(const owned of state.roster||[]) {
+      if(owned.type==='king'||owned.awakeningRulesVersion>=83)continue;
+      const before=Growth.stats(owned).hp,carry=Number.isSafeInteger(owned.awakeningCarry)&&owned.awakeningCarry>0?owned.awakeningCarry:0;
+      owned.awakening=Math.min(10,Awakening.legacyThresholds[Growth.stars(owned)-1]+carry);
+      owned.awakeningCarry=0;owned.awakeningRulesVersion=83;
+      const maximum=Growth.stats(owned).hp,delta=maximum-before;
+      if(Number.isFinite(owned.maxHp))owned.maxHp+=delta;
+      if(owned.hp>0)owned.hp+=delta;
+      const vital=state.expeditionVitals?.[owned.id];
+      if(vital&&vital.hp>0&&!vital.unavailable)vital.hp=Math.min(maximum,vital.hp+delta);
+      migrated.set(owned.id,owned);
+    }
+    const assign=(piece,owned)=>{
+      const oldMax=Number.isFinite(piece.maxHp)?piece.maxHp:battleStats(piece).hp;
+      Object.assign(piece,{awakening:owned.awakening,awakeningCarry:0});
+      if(Number.isFinite(piece.maxHp))piece.maxHp=battleStats(piece).hp;
+      if(piece.hp>0)piece.hp=Math.min(piece.maxHp??Growth.stats(piece).hp,piece.hp+(piece.maxHp??Growth.stats(piece).hp)-oldMax);
+    };
+    for(const piece of Array.isArray(state.units)?allBattleUnits(state):[]) {
+      const owned=migrated.get(playerOwnedId(state,piece));if(owned)assign(piece,owned);
+    }
+    for(const piece of [...(state.expeditionResult?.acquired||[]),...(state.lastRewardDetails||[]),...(state.acquisition?.candidates||[])]) {
+      const owned=migrated.get(piece.acquiredId||piece.rosterId||piece.id);
+      if(owned&&piece.type===owned.type&&Object.hasOwn(piece,'awakening'))assign(piece,owned);
+    }
+    return migrated.size;
+  }
 
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
@@ -2483,7 +2523,7 @@ const Engine = (() => {
     const total=Awakening.value(base)+materials.reduce((sum,p)=>sum+Awakening.value(p),0);
     const star=Awakening.thresholds.reduce((value,n,i)=>total>=n?i+1:value,1),future={...base,awakening:star,awakeningCarry:star===10?0:total-Awakening.thresholds[star-1]};
     const inheritedEXP=materials.reduce((sum,p)=>sum+Growth.totalEXP(p),0);Growth.addEXP(future,inheritedEXP);
-    return {ok:true,baseId,materialIds:materialIds.slice(),total,from:Growth.stars(base),to:star,carry:future.awakeningCarry,discarded:Math.max(0,total-46),inheritedEXP,future,before:Growth.stats(base),after:Growth.stats(future)};
+    return {ok:true,baseId,materialIds:materialIds.slice(),total,from:Growth.stars(base),to:star,carry:future.awakeningCarry,discarded:Math.max(0,total-Awakening.thresholds.at(-1)),inheritedEXP,future,before:Growth.stats(base),after:Growth.stats(future)};
   }
   function awaken(state,baseId,materialIds,confirmOverflow=false) {
     const result=awakeningPreview(state,baseId,materialIds);
@@ -3127,7 +3167,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ migrateAwakening083, acknowledgeExpeditionResult, acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

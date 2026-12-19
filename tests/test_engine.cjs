@@ -375,7 +375,7 @@ test('Victory recruitment fixes rates, consumes failed retries and restores with
   const q=s.acquisition,A=context.Sekasoko.Acquisition;
   assert.equal(q.candidates.length,11);assert.equal(q.total,2);assert.equal(s.roster.length,initial);
   assert.deepEqual([1,24,25,49,50,74,75,99,100,500].map(A.attempts),[1,1,2,2,3,3,4,4,5,5]);
-  assert.equal(A.chance({type:'mikoto',awakening:1},1),.05);assert.equal(A.chance({type:'mikoto',awakening:5},10000),.5/11);
+  assert.equal(A.chance({type:'mikoto',awakening:1},1),.05);assert.equal(A.chance({type:'mikoto',awakening:5},10000),.5/5);
   const target=q.candidates.find(p=>p.type==='heavyKnight');assert.equal(target.chance,A.chance(target,q.referenceRank));
   const rankBefore=s.player.rank,expBefore=s.player.exp;
   assert.equal(Core.acquire(s,target.unitId,()=>.999999).result.success,false);assert.equal(q.remaining,1);assert.equal(s.roster.length,initial);
