@@ -46,6 +46,12 @@ try{const saved=localStorage.getItem(skillEffectsKey);if(Object.hasOwn(SKILL_PRE
 function syncSkillEffectsSetting(){ $('skillEffectsBtn').textContent=`技・抽選演出：${{normal:'通常',fast:'高速',off:'OFF'}[skillEffectsMode]}`; }
 $('skillEffectsBtn').onclick=()=>{skillEffectsMode={normal:'fast',fast:'off',off:'normal'}[skillEffectsMode];try{localStorage.setItem(skillEffectsKey,skillEffectsMode);}catch{toast('技演出設定は今回の起動中だけ適用するよ。');}syncSkillEffectsSetting();};
 syncSkillEffectsSetting();
+const battleSpeedKey='sekasoko-piece.ui.battle-speed.v1';
+let battleSpeed=1;
+try{const saved=Number(localStorage.getItem(battleSpeedKey));if([1,1.5,2].includes(saved))battleSpeed=saved;}catch{}
+function syncBattleSpeedSetting(){$('battleSpeedBtn').textContent=`戦闘速度：×${battleSpeed}`;}
+$('battleSpeedBtn').onclick=()=>{battleSpeed=battleSpeed===1?1.5:battleSpeed===1.5?2:1;try{localStorage.setItem(battleSpeedKey,String(battleSpeed));}catch{toast('戦闘速度は今回の起動中だけ適用するよ。');}syncBattleSpeedSetting();};
+syncBattleSpeedSetting();
 document.addEventListener('click',event=>{if(performance.now()<skipClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
 window.addEventListener('pagehide',()=>activeSkillFinish?.());
 const namedBadge=type=>MASTER[type]?.named?'<span class="named-label">NAMED</span>':'';
@@ -399,8 +405,8 @@ function currentTargets(u) {
   return centerTargeting()?(skillCenter?Engine.skillTargets(state,u.id,attackKind,skillCenter):[]):attackMode&&attackKind==='ultimate'?Engine.skillTargets(state,u.id,attackKind):Engine.targets(state,u.id);
 }
 function skillsHTML(u) {
-  if(!u)return '';const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[u.type]?.ultimate];
-  const royal=u.type==='king'?`<div class="skill-description"><b>神族王の必殺</b>${(u.side==='enemy'?['devilsWhisper','luciferDescent','catastrophe']:['revelation','valkyrieDescent','ragnarok']).map(id=>`<p><b>${SKILLS[id].name}</b>：${SKILLS[id].description}</p>`).join('')}</div>`:'';
+  if(!u)return '';const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[characterKey(u)]?.ultimate];
+  const royal=u.type==='king'&&!u.kingType077?`<div class="skill-description"><b>神族王の必殺</b>${(u.side==='enemy'?['devilsWhisper','luciferDescent','catastrophe']:['revelation','valkyrieDescent','ragnarok']).map(id=>`<p><b>${SKILLS[id].name}</b>：${SKILLS[id].description}</p>`).join('')}</div>`:'';
   return info?royal+`<div class="skill-description"><b>${info.name}</b><p>${info.description}<br>必殺ゲージ ${Engine.gauge(u)}/5 · ${info.reason||(selectedHand()?'再出撃後に発動判定':'条件を満たすと発動可能')}</p></div>`:'<p>必殺技：未設定</p>';
 }
 function configureSkillButton(button,kind,info,canUse) {
@@ -411,7 +417,7 @@ function configureSkillButton(button,kind,info,canUse) {
 function paintPieceCommands() {
   pieceLayer.querySelectorAll('.unit-commands').forEach(el=>el.remove());
   for(const u of state.units){const el=unitElements.get(u.id);if(!el)continue;
-    const info=Engine.skillInfo(state,u.id).ultimate,hasUltimate=!!SKILL_LOADOUTS[u.type]?.ultimate;
+    const info=Engine.skillInfo(state,u.id).ultimate,hasUltimate=!!info;
     let meter=el.querySelector('.ultimate-meter');
     if(hasUltimate&&!meter){meter=document.createElement('span');meter.className='ultimate-meter';meter.setAttribute('aria-hidden','true');meter.innerHTML='<i></i>'.repeat(5);el.querySelector('.token').append(meter);}
     if(meter){meter.hidden=!hasUltimate;meter.classList.toggle('max',Engine.gauge(u)===5);[...meter.children].forEach((part,i)=>part.classList.toggle('filled',i<Engine.gauge(u)));}
@@ -609,7 +615,7 @@ function paintInspector() {
   $('inspectorBody').classList.toggle('unselected',!u);
   $('inspectorBody').setAttribute('aria-hidden',u?'false':'true');
   const m=u?characterInfo(u):null;
-  const ultimate=u?(Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[u.type]?.ultimate]):null;
+  const ultimate=u?(Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[characterKey(u)]?.ultimate]):null;
   const stat=(label,value,wide=false)=>`<div class="stat ${wide?'wide':''}">${label}<b>${value}</b></div>`;
   const guard=info?.guardId?find(info.guardId):null;
   const hp=u?(inHand&&u.handKind!=='stock'?u.maxHp:u.hp):0;
@@ -845,6 +851,8 @@ function playCaptureVisuals(events,context) {
   return done.finally(()=>{for(const a of animations)activeAnimations.delete(a);for(const el of glowing)el.classList.remove('is-capture-glow');layer.remove();});
 }
 async function animateEvents(events, context) {
+  const speed=context.skillHits?1:(context.battleSpeed||battleSpeed);
+  const battleVisual=(el,frames,options,ctx)=>playVisual(el,frames,{...options,duration:options.duration/speed},ctx);
   for(const e of events) {
     if(context.generation!==generation)return;
     if(e.type==='transform'){
@@ -872,7 +880,7 @@ async function animateEvents(events, context) {
       const unit=find(e.unitId);if(!unit)continue;
       paintUnits();paintHighlights();const el=unitElements.get(e.unitId);if(!el)continue;
       board.dataset.animation='deploy';
-      await playVisual(el,[{opacity:0,transform:'translateY(-9px) scale(.7)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:reducedMotion?1:190,easing:'ease-out'},context);
+      await battleVisual(el,[{opacity:0,transform:'translateY(-9px) scale(.7)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:reducedMotion?1:190,easing:'ease-out'},context);
     }
     if(e.type==='guard'&&context.skillHits){const point=context.positions.get(e.unitId);if(point){const cue=showPassiveCue(e.name||'守護',point);setTimeout(()=>cue.remove(),160);}continue;}
     if(e.type==='guard') {
@@ -882,21 +890,21 @@ async function animateEvents(events, context) {
       const cue=showPassiveCue(e.name||'守護',point);
       cue.dataset.sourceId=e.unitId;cue.dataset.effect='guard';
       try {
-        await playVisual(guardian.querySelector('.token'),[{filter:'brightness(1)'},{filter:'brightness(1.8) drop-shadow(0 0 8px #cce5c0)'},{filter:'brightness(1)'}],{duration:reducedMotion?1:context.guardDuration},context);
+        await battleVisual(guardian.querySelector('.token'),[{filter:'brightness(1)'},{filter:'brightness(1.8) drop-shadow(0 0 8px #cce5c0)'},{filter:'brightness(1)'}],{duration:reducedMotion?1:context.guardDuration},context);
       } finally {cue.remove();}
     }
     if(e.type==='displace') {
       board.dataset.animation='displace';
       await Promise.all(e.moves.map(async move=>{
         const el=unitElements.get(move.unitId);if(!el)return;
-        const complete=await playVisual(el,[displayPosition(move.from),displayPosition(move.to)],{duration:reducedMotion?1:280,easing:'ease-out',fill:'forwards'},context);
+        const complete=await battleVisual(el,[displayPosition(move.from),displayPosition(move.to)],{duration:reducedMotion?1:280,easing:'ease-out',fill:'forwards'},context);
         if(complete){placeUnit(el,move.to);context.positions.set(move.unitId,move.to);}
       }));
     }
     if(e.type==='move') {
       const el=unitElements.get(e.unitId);if(!el)continue;
       board.dataset.animation='move';
-      const complete=await playVisual(el,[e.from,...e.path].map(point=>displayPosition(point)),{duration:reducedMotion?1:Math.max(240,e.path.length*145),easing:'ease-in-out',fill:'forwards'},context);
+      const complete=await battleVisual(el,[e.from,...e.path].map(point=>displayPosition(point)),{duration:reducedMotion?1:Math.max(240,e.path.length*145),easing:'ease-in-out',fill:'forwards'},context);
       // A canceled old projection must never overwrite the reconciled position.
       if(complete){placeUnit(el,e.to);context.positions.set(e.unitId,e.to);}
     }
@@ -909,7 +917,7 @@ async function animateEvents(events, context) {
       const point=context.positions.get(e.targetId),target=unitElements.get(e.targetId);
       if(point){const damage=document.createElement('span');damage.className='floating-damage status-damage '+e.kind;damage.dataset.recipientId=e.targetId;damage.dataset.originalTargetId=e.targetId;damage.innerHTML=Icon.glyph(({poison:'☠',charm:'♡',bleed:'🩸',reflection:'◇'}[e.kind]||'✦'),16)+' −'+e.damage;Object.assign(damage.style,displayPosition(point,.5,.35));pieceLayer.append(damage);setTimeout(()=>damage.remove(),700);}
       if(target){target.querySelector('.hp').textContent=e.hpAfter;target.querySelector('.hp-track i').style.width=e.hpAfter/(e.maxHp||context.maxHp.get(e.targetId))*100+'%';}
-      if(context.skillHits)await context.pauseHit();else if(target)await playVisual(target.querySelector('.token'),[{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:reducedMotion?1:170},context);
+      if(context.skillHits)await context.pauseHit();else if(target)await battleVisual(target.querySelector('.token'),[{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:reducedMotion?1:170},context);
       continue;
     }
     if(e.type==='attack'&&context.skillHits){
@@ -928,12 +936,12 @@ async function animateEvents(events, context) {
       const a=Display.toDisplay(actorPoint,portraitView),t=Display.toDisplay(aimPoint,portraitView);
       const {cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
       const dx=(t.col-a.col)/cols*rect.width,dy=(t.row-a.row)/rows*rect.height,dist=Math.hypot(dx,dy)||1;
-      const cue=e.counter?showPassiveCue(e.reaction==='mikiri'?'見切':'反撃',actorPoint):e.followUp&&e.supportFirstHit?showSupportCombo(e,actorPoint):null;
+      const cue=e.counter?showPassiveCue(e.reaction==='mikiri'?'見切':'反撃',actorPoint):e.followUp&&e.supportFirstHit?showSupportCombo(e,actorPoint,speed):null;
       if(cue){cue.dataset.sourceId=e.unitId;cue.dataset.effect='support';}
       let complete;
       try {
-        complete=await playVisual(attacker.querySelector('.token'),[{transform:'translate(0,0)'},{transform:`translate(${dx/dist*15}px,${dy/dist*15}px) scale(1.06)`},{transform:'translate(0,0)'}],{duration:reducedMotion?1:e.followUp?context.supportDuration:220,easing:'ease-out'},context);
-      } finally {cue?.remove();}
+        complete=await battleVisual(attacker.querySelector('.token'),[{transform:'translate(0,0)'},{transform:`translate(${dx/dist*15}px,${dy/dist*15}px) scale(1.06)`},{transform:'translate(0,0)'}],{duration:reducedMotion?1:e.followUp?context.supportDuration:220,easing:'ease-out'},context);
+      } finally {if(!e.followUp)cue?.remove();}
       if(!complete||!target.isConnected)continue;
       const damage=document.createElement('span');damage.className='floating-damage';damage.textContent=e.dodged?'回避':`−${e.damage}`;
       damage.dataset.recipientId=e.targetId;damage.dataset.originalTargetId=e.originalTargetId||e.targetId;
@@ -941,7 +949,7 @@ async function animateEvents(events, context) {
       const hp=e.hpAfter??find(e.targetId)?.hp??0;
       target.querySelector('.hp').textContent=hp;
       target.querySelector('.hp-track i').style.width=`${hp/context.maxHp.get(e.targetId)*100}%`;
-      if(!e.dodged)await playVisual(target.querySelector('.token'),[{transform:'translateX(0)',filter:'brightness(2)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)',filter:'brightness(1)'}],{duration:reducedMotion?1:e.followUp?context.supportDuration*.75:220},context);
+      if(!e.dodged)await battleVisual(target.querySelector('.token'),[{transform:'translateX(0)',filter:'brightness(2)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)',filter:'brightness(1)'}],{duration:reducedMotion?1:e.followUp?100:220},context);
       setTimeout(()=>damage.remove(),700);
     }
     if(e.type==='death'&&context.skillHits){unitElements.get(e.unitId)?.remove();unitElements.delete(e.unitId);continue;}
@@ -949,18 +957,18 @@ async function animateEvents(events, context) {
       const el=unitElements.get(e.unitId),point=context.positions.get(e.unitId);
       if(el&&point) {
         board.dataset.animation='death';placeUnit(el,point);
-        const complete=await playVisual(el,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.7) translateY(-10px)'}],{duration:reducedMotion?1:context.deathDuration,fill:'forwards'},context);
+        const complete=await battleVisual(el,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.7) translateY(-10px)'}],{duration:reducedMotion?1:context.deathDuration,fill:'forwards'},context);
         if(complete){el.remove();unitElements.delete(e.unitId);}
       }
     }
   }
 }
 
-function showSupportCombo(event,point){
+function showSupportCombo(event,point,speed=1){
   const cue=document.createElement('span'),{cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
   cue.className='passive-cue support-combo';cue.innerHTML=`<b>${event.supportNumber} HIT</b><small>${event.supportPercent}%</small>`;
   cue.dataset.supportNumber=event.supportNumber;cue.dataset.supportPercent=event.supportPercent;
-  Object.assign(cue.style,displayPosition(point,.5,.06));cue.style.width=86/cols+'%';cue.style.setProperty('--combo-size',Math.min(18,rect.height/rows*.24,rect.width/cols*.2)+'px');pieceLayer.append(cue);return cue;
+  Object.assign(cue.style,displayPosition(point,.5,.06));cue.style.width=86/cols+'%';cue.style.setProperty('--combo-size',Math.min(18,rect.height/rows*.24,rect.width/cols*.2)+'px');pieceLayer.append(cue);setTimeout(()=>cue.remove(),reducedMotion?1:500/speed);return cue;
 }
 function showPassiveCue(text,point) {
   const cue=document.createElement('span');cue.className='passive-cue';cue.innerHTML=Icon.text(text,13);
@@ -983,7 +991,7 @@ async function doAction(action) {
   if(!result)return;
   // Saved atomically before presentation.
   // Bound added presentation time as more passives fire; combat still resolves in the engine once.
-  context.supportDuration=Math.max(28,Math.min(95,450/Math.max(1,result.events.filter(e=>e.type==='attack'&&e.followUp).length)));
+  context.battleSpeed=battleSpeed;context.supportDuration=150;
   context.guardDuration=Math.max(25,Math.min(90,220/Math.max(1,result.events.filter(e=>e.type==='guard').length)));
   context.deathDuration=Math.max(45,Math.min(230,460/Math.max(1,result.events.filter(e=>e.type==='death').length)));
   presentationContext=context;attackMode=false;ambushDestination=null;selectedId=null;selectedHandId=null;busy=true;render(true);
@@ -1001,7 +1009,7 @@ async function doAction(action) {
 }
 async function scheduleEnemy() {
   const token=generation;
-  await sleep(reducedMotion?30:620);
+  await sleep(reducedMotion?30:620/battleSpeed);
   if(!homeVisible&&token===generation&&state.phase==='enemy'&&!busy)await doAction(Engine.chooseAI(state));
 }
 $('normalAttackBtn').addEventListener('click',()=>{
@@ -1324,9 +1332,9 @@ function showPieceDetails() {
   const guard=info.guardId?find(info.guardId):null;
   const passives=passiveDetailsHTML(u);
   const developmentId=Engine.playerOwnedId(state,u),develop=Engine.canDevelop(state,developmentId);
-  openModal('piece',`<div class="piece-detail"><div class="detail-gallery" aria-label="${m.name}の全身表示">${characterHTML(u,'art')}<span class="gallery-caption">${m.number?`No.${m.number} · `:''}${rankText(u)}</span></div><div class="detail-copy"><div class="modal-title"><div><div class="eyebrow">${u.side==='player'?'味方':'敵'}${inHand?'の捕獲手駒':'の盤上駒'}</div><h2 id="modalTitle">${m.name} ${namedBadge(u.type)}</h2><p class="detail-id">個体 #${u.id} · ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}</p></div><button class="icon-btn" id="closeDetailsBtn" aria-label="駒の詳細を閉じる">×</button></div><p class="buff-status">${[Icon.text(mirrorInfo(u),11),tacticalHTML(u)].filter(Boolean).join(' ／ ')}</p><p class="growth-detail">Lv.${Growth.level(u)} · ${starHTML(u)} · ランク ${rankText(u)} · EXP ${u.exp||0} / ${Growth.required(u)}</p><p class="capture-rate">${u.side==='enemy'?u.type==='king'?'王は捕獲対象外':`適用捕獲率 ${Math.round(Engine.captureChance(state,u,'player')*100)}%`:''}</p><div class="detail-stats"><span>${inHand?'出撃時 ':''}HP<b>${inHand?u.maxHp:u.hp} / ${u.maxHp}</b></span><span>ATK<b class="detail-effective-atk">${info.atk}</b><small>Lv ATK ${Growth.stats(u).atk}${u.battleBonus?.atk?` ＋ 合体 ${u.battleBonus.atk}`:''} ＋ ${info.bonusAtk}</small></span><span>移動<b>${m.move}</b></span><span>射程<b>${m.range}</b></span></div><div class="protection-info">${inHand?'再出撃は満HP。手駒内のパッシブは発動せず、出撃直後から有効。':guard?`肩代わり：${characterInfo(guard).name} #${guard.id} が肩代わり（HP ${guard.hp} / ${guard.maxHp}）`:'守護：保護なし'}</div><div class="passive-info">${info.knightIds.length?`<p>鼓舞：隣接する鼓舞持ち${info.knightIds.length}体で強化中。</p>`:''}${passives}${skillsHTML(u)}</div>${inHand&&Engine.deploymentBlockReason(state,u)?`<p class="formation-warning">${Engine.deploymentBlockReason(state,u)}</p>`:''}${inHand?'<p>味方の手駒を選んで、光る空きマスへ出撃。敵陣も選べる。戦闘中の人数上限はない。</p>':''}<div class="modal-actions"><button class="primary" id="backFromDetailsBtn">盤面へ戻る</button>${develop?`<button id="boardTrain">Lv強化</button><button id="boardAwaken" ${u.type==='king'?'disabled':''}>覚醒</button>`:''}</div></div></div>`);
+  openModal('piece',`<div class="piece-detail"><div class="detail-gallery" aria-label="${m.name}の全身表示">${characterHTML(u,'art')}<span class="gallery-caption">${m.number?`No.${m.number} · `:''}${rankText(u)}</span></div><div class="detail-copy"><div class="modal-title"><div><div class="eyebrow">${u.side==='player'?'味方':'敵'}${inHand?'の捕獲手駒':'の盤上駒'}</div><h2 id="modalTitle">${m.name} ${namedBadge(characterKey(u))}</h2><p class="detail-id">個体 #${u.id} · ${u.originSide==='player'?'元の所有手駒':'今回の敵出自'}</p></div><button class="icon-btn" id="closeDetailsBtn" aria-label="駒の詳細を閉じる">×</button></div><p class="buff-status">${[Icon.text(mirrorInfo(u),11),tacticalHTML(u)].filter(Boolean).join(' ／ ')}</p><p class="growth-detail">Lv.${Growth.level(u)} · ${starHTML(u)} · ランク ${rankText(u)} · EXP ${u.exp||0} / ${Growth.required(u)}</p><p class="capture-rate">${u.side==='enemy'?u.type==='king'?'王は捕獲対象外':`適用捕獲率 ${Math.round(Engine.captureChance(state,u,'player')*100)}%`:''}</p><div class="detail-stats"><span>${inHand?'出撃時 ':''}HP<b>${inHand?u.maxHp:u.hp} / ${u.maxHp}</b></span><span>ATK<b class="detail-effective-atk">${info.atk}</b><small>Lv ATK ${Growth.stats(u).atk}${u.battleBonus?.atk?` ＋ 合体 ${u.battleBonus.atk}`:''} ＋ ${info.bonusAtk}</small></span><span>移動<b>${m.move}</b></span><span>射程<b>${m.range}</b></span></div><div class="protection-info">${inHand?'再出撃は満HP。手駒内のパッシブは発動せず、出撃直後から有効。':guard?`肩代わり：${characterInfo(guard).name} #${guard.id} が肩代わり（HP ${guard.hp} / ${guard.maxHp}）`:'守護：保護なし'}</div><div class="passive-info">${info.knightIds.length?`<p>鼓舞：隣接する鼓舞持ち${info.knightIds.length}体で強化中。</p>`:''}${passives}${skillsHTML(u)}</div>${inHand&&Engine.deploymentBlockReason(state,u)?`<p class="formation-warning">${Engine.deploymentBlockReason(state,u)}</p>`:''}${inHand?'<p>味方の手駒を選んで、光る空きマスへ出撃。敵陣も選べる。戦闘中の人数上限はない。</p>':''}<div class="modal-actions"><button class="primary" id="backFromDetailsBtn">盤面へ戻る</button>${develop?`<button id="boardTrain">Lv強化</button><button id="boardAwaken" ${u.type==='king'?'disabled':''}>覚醒</button>`:''}</div></div></div>`);
   $('closeDetailsBtn').addEventListener('click',closeModal);$('backFromDetailsBtn').addEventListener('click',closeModal);
-  if(develop){stockDetailId=developmentId;$('boardTrain').onclick=()=>showTraining(developmentId,()=>showStockDetails(developmentId));$('boardAwaken').onclick=()=>showAwakening(developmentId);}
+  if(develop){const back=()=>{closeModal();render();showPieceDetails();};$('boardTrain').onclick=()=>showTraining(developmentId,back);$('boardAwaken').onclick=()=>showAwakening(developmentId,[],back);}
 
 }
 function openStatusDevelopment(kind){
@@ -1342,7 +1350,7 @@ $('normalPortrait').addEventListener('click',toggleStatusPortrait);
 $('normalPortrait').addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key))toggleStatusPortrait(event);});
 function showStatusSkillDescription(){
   const u=selected();if(!u||!overlay.hidden)return;
-  const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[u.type]?.ultimate];if(!info)return;
+  const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[characterKey(u)]?.ultimate];if(!info)return;
   openModal('passive',`<div class="eyebrow">ULTIMATE SKILL</div><h2 id="modalTitle">${info.name}</h2>${skillsHTML(u)}<div class="modal-actions"><button class="primary" id="backFromPassiveBtn">ステータスへ戻る</button></div>`);
   $('backFromPassiveBtn').onclick=closeModal;
 }

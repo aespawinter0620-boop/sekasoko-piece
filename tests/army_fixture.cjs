@@ -26,6 +26,9 @@ module.exports.seedCaptures = function seedCaptures(s,legacy=false) {
 // Fixed interaction fixtures stay independent from the production encounter lottery.
 module.exports.enemyTypes = Object.freeze(['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin']);
 module.exports.seedEnemies = function seedEnemies(s,master) {
+  // Fixed interaction scenarios retain the already-generated legacy royal form.
+  const king=s.units.find(p=>p.side==='enemy'&&p.type==='king');
+  if(king){delete king.kingType077;delete king.kingHpMultiplier077;Object.assign(king,{divineForm:'statue',royalGrowth:0,bossHpMultiplier:s.floor%10===0?3:1});king.hp=king.maxHp=Math.floor(master.king.hp*(100+8*((king.level||1)-1))/100)*king.bossHpMultiplier;}
   const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
   s.units.filter(p=>p.side==='enemy'&&p.type!=='king').forEach((p,i)=>{
     p.ultimateGauge=0;

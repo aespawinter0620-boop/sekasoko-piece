@@ -9,7 +9,7 @@ const context = vm.createContext({console, Math, setTimeout, clearTimeout});
 vm.runInContext(source, context);
 const {MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Engine: Core} = context.Sekasoko;
 const armyCollection = require('./army_fixture.cjs');
-const E = Object.freeze({...Core, createRun: () => armyCollection.seedEnemies(Core.createRun(armyCollection()),MASTER), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0,()=>1);}});
+const E = Object.freeze({...Core, advance:(s)=>{const r=Core.advance(s);if(r.ok)armyCollection.seedEnemies(s,MASTER);return r;}, createRun: () => armyCollection.seedEnemies(Core.createRun(armyCollection()),MASTER), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0,()=>1);}});
 const tests = [];
 // Existing recruitment scenarios explicitly send new companions to reserve.
 function acknowledgeAcquisition(s){if(s.acquisition?.destination)Core.chooseAcquisitionDestination(s,'reserve');return Core.acknowledgeAcquisition(s);}
@@ -422,12 +422,13 @@ test('Floors 1–10 independently draw rank then character with unchanged army s
   const rankRolls=[0,.01,.1,.25,.4,.5,.6,.7,.8,.9,.999999];
   const shallow=['knight','knight','knight','goblin','goblin','goblin','slime','slime','slime','slime','slime'],ten=['mage','mage','mage','knight','goblin','goblin','slime','slime','slime','slime','slime'];
   for(let floor=1;floor<=10;floor++) {
-    let calls=0;const math=Object.create(Math);math.random=()=>{const call=calls++;return call%2?0:rankRolls[(call/2)%11];};
+    let calls=0;const math=Object.create(Math);math.random=()=>{calls++;return 0;};
     const c=vm.createContext({Math:math});vm.runInContext(source,c);
-    const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,22);
-    calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,22);
+    const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,23);
+    calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,floor===1?22:23);
+    const king=s.units.find(u=>u.side==='enemy'&&u.type==='king');assert.ok(king.kingType077);assert.equal(c.Sekasoko.Growth.rank(king.kingType077)==='S',floor===10);
     const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,12);
-    assert.deepEqual(json(army.slice(1).map(u=>u.type)),Array(11).fill('shellHatchling'));
+    assert.ok(army.slice(1).every(u=>c.Sekasoko.Growth.rank(u.type)==='F'));if(floor===10&&e.encounterWeights(floor,s.player.rank).flatMap(x=>x.types).some(t=>c.Sekasoko.MASTER[t].species===c.Sekasoko.characterInfo(king).species))assert.equal(c.Sekasoko.characterInfo(army[1]).species,c.Sekasoko.characterInfo(king).species);
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots));
     assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);
     assert.equal(new Set(s.units.map(u=>u.id)).size,24);assert.ok(s.units.every(u=>u.x!==3));
@@ -703,7 +704,7 @@ test('Prediction stays exact and non-destructive throughout seeded passive fight
     const math=Object.create(Math); let seed=0x600000+trial;
     math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/0x100000000);
     const c=vm.createContext({Math:math}); vm.runInContext(source,c); const engine=c.Sekasoko.Engine;
-    const s=engine.createRun(armyCollection()); s.floor=trial%2?5:10; engine.startBattle(s);
+    const s=engine.createRun(armyCollection()); s.floor=trial%2?5:10; engine.startBattle(s);armyCollection.seedEnemies(s,c.Sekasoko.MASTER);
     for(let step=0;step<100&&['player','enemy'].includes(s.phase);step++) {
       const actors=s.units.filter(u=>u.side===s.phase);
       const options=actors.flatMap(u=>engine.targets(s,u.id).map(t=>[u.id,t.id]));

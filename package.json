@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.76",
+  "version": "0.0.77",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.076 Archeterna blood and flurry rework",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.077 random enemy KING and battle quality updates",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",
