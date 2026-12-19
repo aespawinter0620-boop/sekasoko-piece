@@ -408,10 +408,16 @@ function currentTargets(u) {
   if(ambushDestination)return Engine.ambushTargets(state,u.id,ambushDestination.x,ambushDestination.y);
   return centerTargeting()?(skillCenter?Engine.skillTargets(state,u.id,attackKind,skillCenter):[]):attackMode&&attackKind==='ultimate'?Engine.skillTargets(state,u.id,attackKind):Engine.targets(state,u.id);
 }
+// Shared explanatory diagram; it never reads or changes battle targeting.
+function skillRangeHTML(skill){
+  if(skill?.id!=='petalStorm')return '';
+  const cells=Array.from({length:25},(_,i)=>{const x=i%5-2,y=Math.floor(i/5)-2,kind=x===0&&y===0?'origin':Math.abs(x)===Math.abs(y)?'attack':'empty';return `<span data-range-cell="${kind}">${kind==='origin'?'自':kind==='attack'?'×':'·'}</span>`;}).join('');
+  return `<figure class="skill-range-diagram"><div class="skill-range-grid" role="img" aria-label="花吹雪の最大攻撃範囲。中央が自身。斜め4方向の1・2マス目、計8マスが攻撃範囲。"><div class="skill-range-cells" aria-hidden="true">${cells}</div></div><figcaption><span class="skill-range-legend"><span><b data-range-cell="origin">自</b> 自身</span><span><b data-range-cell="attack">×</b> 攻撃範囲</span></span><small>最大範囲（盤端による欠けを除く）</small></figcaption></figure>`;
+}
 function skillsHTML(u) {
   if(!u)return '';const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[characterKey(u)]?.ultimate];
   const royal=u.type==='king'&&!u.kingType077?`<div class="skill-description"><b>神族王の必殺</b>${(u.side==='enemy'?['devilsWhisper','luciferDescent','catastrophe']:['revelation','valkyrieDescent','ragnarok']).map(id=>`<p><b>${SKILLS[id].name}</b>：${SKILLS[id].description}</p>`).join('')}</div>`:'';
-  return info?royal+`<div class="skill-description"><b>${info.name}</b><p>${info.description}<br>必殺ゲージ ${Engine.gauge(u)}/5 · ${info.reason||(selectedHand()?'再出撃後に発動判定':'条件を満たすと発動可能')}</p></div>`:'<p>必殺技：未設定</p>';
+  return info?royal+`<div class="skill-description"><b>${info.name}</b><p>${info.description}<br>必殺ゲージ ${Engine.gauge(u)}/5 · ${info.reason||(selectedHand()?'再出撃後に発動判定':'条件を満たすと発動可能')}</p>${skillRangeHTML(info)}</div>`:'<p>必殺技：未設定</p>';
 }
 function configureSkillButton(button,kind,info,canUse) {
   button.firstChild.textContent=info?.name||'未設定';button.disabled=!canUse||!info?.usable;
@@ -1143,7 +1149,7 @@ function initialChoiceAllowed(type){return initialChoices.length<ARMY_RULES.init
 function selectInitialChoice(type){if(!initialChoiceAllowed(type))return;initialChoices.push(type);showInitialChoice();}
 function showInitialDetails(type){
   const p={type,level:1,awakening:1},m=characterInfo(p),stats=Growth.stats(p),skill=SKILLS[SKILL_LOADOUTS[type]?.ultimate];
-  openModal('initialDetails',`<div class="piece-detail"><div class="detail-gallery">${characterHTML(p,'art')}</div><div class="detail-copy"><div class="eyebrow">FIRST COMPANION · No.${m.number}</div><h2 id="modalTitle">${m.name} ${namedBadge(type)}</h2><p>${rankText(p)} · Lv.1 · ${starHTML(p)}</p><div class="detail-stats"><span>HP<b>${stats.hp}</b></span><span>ATK<b>${stats.atk}</b></span><span>MOV<b>${m.move}</b></span><span>RNG<b>${m.range}</b></span></div>${passiveDetailsHTML(p)}${skill?`<details open><summary>必殺 · ${skill.name}</summary><p>${skill.description}</p></details>`:'<p>必殺未設定</p>'}<div class="modal-actions"><button id="initialDetailsBack">選択へ戻る</button><button id="initialDetailsAdd" class="primary" ${initialChoiceAllowed(type)?'':'disabled'}>この手駒を選ぶ</button></div></div></div>`);
+  openModal('initialDetails',`<div class="piece-detail"><div class="detail-gallery">${characterHTML(p,'art')}</div><div class="detail-copy"><div class="eyebrow">FIRST COMPANION · No.${m.number}</div><h2 id="modalTitle">${m.name} ${namedBadge(type)}</h2><p>${rankText(p)} · Lv.1 · ${starHTML(p)}</p><div class="detail-stats"><span>HP<b>${stats.hp}</b></span><span>ATK<b>${stats.atk}</b></span><span>MOV<b>${m.move}</b></span><span>RNG<b>${m.range}</b></span></div>${passiveDetailsHTML(p)}${skill?`<details open><summary>必殺 · ${skill.name}</summary><p>${skill.description}</p>${skillRangeHTML(skill)}</details>`:'<p>必殺未設定</p>'}<div class="modal-actions"><button id="initialDetailsBack">選択へ戻る</button><button id="initialDetailsAdd" class="primary" ${initialChoiceAllowed(type)?'':'disabled'}>この手駒を選ぶ</button></div></div></div>`);
   $('initialDetailsBack').onclick=showInitialChoice;$('initialDetailsAdd').onclick=()=>selectInitialChoice(type);
 }
 function showInitialChoice(){

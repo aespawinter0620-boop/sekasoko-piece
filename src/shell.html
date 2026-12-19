@@ -705,6 +705,18 @@ body.in-board-commands #menuBtn,#menuBtn{color:#f3d493;border-color:#c6a25d;back
 
 .shop-list81{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}.shop-list81 button{min-height:50px;font-size:12px;text-align:left}.shop-list81 small{display:block;color:#a9d9e5}.commerce-copy80 input,.commerce-copy80 select{max-width:180px;color:#fff1d0;background:#0c1b30;border:1px solid #bfa572;font:inherit;padding:5px}
 .shop-abilities81{font-size:12px;text-align:left;background:#081525}.shop-abilities81 h3{font-size:14px}.shop-abilities81 p{margin:4px 0}
+
+/* BL-00150: a non-interactive, maximum-range explanation shared by skill details. */
+.skill-range-diagram{max-width:220px;margin:12px auto;color:#ead8ae;text-align:center}
+.skill-range-grid{width:min(150px,100%);margin:auto;padding:4px;border:1px solid #bc9651;background:#071522;box-sizing:border-box}
+.skill-range-cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.skill-range-cells span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #43505b;background:#102231;color:#73808c;font:700 16px/1 sans-serif}
+.skill-range-diagram [data-range-cell="origin"]{background:#234c74;color:#fff;border-color:#80b4e1}
+.skill-range-diagram [data-range-cell="attack"]{background:#5c3028;color:#ffe2b4;border-color:#d5a75d}
+.skill-range-legend{display:flex;justify-content:center;gap:14px;margin:7px 0;font-size:12px}
+.skill-range-legend b{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid;vertical-align:middle;font-style:normal}
+.skill-range-diagram figcaption small{font-size:11px;color:#c7bb9f}
+
 </style>
 </head>
 <body>
