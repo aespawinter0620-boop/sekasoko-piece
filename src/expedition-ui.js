@@ -15,8 +15,7 @@ function showFloorResult(){
   if(state.phase!=='victory'||Engine.acquisitionPending(state))return;
   if(!commitExplorationChange(()=>Engine.markFloorResult(state)))return;
   const wd=Sekasoko.Economy.run(state),e=Sekasoko.Economy.ensure(state),r=wd.last?.floor===state.floor?wd.last:{base:0,bonus:0,amount:0,before:e.wd,count:wd.cleared};
-  const rank=state.player.pendingRewards||[],rankLine=rank.length?` · Rank.${rank[0].rank-1}→${rank.at(-1).rank}`:'';
-  const data={floor:state.floor,next:state.floor+1,streak:r.bonus>0,head:r.bonus?`${r.count}階連続踏破！`:'さらに、世界の底へ。',gain:r.amount,total:wd.earned,before:r.before,balance:e.wd,lines:[[state.floor%10===0?'ボス階':'通常階',r.base],...(r.bonus?[['連続踏破',r.bonus]]:[])],summary:`経験の結晶 ＋${state.lastCrystalReward} EXP · 獲得 ${state.lastRewardDetails.length}体${rankLine}`,rights:wdRights078()};
+  const data={floor:state.floor,next:state.floor+1,streak:r.bonus>0,head:r.bonus?`${r.count}階連続踏破！`:'さらに、世界の底へ。',gain:r.amount,total:wd.earned,before:r.before,balance:e.wd,lines:[[state.floor%10===0?'ボス階':'通常階',r.base],...(r.bonus?[['連続踏破',r.bonus]]:[])],summary:`経験の結晶 ＋${state.lastCrystalReward} EXP · 獲得 ${state.lastRewardDetails.length}体`,rankNotice:wdRankNotice078(),rights:wdRights078()};
   let advancing=false,token;
   const progress=async()=>{
     if(advancing||token!==floorGeneration||modalMode!=='floorResult'||state.phase!=='victory'||busy)return;

@@ -34,7 +34,7 @@ function victory(){
    t(d.head,260,321,19,G,jp,700,'center',1,264)
    rect(407,57,1,276,ver(57,276,'#d9ac5500','#d9ac55a8','#d9ac5500'))
  }
- rewardArt();layer('earnings',earnings);layer('totals',totals);note(d.summary,P?195:577,P?225:37,11,S);note(d.rights,P?195:577,P?616:266,11,C)
+ rewardArt();layer('earnings',earnings);layer('totals',totals);note(d.summary,P?195:577,P?225:37,11,S);note(d.rights,P?195:577,P?616:266,11,C);if(d.rankNotice)note(d.rankNotice,P?195:577,P?239:50,11,C,'center',P?310:300)
  if(P){
    rect(0,661,390,183,ver(661,183,'#04102000','#071024f8','#040b17'));note('次の階層',195,690);t(d.next+' F',195,720,23,G,num)
    line(20,750,350);btn('return','帰還',17,766,117,51);btn('next','次の階層へ  ›',145,766,228,51,true,17);btn('manage','手駒管理・育成',53,641,284,38,false,13)
@@ -47,7 +47,7 @@ function loot(x,y,w){if(d.piecesCount){plate(x,y,w,68);return;}if(!d.piece){plat
 function returned(){
  let x=P?195:233
  if(P){panel(12,24,366,796,43);fit('emblem',174,51,42,44)}else panel(32,12,780,366,39)
- en('EXPEDITION RESULTS',x,P?111:49,12,G,2);t(d.endingTitle||'仲間と成果を持ち帰った。',x,P?145:83,21);note(d.reason,x,P?177:112,13,G)
+ en('EXPEDITION RESULTS',x,P?111:49,12,G,2);t(d.endingTitle||'仲間と成果を持ち帰った。',x,P?145:83,21);note(d.reason,x,P?177:112,13,G);if(d.rankNotice)note(d.rankNotice,x,P?194:128,11,C,'center',P?310:312)
  layer('totals',()=>recap(P?41:77,P?203:137,P?308:312))
  note('獲得分は残高に反映済みです。',x,P?345:276);note(d.rights,P?195:602,P?368:365,11,C)
  if(P){stats(47,389,296,34);loot(41,591,308);btn('formation','所有駒で編成し直す  ›',40,722,310,51,true)}
@@ -82,3 +82,5 @@ async function paintWD078(){
   stage.dataset.scene=view.key;stage.dataset.scale=k;stage.dataset.gain=view.data.gain||0;stage.dataset.total=view.data.total;
 }
 window.addEventListener('resize',()=>{if(modal.classList.contains('wd-reward-modal'))requestAnimationFrame(paintWD078);});
+
+function wdRankNotice078(){const r=state.player.pendingRewards||[];return r.length?`Rank.${r[0].rank-1} → ${r.at(-1).rank} · 結晶 ＋${r.reduce((n,x)=>n+x.crystals,0).toLocaleString('ja-JP')} EXP${r.some(x=>x.type)?' · 旧付与手駒 '+r.filter(x=>x.type).length+'体':''}`:'';}
