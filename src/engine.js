@@ -930,7 +930,7 @@ const Summoning=(()=>{
   function ensure(source,fallback){if(source.summon080?.version!==80)source.summon080=fallback?.version===80?JSON.parse(JSON.stringify(fallback)):{version:80,sinceS:0,total:0,nextId:1,pending:null,last:null};return source.summon080;}
   function draw(source,count,random=Math.random){
     const q=ensure(source),e=Economy.ensure(source),cost=count*200;
-    if(![1,10].includes(count)||q.pending)return {ok:false,error:'確定済みの召喚結果を先に確認してね。'};
+    if(![1,10].includes(count)||q.pending||source.shop081?.pending)return {ok:false,error:'確定済みの召喚結果を先に確認してね。'};
     if(Engine.initialChoicePending(source))return {ok:false,error:'探索で最初の手駒2体を選んでから召喚できるよ。'};
     if(e.wd<cost)return {ok:false,error:'WDが足りないよ。'};
     const before=e.wd,items=[],acquiredBefore=Discovery.merge(source.catalog).acquired.filter(t=>t!=='king'&&MASTER[t].implemented!==false),wantedBefore=Library.merge(source.library079).wanted.slice();
@@ -946,6 +946,34 @@ const Summoning=(()=>{
   }
   function finish(source,id){const q=ensure(source);if(!q.pending||q.pending.id!==id)return {ok:false,error:'この召喚は確認済みだよ。'};q.last=q.pending;q.pending=null;return {ok:true};}
   return Object.freeze({ranks,ensure,draw,finish});
+})();
+
+/* Persistent shops own their offers, hold, stock and discount; views never reroll. */
+const Shop=(()=>{
+  const ranks=Object.freeze(['F','E','D','C','B','A','S']),prices=Object.freeze({F:50,E:100,D:200,C:400,B:800,A:1600,S:3200}),costs=Object.freeze([200,500,1000,2000,4000,8000]);
+  const tables=Object.freeze({F:[70,30,0,0,0,0,0],E:[50,35,15,0,0,0,0],D:[35,30,25,10,0,0,0],C:[25,25,25,18,7,0,0],B:[20,20,23,20,12,5,0],A:[15,15,20,20,17,10,3]});
+  function ensure(source,fallback){if(source.shop081?.version!==81)source.shop081=fallback?.version===81?JSON.parse(JSON.stringify(fallback)):{version:81,rank:'F',initialized:false,stock:[],hold:null,nextOffer:1,nextId:1,pending:null,last:null};return source.shop081;}
+  const fail=error=>({ok:false,error});
+  function stock(source,random=Math.random){
+    const q=ensure(source);if(q.rank==='S'){q.stock=[];q.hold=null;return;}
+    const held=q.stock.find(x=>x.id===q.hold&&!x.sold),rows=held?[{...held}]:[],used=new Set(rows.map(x=>x.type));if(!held)q.hold=null;
+    const count=ranks.indexOf(q.rank)+3;
+    while(rows.length<count){
+      const candidates=ranks.map((r,i)=>({rank:r,weight:tables[q.rank][i],pool:Library.types().filter(t=>Growth.rank(t)===r&&!used.has(t))})).filter(x=>x.weight&&x.pool.length);let roll=random()*candidates.reduce((n,x)=>n+x.weight,0),chosen=candidates.at(-1);for(const x of candidates){if(roll<x.weight){chosen=x;break;}roll-=x.weight;}
+      const type=chosen.pool[Math.min(chosen.pool.length-1,Math.floor(random()*chosen.pool.length))],base=prices[chosen.rank];used.add(type);rows.push({id:'offer-'+q.nextOffer++,type,base,price:base,discount:false,sold:false});
+    }
+    const fresh=rows.filter(x=>x.id!==q.hold),recommend=fresh[Math.min(fresh.length-1,Math.floor(random()*fresh.length))];recommend.discount=true;recommend.price=Math.floor(recommend.base*.8);q.stock=rows;
+  }
+  function open(source,random=Math.random){const q=ensure(source);if(!q.initialized){stock(source,random);q.initialized=true;}return {ok:true};}
+  function ready(source){const q=ensure(source);return q.initialized&&!q.pending&&!source.summon080?.pending;}
+  function offer(source,id){const q=ensure(source);if(q.rank==='S'){if(!Library.types().includes(id))return null;const base=prices[Growth.rank(id)];return {id,type:id,base,price:base,discount:false,sold:false};}const p=q.stock.find(p=>p.id===id);return p?{...p}:null;}
+  function hold(source,id,on=true){const q=ensure(source),p=offer(source,id);if(!ready(source)||q.rank==='S'||!p||p.sold)return fail('今は取り置きを変更できないよ。');if(on&&q.hold&&q.hold!==id)return fail('取り置きは1点。先に現在の取り置きを解除してね。');q.hold=on?id:null;return {ok:true};}
+  function receipt(source,kind,data){const q=ensure(source);q.pending={id:'shop-'+q.nextId++,kind,...data};return {ok:true,transaction:JSON.parse(JSON.stringify(q.pending))};}
+  function buy(source,id){const q=ensure(source),p=offer(source,id),e=Economy.ensure(source);if(!ready(source)||!p||p.sold)return fail('この商品は今は購入できないよ。');if(Engine.initialChoicePending(source))return fail('最初の手駒2体を選んでから購入できるよ。');if(e.wd<p.price)return fail('WDが足りないよ。');const before=e.wd,rank=q.rank,result=Engine.acquireExternal(source,p.type);if(!result.ok)return result;e.wd-=p.price;if(rank!=='S')q.stock.find(x=>x.id===id).sold=true;if(q.hold===id)q.hold=null;return receipt(source,'buy',{before,balance:e.wd,cost:p.price,rank,offer:p,piece:result.piece,first:result.first,ownedCount:source.roster.filter(x=>x.type===p.type).length});}
+  function refresh(source,mode,random=Math.random){const q=ensure(source),e=Economy.ensure(source);if(!ready(source)||q.rank==='S'||!['free','wd'].includes(mode))return fail('今は更新できないよ。');if(mode==='free'&&e.freeRefreshes<1)return fail('無料入れ替え権がないよ。');if(mode==='wd'&&e.wd<50)return fail('WDが足りないよ。');const before=e.wd,rightsBefore=e.freeRefreshes;if(mode==='free')e.freeRefreshes--;else e.wd-=50;stock(source,random);return receipt(source,'refresh',{before,balance:e.wd,cost:mode==='wd'?50:0,mode,rightsBefore,rights:e.freeRefreshes,rank:q.rank});}
+  function invest(source,confirmS=false,random=Math.random){const q=ensure(source),i=ranks.indexOf(q.rank),e=Economy.ensure(source);if(!ready(source)||i>=6)return fail('今は投資できないよ。');if(q.rank==='A'&&!confirmS)return fail('取り置き・割引の終了と通常価格への復帰を確認してね。');const cost=costs[i];if(e.wd<cost)return fail('WDが足りないよ。');const before=e.wd,from=q.rank;e.wd-=cost;q.rank=ranks[i+1];stock(source,random);return receipt(source,'invest',{before,balance:e.wd,cost,from,rank:q.rank,slots:q.rank==='S'?Library.types().length:q.stock.length});}
+  function finish(source,id){const q=ensure(source);if(!q.pending||q.pending.id!==id)return fail('確認済みの取引だよ。');q.last=q.pending;q.pending=null;return {ok:true};}
+  return Object.freeze({ranks,prices,costs,tables,ensure,open,offer,hold,buy,refresh,invest,finish});
 })();
 
 /* Permanent individual metadata; never duplicated into character or skill definitions. */
@@ -1886,12 +1914,12 @@ const Engine = (() => {
   }
 
   function createRun(collection = createCollection(), preparation = false) {
-    Economy.ensure(collection);Library.reconcile(collection);Summoning.ensure(collection);
+    Economy.ensure(collection);Library.reconcile(collection);Summoning.ensure(collection);Shop.ensure(collection);
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
-      summon080:JSON.parse(JSON.stringify(collection.summon080)),library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
+      shop081:JSON.parse(JSON.stringify(collection.shop081)),summon080:JSON.parse(JSON.stringify(collection.summon080)),library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
@@ -3095,4 +3123,4 @@ const Engine = (() => {
   return Object.freeze({ acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Summoning, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

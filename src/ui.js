@@ -359,7 +359,7 @@ function toggleFlyout(name) {
 }
 function parkSettingsControls(){for(const id of ["settingsControls","dataControls"]){const node=$(id);if(node)$("settingsDepot").append(node);}}
 function openModal(mode, html) {
-  stopSummon080();modal.classList.remove('wd-reward-modal','library-modal','commerce-modal');
+  stopSummon080();stopShop081();modal.classList.remove('wd-reward-modal','library-modal','commerce-modal');
   parkSettingsControls();
   stopFloorTimer();
   if(!['training','awakening','awakeningConfirm'].includes(mode))battleDevelopmentReturn=null;
@@ -376,6 +376,7 @@ function openModal(mode, html) {
   document.body.style.overflow = 'hidden'; syncPrimaryControls();paintTrayCommands();modal.focus();
 }
 function closeModal() {
+  if(modalMode.startsWith('shop')){closeShop081();return;}
   if(modalMode.startsWith('summon')){closeSummon080();return;}
   if(modalMode.startsWith('library')){backLibrary079();return;}
   if(homeModalReturn&&homeVisible&&!Storage.readFailed()){showcaseResizeObserver.disconnect();restoreFormationActions();parkSettingsControls();overlay.hidden=true;modalMode='';document.body.style.overflow='';homeModalReturn=false;fitHome();queueViewportRefresh(true);syncHomeGuide();return;}
@@ -1136,6 +1137,7 @@ function showAcquisition() {
 // SHOWCASE_SOURCE
 // LIBRARY_UI_SOURCE
 // SUMMON_UI_SOURCE
+// SHOP_UI_SOURCE
 let initialChoices=[];
 function initialChoiceAllowed(type){return initialChoices.length<ARMY_RULES.initialChoiceCount&&(!MASTER[type].named||!initialChoices.includes(type));}
 function selectInitialChoice(type){if(!initialChoiceAllowed(type))return;initialChoices.push(type);showInitialChoice();}
@@ -1409,6 +1411,7 @@ document.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(event.key==='Escape'&&modalMode.startsWith('shop')){closeShop081();return;}
   if(event.key==='Escape'&&modalMode.startsWith('summon')){closeSummon080();return;}
   if(event.key==='Escape'&&modalMode.startsWith('library')){backLibrary079();return;}
   if(event.key==='Escape'&&modalMode==='initialDetails'){showInitialChoice();return;}
@@ -1430,7 +1433,8 @@ document.addEventListener('keydown',event=>{
 });
 // HOME_UI_SOURCE
 fitBattleLayout();paintProjection();render();saveState();
-if(state.summon080?.pending){showHome();homeModalReturn=true;stopHomeGuide();openSummon080();}
+if(state.shop081?.pending){showHome();homeModalReturn=true;stopHomeGuide();openShop081();}
+else if(state.summon080?.pending){showHome();homeModalReturn=true;stopHomeGuide();openSummon080();}
 else if(state.rankFusionResult?.pending&&['preparation','victory'].includes(state.phase)&&!Engine.acquisitionPending(state))showRankFusionResult();
 else if(Storage.readFailed())showFormation();
 else if(state.phase==='preparation'){if(Engine.acquisitionPending(state))showFormation();else showHome();}

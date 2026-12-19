@@ -101,7 +101,7 @@ async function paintLibraryCard079(button,e,P,images,rev){
 }
 async function updateLibraryHome079(){
   const cv=$('homeArchiveCanvas79');if(!cv)return;const rev=++libraryHomeRevision079,P=!$('homeScene').classList.contains('wide'),images=await libraryImages079();if(rev!==libraryHomeRevision079)return;
-  const ui=RoyalUI.view(cv,P?'P':'L',images,{wd:WD_MEDIA078.crop},{dpr:Math.min(2,devicePixelRatio||1)});archiveDecor079(ui,{homeOverlay:true,due:Library079.pending(state).total,ready:{shop:false,summon:true}}).home();
+  const ui=RoyalUI.view(cv,P?'P':'L',images,{wd:WD_MEDIA078.crop},{dpr:Math.min(2,devicePixelRatio||1)});archiveDecor079(ui,{homeOverlay:true,due:Library079.pending(state).total,ready:{shop:true,summon:true}}).home();
   const pending=Library079.pending(state).total,b=$('homeCodex79');b.setAttribute('aria-label',pending?'図鑑・報酬未受取':'図鑑');b.dataset.pending=String(pending>0);
 }
 let wantedMark079='';

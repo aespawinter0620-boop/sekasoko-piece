@@ -1,0 +1,147 @@
+{
+  "version": 81,
+  "backgrounds": [
+    {
+      "key": "FP",
+      "path": "assets/shop/FP.webp",
+      "original": "TASK-00352_SHOP_P_Moon_01_F_BG_v05.png",
+      "sha256": "f06c42196de6ca477840d836709f77e88646b275cb6ea60630cb00d77eaf5c02",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "EP",
+      "path": "assets/shop/EP.webp",
+      "original": "TASK-00352_SHOP_P_Moon_02_E_BG_v05.png",
+      "sha256": "fa34bbb08654af7f36c6fb3f9a20a854c1440695a659a6f6edcba9172e3a5e65",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "DP",
+      "path": "assets/shop/DP.webp",
+      "original": "TASK-00352_SHOP_P_Moon_03_D_BG_v05.png",
+      "sha256": "f3d91fd8564fd4f9621c8c6957bb9e4f81cdabfb17196d9b9a6985715fd1c5ee",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "CP",
+      "path": "assets/shop/CP.webp",
+      "original": "TASK-00352_SHOP_P_05_Moon_BG_v04.png",
+      "sha256": "3d815316d585b81f26322b7268133237a08ffc20b6bb1508c2ba6a41e8033457",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "BP",
+      "path": "assets/shop/BP.webp",
+      "original": "TASK-00352_SHOP_P_Moon_05_B_BG_v05.png",
+      "sha256": "2a878976199131a09977d7d21a8da3787003536ca2f1ad467905b78639ef9db3",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "AP",
+      "path": "assets/shop/AP.webp",
+      "original": "TASK-00352_SHOP_P_Moon_06_A_BG_v05.png",
+      "sha256": "b9574cf2fc79b13a6c0b97acecaad8924be0d67b0c2a9b38fbc085d5580eb823",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "SP",
+      "path": "assets/shop/SP.webp",
+      "original": "TASK-00352_SHOP_P_Moon_07_S_BG_v05.png",
+      "sha256": "22c260921bfd00e90a48d9f21f9fc4d755d8b275939ccd15f812832ad3ec6446",
+      "size": [
+        390,
+        843
+      ]
+    },
+    {
+      "key": "FL",
+      "path": "assets/shop/FL.webp",
+      "original": "TASK-00372_SHOP_F_L_BG_v01.png",
+      "sha256": "9f278854a54cafcc92e4428cb45d19f93245fd9b50afb933a25c99a62b5d6273",
+      "size": [
+        844,
+        390
+      ]
+    },
+    {
+      "key": "EL",
+      "path": "assets/shop/EL.webp",
+      "original": "TASK-00372_SHOP_E_L_BG_v01.png",
+      "sha256": "ef1c18ebb8b7fb78574b964017e621ab4db5a08b8c8158190712835f1015d445",
+      "size": [
+        844,
+        390
+      ]
+    },
+    {
+      "key": "DL",
+      "path": "assets/shop/DL.webp",
+      "original": "TASK-00372_SHOP_D_L_BG_v01.png",
+      "sha256": "38d4b834e36aff50de60733cf8da70d9a93d2253874f4a3f4153c30d2d644805",
+      "size": [
+        844,
+        390
+      ]
+    },
+    {
+      "key": "BL",
+      "path": "assets/shop/BL.webp",
+      "original": "TASK-00372_SHOP_B_L_BG_v01.png",
+      "sha256": "0e30c1f9770f9693d1bae363c5e6cfee63c23904a5e62858036b9bac649d4c42",
+      "size": [
+        844,
+        390
+      ]
+    },
+    {
+      "key": "AL",
+      "path": "assets/shop/AL.webp",
+      "original": "TASK-00372_SHOP_A_L_BG_v01.png",
+      "sha256": "7ae678b66213a215618f223f0a4314ad64f0ab328f95ac69c2c498cde0257cf3",
+      "size": [
+        844,
+        390
+      ]
+    },
+    {
+      "key": "SL",
+      "path": "assets/shop/SL.webp",
+      "original": "TASK-00372_SHOP_S_L_BG_v01.png",
+      "sha256": "6aa9e97e331ecc71663baf8d2ae5cf902b7ed289a0013a27b734fc3b56f4b247",
+      "size": [
+        844,
+        390
+      ]
+    },
+    {
+      "key": "CL",
+      "path": "assets/shop/CL.webp",
+      "original": "TASK-00369_SHOP_C_L_BG_v01.png",
+      "sha256": "edfe8a588ea753d9db946dee39d8547b12505440dbf67a6fb7db9021ebd04255",
+      "size": [
+        844,
+        390
+      ]
+    }
+  ],
+  "parts": "00392 v01 display geometry; existing adopted 00367/00368 host renderer",
+  "deferred": "00392 v02 unified integration and 00393 motion delta"
+}
