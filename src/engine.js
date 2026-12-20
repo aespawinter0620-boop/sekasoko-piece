@@ -2048,7 +2048,7 @@ const Engine = (() => {
     if(m.effect==='revive'){
       const owned=s.roster.find(p=>p.id===targetId),party=ensureExpedition(s);s.expeditionVitals[targetId]={hp:Growth.stats(owned).hp,unavailable:false};
       for(const side of ['player','enemy'])s.hands[side]=handFor(s,side).filter(p=>playerOwnedId(s,p)!==targetId);s.units=s.units.filter(p=>playerOwnedId(s,p)!==targetId);s.consumedUnits=(s.consumedUnits||[]).filter(p=>playerOwnedId(s,p)!==targetId);
-      const p=unit(s,owned.type,'player',null,null,targetId,owned);p.location='hand';p.handKind='revived';s.hands.player.push(p);if(!party.fixedIds?.includes(targetId)&&!party.stockIds.includes(targetId))party.stockIds.push(targetId);party.reserveIds=party.reserveIds.filter(id=>id!==targetId);delete s.itemsRun089.losses[targetId];
+      const p=unit(s,owned.type,'player',null,null,targetId,owned);p.location='hand';p.handKind='stock';s.hands.player.push(p);if(!party.fixedIds?.includes(targetId)&&!party.stockIds.includes(targetId))party.stockIds.push(targetId);party.reserveIds=party.reserveIds.filter(id=>id!==targetId);delete s.itemsRun089.losses[targetId];
       events.push({type:'heal',unitId:p.id,amount:p.hp,hpBefore:0,hpAfter:p.hp,maxHp:p.maxHp});
     }else{
       const p=find(s,targetId),before=p.hp;
