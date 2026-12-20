@@ -737,10 +737,10 @@ body.in-board-commands #menuBtn,#menuBtn{color:#f3d493;border-color:#c6a25d;back
 :root{--battle-safe-bottom:env(safe-area-inset-bottom,0px);--battle-hud-shift:0px}
 @media(orientation:portrait){html.ios-home-app .battle-layout{translate:0 var(--battle-hud-shift)}}
 @media(orientation:portrait){
- .status-copy .hp-overview{display:none}
+ .status-copy .hp-overview{display:none!important}
  .status-copy .stats{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:space-between;width:100%;gap:2px;margin:3px 0 6px;padding:0;font-size:var(--major-stat-size,11px)}
  .status-copy .stats .stat,.status-copy .stats .stat.wide{display:inline-flex;flex:none;align-items:baseline;gap:1px;white-space:nowrap;font-size:inherit;padding:0;min-width:0;grid-column:auto}
- .status-copy .stats .stat b,.status-copy .stats .stat b small,.status-copy .stats .stat b .effective-atk{display:inline;font-size:inherit;font-weight:800;white-space:nowrap;margin:0}
+ .status-copy .stats .stat b,.status-copy .stats .stat.wide b small,.status-copy .stats .stat b .effective-atk{display:inline;font-size:inherit;font-weight:800;white-space:nowrap;margin:0}
  .status-copy .stats .health-line,.status-copy .stats .atk-breakdown{display:none}
 }
 </style>
