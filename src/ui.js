@@ -1330,7 +1330,7 @@ function showRankFusionResult(){
   const result=state.rankFusionResult;if(!result)return;
   const pending=result.pending;
   openModal('rankFusionResult',`<div class="eyebrow">ROYAL RANK FUSION · PERMANENTLY ACQUIRED</div><h2 id="modalTitle">新しい手駒を獲得！</h2><div class="fusion-reward acquisition-feedback is-success ${pending?'is-revealing':''}" role="status"><span class="hand-icon">${handFaceHTML(result.type)}</span><h3>${MASTER[result.type].name} ${namedBadge(result.type)}</h3><p>${result.toRank}ランク · NEW · #${result.rosterId}<br>Lv.1 · EXP0 · ${starHTML({type:result.type,awakening:1})} · HP ${MASTER[result.type].hp}<br>素材${result.materialIds.length}体／${result.total}体分を消費 · 超過${result.discarded}体分消滅<br>素材EXP・覚醒の継承なし。手駒管理から編成できる。</p></div><div class="modal-actions"><button id="fusionResultBack" class="primary" ${pending?'disabled':''}>手駒管理へ</button></div>`);
-  $('fusionResultBack').textContent=homeVisible?'HOMEへ戻る':'手駒管理へ';$('fusionResultBack').onclick=()=>homeVisible?closeModal():showCollection();
+  $('fusionResultBack').textContent=homeVisible||state.expeditionParty?.ended?'HOMEへ戻る':'手駒管理へ';$('fusionResultBack').onclick=()=>homeVisible?closeModal():state.expeditionParty?.ended&&state.expeditionResult?.acknowledged?showHome():showCollection();
   if(pending&&!fusionPresenting){
     fusionPresenting=true;busy=true;const token=generation,duration=SKILL_PRESENTATION[skillEffectsMode].ultimate;
     modal.style.setProperty('--acquisition-duration',duration+'ms');

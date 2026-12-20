@@ -61,7 +61,7 @@ function acceptRestoredGame084(data){
 function resumeSavedGame084(){
   if(state.shop081?.pending){showHome();homeModalReturn=true;stopHomeGuide();openShop081();}
   else if(state.summon080?.pending){showHome();homeModalReturn=true;stopHomeGuide();openSummon080();}
-  else if(state.rankFusionResult?.pending&&['preparation','victory'].includes(state.phase)&&!Engine.acquisitionPending(state))showRankFusionResult();
+  else if(state.rankFusionResult?.pending&&(['preparation','victory'].includes(state.phase)||state.expeditionParty?.ended&&state.expeditionResult?.acknowledged&&['defeat','clear','returned'].includes(state.phase))&&!Engine.acquisitionPending(state))showRankFusionResult();
   else if(Storage.readFailed())showFormation();
   else if(state.phase==='preparation'){if(Engine.acquisitionPending(state))showFormation();else showHome();}
   else if(['victory','defeat','clear','returned'].includes(state.phase))showResult();
