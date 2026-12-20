@@ -7,7 +7,7 @@ VER.071はキャバクラabyss30人（全員NAMED）・正式120素材、新必�
 『お気に入りの彼女と、世界の底へ。』のボードバトル試作。
 論理7×5の盤面で戦闘開始時は最大12体の軍団を率い、敵を捕獲してその戦闘中に再出撃させながら100F踏破を目指す。新規データの初期所有は王＋自由選択2体。探索前に所有個体から編成する。
 
-セカソコ本編とは独立した開発系列。ゲーム本体は外部ライブラリや外部通信に依存しない単一HTMLで動く。音・アプリ化は現在の実装対象外。
+セカソコ本編とは独立した開発系列。通常版は初回に全ゲーム用ファイルを端末へ保存し、以降は通信なしで動く。PC用は同じソース・正式素材から単一HTMLを別生成する。音・アプリ化は現在の実装対象外。
 
 VER.070はヴァレリア《血漿の鏡》の発動時出血を距離無制限の敵全体へ、アルシェテルナ《始祖》の加算を出血合計の50%（合算後切捨て）へ調整。既得強化・現在HP・既存保存と素材を維持。[現行仕様](docs/CURRENT_SPEC.md)。
 
@@ -160,7 +160,7 @@ npm run dev
 
 開発サーバーは `http://localhost:3000/`。同じWi-FiのiPhoneから確認する場合は `http://PCのIPアドレス:3000/` をSafariで開く。サーバーはCtrl+Cで停止する。
 
-`npm ci` とPlaywrightのブラウザー導入は開発・検証用。初回導入にはネットワークが必要だが、ゲーム本体の実行には不要。既存のChromiumを使う場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` に実行ファイルのパスを指定できる。
+`npm ci` とPlaywrightのブラウザー導入は開発・検証用。通常版の初回全件保存と素材修復にはHTTPS通信が必要。全件保存後とPC版はネットワーク不要。開発用HTTPはlocalhostでのみService Workerを使用できる。既存のChromiumを使う場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` に実行ファイルのパスを指定できる。
 
 ## 構成と更新
 
@@ -170,8 +170,8 @@ npm run dev
 | `src/storage.js` | 永続所有と探索の分離、localStorageの自動保存・復元・初期化 |
 | `src/ui.js` | 操作、画面表示、演出、ダイアログ |
 | `src/shell.html` | HTML構造とCSS |
-| `scripts/build.py` | ソースを単一HTMLへ組み込むビルド処理 |
-| `index.html` | 生成済みのゲーム本体。GitHub Pagesで配信するファイル |
+| `scripts/build.py` | 通常版と別配布PC単一HTMLを同じソースから生成 |
+| `index.html` | 軽量起動ページ。manifest.json・sw.js・runtime/とともにPages配信 |
 | `tests/` | 戦闘ルールとブラウザー操作の検証 |
 | [`docs/CURRENT_SPEC.md`](docs/CURRENT_SPEC.md) | 対応コードコミットを明記した、現行仕様の全文 |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | バージョンごとの累積変更履歴 |
@@ -277,7 +277,7 @@ git push origin main
 git push origin v0.0.39
 ```
 
-PRで開発する場合は、検証済みの変更が `main` に入った後のリリース対象コミットにタグを付ける。タグは保存地点。タグのpushでは公開せず、GitHub Pagesには検証に合格した `main` の `index.html` を配信する。
+PRで開発する場合は、検証済みの変更が `main` に入った後のリリース対象コミットにタグを付ける。タグは保存地点。タグのpushでは公開せず、GitHub Pagesには検証に合格した `main` の起動ファイル・素材一覧・全ゲーム用runtimeを配信する。
 
 ### VER.008へ戻す場合
 
@@ -319,7 +319,7 @@ git push -u origin restore/ver001
 | Emblem | `assets/board-skins/00001/00001_royal_gold_emblem.webp` |
 | Tray | `assets/board-skins/00001/00001_royal_gold_tray.webp` |
 
-正式PNG原本は `assets/board-skins/00001/originals/` に保持。WebP合計208,584バイト、寸法と原本SHA-256は同スキンの `manifest.json`。再生成は `python3 scripts/build_board_skin.py`（開発時Pillowが必要）。WebPは単一HTMLへ埋め込む。既存キャラ素材・台座・ゲームアイコン・戦闘仕様・保存は変更しない。
+正式PNG原本は `assets/board-skins/00001/originals/` に保持。WebP合計208,584バイト、寸法と原本SHA-256は同スキンの `manifest.json`。再生成は `python3 scripts/build_board_skin.py`（開発時Pillowが必要）。WebPは通常版のruntime/に無変更コピーし、PC版だけ単一HTMLへ埋め込む。既存キャラ素材・台座・ゲームアイコン・戦闘仕様・保存は変更しない。
 
 ## VER.033 勝利後の獲得抽選
 
@@ -369,6 +369,21 @@ git push -u origin restore/ver001
 
 必要な右情報・駒台を残すため短画面は幅が上限になる。マス比率0.9は維持し、実機の最終表示はユーザー確認とする。
 
-VER.073追加画像は `scripts/build_character_assets.py --quality 82 --method 4` で同じ寸法・透過のWebPへ変換。原本・既存画像は変更しない。100MiBを超える生成内容はgzip＋93文字の搬送符号で単一HTML内へ格納し、標準DecompressionStreamで復元する。CIの既存UI／回転フィクスチャは同じ生成物を復元してローカルHTTPで供給し、CDPの大容量メッセージ上限を避ける。検証ケースと外部要求なしの確認は維持する。
+VER.073追加画像は `scripts/build_character_assets.py --quality 82 --method 4` で同じ寸法・透過のWebPへ変換。原本・既存画像は変更しない。PC版は必要に応じgzip＋125文字の搬送符号で単一HTML内へ格納し、標準DecompressionStreamで復元する。CIの既存UI／回転フィクスチャは同じ生成物を復元してローカルHTTPで供給し、CDPの大容量メッセージ上限を避ける。検証ケースと外部要求なしの確認は維持する。
 
-VER.075以降、単一HTMLの搬送符号は125文字（NUL・CR・`<`を除くASCII）へ変更し、画像内容を保持して100MiB未満へ格納。標準gzip復元・既存オフライン方式を維持。
+VER.075以降、単一HTMLの搬送符号は125文字（NUL・CR・`<`を除くASCII）へ変更し、画像内容を保持して格納。VER.085以降PC版はGit管理外で、Git管理ファイルの100MiB制限は維持。標準gzip復元・既存オフライン方式を維持。
+
+
+## VER.085 通常版とPC保存版
+
+通常版は同じ公開URLで、軽量起動HTML→全依存ファイルの整合確認・初回一括保存→既存の再開先へ進む。画像は使用時だけ読み込む。保存量／総量／%を表示し、取得失敗は完了扱いにしない。途中終了・容量不足は正常な取得分を残して再試行し、不足・破損だけ修復する。保存済み版は新版が全件検証済みになるまで保持し、版単位で切り替える。ゲーム素材のCacheStorage／IndexedDBと既存localStorageセーブは分離し、素材の取得処理はプレイ記録・設定・バックアップ記録を変更しない。通常版初回保存は約86.5MiB（manifest.jsonのtotalBytesが正確な容量）。OSによるサイトデータ削除後は素材を再取得し、失われたセーブは既存の手動バックアップから復元する。
+
+```sh
+npm run build        # index.html / manifest.json / sw.js とruntime/を生成
+npm run build:pc     # dist/sekasoko_piece_ver085.html（Git管理外）
+npm run prepare:ci   # 追跡された起動ファイルを変更せずruntimeとPCを準備
+npm run check       # 正常版全ファイル・PC復元内容・Git容量を検証
+npm run package:site # _site/へ通常版だけ配布準備
+```
+
+PC版は[VER.085ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.85/sekasoko_piece_ver085.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。

@@ -1,10 +1,13 @@
-"""Build the portable single-file game served directly by GitHub Pages."""
+"""Build the web distribution and a separate portable PC HTML from identical sources."""
 from argparse import ArgumentParser
 from pathlib import Path
 import base64
 import json
 import re
 import gzip
+import hashlib
+import mimetypes
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src"
@@ -40,7 +43,7 @@ def decode_archive(encoded):
     return gzip.decompress(decoded)
 
 
-def render(portable=True):
+def assemble_game():
     html = (SOURCE / "shell.html").read_text(encoding="utf-8")
     for marker, filename in (("ENGINE_SOURCE", "engine.js"), ("STORAGE_SOURCE", "storage.js"), ("UI_SOURCE", "ui.js")):
         token = f"<!-- {marker} -->"
@@ -65,19 +68,25 @@ def render(portable=True):
             javascript = javascript.replace("// HOME_UI_SOURCE", home)
 
         html = html.replace(token, "<script>\n" + javascript + "\n</script>")
+    return html
+
+ASSET = re.compile(r"assets/[^\s'\"<>?()]+\.(?:webp|png|ico|json|svg)(?:\?[^\s'\"<>()]*)?")
+def inline_game(html):
     def embed(match):
-        asset = ROOT / match.group(0)
+        asset = ROOT / match.group().split('?',1)[0]
         if not asset.is_file():
-            return match.group(0)  # Optional future media can fall back at runtime.
-        return "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
-    html = re.sub(r"assets/(?:characters|board-skins|showcase|home|economy|library|summon|shop)/[^\s'\"<>]+\.webp", embed, html)
-    crest = ROOT / "assets/board-skins/00001/originals/00001_royal_gold_emblem.png"
-    html = html.replace(crest.relative_to(ROOT).as_posix(), "data:image/png;base64," + base64.b64encode(crest.read_bytes()).decode("ascii"))
+            return match.group()
+        mime=mimetypes.guess_type(asset.name)[0] or 'application/octet-stream'
+        return 'data:'+mime+';base64,'+base64.b64encode(asset.read_bytes()).decode('ascii')
+    return ASSET.sub(embed,html)
+
+def render(portable=True):
+    html=inline_game(assemble_game())
     raw = html.encode("utf-8")
     if not portable or len(raw) < 100 * 1024 * 1024:
         return raw
-    # GitHub rejects blobs above 100 MiB. Keep every original media byte inside
-    # one offline HTML; the startup archive changes only its transport encoding.
+    # Keep the existing portable encoding and every original media byte.
+    # PC archives are separate release assets, outside Git and initial web save.
     alphabet = bytes(i for i in range(1, 128) if i not in (13, 60))
     encoded = bytearray()
     buffer = bits = 0
@@ -99,33 +108,55 @@ def render(portable=True):
         if bits > 7 or buffer > 124:
             encoded.append(alphabet[buffer // 125])
     result = portable_wrapper(html, encoded)
-    if len(result) >= 100 * 1024 * 1024:
-        raise ValueError(f'Portable HTML ({len(result):,} bytes) exceeds the GitHub 100 MiB limit; optimize new derivatives before publishing.')
     return result
 
 
+def web_build():
+    package=json.loads((ROOT/'package.json').read_text());version=package['version'];sequence=int(version.split('.')[2]);display=f'VER.{sequence:03d}'
+    files={};blobs={}
+    def add(data,extension,mime):
+        sha=hashlib.sha256(data).hexdigest();url='runtime/'+sha+extension
+        files[url]={'url':url,'sha256':sha,'size':len(data),'type':mime};blobs[url]=data;return url
+    paths={}
+    def external(match):
+        path=match.group().split('?',1)[0];asset=ROOT/path
+        if not asset.is_file():return match.group()
+        result=add(asset.read_bytes(),asset.suffix,mimetypes.guess_type(asset.name)[0] or 'application/octet-stream');paths[path]=result;return result
+    game=ASSET.sub(external,assemble_game()).encode('utf-8');game_url=add(game,'.html','text/html; charset=utf-8')
+    worker=(SOURCE/'offline-worker.js').read_bytes();add(worker,'.js','text/javascript; charset=utf-8')
+    boot=(SOURCE/'boot.html').read_text().replace('// BOOT_SOURCE',(SOURCE/'boot.js').read_text())
+    replacements={'__VERSION__':version,'__DISPLAY_VERSION__':display,'__SEQUENCE__':str(sequence),'__TOUCH_ICON__':paths['assets/icons/apple-touch-icon.png'],'__FAVICON__':paths['assets/icons/favicon-32x32.png']}
+    for key,value in replacements.items():boot=boot.replace(key,value)
+    boot=boot.encode('utf-8');boot_url=add(boot,'.html','text/html; charset=utf-8')
+    ordered=[files[boot_url],files[game_url]]+[v for k,v in sorted(files.items())if k not in [boot_url,game_url]]
+    record={'format':1,'gameId':'sekasoko-piece','version':version,'displayVersion':display,'sequence':sequence,'loader':1,'game':game_url,'boot':boot_url,'files':ordered,'totalBytes':sum(f['size']for f in ordered)}
+    record['build']=hashlib.sha256(json.dumps(record,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    manifest=(json.dumps(record,ensure_ascii=False,separators=(',',':'))+'\n').encode('utf-8')
+    return {'index.html':boot,'manifest.json':manifest,'sw.js':worker},blobs,record
+
 def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check committed index.html matches src without writing")
-    args = parser.parse_args()
+    parser=ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');parser.add_argument('--prepare',action='store_true',help='Materialize only ignored runtime files for CI');parser.add_argument('--pc',action='store_true',help='Generate the separate PC portable HTML')
+    args=parser.parse_args();generated,blobs,m=web_build();pc=ROOT/'dist'/('sekasoko_piece_ver'+str(m['sequence']).zfill(3)+'.html')
     if args.check:
-        expected = render(portable=False)
-        actual = OUTPUT.read_bytes() if OUTPUT.exists() else b''
-        packed = re.search(rb'<script type="application/octet-stream" id="portablePayload">([^<]*)</script>', actual)
-        # Compare the complete decoded game and exact current bootstrap. Different
-        # zlib versions may emit different valid gzip streams for identical bytes.
-        if packed:
-            matches = decode_archive(packed[1]) == expected and actual == portable_wrapper(expected.decode('utf-8'), packed[1]) and len(actual) < 100 * 1024 * 1024
-        else:
-            matches = actual == expected and len(actual) < 100 * 1024 * 1024
-        if not matches:
-            parser.exit(1, "index.html is out of date. Run npm run build and include index.html.\n")
-        print(f"index.html matches complete source and bootstrap ({len(actual):,} bytes)")
-    else:
-        expected = render()
-        OUTPUT.write_bytes(expected)
-        print(f"Built index.html ({len(expected):,} bytes)")
-
-
-if __name__ == "__main__":
-    main()
+        for path,data in generated.items():
+            if not (ROOT/path).is_file()or(ROOT/path).read_bytes()!=data:parser.exit(1,path+' is out of date. Run npm run build.\n')
+        for path,data in blobs.items():
+            if not (ROOT/path).is_file()or hashlib.sha256((ROOT/path).read_bytes()).digest()!=hashlib.sha256(data).digest():parser.exit(1,'Missing or inconsistent runtime file: '+path+'\n')
+        if pc.exists():
+            actual=pc.read_bytes();packed=re.search(rb'<script type="application/octet-stream" id="portablePayload">([^<]*)</script>',actual);expected=render(portable=False)
+            if (decode_archive(packed[1])if packed else actual)!=expected:parser.exit(1,'PC HTML differs from the same source/media.\n')
+            if packed and actual!=portable_wrapper(expected.decode('utf-8'),packed[1]):parser.exit(1,'PC HTML loader/header differs from source.\n')
+        tracked=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0')
+        for path in tracked:
+            file=ROOT/path
+            if path and file.is_file()and file.stat().st_size>=100*1024*1024:parser.exit(1,'Git-managed file exceeds 100MiB: '+path+'\n')
+        print('Web files and optional PC HTML match the same source/media;',len(m['files']),'content files,',m['totalBytes'],'bytes')
+        return
+    if not args.pc or args.prepare:
+        for path,data in blobs.items():target=ROOT/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+    if not args.prepare and not args.pc:
+        for path,data in generated.items():(ROOT/path).write_bytes(data)
+    if args.pc:
+        pc.parent.mkdir(exist_ok=True);pc.write_bytes(render());print('Built PC HTML:',pc.name,pc.stat().st_size,'bytes')
+    print('Web game data:',len(m['files']),'files,',m['totalBytes'],'bytes; boot',len(generated['index.html']),'bytes')
+if __name__=='__main__':main()

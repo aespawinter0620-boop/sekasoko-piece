@@ -2,3 +2,6 @@ node_modules/
 artifacts/
 __pycache__/
 .DS_Store
+runtime/
+dist/
+_site/

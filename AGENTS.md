@@ -10,10 +10,10 @@
 
 - 本作はセカソコ本編と独立した「セカソコ！～手駒編～」。本編のリポジトリ、HTML、Google Driveなどにはアクセス・変更しない。
 - 編集対象は `src/engine.js`（共通マスターとルール）、`src/ui.js`（表示と操作）、`src/shell.html`（構造とCSS）。生成物 `index.html` だけを直接編集しない。
-- 更新後は `npm run build` を実行し、ソースと `index.html` を一緒に提出する。`npm run check` で生成結果の一致を検証する。
+- 更新後は `npm run build` を実行し、ソースと `index.html` を一緒に提出する。`npm run check` で生成結果の一致とGit管理ファイルの100MiB制限を検証する。CIはnpm run prepare:ciで未追跡runtimeとPC版を準備し、追跡された起動ファイルを上書きせず検証する。
 - 環境はPython 3とNode.js 24。`npm ci`、必要なら `npx playwright install --with-deps chromium` で検証環境を準備する。
 - ルール変更は `npm run test:engine`、操作・画面変更は `npm run test:ui` で検証する。まとめて実行する場合は `npm test`。ローカル起動は `npm run dev`。
-- ゲームは外部通信に依存しない単一HTMLを維持する。音、LEADER選択などの対象外機能を先回りして追加しない。戦闘中の再出撃は現在保有する捕獲手駒だけを扱う。
+- 通常版は軽量index.html・manifest.json・sw.jsと内容ハッシュ付きruntimeへ分離し、全依存ファイルの初回一括保存後はオフラインで動く。PC保存版は同じソース・素材の単一HTMLをnpm run build:pcでdist/へ生成し、GitHub Releasesで版別配布する。runtime/・dist/・_site/はGit管理しない。音、LEADER選択などの対象外機能を先回りして追加しない。戦闘中の再出撃は現在保有する捕獲手駒だけを扱う。
 - iPhone相当サイズのChromium検証と、実機Safari検証を区別して報告する。
 - 各公開バージョンは検証済みコミットと注釈付きタグで保存する。対応はVER.001=`v0.0.1`、VER.002=`v0.0.2`、VER.003=`v0.0.3`、VER.004=`v0.0.4`、VER.005=`v0.0.5`、VER.006=`v0.0.6`、VER.007=`v0.0.7`、VER.008=`v0.0.8`、VER.009=`v0.0.9`、VER.010=`v0.0.10`、VER.011=`v0.0.11`、VER.012=`v0.0.12`、VER.013=`v0.0.13`、VER.014=`v0.0.14`、VER.015=`v0.0.15`、VER.016=`v0.0.16`、VER.017=`v0.0.17`、VER.018=`v0.0.18`、VER.019=`v0.0.19`、VER.020=`v0.0.20`、VER.021=`v0.0.21`、VER.022=`v0.0.22`、VER.023=`v0.0.23`、VER.024=`v0.0.24`、VER.025=`v0.0.25`、VER.026=`v0.0.26`、VER.027=`v0.0.27`、VER.028=`v0.0.28`、VER.029=`v0.0.29`、VER.030=`v0.0.30`、VER.031=`v0.0.31`、現行VER.031正式素材=`v0.0.31-assets.1`。以後は未使用番号を順に使う。公開済みタグを移動・上書きしない。
 - 以前の版へ戻す場合はタグからソース・生成物・依存関係をまとめて復元し、ビルドと検証後に新しいコミット／PRで `main` へ反映する。履歴書き換え・強制プッシュは使わない。手順はREADME参照。
