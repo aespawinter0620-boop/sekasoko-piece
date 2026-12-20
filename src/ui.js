@@ -1156,24 +1156,36 @@ function showAcquisition() {
 // LIBRARY_UI_SOURCE
 // SUMMON_UI_SOURCE
 // SHOP_UI_SOURCE
-let initialChoices=[];
+let initialChoices=[],initialStartMode="";
 function initialChoiceAllowed(type){return initialChoices.length<ARMY_RULES.initialChoiceCount&&(!MASTER[type].named||!initialChoices.includes(type));}
 function selectInitialChoice(type){if(!initialChoiceAllowed(type))return;initialChoices.push(type);showInitialChoice();}
 function showInitialDetails(type){
   const p={type,level:1,awakening:1},m=characterInfo(p),stats=Growth.stats(p),skill=SKILLS[SKILL_LOADOUTS[type]?.ultimate];
   openModal('initialDetails',`<div class="piece-detail"><div class="detail-gallery">${characterHTML(p,'art')}</div><div class="detail-copy"><div class="eyebrow">FIRST COMPANION · No.${m.number}</div><h2 id="modalTitle">${m.name} ${namedBadge(type)}</h2><p>${rankText(p)} · Lv.1 · ${starHTML(p)}</p><div class="detail-stats"><span>HP<b>${stats.hp}</b></span><span>ATK<b>${stats.atk}</b></span><span>MOV<b>${m.move}</b></span><span>RNG<b>${m.range}</b></span></div>${passiveDetailsHTML(p)}${skill?`<details open><summary>必殺 · ${skill.name}</summary><p>${skill.description}</p>${skillRangeHTML(skill)}</details>`:'<p>必殺未設定</p>'}<div class="modal-actions"><button id="initialDetailsBack">選択へ戻る</button><button id="initialDetailsAdd" class="primary" ${initialChoiceAllowed(type)?'':'disabled'}>この手駒を選ぶ</button></div></div></div>`);
-  $('initialDetailsBack').onclick=showInitialChoice;$('initialDetailsAdd').onclick=()=>selectInitialChoice(type);
+  $('initialDetailsBack').onclick=showInitialChoice;$('initialDetailsAdd').hidden=!initialStartMode;$('initialDetailsAdd').onclick=()=>selectInitialChoice(type);
+}
+function finishInitialChoice0861(mode){
+  if(busy||(mode==='test'&&initialChoices.length!==2))return;
+  busy=true;const r=commitExplorationChange(()=>Engine.completeInitialChoice(state,initialChoices,mode));busy=false;
+  if(!r){showInitialChoice();return;}
+  if(mode==='normal'){leaveHome();closeModal();render();showFormation();return;}
+  const placement=commitExplorationChange(()=>Engine.preparePlacement(state));if(placement)leaveHome();closeModal();render();if(!placement)showFormation();
 }
 function showInitialChoice(){
   if(Storage.readFailed()){
     openModal('loadError',`<div class="eyebrow">SAVE DATA PROTECTED</div><h2 id="modalTitle">保存データを読み込めなかった</h2><p>元の保存データは保持しているよ。新規データとして上書きせず、再読込を試してね。全初期化はメニュー→設定→データ管理の確認操作から行える。</p><div class="modal-actions"><button id="retryLoad">再読込</button><button id="loadBackupBtn">バックアップから復元</button><button id="loadErrorMenu">メニュー</button></div>`);
     $('loadBackupBtn').onclick=()=>showBackupData084(showInitialChoice);$('retryLoad').onclick=()=>location.reload();$('loadErrorMenu').onclick=event=>{event.stopPropagation();modalMode='';closeModal();$('menuBtn').click();};return;
   }
+  if(!initialStartMode){
+    const types=['knight','archer','hamster','pebble'];
+    openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">最初の仲間と、世界の底へ。</h2><p>通常スタートはFランク4体を各1体永久所有。全員Lv.1・EXP0・★1。王＋騎士＋弓兵で編成し、ハムスターと岩ころは控えになるよ。最初の出撃前から任意の2体に交代できる。</p></div><div class="starter-candidates">${types.map(type=>`<article class="collection-card initial-starter-card"><span class="initial-starter-face">${faceHTML(type)}</span><b>${MASTER[type].name}</b><span>F · Lv.1 · ★1</span><button data-start-info="${type}">性能・特性・必殺を見る</button></article>`).join('')}</div><div class="starter-footer"><button id="initialRestoreBackup" class="quiet">バックアップから復元</button><button id="initialTestMode" class="quiet">テスト用・2体を自由選択</button><button id="initialNormalBegin" class="primary">通常スタート</button></div>`);
+    $('initialNormalBegin').onclick=()=>finishInitialChoice0861('normal');$('initialTestMode').onclick=()=>{initialStartMode='test';showInitialChoice();};$('initialRestoreBackup').onclick=()=>showBackupData084(showInitialChoice);modal.querySelectorAll('[data-start-info]').forEach(b=>b.onclick=()=>showInitialDetails(b.dataset.startInfo));return;
+  }
   const selected=Array.from({length:ARMY_RULES.initialChoiceCount},(_,i)=>{const type=initialChoices[i];return `<button data-initial-remove="${i}" ${type?'':'disabled'}>${type?`${faceHTML(type)}<span>${MASTER[type].name}<small>選択を解除</small></span>`:`手駒 ${i+1} を選択`}</button>`;}).join('');
   const candidates=Engine.initialCandidates();
-  openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">お気に入りの2体と、世界の底へ。</h2><p>王は固定。実装済み全${candidates.length}種類から選べる。通常種は同種2体も可、同種NAMEDは1体まで。</p><div class="starter-selected" aria-label="選択した手駒2枠">${selected}</div></div><div class="starter-candidates">${candidates.map(type=>{const p={type,level:1,awakening:1},m=characterInfo(p),stats=Growth.stats(p),skill=SKILLS[SKILL_LOADOUTS[type]?.ultimate];return `<article class="collection-card"><button data-initial-type="${type}" class="starter-pick" ${initialChoiceAllowed(type)?'':'disabled'}>${faceHTML(type)}<b>${m.name}</b><span>${rankText(p)} ${m.named?'NAMED':''} · Lv.1 · ${starHTML(p)}</span><small>HP ${stats.hp} · ATK ${stats.atk}<br>MOV ${m.move} · RNG ${m.range}</small></button><button class="quiet starter-info" data-initial-info="${type}">性能・特性・必殺を見る</button><small>${Engine.passivesFor(type).map(p=>p.name).join('・')}<br>必殺：${skill?.name||'未設定'}</small></article>`;}).join('')}</div><div class="starter-footer"><button id="initialRestoreBackup" class="quiet">バックアップから復元</button><span role="status" id="initialChoiceCount">${initialChoices.length} / 2体を選択</span><button id="initialChoiceBegin" class="primary" ${initialChoices.length===2?'':'disabled'}>この2体で開始</button></div>`);
+  openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">お気に入りの2体と、世界の底へ。</h2><p>王は固定。実装済み全${candidates.length}種類から選べる。通常種は同種2体も可、同種NAMEDは1体まで。</p><div class="starter-selected" aria-label="選択した手駒2枠">${selected}</div></div><div class="starter-candidates">${candidates.map(type=>{const p={type,level:1,awakening:1},m=characterInfo(p),stats=Growth.stats(p),skill=SKILLS[SKILL_LOADOUTS[type]?.ultimate];return `<article class="collection-card"><button data-initial-type="${type}" class="starter-pick" ${initialChoiceAllowed(type)?'':'disabled'}>${faceHTML(type)}<b>${m.name}</b><span>${rankText(p)} ${m.named?'NAMED':''} · Lv.1 · ${starHTML(p)}</span><small>HP ${stats.hp} · ATK ${stats.atk}<br>MOV ${m.move} · RNG ${m.range}</small></button><button class="quiet starter-info" data-initial-info="${type}">性能・特性・必殺を見る</button><small>${Engine.passivesFor(type).map(p=>p.name).join('・')}<br>必殺：${skill?.name||'未設定'}</small></article>`;}).join('')}</div><div class="starter-footer"><button id="initialMethodBack" class="quiet">開始方法へ戻る</button><button id="initialRestoreBackup" class="quiet">バックアップから復元</button><span role="status" id="initialChoiceCount">${initialChoices.length} / 2体を選択</span><button id="initialChoiceBegin" class="primary" ${initialChoices.length===2?'':'disabled'}>この2体で開始</button></div>`);
   modal.querySelectorAll('[data-initial-type]').forEach(b=>b.onclick=()=>selectInitialChoice(b.dataset.initialType));modal.querySelectorAll('[data-initial-info]').forEach(b=>b.onclick=()=>showInitialDetails(b.dataset.initialInfo));modal.querySelectorAll('[data-initial-remove]').forEach(b=>b.onclick=()=>{initialChoices.splice(Number(b.dataset.initialRemove),1);showInitialChoice();});
-  $('initialRestoreBackup').onclick=()=>showBackupData084(showInitialChoice);$('initialChoiceBegin').onclick=()=>{if(busy||initialChoices.length!==2)return;busy=true;const r=commitExplorationChange(()=>Engine.completeInitialChoice(state,initialChoices));busy=false;if(!r){showInitialChoice();return;}const placement=commitExplorationChange(()=>Engine.preparePlacement(state));if(placement)leaveHome();closeModal();render();if(!placement)showFormation();};
+  $('initialMethodBack').onclick=()=>{initialStartMode='';showInitialChoice();};$('initialRestoreBackup').onclick=()=>showBackupData084(showInitialChoice);$('initialChoiceBegin').onclick=()=>finishInitialChoice0861('test');
 }
 
 function showFormation(){if(Engine.initialChoicePending(state)){showInitialChoice();return;}if(Engine.acquisitionPending(state)){showAcquisition();return;}showShowcase('formation');}
@@ -1411,7 +1423,7 @@ $('clearSaveBtn').addEventListener('click',()=>{
     if(busy||$('resetConfirmation').value!=='初期化'||$('confirmClearSaveBtn').disabled)return;
     busy=true;$('confirmClearSaveBtn').disabled=true;
     if(!Storage.clear()){busy=false;$('confirmClearSaveBtn').disabled=false;toast('保存データを削除できなかった。ブラウザーの保存設定を確認してね。');return;}
-    collection=Engine.createCollection();state=Engine.createRun(collection,true);saveWarningShown=false;
+    collection=Engine.createCollection();state=Engine.createRun(collection,true);initialChoices=[];initialStartMode='';saveWarningShown=false;
     generation++;busy=false;attackMode=false;selectedId=null;selectedHandId=null;
     for(const el of unitElements.values())el.remove();unitElements.clear();
     board.querySelectorAll('.floating-damage,.passive-cue').forEach(el=>el.remove());

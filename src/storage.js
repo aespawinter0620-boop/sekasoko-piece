@@ -22,6 +22,8 @@ function decodeRecord(raw) {
       // Migrate before recalculating maxHp so the original saved HP ratio is available.
       Engine.migrateBalance(s);Engine.migrateBalance(c);Engine.migrateRoyalHP(s);Engine.migrateRoyalHP(c); c.kingRulesVersion = 46;
       awakeningMigrated=!!(Engine.migrateAwakening083(s)+Engine.migrateAwakening083(c));
+      if(JSON.stringify(c.roster)!==JSON.stringify(s.roster))throw Error('Invalid ownership');
+      awakeningMigrated=Engine.migrateStarterRanks0861(s)||awakeningMigrated;awakeningMigrated=Engine.migrateStarterRanks0861(c)||awakeningMigrated;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
       for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])]) {
@@ -41,7 +43,7 @@ function decodeRecord(raw) {
       || JSON.stringify(s.formation) !== JSON.stringify(c.formation)
       || c.formation.length > ARMY_RULES.maxHandPieces || new Set(c.formation).size !== c.formation.length
       || c.formation.some(id => !c.roster.some(p => p.id === id))) throw Error('Invalid ownership');
-    if(c.initialChoice||s.initialChoice){const q=c.initialChoice;if(q?.version!==58||typeof q.complete!=='boolean'||q.complete&&(!Array.isArray(q.types)||q.types.length!==2||q.types.some(t=>!MASTER[t]||t==='king')))throw Error('Invalid initial choice marker');if(JSON.stringify(c.initialChoice)!==JSON.stringify(s.initialChoice))throw Error('Invalid initial choice');if(Engine.initialChoicePending(c)&&(c.roster.length||c.formation.length||s.units.length||s.phase!=='preparation'))throw Error('Invalid pending choice');}
+    if(c.initialChoice||s.initialChoice){const q=c.initialChoice,normal=q?.version===861&&q.mode==='normal';if(![58,861].includes(q?.version)||typeof q.complete!=='boolean'||q.complete&&(!Array.isArray(q.types)||q.types.length!==(normal?4:2)||q.types.some(t=>!MASTER[t]||t==='king')||q.version===861&&!['normal','test'].includes(q.mode)||normal&&q.types.join(',')!=='knight,archer,hamster,pebble'))throw Error('Invalid initial choice marker');if(JSON.stringify(c.initialChoice)!==JSON.stringify(s.initialChoice))throw Error('Invalid initial choice');if(Engine.initialChoicePending(c)&&(c.roster.length||c.formation.length||s.units.length||s.phase!=='preparation'))throw Error('Invalid pending choice');}
     const pieces = [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])];
     if (new Set(pieces.map(p => p.id)).size !== pieces.length
       || pieces.some(p => !MASTER[p.type] || !['player','enemy'].includes(p.originSide) || p.currentSide !== p.side)
@@ -54,7 +56,7 @@ function decodeRecord(raw) {
     const unlocked=Engine.availableStarts({records:{maxClearedFloor:Math.max(c.records?.maxClearedFloor||0,restoredProgress.records?.maxClearedFloor||0)},unlockedStarts:[...(c.unlockedStarts||[]),...(restoredProgress.unlockedStarts||[])]});
     c.unlockedStarts=restoredProgress.unlockedStarts=unlocked;
     c.startFloor=restoredProgress.startFloor;
-    if(c.initialChoice?.version===58)c.grants={...c.grants,mikoto017:true};
+    if([58,861].includes(c.initialChoice?.version))c.grants={...c.grants,mikoto017:true};
     if(!c.grants?.mikoto017) {
       const restored=data.exploration;
       if(!c.roster.some(p=>p.type==='mikoto')) {
@@ -84,6 +86,7 @@ function load() {
 }
 
 function sync(collection, state) {
+  collection.starterRankRulesVersion=state.starterRankRulesVersion=861;
   if(state.initialChoice)collection.initialChoice=clone(state.initialChoice);
   collection.kingRulesVersion = state.kingRulesVersion = 46;
   collection.hpRulesVersion = state.hpRulesVersion = 48;
@@ -131,7 +134,7 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
-const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.86',maxBytes:64*1024*1024});
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.86.1',maxBytes:64*1024*1024});
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -175,7 +178,7 @@ function validateRecord(data){
     if(source.records)for(const k of ['maxDepth','maxClearedFloor'])need(int(source.records[k]||0,0,100),'到達記録が不正です。');
     if(source.player){const p=source.player;need(obj(p)&&int(p.rank,1)&&int(p.exp)&&int(p.rewardedRank??p.rank,1)&&Array.isArray(p.firstClearedFloors)&&p.firstClearedFloors.every(n=>int(n,1,100))&&Array.isArray(p.pendingRewards),'プレイヤーRank・報酬の記録が不正です。');}
     if(source.economy){const e=source.economy;need(e.version===78&&['wd','clearedFloors','freeRefreshes'].every(k=>int(e[k])),'WD・無料権の記録が不正です。');}
-    if(source.summon080){const q=source.summon080;need(q.version===80&&int(q.total)&&int(q.sinceS,0,29)&&int(q.nextId,1),'召喚回数・天井の記録が不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&[1,10].includes(tx.count)&&Array.isArray(tx.items)&&tx.items.length===tx.count&&['before','balance','cost'].every(k=>int(tx[k]))&&tx.items.every(p=>knownType(p.type)&&p.type!=='king'&&ownedType(p.ownedId,p.type)&&p.rank===Growth.rank(p.type)&&['normal','rainbow','promotion','sisters'].includes(p.variant)),'召喚の確定結果が不正です。');}
+    if(source.summon080){const q=source.summon080;need(q.version===80&&int(q.total)&&int(q.sinceS,0,29)&&int(q.nextId,1),'召喚回数・天井の記録が不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&[1,10].includes(tx.count)&&Array.isArray(tx.items)&&tx.items.length===tx.count&&['before','balance','cost'].every(k=>int(tx[k]))&&tx.items.every(p=>knownType(p.type)&&p.type!=='king'&&ownedType(p.ownedId,p.type)&&(p.rank===Growth.rank(p.type)||['knight','archer'].includes(p.type)&&p.rank==='D')&&['normal','rainbow','promotion','sisters'].includes(p.variant)),'召喚の確定結果が不正です。');}
     if(source.shop081){const q=source.shop081;need(q.version===81&&Shop.ranks.includes(q.rank)&&typeof q.initialized==='boolean'&&int(q.nextOffer,1)&&int(q.nextId,1)&&Array.isArray(q.stock)&&(!q.pending||q.initialized),'店舗の投資・陳列記録が不正です。');need(new Set(q.stock.map(p=>p.id)).size===q.stock.length&&q.stock.every(p=>obj(p)&&validId(p.id)&&knownType(p.type)&&p.type!=='king'&&int(p.base)&&int(p.price)&&typeof p.sold==='boolean'&&typeof p.discount==='boolean')&&(!q.hold||q.stock.some(p=>p.id===q.hold&&!p.sold)),'店舗の陳列・取り置きが不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&['buy','refresh','invest'].includes(tx.kind)&&['before','balance','cost'].every(k=>int(tx[k]))&&Shop.ranks.includes(tx.rank)&&(tx.kind!=='buy'||obj(tx.piece)&&ownedType(tx.piece.id,tx.piece.type)&&knownType(tx.piece.type)&&obj(tx.offer)&&tx.offer.type===tx.piece.type&&int(tx.offer.price)&&int(tx.offer.base)&&typeof tx.offer.discount==='boolean'),'店舗の確定結果が不正です。');}
     for(const [id,v]of Object.entries(source.deploymentLayout||{}))need(owners.has(id)&&obj(v)&&int(v.x,0,2)&&int(v.y,0,4),'初期配置が存在しない個体または盤外を参照しています。');
   }
@@ -198,7 +201,7 @@ function inspectBackup(text){
     need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
     need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
     const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
-    need(envelope.gameVersion===BACKUP_INFO.gameVersion||['0.0.84','0.0.84.1','0.0.84.2','0.0.85'].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(envelope.gameVersion===BACKUP_INFO.gameVersion||['0.0.84','0.0.84.1','0.0.84.2','0.0.85','0.0.86'].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
     need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
     validateRecord(envelope.record);
     const decoded=decodeRecord(JSON.stringify(envelope.record));
@@ -207,7 +210,7 @@ function inspectBackup(text){
 }
 function exportBackup(){
   try{const current=currentRecord();need(current.ok,current.error);need(current.raw!==null,'書き出せる確定済み記録がありません。');const record=JSON.parse(current.raw);validateRecord(record);decodeRecord(current.raw);
-    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER086_'+createdAt.replace(/[-:.]/g,'')+'.json'};
+    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER086_1_'+createdAt.replace(/[-:.]/g,'')+'.json'};
   }catch(error){return {ok:false,error:error.message||'確定済み記録を書き出せません。'};}
 }
 function restoreBackup(candidate,expectedRaw){

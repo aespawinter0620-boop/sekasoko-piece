@@ -19,7 +19,7 @@ def portable_wrapper(html, encoded):
     template=(SOURCE/'boot.html').read_text()
     css=template.split('<style>',1)[1].split('</style>',1)[0]
     body=template.split('<body>',1)[1].split('<script>',1)[0]
-    package=json.loads((ROOT/'package.json').read_text());display='VER.'+package['version'].split('.')[2].zfill(3)
+    package=json.loads((ROOT/'package.json').read_text());display='VER.'+package['version'].split('.')[2].zfill(3)+('.'+package['version'].split('.')[3] if len(package['version'].split('.'))>3 else '')
     icon='data:image/png;base64,'+base64.b64encode((ROOT/'assets/icons/apple-touch-icon.png').read_bytes()).decode('ascii')
     body=body.replace('__TOUCH_ICON__',icon).replace('__DISPLAY_VERSION__',display).replace('id="status"','id="portableLoading"').replace('起動の準備を確認中…','起動しています…').replace('ゲームデータをこの端末に保存するよ。プレイ記録はそのまま使える。','PC保存版 · このファイルだけで遊べるよ。')
     loader=(SOURCE/'portable-loader.js').read_text()
@@ -119,7 +119,7 @@ def render(portable=True):
 
 
 def web_build():
-    package=json.loads((ROOT/'package.json').read_text());version=package['version'];sequence=int(version.split('.')[2]);display=f'VER.{sequence:03d}'
+    package=json.loads((ROOT/'package.json').read_text());version=package['version'];parts=version.split('.');base=int(parts[2]);sequence=base*1000+(int(parts[3]) if len(parts)>3 else 0);display=f'VER.{base:03d}'+('.'+parts[3] if len(parts)>3 else '')
     files={};blobs={}
     def add(data,extension,mime):
         sha=hashlib.sha256(data).hexdigest();url='runtime/'+sha+extension
@@ -143,7 +143,7 @@ def web_build():
 
 def main():
     parser=ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');parser.add_argument('--prepare',action='store_true',help='Materialize only ignored runtime files for CI');parser.add_argument('--pc',action='store_true',help='Generate the separate PC portable HTML')
-    args=parser.parse_args();generated,blobs,m=web_build();pc=ROOT/'dist'/('sekasoko_piece_ver'+str(m['sequence']).zfill(3)+'.html')
+    args=parser.parse_args();generated,blobs,m=web_build();pc=ROOT/'dist'/('sekasoko_piece_ver'+m['displayVersion'].removeprefix('VER.').replace('.','_')+'.html')
     if args.check:
         for path,data in generated.items():
             if not (ROOT/path).is_file()or(ROOT/path).read_bytes()!=data:parser.exit(1,path+' is out of date. Run npm run build.\n')

@@ -758,7 +758,7 @@ const PASSIVE_LOADOUTS=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(
 const BALANCE_RULES=Object.freeze({version:50,statVersion:56,suppaPerAlly:10,suppaAttackPerAlly:3,commandAttack:2,rageAttack:1,royalAttack:1,baseHpTarget:200});
 const Growth = (() => {
   const coefficients = Object.freeze({ F:1, E:2, D:3, C:4, B:5, A:7, S:10 });
-  const ranks = Object.freeze({...{"youngTatsuya":"S","luciana":"S","rose":"A","milly":"B"},...{"shellHatchling":"F","copperScaleDrake":"E","sailWingDragon":"D","whistleDragon":"C","cliffClawDragon":"C","dragonGatekeeper":"B","thunderHornWyvern":"B","frostCrownDragon":"A","meteoricIronDragon":"A","crimsonAncientDragon":"S","cloudWhelp":"F","bellDragon":"E","waterfallAzureDragon":"D","millstoneDragon":"C","whirlpoolDragon":"C","oniMaskDragon":"B","goldenRingDragon":"B","sakuraDragonPrincess":"A","sunWheelDragon":"A","heavenDrumThunderDragon":"S","glassWingDragon":"E","magnetiteDragon":"D","crystalTailDragon":"D","starReadingDragonkin":"C","moltedDragon":"C","boringDragon":"B","twinMirrorDragon":"B","eclipseDragon":"B","deepSeaLanternDragon":"A","starDevourerDragon":"S"},lateGirl:"F",sleepyGirl:"F",homeClubMember:"F",chatterGirl:"F",umbrellaGirl:"E",failingStudent:"E",afterSchoolGal:"E",windowHonorStudent:"D",sukeban:"D",classPresident:"C",tableTennisPlayer:"F",sportsManager:"F",rhythmicGymnast:"E",volleyballPlayer:"E",relayRunner:"D",tennisPlayer:"D",cheerClubMember:"C",kendoClubMember:"C",basketballAce:"B",substituteKeeper:"B",gardeningClubMember:"F",artClubMember:"F",photoClubMember:"E",broadcastCommittee:"E",cleaningCommittee:"D",dramaClubMember:"D",disciplineCommittee:"C",quizClubMember:"C",windBandMember:"B",studentCouncilMember:"B",nephilia:"S",meldy:"A",wraithSayo:"B",abyssHimari:"D",abyssKoharu:"D",abyssRino:"D",abyssYumi:"D",abyssMiku:"C",abyssMadoka:"C",abyssYui:"C",abyssHina:"B",abyssTsumugi:"B",abyssKanon:"A",abyssRuka:"D",abyssAnna:"D",abyssRena:"D",abyssEma:"D",abyssBeni:"C",abyssNatsu:"C",abyssJuri:"C",abyssKaren:"B",abyssSara:"B",abyssTsubaki:"A",abyssShizuku:"D",abyssMari:"D",abyssIto:"D",abyssHonoka:"D",abyssRan:"C",abyssMio:"C",abyssSae:"C",abyssKaguraShion:"B",abyssYukino:"B",abyssReika:"S",springFlowerSeller:"F",seamstress:"F",clogCourier:"F",pastryGirl:"F",ferryGirl:"F",tavernGirl:"F",bellGirl:"E",glassGirl:"E",flagGirl:"E",cauldronCook:"E",shieldPage:"F",starChartApprentice:"F",lanternScout:"F",noviceSwordDancer:"F",treasureAppraiser:"F",trumpetApprentice:"F",meteorArcher:"E",tinyHammerHero:"E",balloonExplorer:"E",whiteWingWarder:"E",moonRabbitGirl:"F",cloudSheepGirl:"F",nutSquirrelGirl:"F",pearlMermaid:"F",windChimeFoxGirl:"F",hatterCatGirl:"F",flowerCrownElf:"E",sandSeaWolfGirl:"E",stardustDevil:"E",amberHornDragonGirl:"E",courtMaid:"D",rosePerfumer:"D",winemaker:"D",femaleCaptain:"D",whiteGloveButler:"D",tavernDiva:"D",silverKnight:"C",redRoseLady:"C",palaceMage:"C",maskedPhantomThief:"C",teahouseOwner:"D",scarletParasolArtist:"D",biwaPlayer:"D",blackHairedSwordswoman:"D",jadeApothecary:"D",foreignDancer:"D",snowCamelliaMaiden:"C",hundredFlowerCourtesan:"C",goldenFanStrategist:"C",crimsonWarlord:"C",whiteSnakeBeauty:"D",blackPantherWarrior:"D",butterflyFairy:"D",coralMermaid:"D",darkElfBeauty:"D",whiteWolfHunter:"D",moonlightVampire:"C",fallenAngelDiva:"C",nineTailedFox:"C",azureDragonPrincess:"C",sparrow:"F",tanuki:"F",flyingSquirrel:"F",firefly:"F",pillBug:"F",katydid:"F",sikaDeer:"E",kingfisher:"E",rhinocerosBeetle:"E",stagBeetle:"E",takoyakiVendor:"F",goldfishGirl:"F",ramuneVendor:"F",maskVendor:"F",cottonCandyVendor:"F",hyottoko:"F",fireworksMaker:"E",mikoshiBearer:"E",taikoDrummer:"E",kaguraMaiden:"E",lanternBoy:"F",ghostSandals:"F",karakasa:"F",candyApple:"F",pinwheelSpirit:"F",origamiCrane:"F",daruma:"E",manekiNeko:"E",lionDancer:"E",goldfishDragon:"E",chronoa:"S",bastet:"A",estelle:"B",chick:"F",squirrel:"F",hedgehog:"F",mole:"F",duck:"F",piglet:"F",hen:"E",boar:"E",alpaca:"E",kangaroo:"E",bakersDaughter:"F",woodcutter:"F",fisher:"F",laundryGirl:"F",postman:"F",drunkard:"F",blacksmith:"E",innkeeper:"E",bard:"E",dancer:"E",candleBoy:"F",jarFrog:"F",cottonCloud:"F",walkingCactus:"F",ghostBroom:"F",pebble:"F",gemHermitCrab:"E",balloonFish:"E",clockworkBeetle:"E",spellbook:"E",celestia:"S",mireia:"A",lynette:"B",calicoCat:"F",shibaDog:"F",whiteRabbit:"E",bat:"F",farmer:"F",villageGirl:"F",merchant:"E",willOWisp:"F",ghost:"E",poisonMushroom:"E",ogre:"D",teito:"B",rihito:"B",sho:"B",shogiClubMember:"C",libraryCommittee:"C",ordinaryStudent:"C",judoClubMember:"D",soccerClubMember:"D",baseballClubMember:"D",mika:"A",archeterna:"S",lucia:"A",mirua:"A",valeria:"S",kobold:'F',mandragora:'F',metalSpider:'F',apprenticeSwordsman:'F',apprenticeMage:'F',foxCub:'F',yuito:'A',iori:'B',kyudoGirl:'D',trackGirl:'C',delinquent:'D',skeleton:'E',lizardman:'E',killerBee:'E',mimic:'E',thief:'E',nun:'E',owl:'E',highMage:'B',kotone:'A',shion:'A',kanade:'A',luna:'S',meilin:'A',lucrezia:'A',melusine:'S',lichLord:'A',iceWitch:'A',magicGolem:'B',hathor:"S",baal:"A",nandi:"B",nagi:"A",yuzu:"A", kirin:'S',fenrir:'A',dullahan:'B',kunoichi:'C',wyvern:'D',bandit:'E',wolf:'F', king:'F', slime:'F', hamster:'F', goblin:'E', knight:'D', archer:'D', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S', heavyKnight:'B',adamantiteGolem:'S',goldenBehemoth:'A',ironGolem:'B',stoneTurtle:'C',shieldSoldier:'D',gargoyle:'E',royalGuard:'F' });
+  const ranks = Object.freeze({...{"youngTatsuya":"S","luciana":"S","rose":"A","milly":"B"},...{"shellHatchling":"F","copperScaleDrake":"E","sailWingDragon":"D","whistleDragon":"C","cliffClawDragon":"C","dragonGatekeeper":"B","thunderHornWyvern":"B","frostCrownDragon":"A","meteoricIronDragon":"A","crimsonAncientDragon":"S","cloudWhelp":"F","bellDragon":"E","waterfallAzureDragon":"D","millstoneDragon":"C","whirlpoolDragon":"C","oniMaskDragon":"B","goldenRingDragon":"B","sakuraDragonPrincess":"A","sunWheelDragon":"A","heavenDrumThunderDragon":"S","glassWingDragon":"E","magnetiteDragon":"D","crystalTailDragon":"D","starReadingDragonkin":"C","moltedDragon":"C","boringDragon":"B","twinMirrorDragon":"B","eclipseDragon":"B","deepSeaLanternDragon":"A","starDevourerDragon":"S"},lateGirl:"F",sleepyGirl:"F",homeClubMember:"F",chatterGirl:"F",umbrellaGirl:"E",failingStudent:"E",afterSchoolGal:"E",windowHonorStudent:"D",sukeban:"D",classPresident:"C",tableTennisPlayer:"F",sportsManager:"F",rhythmicGymnast:"E",volleyballPlayer:"E",relayRunner:"D",tennisPlayer:"D",cheerClubMember:"C",kendoClubMember:"C",basketballAce:"B",substituteKeeper:"B",gardeningClubMember:"F",artClubMember:"F",photoClubMember:"E",broadcastCommittee:"E",cleaningCommittee:"D",dramaClubMember:"D",disciplineCommittee:"C",quizClubMember:"C",windBandMember:"B",studentCouncilMember:"B",nephilia:"S",meldy:"A",wraithSayo:"B",abyssHimari:"D",abyssKoharu:"D",abyssRino:"D",abyssYumi:"D",abyssMiku:"C",abyssMadoka:"C",abyssYui:"C",abyssHina:"B",abyssTsumugi:"B",abyssKanon:"A",abyssRuka:"D",abyssAnna:"D",abyssRena:"D",abyssEma:"D",abyssBeni:"C",abyssNatsu:"C",abyssJuri:"C",abyssKaren:"B",abyssSara:"B",abyssTsubaki:"A",abyssShizuku:"D",abyssMari:"D",abyssIto:"D",abyssHonoka:"D",abyssRan:"C",abyssMio:"C",abyssSae:"C",abyssKaguraShion:"B",abyssYukino:"B",abyssReika:"S",springFlowerSeller:"F",seamstress:"F",clogCourier:"F",pastryGirl:"F",ferryGirl:"F",tavernGirl:"F",bellGirl:"E",glassGirl:"E",flagGirl:"E",cauldronCook:"E",shieldPage:"F",starChartApprentice:"F",lanternScout:"F",noviceSwordDancer:"F",treasureAppraiser:"F",trumpetApprentice:"F",meteorArcher:"E",tinyHammerHero:"E",balloonExplorer:"E",whiteWingWarder:"E",moonRabbitGirl:"F",cloudSheepGirl:"F",nutSquirrelGirl:"F",pearlMermaid:"F",windChimeFoxGirl:"F",hatterCatGirl:"F",flowerCrownElf:"E",sandSeaWolfGirl:"E",stardustDevil:"E",amberHornDragonGirl:"E",courtMaid:"D",rosePerfumer:"D",winemaker:"D",femaleCaptain:"D",whiteGloveButler:"D",tavernDiva:"D",silverKnight:"C",redRoseLady:"C",palaceMage:"C",maskedPhantomThief:"C",teahouseOwner:"D",scarletParasolArtist:"D",biwaPlayer:"D",blackHairedSwordswoman:"D",jadeApothecary:"D",foreignDancer:"D",snowCamelliaMaiden:"C",hundredFlowerCourtesan:"C",goldenFanStrategist:"C",crimsonWarlord:"C",whiteSnakeBeauty:"D",blackPantherWarrior:"D",butterflyFairy:"D",coralMermaid:"D",darkElfBeauty:"D",whiteWolfHunter:"D",moonlightVampire:"C",fallenAngelDiva:"C",nineTailedFox:"C",azureDragonPrincess:"C",sparrow:"F",tanuki:"F",flyingSquirrel:"F",firefly:"F",pillBug:"F",katydid:"F",sikaDeer:"E",kingfisher:"E",rhinocerosBeetle:"E",stagBeetle:"E",takoyakiVendor:"F",goldfishGirl:"F",ramuneVendor:"F",maskVendor:"F",cottonCandyVendor:"F",hyottoko:"F",fireworksMaker:"E",mikoshiBearer:"E",taikoDrummer:"E",kaguraMaiden:"E",lanternBoy:"F",ghostSandals:"F",karakasa:"F",candyApple:"F",pinwheelSpirit:"F",origamiCrane:"F",daruma:"E",manekiNeko:"E",lionDancer:"E",goldfishDragon:"E",chronoa:"S",bastet:"A",estelle:"B",chick:"F",squirrel:"F",hedgehog:"F",mole:"F",duck:"F",piglet:"F",hen:"E",boar:"E",alpaca:"E",kangaroo:"E",bakersDaughter:"F",woodcutter:"F",fisher:"F",laundryGirl:"F",postman:"F",drunkard:"F",blacksmith:"E",innkeeper:"E",bard:"E",dancer:"E",candleBoy:"F",jarFrog:"F",cottonCloud:"F",walkingCactus:"F",ghostBroom:"F",pebble:"F",gemHermitCrab:"E",balloonFish:"E",clockworkBeetle:"E",spellbook:"E",celestia:"S",mireia:"A",lynette:"B",calicoCat:"F",shibaDog:"F",whiteRabbit:"E",bat:"F",farmer:"F",villageGirl:"F",merchant:"E",willOWisp:"F",ghost:"E",poisonMushroom:"E",ogre:"D",teito:"B",rihito:"B",sho:"B",shogiClubMember:"C",libraryCommittee:"C",ordinaryStudent:"C",judoClubMember:"D",soccerClubMember:"D",baseballClubMember:"D",mika:"A",archeterna:"S",lucia:"A",mirua:"A",valeria:"S",kobold:'F',mandragora:'F',metalSpider:'F',apprenticeSwordsman:'F',apprenticeMage:'F',foxCub:'F',yuito:'A',iori:'B',kyudoGirl:'D',trackGirl:'C',delinquent:'D',skeleton:'E',lizardman:'E',killerBee:'E',mimic:'E',thief:'E',nun:'E',owl:'E',highMage:'B',kotone:'A',shion:'A',kanade:'A',luna:'S',meilin:'A',lucrezia:'A',melusine:'S',lichLord:'A',iceWitch:'A',magicGolem:'B',hathor:"S",baal:"A",nandi:"B",nagi:"A",yuzu:"A", kirin:'S',fenrir:'A',dullahan:'B',kunoichi:'C',wyvern:'D',bandit:'E',wolf:'F', king:'F', slime:'F', hamster:'F', goblin:'E', knight:'F', archer:'F', orc:'D', mage:'C', golem:'B', dragon:'S', mikoto:'S', heavyKnight:'B',adamantiteGolem:'S',goldenBehemoth:'A',ironGolem:'B',stoneTurtle:'C',shieldSoldier:'D',gargoyle:'E',royalGuard:'F' });
   const level = piece => Number.isSafeInteger(piece.level) && piece.level > 0 ? piece.level : 1;
   const rank = piece => ranks[typeof piece === 'string' ? piece : piece.kingType077||piece.type];
   const required = piece => level(piece) * 100 * coefficients[rank(piece)];
@@ -822,7 +822,7 @@ const Discovery=(()=>{
     source.catalog=merge(source.catalog);
     // Currently owned individuals and explicit grants are authoritative evidence.
     acquire(source,...[source.king,...(source.roster||[])]);
-    if(source.grants?.mikoto017===true&&source.initialChoice?.version!==58)acquire(source,'mikoto');
+    if(source.grants?.mikoto017===true&&![58,861].includes(source.initialChoice?.version))acquire(source,'mikoto');
     if(legacy){
       for(const reward of [...(source.lastRewardDetails||[]),...(source.player?.pendingRewards||[])])if(typeof reward.rosterId==='string'&&reward.rosterId)acquire(source,reward.type);
       for(const piece of source.expeditionResult?.acquired||[])if(typeof piece.id==='string'&&piece.id)acquire(source,piece.type);
@@ -932,7 +932,7 @@ const Summoning=(()=>{
   function draw(source,count,random=Math.random){
     const q=ensure(source),e=Economy.ensure(source),cost=count*200;
     if(![1,10].includes(count)||q.pending||source.shop081?.pending)return {ok:false,error:'確定済みの召喚結果を先に確認してね。'};
-    if(Engine.initialChoicePending(source))return {ok:false,error:'探索で最初の手駒2体を選んでから召喚できるよ。'};
+    if(Engine.initialChoicePending(source))return {ok:false,error:'探索で最初の手駒を確定してから召喚できるよ。'};
     if(e.wd<cost)return {ok:false,error:'WDが足りないよ。'};
     const before=e.wd,items=[],acquiredBefore=Discovery.merge(source.catalog).acquired.filter(t=>t!=='king'&&MASTER[t].implemented!==false),wantedBefore=Library.merge(source.library079).wanted.slice();
     for(let i=0;i<count;i++){
@@ -970,7 +970,7 @@ const Shop=(()=>{
   function offer(source,id){const q=ensure(source);if(q.rank==='S'){if(!Library.types().includes(id))return null;const base=prices[Growth.rank(id)];return {id,type:id,base,price:base,discount:false,sold:false};}const p=q.stock.find(p=>p.id===id);return p?{...p}:null;}
   function hold(source,id,on=true){const q=ensure(source),p=offer(source,id);if(!ready(source)||q.rank==='S'||!p||p.sold)return fail('今は取り置きを変更できないよ。');if(on&&q.hold&&q.hold!==id)return fail('取り置きは1点。先に現在の取り置きを解除してね。');q.hold=on?id:null;return {ok:true};}
   function receipt(source,kind,data){const q=ensure(source);q.pending={id:'shop-'+q.nextId++,kind,...data};return {ok:true,transaction:JSON.parse(JSON.stringify(q.pending))};}
-  function buy(source,id){const q=ensure(source),p=offer(source,id),e=Economy.ensure(source);if(!ready(source)||!p||p.sold)return fail('この商品は今は購入できないよ。');if(Engine.initialChoicePending(source))return fail('最初の手駒2体を選んでから購入できるよ。');if(e.wd<p.price)return fail('WDが足りないよ。');const before=e.wd,rank=q.rank,result=Engine.acquireExternal(source,p.type);if(!result.ok)return result;e.wd-=p.price;if(rank!=='S')q.stock.find(x=>x.id===id).sold=true;if(q.hold===id)q.hold=null;return receipt(source,'buy',{before,balance:e.wd,cost:p.price,rank,offer:p,piece:result.piece,first:result.first,ownedCount:source.roster.filter(x=>x.type===p.type).length});}
+  function buy(source,id){const q=ensure(source),p=offer(source,id),e=Economy.ensure(source);if(!ready(source)||!p||p.sold)return fail('この商品は今は購入できないよ。');if(Engine.initialChoicePending(source))return fail('最初の手駒を確定してから購入できるよ。');if(e.wd<p.price)return fail('WDが足りないよ。');const before=e.wd,rank=q.rank,result=Engine.acquireExternal(source,p.type);if(!result.ok)return result;e.wd-=p.price;if(rank!=='S')q.stock.find(x=>x.id===id).sold=true;if(q.hold===id)q.hold=null;return receipt(source,'buy',{before,balance:e.wd,cost:p.price,rank,offer:p,piece:result.piece,first:result.first,ownedCount:source.roster.filter(x=>x.type===p.type).length});}
   function refresh(source,mode,random=Math.random){const q=ensure(source),e=Economy.ensure(source);if(!ready(source)||q.rank==='S'||!['free','wd'].includes(mode))return fail('今は更新できないよ。');if(mode==='free'&&e.freeRefreshes<1)return fail('無料入れ替え権がないよ。');if(mode==='wd'&&e.wd<50)return fail('WDが足りないよ。');const before=e.wd,rightsBefore=e.freeRefreshes;if(mode==='free')e.freeRefreshes--;else e.wd-=50;stock(source,random);return receipt(source,'refresh',{before,balance:e.wd,cost:mode==='wd'?50:0,mode,rightsBefore,rights:e.freeRefreshes,rank:q.rank});}
   function invest(source,confirmS=false,random=Math.random){const q=ensure(source),i=ranks.indexOf(q.rank),e=Economy.ensure(source);if(!ready(source)||i>=6)return fail('今は投資できないよ。');if(q.rank==='A'&&!confirmS)return fail('取り置き・割引の終了と通常価格への復帰を確認してね。');const cost=costs[i];if(e.wd<cost)return fail('WDが足りないよ。');const before=e.wd,from=q.rank;e.wd-=cost;q.rank=ranks[i+1];stock(source,random);return receipt(source,'invest',{before,balance:e.wd,cost,from,rank:q.rank,slots:q.rank==='S'?Library.types().length:q.stock.length});}
   function finish(source,id){const q=ensure(source);if(!q.pending||q.pending.id!==id)return fail('確認済みの取引だよ。');q.last=q.pending;q.pending=null;return {ok:true};}
@@ -1033,7 +1033,7 @@ const Engine = (() => {
     state.log.length = Math.min(state.log.length, 60);
   };
   const nextID = (state, prefix) => prefix + state.nextId++;
-  const rosterPiece = (state, type, progress = {}) => Growth.ensure({ id: nextID(state, 'r'), type, awakeningRulesVersion:83, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
+  const rosterPiece = (state, type, progress = {}) => Growth.ensure({ id: nextID(state, 'r'), type, rankRulesVersion:861, awakeningRulesVersion:83, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
   const unit = (state, type, side, x, y, rosterId = null, progress = {}) => {
     const piece = Growth.ensure({ id: nextID(state, 'u'), type, side, currentSide: side, location: 'board', x, y, level:progress.level, exp:progress.exp,awakening:progress.awakening,awakeningCarry:progress.awakeningCarry });
     if(type==='king'&&progress.kingType077){piece.kingType077=progress.kingType077;piece.kingHpMultiplier077=progress.kingHpMultiplier077;}
@@ -1855,7 +1855,7 @@ const Engine = (() => {
   }
 
   function startBattle(state,recordRoyal=true) {
-    if(initialChoicePending(state))return {ok:false,error:'最初の手駒2体を確定してね。',events:[]};
+    if(initialChoicePending(state))return {ok:false,error:'最初の手駒と開始方法を確定してね。',events:[]};
     const error = formationError(state, state.formation);
     if (error) return { ok: false, error, events: [] };
     const party=ensureExpedition(state);if(recordRoyal&&party.fixedIds==null)party.fixedIds=[state.kingId,...state.formation];
@@ -1921,29 +1921,33 @@ const Engine = (() => {
     const king = rosterPiece(ids, 'king');
     const roster = [];
     OwnedData.ensureAll([king,...roster]);
-    const collection = { economy:{version:78,wd:0,clearedFloors:0,freeRefreshes:0},kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true},initialChoice:{version:58,complete:false} };
+    const collection = { economy:{version:78,wd:0,clearedFloors:0,freeRefreshes:0},kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,starterRankRulesVersion:861, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true},initialChoice:{version:861,complete:false} };
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
   }
 
-  const initialChoicePending=state=>state.initialChoice?.version===58&&state.initialChoice.complete===false;
+  const initialChoicePending=state=>[58,861].includes(state.initialChoice?.version)&&state.initialChoice.complete===false;
   const initialCandidates=()=>Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false).sort((a,b)=>Number(MASTER[a].number)-Number(MASTER[b].number));
-  function completeInitialChoice(state,types) {
+  function completeInitialChoice(state,types,mode='test') {
     const fail=error=>({ok:false,error});
     if(!initialChoicePending(state)||state.phase!=='preparation'||state.roster.length||state.units.length)return fail('初期選択は新規データの開始時だけだよ。');
-    const candidates=initialCandidates();if(!Array.isArray(types)||types.length!==ARMY_RULES.initialChoiceCount||types.some(t=>!candidates.includes(t)))return fail('実装済みの手駒をちょうど2体選んでね。');
+    if(!['normal','test'].includes(mode))return fail('開始方法を選んでね。');
+    if(mode==='normal')types=['knight','archer','hamster','pebble'];
+    const candidates=initialCandidates();if(mode==='test'&&(!Array.isArray(types)||types.length!==ARMY_RULES.initialChoiceCount||types.some(t=>!candidates.includes(t))))return fail('実装済みの手駒をちょうど2体選んでね。');
     if(types[0]===types[1]&&MASTER[types[0]].named)return fail('同じNAMEDは1体まで。別の手駒を選んでね。');
-    state.roster=types.map(type=>rosterPiece(state,type));OwnedData.ensureAll(state.roster);state.formation=state.roster.map(p=>p.id);
+    state.roster=types.map(type=>rosterPiece(state,type));OwnedData.ensureAll(state.roster);state.formation=state.roster.slice(0,2).map(p=>p.id);
     state.expeditionVitals ||= {};for(const p of state.roster){state.expeditionVitals[p.id]={hp:Growth.stats(p).hp,unavailable:false};Discovery.acquire(state,p.type);}
-    state.initialChoice={version:58,complete:true,types:types.slice()};return {ok:true,ids:state.formation.slice()};
+    state.initialChoice={version:861,complete:true,mode,types:types.slice()};return {ok:true,ids:state.formation.slice()};
   }
 
   function createRun(collection = createCollection(), preparation = false) {
+    migrateStarterRanks0861(collection);
     Economy.ensure(collection);Library.reconcile(collection);Summoning.ensure(collection);Shop.ensure(collection);
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
       shop081:JSON.parse(JSON.stringify(collection.shop081)),summon080:JSON.parse(JSON.stringify(collection.summon080)),library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
+      starterRankRulesVersion:collection.starterRankRulesVersion,
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
@@ -2032,11 +2036,34 @@ const Engine = (() => {
     return migrated.size;
   }
 
+  // Convert permanent progress once; generated opponents and KING levels are not owned EXP.
+  function migrateStarterRanks0861(state) {
+    if(state.starterRankRulesVersion>=861)return false;
+    const converted=new Map(),assign=(p,owned)=>{
+      if(p.rankRulesVersion>=861)return;
+      const before=Growth.stats(p).hp;
+      p.level=owned.level;p.exp=owned.exp;p.rankRulesVersion=861;
+      const after=Growth.stats(p).hp,delta=after-before;
+      if(Number.isFinite(p.maxHp))p.maxHp+=delta;
+      if(p.hp>0)p.hp=Math.min(p.maxHp||after,p.hp+delta);
+    };
+    for(const p of state.roster||[]){
+      if(!['knight','archer'].includes(p.type)||p.rankRulesVersion>=861)continue;
+      const before=Growth.stats(p).hp,total=300*Growth.level(p)*(Growth.level(p)-1)/2+(p.exp||0),next={...p,level:1,exp:0};
+      Growth.addEXP(next,total);assign(p,next);converted.set(p.id,p);
+      const v=state.expeditionVitals?.[p.id],delta=Growth.stats(p).hp-before;
+      if(v){if(v.hp>0&&!v.unavailable)v.hp+=delta;if(Number.isFinite(v.maxHp))v.maxHp+=delta;}
+    }
+    const copies=[...(state.units||[]),...(state.hands?.player||[]),...(state.hands?.enemy||[]),...(state.consumedUnits||[]),...(state.annihilatedUnits||[]),...(state.lastRewardDetails||[]),...(state.expeditionResult?.acquired||[]),...(state.acquisition?.candidates||[])];
+    for(const p of copies){const id=state.ownershipByUnit?.[p.id]||p.rosterId||p.acquiredId||p.id,owned=converted.get(id);if(owned&&p.type===owned.type&&Number.isFinite(p.level))assign(p,owned);}
+    state.starterRankRulesVersion=861;return true;
+  }
+
   function restoreRun(snapshot) {
     const state = JSON.parse(JSON.stringify(snapshot));
     Economy.ensure(state);Economy.run(state);
     ensureBleedTotal076(state);
-    migrateBalance(state);migrateRoyalHP(state);state.annihilatedUnits ||= [];
+    migrateBalance(state);migrateRoyalHP(state);migrateStarterRanks0861(state);state.annihilatedUnits ||= [];
     const player=PlayerProgress.ensure(state);
     ensureExpedition(state);
     state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
@@ -3195,7 +3222,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ migrateAwakening083, acknowledgeExpeditionResult, acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ migrateStarterRanks0861,migrateAwakening083, acknowledgeExpeditionResult, acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
 globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
