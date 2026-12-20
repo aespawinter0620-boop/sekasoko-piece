@@ -1,0 +1,2885 @@
+{
+  "version": "VER.087",
+  "assets": [
+    {
+      "number": "00308",
+      "key": "waxSealGatekeeper",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00308/00308_waxSealGatekeeper_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 40212,
+      "sha256": "4f8ad4840b154dc50e782ce3e545abc720afb8c515edc3cf40a9e091294fa29a",
+      "originalSHA256": "20b20bc4ae50fed8cbcb9a9810de56aa0dd7bd1813542670f3c88add55b22afd",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.13541666666666666,
+        0.044270833333333336,
+        0.8645833333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00308",
+      "key": "waxSealGatekeeper",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00308/00308_waxSealGatekeeper_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 115938,
+      "sha256": "245591b9e7dc8891c66f051be2baa06f92b9fc099a5686dc743894edfd4f0893",
+      "originalSHA256": "dde0a0709b36c9e2f834221efc86bbef4dc24439760d34b181a24cb495306c37",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.0390625,
+        0.046875,
+        0.9609375,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00308",
+      "key": "waxSealGatekeeper",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00308/00308_waxSealGatekeeper_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 54052,
+      "sha256": "dac1e21dc0e06930bc0df0e42f609ba7b0ce7524e6642f549917e16f97aab285",
+      "originalSHA256": "3a7427959414d758904d71536864ae8080455eddf695876da2490baa3f6a8a73",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0078125,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00308",
+      "key": "waxSealGatekeeper",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00308/00308_waxSealGatekeeper_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 114608,
+      "sha256": "299273d798cdfad6eeeec1d7173fb1a7eb6acde320d7675a2b994dfc76bedd2a",
+      "originalSHA256": "8a1755fe9cc0e40039243b7749738ddc1377d580e9df0110efa8a38588d392b4",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.22823529411764706,
+        0.9753086419753086,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00309",
+      "key": "chippedHornBrawler",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00309/00309_chippedHornBrawler_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 28284,
+      "sha256": "36b47e19bbdf21d9cd135e7d241cf62623cae664d8d8ff5990a4a99a223fbd85",
+      "originalSHA256": "cd518e46948826730149a5e5783d29a8d1e660d5d55a40c6ee1e82d77eee823c",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.2265625,
+        0.044270833333333336,
+        0.7734375,
+        0.9583333333333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00309",
+      "key": "chippedHornBrawler",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00309/00309_chippedHornBrawler_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 62390,
+      "sha256": "37fe6c2133ac1073474d4c417be6ec29829fdd9eade225b04d685145acf70f74",
+      "originalSHA256": "6943c07640ca414dbc77f23039aebcdce6d65dbb9019028d5fc1c7a9861b9d80",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.169921875,
+        0.046875,
+        0.83203125,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00309",
+      "key": "chippedHornBrawler",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00309/00309_chippedHornBrawler_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 49990,
+      "sha256": "aab76b8dd47bca8db32c07111b35b3a0db0661416b7603b4c870ac46eb530e78",
+      "originalSHA256": "9da6ceb7e8ecd3673ea5717a30c8dcddf8decd7272a9149b14ff35b7c1b19dd3",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00309",
+      "key": "chippedHornBrawler",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00309/00309_chippedHornBrawler_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 100586,
+      "sha256": "b2cc1ff37e3e07efa9a116f98d0d9946316329a6de7340a264acd83e9e40207d",
+      "originalSHA256": "8cb034859de0ddff8775dab89257a691d71dfa4d812082966b72806cf088f7ca",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.07058823529411765,
+        0.9770723104056437,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00310",
+      "key": "cageJailer",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00310/00310_cageJailer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 47676,
+      "sha256": "a313f981048a01aeef71bc77b5e18655083ecb837b6f3bb08e55005b4b1df64b",
+      "originalSHA256": "ec86085de015f569367df1180c2cc8003626410f633d3d8e29427e556de4c2f9",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.13802083333333334,
+        0.044270833333333336,
+        0.8645833333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00310",
+      "key": "cageJailer",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00310/00310_cageJailer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 124212,
+      "sha256": "dbd92087a27027fc97713352699e77ef9c5031f789c81f16641ef08658fa2b26",
+      "originalSHA256": "c4c007a3c0ad7a8b5992eafdb5af12254aaf042196534a1aa29b787417a9477a",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.103515625,
+        0.049479166666666664,
+        0.896484375,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00310",
+      "key": "cageJailer",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00310/00310_cageJailer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 92694,
+      "sha256": "39dd13431944c129f41e22a37838f5f28f0c4bb022a35423bd20ff7449822052",
+      "originalSHA256": "34e5f083d7e92354df1f03710a494129d97f9b9f940acfb2232bc5abcd0da3e3",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        0.974609375,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00310",
+      "key": "cageJailer",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00310/00310_cageJailer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 149424,
+      "sha256": "cead7d5ec650ea19ed51ebbb1bd50cacea93b8ba21fc77996e6d4d7ef90d3625",
+      "originalSHA256": "fa4eaeb77ba9901ab23e13725a955b114dcce1983264c57215eb1104c981f426",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02821869488536155,
+        0.04588235294117647,
+        0.9717813051146384,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00311",
+      "key": "blackWingTaxCollector",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00311/00311_blackWingTaxCollector_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 31918,
+      "sha256": "0cebf394d88fb30bd1a504bb210ee063d3a71cb45c849188e1bf6e7ae6bea8b1",
+      "originalSHA256": "bc0436f40b21ca672ed1bbf35731ebc9c113c9f269c8a65ec6083957939262c7",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.20833333333333334,
+        0.044270833333333336,
+        0.7916666666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00311",
+      "key": "blackWingTaxCollector",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00311/00311_blackWingTaxCollector_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 73438,
+      "sha256": "d594ad0839da5f622c6528de3014a1cfd027f41cd9903919883c789fb45368ed",
+      "originalSHA256": "a6f7c3ba4d4164b5b623d77348a151aadb0b10bc297e040fbb54b4c2e2c227aa",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.068359375,
+        0.049479166666666664,
+        0.931640625,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00311",
+      "key": "blackWingTaxCollector",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00311/00311_blackWingTaxCollector_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 48842,
+      "sha256": "4882f78e5bdc5c38500a5568be77b1b6267cde04220b0d1d1a3313e36e57dbdd",
+      "originalSHA256": "3e39583f2342c0c2f86b03ac0420c63d8a66f7daa45c30d4535dff5649896340",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0234375,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00311",
+      "key": "blackWingTaxCollector",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00311/00311_blackWingTaxCollector_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 112696,
+      "sha256": "51d1ecb50e2964aa0224d9df3eab7231e611b05bb605338293f7df6a50992e3d",
+      "originalSHA256": "e9d906d3cf85e8629b55df2c451e7a8bb613c63196d3289398e063b2312b9334",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.11176470588235295,
+        0.9770723104056437,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00312",
+      "key": "moltenSiegeDemon",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00312/00312_moltenSiegeDemon_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 48314,
+      "sha256": "76d24b762bec7547921f8bef20994ad20095a7a75bc24241b6c1f74164829f78",
+      "originalSHA256": "90ae2fad0b8e36a3e5745844868bad2b3b5da18a37cbf3a545a657dfb8a1c3cc",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.109375,
+        0.044270833333333336,
+        0.890625,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00312",
+      "key": "moltenSiegeDemon",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00312/00312_moltenSiegeDemon_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 110344,
+      "sha256": "bd1a846a27d0602dc9ffcac8a9c27bef2571ea31e4dd3bbd62399ea6cec77531",
+      "originalSHA256": "93b4386821a803859854231fe02d1cfe9ec95979bdb36a92ff100e3ef825f69b",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.0234375,
+        0.15755208333333334,
+        0.974609375,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00312",
+      "key": "moltenSiegeDemon",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00312/00312_moltenSiegeDemon_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 87544,
+      "sha256": "6f7b6b6d001f8b8529586e580a8e7869f07768c71ad48ddb83f1a2d3c959654f",
+      "originalSHA256": "98f1070e9c0b7e765c306d29b27c2e4f3c4932086e456f1f06a51ad532d948a0",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0546875,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00312",
+      "key": "moltenSiegeDemon",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00312/00312_moltenSiegeDemon_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 83040,
+      "sha256": "11eabbec43642944ae713fcd8f60614ead8bcc354cbf45a11f7f3fe39db290ca",
+      "originalSHA256": "e878a116b15a926bafc1cb42278cfd696f2a0ea69a3dafc614069f356f936f49",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.026455026455026454,
+        0.4047058823529412,
+        0.9770723104056437,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00313",
+      "key": "fallenStandardBearer",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00313/00313_fallenStandardBearer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 54428,
+      "sha256": "865c7e416230b619de600f5ce7cf64b6d07214bc51ac8011eec8194d4bc54c1b",
+      "originalSHA256": "ba0ad958ea5bf3580edad9391fe433ee18d588fda5dc1a368f425a641a10e811",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.14583333333333334,
+        0.044270833333333336,
+        0.8541666666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00313",
+      "key": "fallenStandardBearer",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00313/00313_fallenStandardBearer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 126250,
+      "sha256": "be1e3aac70086080efc4bc9886727938460f49b62eacd11f12f8bbaf27d3252a",
+      "originalSHA256": "56b87c19e7f02c6cb914bb4f8e89661da2a3320bbec818f128fc2a4c57a1fcc9",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.083984375,
+        0.048177083333333336,
+        0.912109375,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00313",
+      "key": "fallenStandardBearer",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00313/00313_fallenStandardBearer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 84682,
+      "sha256": "d234fe0c209d01d29880e8a59c2f3d7f8842f2e3bc848639aeab9ae0e81aaff3",
+      "originalSHA256": "4dd82ffdff11a67a28cce227df2fb2e08f58d5c288861105294ddb0a5327fec6",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.00390625,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00313",
+      "key": "fallenStandardBearer",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00313/00313_fallenStandardBearer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 141496,
+      "sha256": "6357e3465c9a9873bbc1b52a006aeaee9dbd49490f193e01c760bdaf2c09f18e",
+      "originalSHA256": "f2155916d7cd74bd1037e8ad0ee2206f570dea8dc2442bb891370c1a26b9ce9f",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.04938271604938271,
+        0.04588235294117647,
+        0.9506172839506173,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00314",
+      "key": "copperDuelist",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00314/00314_copperDuelist_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 39766,
+      "sha256": "8b8cdf09d4b8685c6267d6920842a9977234f7ace02edac793897ad59a7529ab",
+      "originalSHA256": "a5ee5965231b24cba0f04b6184ae90799a4f3a4098c0daabe26383c13efd9c9d",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.18229166666666666,
+        0.044270833333333336,
+        0.8203125,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00314",
+      "key": "copperDuelist",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00314/00314_copperDuelist_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 75346,
+      "sha256": "82cd9572435dce1a1faa4c702155584c7e96c15a9a65ac80496027decfd48b1c",
+      "originalSHA256": "340de0e0c9e4ce46f86c972c1357631f70c869b8fbe5186f751f88f253bc9b27",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.12890625,
+        0.045572916666666664,
+        0.869140625,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00314",
+      "key": "copperDuelist",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00314/00314_copperDuelist_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 63532,
+      "sha256": "c7d432dc3b91499cc7a903bd0ac9a3c7f5369ef96b4509511613c8d5d5083cc8",
+      "originalSHA256": "b55dc3db51d54a53bc8e5c5cc36e43905597b3ce727bee9d5a23b57786063221",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        0.95703125,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00314",
+      "key": "copperDuelist",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00314/00314_copperDuelist_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 132652,
+      "sha256": "0c1c40bf431bc0e4b3570736c31e96f34de8a740a3cd0115e2e3a85bb9d62724",
+      "originalSHA256": "8c5f33d4a429a638ceef98c5d2f46614a014e7d805554ab01fbdf1b0a728d145",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.026455026455026454,
+        0.04588235294117647,
+        0.9717813051146384,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00315",
+      "key": "mirrorPrisonWarden",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00315/00315_mirrorPrisonWarden_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 24706,
+      "sha256": "721e6e00e0bfa982081b481a59d32fd6f8893643734c08428e800896e4e8dd50",
+      "originalSHA256": "c267e9fcba4478f68d5e0e49e9535cd529a01a434577c4ec74ce3f90827d8784",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.2942708333333333,
+        0.044270833333333336,
+        0.7057291666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00315",
+      "key": "mirrorPrisonWarden",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00315/00315_mirrorPrisonWarden_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 52812,
+      "sha256": "12d9166e2a19e55b94d16974647bf49a1b2171e16338017e399e647ba28347c1",
+      "originalSHA256": "d07ca224c07c7ef6360c50b71d839501f3c1339b9f7fde787ff55b879eac8bd0",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.25,
+        0.046875,
+        0.748046875,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00315",
+      "key": "mirrorPrisonWarden",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00315/00315_mirrorPrisonWarden_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 43998,
+      "sha256": "04a7a047c51b9719f184e62fcd2cadc68cb83a3cd29fd1ac7bee72c5b7cce7ed",
+      "originalSHA256": "80297e7d7de06cdd070a6ad660e4f4fa353d461d440993fa8b4cb46c667e9b8e",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00315",
+      "key": "mirrorPrisonWarden",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00315/00315_mirrorPrisonWarden_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 89314,
+      "sha256": "f807fb2109f8a3eef4feb7aa5deb8069a7739587d6ff4bc79768790c951a72b6",
+      "originalSHA256": "0ed658ea4fe548ef59d521ac4d79c8c1a3dc1c9c95909a6b15816713d79862e7",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.07882352941176471,
+        0.9735449735449735,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00316",
+      "key": "ashWingExecutioner",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00316/00316_ashWingExecutioner_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 42466,
+      "sha256": "47a87ebcff9f4a45fa79d3d812bc7efa30fa6877a0fe7beb3e6f593c34c5b6fc",
+      "originalSHA256": "cb7306817ae690841bcc47d1734fa712321b87c2754f43cda819a23e25d07653",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.11979166666666667,
+        0.044270833333333336,
+        0.8802083333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00316",
+      "key": "ashWingExecutioner",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00316/00316_ashWingExecutioner_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 105610,
+      "sha256": "71dfdeeb73a281a510ef2d12f327716a77c303e47ea302af00996d7cf066d24b",
+      "originalSHA256": "28e1256ed32d683a1d1978d1a4de8c0f4a5856500635a552c381758c2701a91c",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.052734375,
+        0.045572916666666664,
+        0.947265625,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00316",
+      "key": "ashWingExecutioner",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00316/00316_ashWingExecutioner_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 67430,
+      "sha256": "b9c99af0ff7a786bd3226b3de55997bca28d674e31ebbd929b404d8fb80eb8a9",
+      "originalSHA256": "289abbc240eb35521589d4af758ecf0a7154710b20af617675d65cc4c6475184",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.005859375,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00316",
+      "key": "ashWingExecutioner",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00316/00316_ashWingExecutioner_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 86974,
+      "sha256": "40c03e6f2c30dc6de6dfd0ff638d84ecf8fcbcd85869df1da383c91353b99dc8",
+      "originalSHA256": "75254798ae2e6df4a7e423e31697ef14d713674fcd85bbfdcd186905e3989fb2",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.3376470588235294,
+        0.9753086419753086,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00317",
+      "key": "thronelessDemonKing",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00317/00317_thronelessDemonKing_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 58758,
+      "sha256": "0b3377dbbfc44070abccd87facd0d7aeb4cb13e40955195054fe59745cff2cb1",
+      "originalSHA256": "be0b857917f3621163ff9743f068456da2e27a9d9be203a0ca6c0e9b06982f19",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.046875,
+        0.044270833333333336,
+        0.953125,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00317",
+      "key": "thronelessDemonKing",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00317/00317_thronelessDemonKing_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 131778,
+      "sha256": "f97cb34e79e33c1276d4ae76d3b06d0b390667cd13859a75306f1deefb4bd784",
+      "originalSHA256": "365451d9777ad8e62de46427e9d847742b76a0f589e073d158122faf8cdf2aaf",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.052734375,
+        0.045572916666666664,
+        0.947265625,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00317",
+      "key": "thronelessDemonKing",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00317/00317_thronelessDemonKing_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 89096,
+      "sha256": "952c22fb702b6ad1bc8dfdcb02f114e0aa2dd416cdb64b2882b5a51c94425146",
+      "originalSHA256": "af8cb88db8adeda93b068bf1dc7fad9eff324607af44b14458ce862a922979e9",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00317",
+      "key": "thronelessDemonKing",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00317/00317_thronelessDemonKing_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 168898,
+      "sha256": "0204a2a19c4576976f56ae281ff25116797ded10834a4b5ab9e9922cde2baaed",
+      "originalSHA256": "ce09118b004bae67769871c0fdf8e28ae425eac1cbbf281c3552b75cd4e1f216",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.08588235294117647,
+        0.9770723104056437,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00318",
+      "key": "maskedBroker",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00318/00318_maskedBroker_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 44206,
+      "sha256": "554bcb8fbbcd17c239fb3f3a7a77f9226529733d798b04fa9e53ce68fdd19be6",
+      "originalSHA256": "9064925a614f9ab93efae650fdcbe78d897d4fb1d311cca1c2832a004518cfff",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.09375,
+        0.03125,
+        0.90625,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00318",
+      "key": "maskedBroker",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00318/00318_maskedBroker_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 86932,
+      "sha256": "7b035a95a2675a88d6b3d1fe707250a8386b6d04aa2da3c383d14b172af2d8fd",
+      "originalSHA256": "62bbe68917e7597553ca9e09015992656caa83d6c77bc3a76a901dad40c865c0",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.08203125,
+        0.032552083333333336,
+        0.91796875,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00318",
+      "key": "maskedBroker",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00318/00318_maskedBroker_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 75478,
+      "sha256": "694e530e1488e73ab0897831377c5500dae2441a3cc8911f5770dc0f2458ffd1",
+      "originalSHA256": "ee5d0a9c01d3754fef07c11b878881f89e233e9cc54ad629bfd5852c26436a5d",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.037109375,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00318",
+      "key": "maskedBroker",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00318/00318_maskedBroker_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 102770,
+      "sha256": "370655632023ff579e245326dbb4dd2eb920002ecdff81ab34184adc19468e72",
+      "originalSHA256": "290acc17d17766e581e87dc4853dfe7d4547c965edb9f8d426df79a2a330c622",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.05114638447971781,
+        0.03411764705882353,
+        0.9488536155202821,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00319",
+      "key": "coinEater",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00319/00319_coinEater_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 36134,
+      "sha256": "cf762afb1c59b06c82887da66c57dcb923c8aea6148ccec142951adf63988f78",
+      "originalSHA256": "9912b221ed3f54ee553427d52ec3d867b1e01b694e7179100f5801f48df0d213",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.12760416666666666,
+        0.03125,
+        0.8697916666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00319",
+      "key": "coinEater",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00319/00319_coinEater_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 81226,
+      "sha256": "4f272b2e08432f7885513e97e313c5951716bbfbe0aaef7acc9deb19448b8fae",
+      "originalSHA256": "de6aae6e99e3d80732067996cece8768eadcfed6e768f8e7e5789b984e1b81d8",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.03125,
+        0.033854166666666664,
+        0.970703125,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00319",
+      "key": "coinEater",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00319/00319_coinEater_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 73520,
+      "sha256": "5ca4cf7d385940724e531361d77976dcb2dddc566db8f408ebfec45cd7a2c748",
+      "originalSHA256": "8b810043407ce5f100b29388f5b42927884d361480abb37dcd646c2deff47508",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.015625,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00319",
+      "key": "coinEater",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00319/00319_coinEater_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 98998,
+      "sha256": "bff40e0cec2c40d5ad15950076d614c5c702a47f6005af628db170228522f43a",
+      "originalSHA256": "0e8e61f5af8a0395ab47c939567192cb7ced5d3607f4f67911ed9989f5556789",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.03350970017636684,
+        0.03411764705882353,
+        0.9664902998236331,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00320",
+      "key": "hourglassScrivener",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00320/00320_hourglassScrivener_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 45838,
+      "sha256": "5955d57990aaefa39f3a9f882701abd5a0cfdb3da058d631e9b96787cb4e01ec",
+      "originalSHA256": "72aea125d76d5e02fe844c748ee65ece846bf7af7bd201116a7ed113928db37a",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.13020833333333334,
+        0.03125,
+        0.8671875,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00320",
+      "key": "hourglassScrivener",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00320/00320_hourglassScrivener_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 107812,
+      "sha256": "9e60f349e4195527e5cdf75da09dc682a7fe9ad7e8346835ac29b097947d12a9",
+      "originalSHA256": "ae6b76db0c6fd25e8c3d629c789750f0115c67c05c64f6f84d6ebec9061f5ba5",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.052734375,
+        0.033854166666666664,
+        0.947265625,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00320",
+      "key": "hourglassScrivener",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00320/00320_hourglassScrivener_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 64242,
+      "sha256": "d5f28812732145eb44e13f9ab4ff6ef95af88e641236e44592b0d10d175d1651",
+      "originalSHA256": "3bef057d34c838a90fede0ff524b2f06409c1a8162beb3771212f9e5454b5e00",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0859375,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00320",
+      "key": "hourglassScrivener",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00320/00320_hourglassScrivener_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 132898,
+      "sha256": "b2cc5fecf102b439ff12c9a786eed933c4a2cdbdb25c90779aa17d4540d15270",
+      "originalSHA256": "8f565cf68ddc662830a7ff450bde5f106d9aa6161ab7916970010d6dc49b3c30",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.07411764705882352,
+        0.9735449735449735,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00321",
+      "key": "roseContractDemon",
+      "role": "piece",
+      "version": "v02",
+      "path": "assets/characters/00321/00321_roseContractDemon_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 30260,
+      "sha256": "c648ec12593daa624e33f5d268dbeff111107a7181acef12dee23d25215a94cb",
+      "originalSHA256": "51c59d451c52653270c567c9b8ef52b381ac67f99d72712eb56041bd2c5122fd",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.2630208333333333,
+        0.03125,
+        0.7369791666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00321",
+      "key": "roseContractDemon",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00321/00321_roseContractDemon_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 49010,
+      "sha256": "e1e542834b91f51e9a621a3127d661df3a956790b5a0c90ba7f50988a86db674",
+      "originalSHA256": "cd73ea195ed573ec6750b4eba39eae041de0ccee3f3b7330c594742696a5c439",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.23046875,
+        0.033854166666666664,
+        0.76953125,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00321",
+      "key": "roseContractDemon",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00321/00321_roseContractDemon_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 57404,
+      "sha256": "5c6a113cca7f1c10478b2b3879f420bcf0c9f97e1f8979c1205babbddf62dacb",
+      "originalSHA256": "6e6bffde4b86717593ce60d643a2054e876bfef36d4c2660aefdedabe304657c",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.03515625,
+        0.97265625,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00321",
+      "key": "roseContractDemon",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00321/00321_roseContractDemon_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 82640,
+      "sha256": "d963fb44c8165cb633c7e9aca5a034ed0f44211ba2cad91af5addbdc27e8d62b",
+      "originalSHA256": "4eb6348099666331b9728a8165e8819ebe1441813708802d98e3ad281f206d01",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.07583774250440917,
+        0.03529411764705882,
+        0.9223985890652557,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00322",
+      "key": "equivalentArchduke",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00322/00322_equivalentArchduke_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 53586,
+      "sha256": "643957784bb558790f417a8913bf04a255d0ab810a0ac519f67aac0782bf83c1",
+      "originalSHA256": "68323230bbdd363c1733d0f732c061075b717f6ae60779b2c6cf0b96af659476",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.057291666666666664,
+        0.03125,
+        0.9427083333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00322",
+      "key": "equivalentArchduke",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00322/00322_equivalentArchduke_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 98292,
+      "sha256": "09510a3ada9368ecb7a5869ee58d6ef10f960289af596b984989a28c58255be1",
+      "originalSHA256": "e8808345f36fe54b9b6e69fb24d042bf3114d4cc8d84290957c206f972240fdf",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.0390625,
+        0.033854166666666664,
+        0.9609375,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00322",
+      "key": "equivalentArchduke",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00322/00322_equivalentArchduke_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 81006,
+      "sha256": "a15b1b681f5e8aa3dc55e55047c9469d9f8b0fc5167a29ba6729bd8adf76024f",
+      "originalSHA256": "0cc3fca27a1652e3dfcd66b1625b5728dd9ae6c20595c3f1924ba922153f1688",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.123046875,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00322",
+      "key": "equivalentArchduke",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00322/00322_equivalentArchduke_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 127220,
+      "sha256": "35ddb6b96f49b18e5af7e9b6ff84cdea6ea35b4c4fbf11c99819e98262a08e5a",
+      "originalSHA256": "3d0e7dad02437f52a94cedce1484e9325df3fd417d3a5f51a90d344f4dff373f",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.07882352941176471,
+        0.9735449735449735,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00323",
+      "key": "candelabrumLilith",
+      "role": "piece",
+      "version": "v02",
+      "path": "assets/characters/00323/00323_candelabrumLilith_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37726,
+      "sha256": "28d328f4f07a26302337f2ba5d8bd994e119ab9eb233ccbcf274b5852f8225f5",
+      "originalSHA256": "f47e649d50f07ca702262462823fdea2d8de844e358382af20146099d7ac2ec2",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.13802083333333334,
+        0.03125,
+        0.859375,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00323",
+      "key": "candelabrumLilith",
+      "role": "art",
+      "version": "v02",
+      "path": "assets/characters/00323/00323_candelabrumLilith_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 96258,
+      "sha256": "94930a795ab2900efab587c8d853918b85c0bdb3aa4af6874392232bd7173a80",
+      "originalSHA256": "7cdbbc668384e51ec82d28e8266550c0d0f76538d88e4a8b0e8469d93e3ba1d1",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.07421875,
+        0.033854166666666664,
+        0.92578125,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00323",
+      "key": "candelabrumLilith",
+      "role": "face",
+      "version": "v02",
+      "path": "assets/characters/00323/00323_candelabrumLilith_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 69830,
+      "sha256": "248270a89991e745c387adb510dbe6f88a738ddb9ba8be5969b4f7ac67a6a2da",
+      "originalSHA256": "44974c30e01011cbe36d6f7c524af6597077eb74b0bee1a9ac32e816a920065f",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.02734375,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00323",
+      "key": "candelabrumLilith",
+      "role": "attack",
+      "version": "v02",
+      "path": "assets/characters/00323/00323_candelabrumLilith_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 149228,
+      "sha256": "bbc0d2d1d0ef59004f181decd758ebced5b8c22178a361fd445c1216e3001306",
+      "originalSHA256": "9019f8f649ef727d1b6c0baba283f5745d7a5008d106bd52c3a3aca0549cc454",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.029982363315696647,
+        0.03411764705882353,
+        0.9700176366843033,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00324",
+      "key": "twilightLilith",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00324/00324_twilightLilith_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37970,
+      "sha256": "6256bc5dfc66267a63324785fabebcbdf1347e04b7b330c1b4d7218c8e385970",
+      "originalSHA256": "16571188e11c0559783d46642f7d5c3ea96d3db3f6658e3661d235de3ca15fa3",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.15104166666666666,
+        0.03125,
+        0.8489583333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00324",
+      "key": "twilightLilith",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00324/00324_twilightLilith_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 111032,
+      "sha256": "9bc1ecb1ae3db146df1186d49ff97620e912f1ecfb0379c81c54bccce06d6e72",
+      "originalSHA256": "e4cbececf9e626c28cb3d29b85bbf57fc2e638e01e9559ade9d8eaba714c1117",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.025390625,
+        0.033854166666666664,
+        0.974609375,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00324",
+      "key": "twilightLilith",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00324/00324_twilightLilith_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 74014,
+      "sha256": "348a17e718bab547504a470af5a79b07c8cff5f25ada0580e2764110e8e02045",
+      "originalSHA256": "1b8a92857d393c3923669234c15598e9f9bdbc40aae147b365e68d510b4bc8e5",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.01171875,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00324",
+      "key": "twilightLilith",
+      "role": "attack",
+      "version": "v04",
+      "path": "assets/characters/00324/00324_twilightLilith_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 130936,
+      "sha256": "fb347a545fe6be15a643eeca26690c474dcb6b77859768b277096c9cefaa5057",
+      "originalSHA256": "3ce0a99278364c66496cc399ce48103cf6fc862318f2042870e7f4643cbde9c2",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.03880070546737213,
+        0.03411764705882353,
+        0.9611992945326279,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00325",
+      "key": "waterMirrorLilith",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00325/00325_waterMirrorLilith_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 46942,
+      "sha256": "8f16bc0fad3ddfb866b348458bd5b13311f87dbe1288239031591946c7360cf6",
+      "originalSHA256": "fcd12d5b8f19bc346563121e2a83859d236ad519895b20d6ec08453ab73fd6b3",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.07552083333333333,
+        0.03125,
+        0.9244791666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00325",
+      "key": "waterMirrorLilith",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00325/00325_waterMirrorLilith_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 96478,
+      "sha256": "b759ac40ba615db46b25ee2f500d31d913bdab93a95111826455581b32808cc0",
+      "originalSHA256": "3719868946ee39d7956a1618da17edccaf0e52363cf66f5cf838b84465303cfb",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.0546875,
+        0.03515625,
+        0.9453125,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00325",
+      "key": "waterMirrorLilith",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00325/00325_waterMirrorLilith_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 72992,
+      "sha256": "f46b1105d60e459a87a130511607debe26e6be94a80f0dfd85b9842d3afa57d7",
+      "originalSHA256": "bde13a63a9288977bc1955dfea4dfcab91280980af4c1a7db13de1cbd35f6e72",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.017578125,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00325",
+      "key": "waterMirrorLilith",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00325/00325_waterMirrorLilith_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 112458,
+      "sha256": "c62e027b86c1c59d1ec350673dfbc3b3ea5839826d53ddade335122c9bbba8c9",
+      "originalSHA256": "78a4941bc2739cb489a6dfea9a83d799dad36c83301d5a7224d129af44ffa193",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.14941176470588236,
+        0.9735449735449735,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00326",
+      "key": "frozenMoonLilith",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00326/00326_frozenMoonLilith_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 39800,
+      "sha256": "4ea03601cc099429d2083191e924dac9678696d7ed3c7b970960376cba318772",
+      "originalSHA256": "d1730d2f11e602c3631b963e4638a595f4d84e79d97656e41fff6d0630dadc1d",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.17447916666666666,
+        0.03125,
+        0.8229166666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00326",
+      "key": "frozenMoonLilith",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00326/00326_frozenMoonLilith_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 106922,
+      "sha256": "d1237f29c7be5ddc6817ce3d5adb469feb2f72258c1042a772c8beb6b55b57ac",
+      "originalSHA256": "bc7e9db04b5dfb5e24ff1ba0bf2ca46b70c762c8054fa8dc803c54dba88ca2de",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.046875,
+        0.033854166666666664,
+        0.951171875,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00326",
+      "key": "frozenMoonLilith",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00326/00326_frozenMoonLilith_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 72140,
+      "sha256": "3e34b1202f4e46d08893644e10d5d194de0468647173fb9ed9b2526df4ef71a5",
+      "originalSHA256": "b86e2270193d0164ddaaecd85e1447f1beefc51b8d24dd918ad4b1c09025f042",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00326",
+      "key": "frozenMoonLilith",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00326/00326_frozenMoonLilith_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 150028,
+      "sha256": "efa4625dcc2ee942a298e67d032b50a774ee063f07589c2a575c241f48443448",
+      "originalSHA256": "a49da1251650462650f99c65397bfe7ec708b75a94b17880f325604567789d6e",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.06352941176470588,
+        0.9735449735449735,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00327",
+      "key": "eternalNightLilith",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00327/00327_eternalNightLilith_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 45050,
+      "sha256": "184baf53b4b57ddd37914587b3f10ef4537ff853a0678ceeb42a5dfcad30545b",
+      "originalSHA256": "7fee6f5329e9b66f6eb047a23ede24341ebf0940f177c27f712154188800aa90",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        0.13802083333333334,
+        0.03125,
+        0.8619791666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00327",
+      "key": "eternalNightLilith",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00327/00327_eternalNightLilith_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 94296,
+      "sha256": "5e1c3c08cb63953d91358bf6300193621187e90d7ae3472fe2cac754323447e5",
+      "originalSHA256": "3783e3a17a08f732e3dd2ab7799151c1bb4fcf28260ff42157c9fafa60dc99a6",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.095703125,
+        0.033854166666666664,
+        0.90234375,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00327",
+      "key": "eternalNightLilith",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00327/00327_eternalNightLilith_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 65248,
+      "sha256": "c2e7aee01feada138aefb6960c152bc1b164cb5a8404ad3d8c2df84358f22dc7",
+      "originalSHA256": "cd919684abe82438d69b4fac174f41e88592fc999644a62224d3681f8698cb6c",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.01171875,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00327",
+      "key": "eternalNightLilith",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00327/00327_eternalNightLilith_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 126080,
+      "sha256": "41a4fdc801e4f4d49b07954ab318587c48a0b970faeee975bbd553d628330d0c",
+      "originalSHA256": "c64b801582ea9209f5d3d8a48977746bee851336b05f5b91c5c845a911296b23",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.024691358024691357,
+        0.058823529411764705,
+        0.9717813051146384,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00328",
+      "key": "dreamPerfumer",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00328/00328_dreamPerfumer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 36854,
+      "sha256": "b423a49cac3b87e7e314a94bad7c9b77033f18df49d7056fb7fa9b5234a2f2db",
+      "originalSHA256": "a22a637d5581e0094740753590b836598bc66c67f6b0f01d566ee0a3c17970bb",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.08854166666666667,
+        0.044270833333333336,
+        0.890625,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00328",
+      "key": "dreamPerfumer",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00328/00328_dreamPerfumer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 66010,
+      "sha256": "012046bad3693add3fbc53aa70098aaab9d66d63173e87f8af6b58386edab7ec",
+      "originalSHA256": "eb92fef174f8208a3a26edfa1a279446150c65d244572edc4bfbd561f405855e",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.091796875,
+        0.036458333333333336,
+        0.931640625,
+        0.9778645833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00328",
+      "key": "dreamPerfumer",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00328/00328_dreamPerfumer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 58790,
+      "sha256": "8d3618714dd25760907c9209b1b33ca4aa39a988abcfa94d5b118a1407400837",
+      "originalSHA256": "04b8127da72d48234c902a3d4cf50f3abf3a22e32b5c2bf02c6f5f8fc8773d1a",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00328",
+      "key": "dreamPerfumer",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00328/00328_dreamPerfumer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 96240,
+      "sha256": "0eac04a599b7a9ad3866136aaca779b323727f1cebc4d824864f4f29c1b950e3",
+      "originalSHA256": "2d7e80140bbb8d1ee070ce02576a417bfbdcc5c1ed792ae15c28151ac8957eb5",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.019400352733686066,
+        0.04941176470588235,
+        0.9770723104056437,
+        0.9729411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00329",
+      "key": "moonWindowDiva",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00329/00329_moonWindowDiva_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 38246,
+      "sha256": "5248e6b7d4617f637dab6c8f08574a50924a1d463ba0d2bde5e7fb6d36cde62c",
+      "originalSHA256": "7c166cf3ec8a59555228fea30687d4ba980933a7d9550c984cedb0352f242c99",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.08854166666666667,
+        0.041666666666666664,
+        0.8854166666666666,
+        0.9609375
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00329",
+      "key": "moonWindowDiva",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00329/00329_moonWindowDiva_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 79294,
+      "sha256": "e34a3afa266b6efa980c04f88b3e01da3d08b38ddae5aa51bcdabcfd45aadae3",
+      "originalSHA256": "a09ea6b33a43e14b6975bc1e84787b1678f2cda74140b644bc8019e80d4cad95",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.001953125,
+        0.006510416666666667,
+        0.982421875,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00329",
+      "key": "moonWindowDiva",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00329/00329_moonWindowDiva_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 53852,
+      "sha256": "c22ab324022469bb59d9a99cf59891fadb8fe9d61822e4c3c78a8726b93473d8",
+      "originalSHA256": "47d4784d20cecaa6e37efae07e7d70b5c53fa82db0f5dc389feb126323a69e59",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00329",
+      "key": "moonWindowDiva",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00329/00329_moonWindowDiva_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 120344,
+      "sha256": "a5eea25277d1a502bb2a1b55955bfd5a072eabe86249feb9d29fab84ee1115fa",
+      "originalSHA256": "eea3a0e415aa01fe7fb241abdcb80ff35e6893ac3408d66649e3c6d7d02d710c",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.03764705882352941,
+        0.9753086419753086,
+        0.9611764705882353
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00330",
+      "key": "dreamInnServer",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00330/00330_dreamInnServer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 36524,
+      "sha256": "676fb8ed7b29af3dad0ffd697ef9abedd7a690eb8d5268e59b84f310cafeb0ee",
+      "originalSHA256": "686438f32e3340b507a93517666aa0b5302fca6610a5d75a7a97df3d61c644be",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.06770833333333333,
+        0.044270833333333336,
+        0.8932291666666666,
+        0.9583333333333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00330",
+      "key": "dreamInnServer",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00330/00330_dreamInnServer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 75342,
+      "sha256": "50554f65b2f3662d2e9b5959017c687612f2e213f16b39a86c17919bdf673ff5",
+      "originalSHA256": "f2b9004ca3ec7a48edac73a39d4e684b718cfe8196d00b8dd165aa0cc5923cd7",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.001953125,
+        0.020833333333333332,
+        0.974609375,
+        0.98828125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00330",
+      "key": "dreamInnServer",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00330/00330_dreamInnServer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 59630,
+      "sha256": "7c90aa3e60242990891add3b0773363b9a5de97d9ac970bfbe656ccb237f08d2",
+      "originalSHA256": "d524281fa00948a4469cba993df4ec6778711f69051239ee74bff66f6d158d83",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00330",
+      "key": "dreamInnServer",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00330/00330_dreamInnServer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 105570,
+      "sha256": "c825cb33e7c3f4ac4a68d69dff10d2f1f6094acd962e312a1900713d539c5d02",
+      "originalSHA256": "3cea892f5d070920d7df0681cd52a12f867fff3bb507b9f0e6d0fd0664b900b6",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.0,
+        0.03294117647058824,
+        0.9735449735449735,
+        0.9929411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00331",
+      "key": "scarletDancer",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00331/00331_scarletDancer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37854,
+      "sha256": "3551381e4beee180e5494af429eef35f2ea23eb0175a454a2f8e07de92fe9f2c",
+      "originalSHA256": "7354bd3be124f4d7986ab2294ef7768d3fd7822cd933dfa9be8e72d5da970129",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.059895833333333336,
+        0.041666666666666664,
+        0.8697916666666666,
+        0.9583333333333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00331",
+      "key": "scarletDancer",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00331/00331_scarletDancer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 76690,
+      "sha256": "b6f59d9083995b4334e4a7354a7028794bdfe90de1a1d84432a29cdeb413c3b0",
+      "originalSHA256": "f0a7be441cc1aed2c674311128b29cb5df77a3c5edfb6b4e273c2bb6177f2200",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.017578125,
+        0.01171875,
+        0.978515625,
+        0.9674479166666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00331",
+      "key": "scarletDancer",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00331/00331_scarletDancer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 57708,
+      "sha256": "437c82efb221cd1d52adcb58421628a5b2b939e5ecda1c10b7a5f0c7eb1dc1d8",
+      "originalSHA256": "4fd46593a8b13b0509616e32c37862dde593c2baf321a34aadf7d71bcae71bda",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00331",
+      "key": "scarletDancer",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00331/00331_scarletDancer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 116250,
+      "sha256": "ae62a8322f2d9f379d37e41338c45c563941e0dfc5fe65debb36a90ea493f42e",
+      "originalSHA256": "3ab0356abfabcbed0cf23ae220d2a7b8e4488ebe7ebb1b168fd5eb46f8a44fd8",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.04938271604938271,
+        0.047058823529411764,
+        0.9365079365079365,
+        0.9541176470588235
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00332",
+      "key": "blackRoseMaid",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00332/00332_blackRoseMaid_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 30644,
+      "sha256": "a4f61e0ebb2faa6d56c82477f3b6a8bc7fa265c3207aee7faa6c0e7d32042f3a",
+      "originalSHA256": "e1203bd8cb0e20efaf542a084fee304505f798a1d8c63114677b8809e55abc03",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.19270833333333334,
+        0.044270833333333336,
+        0.8932291666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00332",
+      "key": "blackRoseMaid",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00332/00332_blackRoseMaid_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 72348,
+      "sha256": "0d7004bd781c4b487122ad8c0d9c72a6b8688e9cd4b34cce1700931f70343b92",
+      "originalSHA256": "8736b61a536f0fb7b72672fff48f02016b39838145de51eb12680b9ee4828c40",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.07421875,
+        0.046875,
+        0.92578125,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00332",
+      "key": "blackRoseMaid",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00332/00332_blackRoseMaid_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 55784,
+      "sha256": "5e330ff8f1fa82c1f720e16f1f8f7d82e90b7cbdbc6fc2109bcd9f6217de7ee5",
+      "originalSHA256": "f1d77cf1b8572a00570ff5dc3799c25129b65acd2ca55fd8ca060f90e9c8ea90",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.015625,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00332",
+      "key": "blackRoseMaid",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00332/00332_blackRoseMaid_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 108462,
+      "sha256": "0a5a4b2a799cea0d968fe37e9925bbf0fa6ad3a8de606e3311089dc61734a9aa",
+      "originalSHA256": "db555417d8552ce7b5c21bb2b5f86d6ff02f05f8d1a2ec2ababa54de0e5af6cc",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02821869488536155,
+        0.021176470588235293,
+        0.9805996472663139,
+        0.9694117647058823
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00333",
+      "key": "pearlDiviner",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00333/00333_pearlDiviner_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 36126,
+      "sha256": "2801379e76be5d68d940ea8573b63a4b49aa374156f303bd8a3b5cd9068094e4",
+      "originalSHA256": "3501afd94d978ecae5927ec587868b282a513f4405e67e974383c0ba15526a2f",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.1171875,
+        0.044270833333333336,
+        0.921875,
+        0.9583333333333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00333",
+      "key": "pearlDiviner",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00333/00333_pearlDiviner_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 87360,
+      "sha256": "c9922ee4538bdd7076a839d9ff3116b0c905fb4469867196a1be8a7de5b261e6",
+      "originalSHA256": "1ec86151bd977970bc92ac95fe731e0ed771d5cb69874f0a10ef9e7f183c0e6c",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.00390625,
+        0.0026041666666666665,
+        1.0,
+        0.9908854166666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00333",
+      "key": "pearlDiviner",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00333/00333_pearlDiviner_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 52862,
+      "sha256": "42f2e37051ab859ac08c880e0dd49b268c069f154da17a0277666dd0e5712e5b",
+      "originalSHA256": "3c4c5728cde8d40d3b8b2eca0d0e04faa3c0d5df46aaf28af78b80268e77c261",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00333",
+      "key": "pearlDiviner",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00333/00333_pearlDiviner_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 143496,
+      "sha256": "86541d66decf36668b29a566a117195afe0ea06ab35751974d62e775d758152e",
+      "originalSHA256": "680efbd58ef682e78667705cf1dc2750158c33e7fa7285e14a45522ae2f2d6e7",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.031746031746031744,
+        0.03764705882352941,
+        0.9929453262786596,
+        0.9964705882352941
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00334",
+      "key": "thornRingmaster",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00334/00334_thornRingmaster_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 34656,
+      "sha256": "993717beec39907955a65a25d51bad0c35e9b9dfa6b486ed68926cf8954634b4",
+      "originalSHA256": "11e849991d4d4cea2bdf066a4541bd85569b947b03e98ae941530ff10a1ff2f8",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.06510416666666667,
+        0.041666666666666664,
+        0.9505208333333334,
+        0.9583333333333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00334",
+      "key": "thornRingmaster",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00334/00334_thornRingmaster_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 74600,
+      "sha256": "67a0d972abbdd3d9cd6536c53226d20b705389dc9acdaa77615094e87e4bed07",
+      "originalSHA256": "78dd433277d26a4f0f4c29e6b0caea13c7a80d56c2cb08970fdec5eeb36aba1d",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.001953125,
+        0.02734375,
+        0.984375,
+        0.9609375
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00334",
+      "key": "thornRingmaster",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00334/00334_thornRingmaster_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 63042,
+      "sha256": "bff9bd162e63a5edccbc54ed7b2cb5e63429e0faaa964ecfd6f1ad19545b53ab",
+      "originalSHA256": "5504c0191f056a105fe2116de964a2dca7d922b59ff03c8ab9d62b9543ac8634",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00334",
+      "key": "thornRingmaster",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00334/00334_thornRingmaster_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 100744,
+      "sha256": "c2537698251a3aa2b6aa3ca699e7e49fd998d5796c859e6ed0f1a8284cba839f",
+      "originalSHA256": "260eedeb5a755f553f372b3a687f3cc97a67086665b8b2a6a3bdcfca146d0a95",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.005291005291005291,
+        0.02235294117647059,
+        0.9841269841269841,
+        0.991764705882353
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00335",
+      "key": "dreamPathThief",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00335/00335_dreamPathThief_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 31350,
+      "sha256": "b9d86d92a8d505733eab5293f358e89b646673d0a66e26e88259a8fbe2ab69af",
+      "originalSHA256": "d1094374183bdd12574ee88affded930c0b805a39c56a5c7d9b56d392c937d80",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.078125,
+        0.044270833333333336,
+        0.8541666666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00335",
+      "key": "dreamPathThief",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00335/00335_dreamPathThief_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 71780,
+      "sha256": "cef9d9d164ffa1186121b81bf3183fb72fdd74a82fddfe5110f495a63962c731",
+      "originalSHA256": "219127027f80172d9f0b666a2ce6042f3e4422cbb5d2e36caaf0f5a0f290485c",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.03515625,
+        0.013020833333333334,
+        0.94921875,
+        0.9765625
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00335",
+      "key": "dreamPathThief",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00335/00335_dreamPathThief_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 53946,
+      "sha256": "6a0a760d970622f70317f988dde0197bbbeb7737f838d734759dbecdd3ed852e",
+      "originalSHA256": "3501d0f7e9fd94280ee888ada3e33a6875e7699960fb811ac0a308f8df5bbe6a",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00335",
+      "key": "dreamPathThief",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00335/00335_dreamPathThief_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 85882,
+      "sha256": "b09644077996cef9d2458d021cd244dc028bc92a7db94a241213c081dbc4fc7a",
+      "originalSHA256": "3e35af62fba39253c7a9ce2c090ac9a49456b29260789a366f2db93ec7f39456",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.03529411764705882,
+        0.9770723104056437,
+        0.9552941176470588
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00336",
+      "key": "amberPerfumer",
+      "role": "piece",
+      "version": "v03",
+      "path": "assets/characters/00336/00336_amberPerfumer_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 32552,
+      "sha256": "f8d47bd714b4d9e204c9ac22bfedb46ac777622e185b70272fa902b1d8d6afe3",
+      "originalSHA256": "a58e2c08d83b28fa7ef1170e4f3398651eb222fe736c07aadd2ecd21fac59cd6",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.09375,
+        0.044270833333333336,
+        0.8932291666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00336",
+      "key": "amberPerfumer",
+      "role": "art",
+      "version": "v03",
+      "path": "assets/characters/00336/00336_amberPerfumer_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 64410,
+      "sha256": "1a564c3f569401b73eb03101869a692a9cb644cd0d0d0d1ac7a017086c058b92",
+      "originalSHA256": "fa6fb8606aebff48d7d026333c4994873b8574ebbc80303041cbc8cc7ebce93d",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.111328125,
+        0.045572916666666664,
+        0.96484375,
+        0.9752604166666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00336",
+      "key": "amberPerfumer",
+      "role": "face",
+      "version": "v03",
+      "path": "assets/characters/00336/00336_amberPerfumer_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 54206,
+      "sha256": "04c3d5cffaa81a2116f013a348ba3cace37a816add9271598f3c6d29dcf25fbb",
+      "originalSHA256": "a3f4e54d2b27896c926c0362c95fa6499550fc5eed13b13934a2968bc0e702bb",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00336",
+      "key": "amberPerfumer",
+      "role": "attack",
+      "version": "v03",
+      "path": "assets/characters/00336/00336_amberPerfumer_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 111090,
+      "sha256": "879d8b298411409cf57813e7f7d9661a7e132fd83c129e8b8870b39b4f2caaac",
+      "originalSHA256": "db5a7024481204013248981b1ce463dea12ab2ec13e2291d230745cebe1fe5ae",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02821869488536155,
+        0.01411764705882353,
+        0.9929453262786596,
+        0.9658823529411765
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00337",
+      "key": "nightmareBride",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00337/00337_nightmareBride_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 41488,
+      "sha256": "6c599633f1472ba00ee8e3a4b907165f6a3359696fca38b6910dea99378fbd3a",
+      "originalSHA256": "acc25183ba2f74d3f65fc5de5989663753e86e1def5dd806d87cd3d3f0a51f79",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.09635416666666667,
+        0.044270833333333336,
+        0.9348958333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00337",
+      "key": "nightmareBride",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00337/00337_nightmareBride_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 105674,
+      "sha256": "83011574d6827820b9eead729554b7ac68e20046abd749fc2fde52aba45a97d5",
+      "originalSHA256": "88354043d5d3a4c8ed5f44415ae05034b4cb9e73585760de491ac0b7d5cd7103",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.044921875,
+        0.046875,
+        0.95703125,
+        0.9544270833333334
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00337",
+      "key": "nightmareBride",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00337/00337_nightmareBride_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 70846,
+      "sha256": "ac3fbc1afd7e53ce8282d7e54819f6c11af969082229aec7ff312b0851efb31d",
+      "originalSHA256": "e2205d5d6b8a0c309de2663decac022026d49db11b967e2549683ea5f5037193",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00337",
+      "key": "nightmareBride",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00337/00337_nightmareBride_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 155640,
+      "sha256": "24cabe3e55d093a49ebedf1a21c829807cfb1894268b4561fe37aba8354af225",
+      "originalSHA256": "5a7bf80e93bb926079098d0e3807bf17a29705943acf1c23bba4943669c9fccc",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02821869488536155,
+        0.058823529411764705,
+        0.9735449735449735,
+        0.9882352941176471
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    }
+  ]
+}
