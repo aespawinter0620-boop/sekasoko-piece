@@ -1,0 +1,47 @@
+name: Publish verified PC portable HTML
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing verified version tag
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_TAG: ${{ inputs.tag }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require an existing tag at a verified main commit
+        run: |
+          python3 -c 'import os,re;assert re.fullmatch(r"v0\.0\.\d+(?:\.\d+)?",os.environ["SOURCE_TAG"])'
+          SOURCE_SHA=$(git rev-parse HEAD)
+          gh run list --workflow ci.yml --commit "$SOURCE_SHA" --limit 100 --json status,conclusion,event,headBranch > /tmp/verified-runs.json
+          python3 -c 'import json;assert any(r["status"]=="completed" and r["conclusion"]=="success" and r["event"]=="push" and r["headBranch"]=="main" for r in json.load(open("/tmp/verified-runs.json")))'
+      - name: Build the exact tagged source and media
+        run: |
+          python3 scripts/build.py --prepare --pc
+          python3 scripts/build.py --check
+      - name: Publish a separate versioned PC asset
+        run: |
+          VERSION=$(python3 -c 'import json;print(json.load(open("package.json"))["version"])')
+          test "$SOURCE_TAG" = "v$VERSION"
+          printf 'PC保存版。同じ検証済みタグのソース・全正式素材から生成。通常版の初回保存対象には含みません。\n\n通常版：https://aespawinter0620-boop.github.io/sekasoko-piece/\n\n実機iPhone／SafariとPC file://直接起動は未確認（クラウドの管理ポリシーでfile://禁止）。同一HTMLの実パーサ起動・外部依存0と全復元内容の一致を確認。\n' > /tmp/pc-release.md
+          if gh release view "$SOURCE_TAG" >/dev/null 2>&1; then
+            gh release upload "$SOURCE_TAG" dist/*.html
+          else
+            gh release create "$SOURCE_TAG" dist/*.html --verify-tag --title "VER.$VERSION PC保存版" --notes-file /tmp/pc-release.md
+          fi
+          sha256sum dist/*.html
