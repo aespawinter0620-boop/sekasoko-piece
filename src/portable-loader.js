@@ -15,6 +15,6 @@ else (async()=>{
   try{
     const packed=decodePortable125(document.getElementById('portablePayload').textContent);
     const html=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    document.open();document.write(html);document.close();
+    document.open();document.write(html.replace('</head>','<style>@keyframes sekasokoBootIn{from{opacity:0}to{opacity:1}}body{animation:sekasokoBootIn .24s ease-out}@media(prefers-reduced-motion:reduce){body{animation:none}}</style></head>'));document.close();
   }catch(error){document.getElementById('portableLoading').textContent='起動できませんでした。Safariを更新して、もう一度開いてね。';console.error(error);}
 })();

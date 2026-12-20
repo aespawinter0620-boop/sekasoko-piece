@@ -15,9 +15,16 @@ OUTPUT = ROOT / "index.html"
 
 
 def portable_wrapper(html, encoded):
-    head = html.split('<style>', 1)[0]
-    loader = (SOURCE / 'portable-loader.js').read_text(encoding='utf-8')
-    return (head + '<style>body{margin:0;background:#050b13;color:#ead8ae;font:14px serif}#portableLoading{position:fixed;inset:0;display:grid;place-items:center}</style></head><body><p id="portableLoading" role="status">起動しています…</p><script type="application/octet-stream" id="portablePayload">').encode('utf-8') + encoded + ('</script><script>' + loader + '</script></body></html>').encode('utf-8')
+    head=html.split('<style>',1)[0]
+    template=(SOURCE/'boot.html').read_text()
+    css=template.split('<style>',1)[1].split('</style>',1)[0]
+    body=template.split('<body>',1)[1].split('<script>',1)[0]
+    package=json.loads((ROOT/'package.json').read_text());display='VER.'+package['version'].split('.')[2].zfill(3)
+    icon='data:image/png;base64,'+base64.b64encode((ROOT/'assets/icons/apple-touch-icon.png').read_bytes()).decode('ascii')
+    body=body.replace('__TOUCH_ICON__',icon).replace('__DISPLAY_VERSION__',display).replace('id="status"','id="portableLoading"').replace('起動の準備を確認中…','起動しています…').replace('ゲームデータをこの端末に保存するよ。プレイ記録はそのまま使える。','PC保存版 · このファイルだけで遊べるよ。')
+    loader=(SOURCE/'portable-loader.js').read_text()
+    return (head+'<style>'+css+'</style></head><body>'+body+'<script type="application/octet-stream" id="portablePayload">').encode()+encoded+('</script><script>'+loader+'</script></body></html>').encode()
+
 
 
 def decode_archive(encoded):
@@ -129,7 +136,7 @@ def web_build():
     for key,value in replacements.items():boot=boot.replace(key,value)
     boot=boot.encode('utf-8');boot_url=add(boot,'.html','text/html; charset=utf-8')
     ordered=[files[boot_url],files[game_url]]+[v for k,v in sorted(files.items())if k not in [boot_url,game_url]]
-    record={'format':1,'gameId':'sekasoko-piece','version':version,'displayVersion':display,'sequence':sequence,'loader':1,'game':game_url,'boot':boot_url,'files':ordered,'totalBytes':sum(f['size']for f in ordered)}
+    record={'format':1,'gameId':'sekasoko-piece','version':version,'displayVersion':display,'sequence':sequence,'loader':2,'game':game_url,'boot':boot_url,'files':ordered,'totalBytes':sum(f['size']for f in ordered)}
     record['build']=hashlib.sha256(json.dumps(record,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     manifest=(json.dumps(record,ensure_ascii=False,separators=(',',':'))+'\n').encode('utf-8')
     return {'index.html':boot,'manifest.json':manifest,'sw.js':worker},blobs,record
