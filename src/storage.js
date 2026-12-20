@@ -136,7 +136,7 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
-const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.89',maxBytes:64*1024*1024});
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.89.1',maxBytes:64*1024*1024});
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;

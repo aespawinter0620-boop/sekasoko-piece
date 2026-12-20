@@ -8,13 +8,14 @@ const $ = id => document.getElementById(id);
 const hudCorrectionKey='sekasoko-piece.ui.hud-position-correction.v1';
 const iosDevice=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standaloneMedia=matchMedia('(display-mode: standalone)');
-let hudCorrectionLevel=0;
+let hudCorrectionLevel=0,hudReady0891=false;
 try{const saved=localStorage.getItem(hudCorrectionKey);hudCorrectionLevel=saved==='on'?2:/^[0-5]$/.test(saved)?Number(saved):0;}catch{}
 function syncHudCorrection() {
   const iosHome=iosDevice&&(navigator.standalone===true||standaloneMedia.matches);
   document.documentElement.classList.toggle('ios-home-app',iosHome);
   document.documentElement.classList.toggle('hud-position-corrected',iosHome&&hudCorrectionLevel>0);
   document.documentElement.style.setProperty('--hud-correction-extra',`${hudCorrectionLevel*10}px`);
+  if(hudReady0891)requestAnimationFrame(()=>{fitBattleLayout();paintRoyalFrame();});
   const button=$('hudCorrectionBtn');button.hidden=!iosHome;
   button.setAttribute('aria-pressed',String(hudCorrectionLevel>0));
   button.textContent=`縦画面HUD位置補正：${hudCorrectionLevel?`Lv.${hudCorrectionLevel}（＋${hudCorrectionLevel*10}px）`:'OFF（＋0px）'}`;
@@ -246,6 +247,28 @@ function paintUiFrame(el,w,h,kind){
   const signature=[w,h,kind].join(':');if(el.dataset.frameSignature===signature)return;el.dataset.frameSignature=signature;
   el.innerHTML=kind==='gold'?statusGoldSVG(w,h,'status-gold-mask'):dividerFrame(w,h);
 }
+
+function fitMajorStats0891(){
+ const el=$('inspectorBody').querySelector('.stats');if(!el)return;
+ if(!orientationMedia.matches){el.style.removeProperty('--major-stat-size');return;}
+ el.style.setProperty('--major-stat-size','11px');
+ const available=el.clientWidth;if(!available)return;
+ for(let i=0;i<8&&el.scrollWidth>available;i++){const size=parseFloat(getComputedStyle(el).fontSize);el.style.setProperty('--major-stat-size',Math.max(1,size*available/el.scrollWidth-.05)+'px');}
+}
+function applyHudShift0891(){
+ const root=document.querySelector('.battle-layout'),html=document.documentElement;
+ const current=parseFloat(getComputedStyle(html).getPropertyValue('--battle-hud-shift'))||0;
+ const requested=orientationMedia.matches&&html.classList.contains('ios-home-app')?hudCorrectionLevel*10:0;
+ const nodes=['hud','inspector','enemyTray','playerTray','portraitControlsSlot','menuBtn'].map($).filter(Boolean);
+ const bottoms=nodes.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect().bottom-current);
+ const frame=boardFrameVisibleRect();if(frame)bottoms.push(frame.bottom-current);
+ const safe=parseFloat(getComputedStyle(html).getPropertyValue('--battle-safe-bottom'))||0;
+ const viewportBottom=Math.min(innerHeight,window.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight)-safe;
+ const shift=requested?Math.max(0,Math.min(requested,Math.floor(viewportBottom-Math.max(...bottoms)))):0;
+ html.style.setProperty('--battle-hud-shift',shift+'px');root.dataset.hudShift=String(shift);root.dataset.hudRequested=String(requested);
+ const r=root.getBoundingClientRect();html.style.setProperty('--command-offset-bottom',Math.max(0,innerHeight-r.bottom)+'px');
+}
+
 function fitStatusFrame(){
   const visible=boardFrameVisibleRect();if(!visible)return;
   const portrait=orientationMedia.matches,compact=document.body.classList.contains('compact-landscape'),root=document.querySelector('.battle-layout'),region=$('commandRegion'),inspector=$('inspector'),frame=$('statusFrame'),slot=$('portraitControlsSlot');
@@ -273,7 +296,7 @@ function fitStatusFrame(){
   Object.assign($('inspectorScroll').style,{left:ix+'px',top:iy+'px',width:iw+'px',height:ih+'px'});
   inspector.style.setProperty('--status-head-left',(portrait?ix:0)+'px');inspector.style.setProperty('--status-head-top',(portrait?pad:iy+2)+'px');
   // Inner ornaments removed; the independent outer gold perimeter stays unchanged.
-  fitNormalPortrait();
+  fitNormalPortrait();fitMajorStats0891();applyHudShift0891();
 }
 new ResizeObserver(fitStatusFrame).observe($('inspector'));
 new ResizeObserver(paintRoyalFrame).observe($('boardAssembly'));
@@ -1476,7 +1499,7 @@ document.addEventListener('keydown',event=>{
   else if(!event.shiftKey&&(document.activeElement===last||document.activeElement===modal)){event.preventDefault();first.focus();}
 });
 // HOME_UI_SOURCE
-fitBattleLayout();paintProjection();render();saveState();
+hudReady0891=true;fitBattleLayout();paintProjection();render();saveState();
 resumeSavedGame084();
 // Read-only snapshot allows reproducible QA without affecting gameplay.
 if(state.balanceMigrationNotice){const notice=state.balanceMigrationNotice;delete state.balanceMigrationNotice;saveState();toast(notice);}
