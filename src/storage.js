@@ -6,11 +6,8 @@ const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
 
-function load() {
-  readError = false;
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw == null) return null;
+// Decode and migrate a detached record. Candidate inspection never touches live storage.
+function decodeRecord(raw) {
     const data = JSON.parse(raw), c = data.collection, s = data.exploration;
     let awakeningMigrated=false;
     // Additive VER.010 migration: keep ownership, IDs and progress; fill only new fields.
@@ -74,9 +71,16 @@ function load() {
     c.catalog=clone(catalog);restoredProgress.catalog=clone(catalog);
     const royal=RoyalDiscovery.merge(RoyalDiscovery.migrate(c),RoyalDiscovery.migrate(restoredProgress));c.royalCatalog=clone(royal);restoredProgress.royalCatalog=clone(royal);
     c.library079=Library.merge(c.library079,restoredProgress.library079);restoredProgress.library079=clone(c.library079);Library.reconcile(restoredProgress);c.library079=clone(restoredProgress.library079);
-    if(awakeningMigrated)localStorage.setItem(KEY,JSON.stringify(data));
-    return data;
-  } catch (_) { readError = true; return null; }
+    return {data,migrated:awakeningMigrated};
+}
+function load() {
+  readError=false;
+  try {
+    const raw=localStorage.getItem(KEY);if(raw===null)return null;
+    const result=decodeRecord(raw);
+    if(result.migrated)localStorage.setItem(KEY,JSON.stringify(result.data));
+    return result.data;
+  }catch(_){readError=true;return null;}
 }
 
 function sync(collection, state) {
@@ -127,10 +131,97 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.84',maxBytes:64*1024*1024});
+const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
+const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(v);
+const knownType=v=>typeof v==='string'&&Object.hasOwn(MASTER,v);
+const need=(ok,message)=>{if(!ok)throw Error(message);};
+const byteSize=text=>typeof TextEncoder==='function'?new TextEncoder().encode(text).byteLength:new Blob([text]).size;
+function validateRecord(data){
+  need(obj(data)&&data.schema===1&&Object.keys(data).every(k=>['schema','collection','exploration'].includes(k)),'ゲーム記録の形式が対応外です（schema 1が必要）。');
+  const queue=[[data,0]];
+  while(queue.length){const [v,depth]=queue.pop();need(depth<80,'記録の構造が深すぎます。');if(typeof v==='number')need(Number.isFinite(v),'記録に不正な数値があります。');if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){need(!['__proto__','prototype','constructor'].includes(k),'記録に未対応の項目があります。');queue.push([x,depth+1]);}}
+  const c=data.collection,s=data.exploration;
+  need(obj(c)&&obj(s)&&obj(c.king)&&c.king.type==='king'&&Array.isArray(c.roster)&&Array.isArray(c.formation),'所有記録の必須項目がありません。');
+  need(Array.isArray(s.roster)&&Array.isArray(s.formation)&&Array.isArray(s.units)&&obj(s.hands)&&Array.isArray(s.hands.player)&&Array.isArray(s.hands.enemy),'探索記録の必須項目がありません。');
+  need(['preparation','placement','player','enemy','victory','defeat','clear','returned'].includes(s.phase)&&int(s.floor,1,100)&&int(s.turn,1)&&int(c.nextId,1)&&s.nextId===c.nextId&&s.kingId===c.king.id,'階層・手番・個体番号の記録が不正です。');
+  const owned=[c.king,...c.roster],owners=new Map();
+  function piece(p){need(obj(p)&&validId(p.id)&&knownType(p.type),'個体IDまたはキャラクター種別が不正です。');for(const [k,min,max]of [['level',1],['exp',0],['awakening',p.type==='king'?0:1,10],['awakeningCarry',0],['awakeningRulesVersion',0,83],['hp',0],['maxHp',1],['ultimateGauge',0,5]])if(p[k]!==undefined)need(int(p[k],min,max),'個体のHP・成長・覚醒・ゲージが不正です。');}
+  for(const p of owned){piece(p);need(!owners.has(p.id),'所有個体IDが重複しています。');owners.set(p.id,p);}
+  need(c.roster.every(p=>p.type!=='king'),'王を通常手駒として扱う記録は復元できません。');
+  for(const p of s.roster)piece(p);if(s.king)piece(s.king);
+  need(c.formation.length<=ARMY_RULES.maxHandPieces&&new Set(c.formation).size===c.formation.length&&c.formation.every(id=>owners.has(id)&&id!==c.king.id),'編成が存在しない個体や重複個体を参照しています。');
+  need(JSON.stringify(c.roster)===JSON.stringify(s.roster)&&JSON.stringify(c.formation)===JSON.stringify(s.formation),'所有と探索の個体・編成記録が一致しません。');
+  for(const source of [c,s])if(source.retiredOwnedIds!==undefined)need(Array.isArray(source.retiredOwnedIds),'消費済み個体の一覧が不正です。');
+  const retired=new Set([...(c.retiredOwnedIds||[]),...(s.retiredOwnedIds||[])]),knownOwned=id=>validId(id)&&(owners.has(id)||retired.has(id));
+  need([...retired].every(id=>validId(id)&&!owners.has(id)),'消費済み個体の記録が不正です。');
+  const battle=new Map(),positions=new Set();
+  const groups=[['board',s.units],['player',s.hands.player],['enemy',s.hands.enemy],['consumed',s.consumedUnits||[]],['annihilated',s.annihilatedUnits||[]]];
+  for(const [where,rows]of groups){need(Array.isArray(rows),'盤上・駒台の記録が不正です。');for(const p of rows){piece(p);need(!battle.has(p.id)&&['player','enemy'].includes(p.side)&&p.side===p.currentSide&&['player','enemy'].includes(p.originSide),'戦闘個体ID・所属が不正または重複しています。');battle.set(p.id,p);
+    need(int(p.hp,0)&&int(p.maxHp,1)&&p.hp<=p.maxHp,'戦闘個体の残HPが不正です。');
+    if(where==='board'){const xy=p.x+','+p.y;need(p.location==='board'&&p.hp>0&&int(p.x,0,6)&&int(p.y,0,4)&&!positions.has(xy),'盤上の位置または残HPが不正です。');positions.add(xy);}else if(['player','enemy'].includes(where))need(p.location==='hand'&&p.side===where&&(p.x==null&&p.y==null),'駒台の所属・位置が不正です。');
+    if(p.rosterId!=null)need(owners.has(p.rosterId)&&owners.get(p.rosterId).type===p.type,'戦闘個体が存在しない所有個体を参照しています。');
+    if(p.divineForm!==undefined)need(['statue','ascended'].includes(p.divineForm),'王の形態が不正です。');
+    if(p.kingType077!=null)need(p.type==='king'&&knownType(p.kingType077)&&p.kingType077!=='king','敵KINGの元種別が不正です。');
+  }}
+  if(['placement','player','enemy'].includes(s.phase))for(const side of ['player','enemy'])need(s.units.filter(p=>p.type==='king'&&p.side===side).length===1,'戦闘中の王の記録が不足または重複しています。');
+  for(const [unit,id]of Object.entries(s.ownershipByUnit||{}))need(validId(unit)&&owners.has(id)&&(!battle.has(unit)||battle.get(unit).type===owners.get(id).type),'所有個体との対応関係が不正です。');
+  for(const source of [c,s]){
+    for(const k of ['crystals','totalActions','lastCrystalReward'])if(source[k]!==undefined)need(int(source[k]),'経験・行動数の記録が不正です。');
+    if(source.records)for(const k of ['maxDepth','maxClearedFloor'])need(int(source.records[k]||0,0,100),'到達記録が不正です。');
+    if(source.player){const p=source.player;need(obj(p)&&int(p.rank,1)&&int(p.exp)&&int(p.rewardedRank??p.rank,1)&&Array.isArray(p.firstClearedFloors)&&p.firstClearedFloors.every(n=>int(n,1,100))&&Array.isArray(p.pendingRewards),'プレイヤーRank・報酬の記録が不正です。');}
+    if(source.economy){const e=source.economy;need(e.version===78&&['wd','clearedFloors','freeRefreshes'].every(k=>int(e[k])),'WD・無料権の記録が不正です。');}
+    if(source.summon080){const q=source.summon080;need(q.version===80&&int(q.total)&&int(q.sinceS,0,29)&&int(q.nextId,1),'召喚回数・天井の記録が不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&[1,10].includes(tx.count)&&Array.isArray(tx.items)&&tx.items.length===tx.count&&['before','balance','cost'].every(k=>int(tx[k]))&&tx.items.every(p=>knownType(p.type)&&p.type!=='king'&&knownOwned(p.ownedId)&&p.rank===Growth.rank(p.type)&&['normal','rainbow','promotion','sisters'].includes(p.variant)),'召喚の確定結果が不正です。');}
+    if(source.shop081){const q=source.shop081;need(q.version===81&&Shop.ranks.includes(q.rank)&&typeof q.initialized==='boolean'&&int(q.nextOffer,1)&&int(q.nextId,1)&&Array.isArray(q.stock),'店舗の投資・陳列記録が不正です。');need(new Set(q.stock.map(p=>p.id)).size===q.stock.length&&q.stock.every(p=>obj(p)&&validId(p.id)&&knownType(p.type)&&p.type!=='king'&&int(p.base)&&int(p.price)&&typeof p.sold==='boolean'&&typeof p.discount==='boolean')&&(!q.hold||q.stock.some(p=>p.id===q.hold&&!p.sold)),'店舗の陳列・取り置きが不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&['buy','refresh','invest'].includes(tx.kind)&&['before','balance','cost'].every(k=>int(tx[k]))&&Shop.ranks.includes(tx.rank)&&(tx.kind!=='buy'||obj(tx.piece)&&knownOwned(tx.piece.id)&&knownType(tx.piece.type)&&obj(tx.offer)&&tx.offer.type===tx.piece.type&&int(tx.offer.price)&&int(tx.offer.base)&&typeof tx.offer.discount==='boolean'),'店舗の確定結果が不正です。');}
+    for(const [id,v]of Object.entries(source.deploymentLayout||{}))need(owners.has(id)&&obj(v)&&int(v.x,0,2)&&int(v.y,0,4),'初期配置が存在しない個体または盤外を参照しています。');
+  }
+  for(const key of ['economy','summon080','shop081','player'])if(c[key]&&s[key])need(JSON.stringify(c[key])===JSON.stringify(s[key]),'所有と探索の'+key+'記録が一致しません。');
+  for(const [id,v]of Object.entries(s.expeditionVitals||{}))need(owners.has(id)&&obj(v)&&int(v.hp,0)&&(v.unavailable===undefined||typeof v.unavailable==='boolean'),'探索HPの個体参照・値が不正です。');
+  for(const [id,v]of Object.entries(s.expeditionGauges||{}))need(owners.has(id)&&int(v,0,5),'探索ゲージの個体参照・値が不正です。');
+  if(s.expeditionParty){const p=s.expeditionParty;for(const key of ['fixedIds','stockIds','reserveIds'])if(p[key]!=null)need(Array.isArray(p[key])&&new Set(p[key]).size===p[key].length&&p[key].every(id=>owners.has(id)),'探索軍団が存在しない個体を参照しています。');}
+  if(s.expeditionResult){const r=s.expeditionResult;need(obj(r)&&['return','defeat','clear'].includes(r.reason)&&Array.isArray(r.acquired),'探索結果の記録が不正です。');for(const p of r.acquired){piece(p);need(knownOwned(p.id),'探索結果が存在しない個体を参照しています。');}if(r.acknowledged!==undefined)need(typeof r.acknowledged==='boolean','結果確認状態が不正です。');}
+  if(s.rankFusionResult)need(obj(s.rankFusionResult)&&knownType(s.rankFusionResult.type)&&knownOwned(s.rankFusionResult.rosterId)&&typeof s.rankFusionResult.pending==='boolean','合成の確定結果が不正です。');
+  for(const p of s.lastRewardDetails||[])need(obj(p)&&knownType(p.type)&&knownOwned(p.rosterId)&&validId(p.unitId),'獲得済み個体の参照が不正です。');
+  if(s.journey?.newOwnedIds)need(Array.isArray(s.journey.newOwnedIds)&&s.journey.newOwnedIds.every(knownOwned),'探索中の獲得個体参照が不正です。');
+  need(Array.isArray(s.log)&&s.log.every(x=>typeof x==='string')&&obj(s.history)&&Object.values(s.history).every(Array.isArray),'戦闘ログ・行動履歴が不正です。');
+  if(s.acquisition){const q=s.acquisition;need(obj(q)&&int(q.referenceRank,1)&&int(q.total,0,5)&&int(q.remaining,0,q.total)&&Array.isArray(q.candidates)&&Array.isArray(q.results)&&q.candidates.every(p=>validId(p.unitId)&&knownType(p.type)&&p.type!=='king'&&typeof p.chance==='number'&&p.chance>=0&&p.chance<=1&&(!p.acquiredId||knownOwned(p.acquiredId))),'獲得抽選の記録が不正です。');need(q.pendingResult==null||int(q.pendingResult,0,q.results.length-1),'獲得結果の確認位置が不正です。');const ids=new Set(q.candidates.map(p=>p.unitId));need(ids.size===q.candidates.length&&q.results.length<=q.total&&q.results.every(r=>obj(r)&&validId(r.unitId)&&typeof r.success==='boolean'&&typeof r.chance==='number'&&r.chance>=0&&r.chance<=1&&(!r.rosterId||knownOwned(r.rosterId))),'獲得結果の個体参照が不正です。');if(q.pendingResult!=null)need(ids.has(q.results[q.pendingResult].unitId),'確認待ち結果の対象個体がありません。');if(q.destination)need(obj(q.destination)&&ids.has(q.destination.unitId)&&knownOwned(q.destination.rosterId),'獲得先選択の参照が不正です。');}
+}
+function currentRecord(){try{return {ok:true,raw:localStorage.getItem(KEY)};}catch(_){return {ok:false,error:'端末内の保存データを読み出せません。'};}}
+function inspectBackup(text){
+  try{
+    const size=typeof text==='string'?byteSize(text):0;need(size>0&&size<=BACKUP_INFO.maxBytes,'空のファイル、または64MiBを超えるファイルは復元できません。');
+    let envelope;try{envelope=JSON.parse(text);}catch(_){throw Error('JSONファイルが壊れているか、JSON以外のファイルです。');}
+    need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
+    need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
+    const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
+    need(version&&int(Number(version[1]),10,84),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
+    validateRecord(envelope.record);
+    const decoded=decodeRecord(JSON.stringify(envelope.record));
+    return {ok:true,candidate:{source:text,createdAt:envelope.createdAt,gameVersion:envelope.gameVersion,data:decoded.data,migrated:decoded.migrated}};
+  }catch(error){return {ok:false,error:/^Invalid /.test(error.message)?'所有・盤面・進行の整合性が一致しないため復元できません。':error.message||'ゲーム記録を検査できませんでした。'};}
+}
+function exportBackup(){
+  try{const current=currentRecord();need(current.ok,current.error);need(current.raw!==null,'書き出せる確定済み記録がありません。');const record=JSON.parse(current.raw);validateRecord(record);decodeRecord(current.raw);
+    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER084_'+createdAt.replace(/[-:.]/g,'')+'.json'};
+  }catch(error){return {ok:false,error:error.message||'確定済み記録を書き出せません。'};}
+}
+function restoreBackup(candidate,expectedRaw){
+  const inspected=inspectBackup(candidate?.source);if(!inspected.ok)return {...inspected,code:'invalid'};
+  if(expectedRaw!==null&&typeof expectedRaw!=='string')return {ok:false,code:'changed',error:'現在の記録を確認し直してね。'};
+  try{if(localStorage.getItem(KEY)!==expectedRaw)return {ok:false,code:'changed',error:'確認中に現在の記録が変わったため、上書き内容を確認し直してね。'};
+    const data=inspected.candidate.data;localStorage.setItem(KEY,JSON.stringify(data));readError=false;return {ok:true,data};
+  }catch(_){return {ok:false,code:'write',error:'復元を書き込めませんでした。容量や保存設定を確認してね。元の記録とプレイ状態は保持しています。'};}
+}
+function lastExport(){try{const v=JSON.parse(localStorage.getItem(EXPORT_KEY));return v&&['file','share','download'].includes(v.kind)&&Number.isFinite(Date.parse(v.at))?v:null;}catch(_){return null;}}
+function noteExport(kind){try{if(!['file','share','download'].includes(kind))return false;localStorage.setItem(EXPORT_KEY,JSON.stringify({kind,at:new Date().toISOString()}));return true;}catch(_){return false;}}
+
 function clear() {
   try { localStorage.removeItem(KEY); readError = false; return true; }
   catch (_) { return false; }
 }
 
-globalThis.Sekasoko.Storage = Object.freeze({ load, save, sync, clear, readFailed:()=>readError });
+globalThis.Sekasoko.Storage = Object.freeze({ load, save, sync, clear, backupInfo:BACKUP_INFO, currentRecord, exportBackup, inspectBackup, restoreBackup, lastExport, noteExport, readFailed:()=>readError });
 })();

@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.83",
+  "version": "0.0.84",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.083 linear awakening and expedition HOME return",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.084 manual save backup and protected restore",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

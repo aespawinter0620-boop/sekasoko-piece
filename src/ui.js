@@ -371,7 +371,7 @@ function openModal(mode, html) {
   showcaseResizeObserver.disconnect();restoreFormationActions();
   closeFlyouts();
   clearTimeout(toastTimer);$('toast').classList.remove('show');
-  modal.classList.toggle('management-modal',['training','awakening','awakeningConfirm','settings','dataManagement','clearSave','showcaseActions'].includes(mode));
+  modal.classList.toggle('management-modal',['training','awakening','awakeningConfirm','settings','dataManagement','backupPreview','clearSave','showcaseActions'].includes(mode));
   modalMode = mode;modal.classList.toggle('starter-modal',mode==='initialChoice');modal.classList.toggle('training-modal',mode==='training');modal.classList.toggle('showcase-modal',['formation','collection','catalog','ownedPiece','catalogPiece'].includes(mode));modal.classList.toggle('showcase-detail',['ownedPiece','catalogPiece'].includes(mode)); modal.classList.toggle('formation-modal', mode === 'formation'); modal.classList.toggle('piece-modal',['piece','ownedPiece','initialDetails'].includes(mode)); modal.classList.toggle('collection-modal',['collection','rankFusion'].includes(mode));modal.classList.toggle('acquisition-modal',['acquisition','acquisitionAbandon'].includes(mode)); modal.innerHTML = html; overlay.hidden = false;
   document.body.style.overflow = 'hidden'; syncPrimaryControls();paintTrayCommands();modal.focus();
 }
@@ -1154,14 +1154,14 @@ function showInitialDetails(type){
 }
 function showInitialChoice(){
   if(Storage.readFailed()){
-    openModal('loadError',`<div class="eyebrow">SAVE DATA PROTECTED</div><h2 id="modalTitle">保存データを読み込めなかった</h2><p>元の保存データは保持しているよ。新規データとして上書きせず、再読込を試してね。全初期化はメニュー→設定→データ管理の確認操作から行える。</p><div class="modal-actions"><button id="retryLoad">再読込</button><button id="loadErrorMenu">メニュー</button></div>`);
-    $('retryLoad').onclick=()=>location.reload();$('loadErrorMenu').onclick=event=>{event.stopPropagation();modalMode='';closeModal();$('menuBtn').click();};return;
+    openModal('loadError',`<div class="eyebrow">SAVE DATA PROTECTED</div><h2 id="modalTitle">保存データを読み込めなかった</h2><p>元の保存データは保持しているよ。新規データとして上書きせず、再読込を試してね。全初期化はメニュー→設定→データ管理の確認操作から行える。</p><div class="modal-actions"><button id="retryLoad">再読込</button><button id="loadBackupBtn">バックアップから復元</button><button id="loadErrorMenu">メニュー</button></div>`);
+    $('loadBackupBtn').onclick=()=>showBackupData084(showInitialChoice);$('retryLoad').onclick=()=>location.reload();$('loadErrorMenu').onclick=event=>{event.stopPropagation();modalMode='';closeModal();$('menuBtn').click();};return;
   }
   const selected=Array.from({length:ARMY_RULES.initialChoiceCount},(_,i)=>{const type=initialChoices[i];return `<button data-initial-remove="${i}" ${type?'':'disabled'}>${type?`${faceHTML(type)}<span>${MASTER[type].name}<small>選択を解除</small></span>`:`手駒 ${i+1} を選択`}</button>`;}).join('');
   const candidates=Engine.initialCandidates();
-  openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">お気に入りの2体と、世界の底へ。</h2><p>王は固定。実装済み全${candidates.length}種類から選べる。通常種は同種2体も可、同種NAMEDは1体まで。</p><div class="starter-selected" aria-label="選択した手駒2枠">${selected}</div></div><div class="starter-candidates">${candidates.map(type=>{const p={type,level:1,awakening:1},m=characterInfo(p),stats=Growth.stats(p),skill=SKILLS[SKILL_LOADOUTS[type]?.ultimate];return `<article class="collection-card"><button data-initial-type="${type}" class="starter-pick" ${initialChoiceAllowed(type)?'':'disabled'}>${faceHTML(type)}<b>${m.name}</b><span>${rankText(p)} ${m.named?'NAMED':''} · Lv.1 · ${starHTML(p)}</span><small>HP ${stats.hp} · ATK ${stats.atk}<br>MOV ${m.move} · RNG ${m.range}</small></button><button class="quiet starter-info" data-initial-info="${type}">性能・特性・必殺を見る</button><small>${Engine.passivesFor(type).map(p=>p.name).join('・')}<br>必殺：${skill?.name||'未設定'}</small></article>`;}).join('')}</div><div class="starter-footer"><span role="status" id="initialChoiceCount">${initialChoices.length} / 2体を選択</span><button id="initialChoiceBegin" class="primary" ${initialChoices.length===2?'':'disabled'}>この2体で開始</button></div>`);
+  openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">お気に入りの2体と、世界の底へ。</h2><p>王は固定。実装済み全${candidates.length}種類から選べる。通常種は同種2体も可、同種NAMEDは1体まで。</p><div class="starter-selected" aria-label="選択した手駒2枠">${selected}</div></div><div class="starter-candidates">${candidates.map(type=>{const p={type,level:1,awakening:1},m=characterInfo(p),stats=Growth.stats(p),skill=SKILLS[SKILL_LOADOUTS[type]?.ultimate];return `<article class="collection-card"><button data-initial-type="${type}" class="starter-pick" ${initialChoiceAllowed(type)?'':'disabled'}>${faceHTML(type)}<b>${m.name}</b><span>${rankText(p)} ${m.named?'NAMED':''} · Lv.1 · ${starHTML(p)}</span><small>HP ${stats.hp} · ATK ${stats.atk}<br>MOV ${m.move} · RNG ${m.range}</small></button><button class="quiet starter-info" data-initial-info="${type}">性能・特性・必殺を見る</button><small>${Engine.passivesFor(type).map(p=>p.name).join('・')}<br>必殺：${skill?.name||'未設定'}</small></article>`;}).join('')}</div><div class="starter-footer"><button id="initialRestoreBackup" class="quiet">バックアップから復元</button><span role="status" id="initialChoiceCount">${initialChoices.length} / 2体を選択</span><button id="initialChoiceBegin" class="primary" ${initialChoices.length===2?'':'disabled'}>この2体で開始</button></div>`);
   modal.querySelectorAll('[data-initial-type]').forEach(b=>b.onclick=()=>selectInitialChoice(b.dataset.initialType));modal.querySelectorAll('[data-initial-info]').forEach(b=>b.onclick=()=>showInitialDetails(b.dataset.initialInfo));modal.querySelectorAll('[data-initial-remove]').forEach(b=>b.onclick=()=>{initialChoices.splice(Number(b.dataset.initialRemove),1);showInitialChoice();});
-  $('initialChoiceBegin').onclick=()=>{if(busy||initialChoices.length!==2)return;busy=true;const r=commitExplorationChange(()=>Engine.completeInitialChoice(state,initialChoices));busy=false;if(!r){showInitialChoice();return;}const placement=commitExplorationChange(()=>Engine.preparePlacement(state));if(placement)leaveHome();closeModal();render();if(!placement)showFormation();};
+  $('initialRestoreBackup').onclick=()=>showBackupData084(showInitialChoice);$('initialChoiceBegin').onclick=()=>{if(busy||initialChoices.length!==2)return;busy=true;const r=commitExplorationChange(()=>Engine.completeInitialChoice(state,initialChoices));busy=false;if(!r){showInitialChoice();return;}const placement=commitExplorationChange(()=>Engine.preparePlacement(state));if(placement)leaveHome();closeModal();render();if(!placement)showFormation();};
 }
 
 function showFormation(){if(Engine.initialChoicePending(state)){showInitialChoice();return;}if(Engine.acquisitionPending(state)){showAcquisition();return;}showShowcase('formation');}
@@ -1387,10 +1387,8 @@ function showSettings(){
   openModal('settings',`<div class="eyebrow">EXPEDITION SETTINGS</div><h2 id="modalTitle">設定</h2><p>表示・演出設定と保存データを管理する。</p><div id="settingsSlot" class="management-card"></div>${homeBackgroundOptions()}<div class="modal-actions"><button id="dataManagementBtn">データ管理</button><button id="settingsBack">盤面へ戻る</button></div>`);
   $('homeBackgroundSelect').onchange=e=>setHomeBackground(e.target.value);$('settingsBack').textContent=homeModalReturn?'HOMEへ戻る':'盤面へ戻る';$('settingsSlot').append($('settingsControls'));$('dataManagementBtn').onclick=showDataManagement;$('settingsBack').onclick=closeModal;
 }
-function showDataManagement(){
-  openModal('dataManagement',`<div class="eyebrow">SETTINGS / DATA MANAGEMENT</div><h2 id="modalTitle">データ管理</h2><div class="management-card"><p>新規探索では所有・育成・記録は保持される。全データ初期化はそれらを削除する、取り消せない操作。</p><p>読込状態：${Storage.readFailed()?'読み込み失敗・元データを保護中':saveWarningShown?'自動保存に失敗・保存設定を確認してね':'この端末へ自動保存'}</p><div id="dataSlot"></div></div><button id="dataBack">設定へ戻る</button>`);
-  $('dataSlot').append($('dataControls'));$('dataBack').onclick=showSettings;
-}
+function showDataManagement(){showBackupData084(showSettings);}
+// BACKUP_UI_SOURCE
 $('manageBtn').onclick=()=>showFormation();$('settingsBtn').onclick=showSettings;$('resumeBtn').onclick=closeFlyouts;
 $('clearSaveBtn').addEventListener('click',()=>{
   if(busy||state.phase==='enemy')return;
@@ -1418,6 +1416,7 @@ document.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(event.key==='Escape'&&['backupPreview','dataManagement'].includes(modalMode)){backupPending084=null;if(modalMode==='backupPreview')showBackupData084(backupBack084);else (backupBack084||showSettings)();return;}
   if(event.key==='Escape'&&modalMode.startsWith('shop')){closeShop081();return;}
   if(event.key==='Escape'&&modalMode.startsWith('summon')){closeSummon080();return;}
   if(event.key==='Escape'&&modalMode.startsWith('library')){backLibrary079();return;}
@@ -1440,13 +1439,7 @@ document.addEventListener('keydown',event=>{
 });
 // HOME_UI_SOURCE
 fitBattleLayout();paintProjection();render();saveState();
-if(state.shop081?.pending){showHome();homeModalReturn=true;stopHomeGuide();openShop081();}
-else if(state.summon080?.pending){showHome();homeModalReturn=true;stopHomeGuide();openSummon080();}
-else if(state.rankFusionResult?.pending&&['preparation','victory'].includes(state.phase)&&!Engine.acquisitionPending(state))showRankFusionResult();
-else if(Storage.readFailed())showFormation();
-else if(state.phase==='preparation'){if(Engine.acquisitionPending(state))showFormation();else showHome();}
-else if(['victory','defeat','clear','returned'].includes(state.phase))showResult();
-else if(state.phase==='enemy')scheduleEnemy();
+resumeSavedGame084();
 // Read-only snapshot allows reproducible QA without affecting gameplay.
 if(state.balanceMigrationNotice){const notice=state.balanceMigrationNotice;delete state.balanceMigrationNotice;saveState();toast(notice);}
 globalThis.Sekasoko.inspect = () => JSON.parse(JSON.stringify(state));
