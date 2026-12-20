@@ -1,0 +1,293 @@
+{
+  "version": "VER.088",
+  "assets": [
+    {
+      "number": "00338",
+      "key": "minaria",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00338/00338_minaria_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 41332,
+      "sha256": "ff7742479e92a99c3f878cca419cbc37102efdee2138971859dffe6ff8f3a693",
+      "originalSHA256": "cf88d8151622043e7a141f61d77202ba33330ca5b79a30b86349c6805cdd0d34",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.15885416666666666,
+        0.044270833333333336,
+        0.8411458333333334,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00338",
+      "key": "minaria",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00338/00338_minaria_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 102498,
+      "sha256": "08fa4b10b82109aec17291737709d09a92f1287c4509a5ca36f029f21d022ee5",
+      "originalSHA256": "005ea6728847e1339ed7a44a64dc99b93d765703b18ba4436379a807890f0c45",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.103515625,
+        0.046875,
+        0.896484375,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00338",
+      "key": "minaria",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00338/00338_minaria_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 119540,
+      "sha256": "6afed7f1d8416dc420b823e62ae6bcdcf71784819f1569fad77f6cde4656cf63",
+      "originalSHA256": "ea1200b0749acafa2e0302bffd92fe366d286bcf4aa740a7e46ba811dc0f813a",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00338",
+      "key": "minaria",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00338/00338_minaria_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 132312,
+      "sha256": "713dadf0e5b2708c16c68884697d2f8b1f77449b3e9a59874f3aae5f683671bc",
+      "originalSHA256": "a3b1f1908845d266d546d90690bddef7468ed965e733e804ef9fb4ca2926f9ef",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.06235294117647059,
+        0.9770723104056437,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00339",
+      "key": "nereis",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00339/00339_nereis_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 37146,
+      "sha256": "2ce707f35294d363c36691c57f787bf8ea0ecf12893ce2c35092e2db43aa2b2a",
+      "originalSHA256": "414919a16e35e2029cccd96a9d6aa4c863fd5e94a00dc0a27310af2a6d79e402",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.19270833333333334,
+        0.044270833333333336,
+        0.8072916666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00339",
+      "key": "nereis",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00339/00339_nereis_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 91532,
+      "sha256": "3134c57fcfcc588e113c6e5dd60f8a4b5d6b437f36cefedd2a89d22f4125275e",
+      "originalSHA256": "00391ae583612b1246322f107979658760c7e7340f5322be444e27a71ad47770",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.171875,
+        0.046875,
+        0.830078125,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00339",
+      "key": "nereis",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00339/00339_nereis_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 112030,
+      "sha256": "608d9615ce43b9f9a6a574be617176c3dbfa3735d84c8bd34ac6d276300394af",
+      "originalSHA256": "7f76372698870fdcc87c9bf9576d2833bb330aad8d6e351a7ec6a4dc13d07219",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00339",
+      "key": "nereis",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00339/00339_nereis_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 134752,
+      "sha256": "d534a6ec94df73062682444971ceae46f73ce7b7e910327476d9dbc018e3a8ed",
+      "originalSHA256": "fc019f6e33f9ce905484e0fe9383c75e84661aea6c0e06d94a5c7edfdda6fc9f",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.02292768959435626,
+        0.06,
+        0.9770723104056437,
+        0.951764705882353
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00340",
+      "key": "luluka",
+      "role": "piece",
+      "version": "v01",
+      "path": "assets/characters/00340/00340_luluka_piece.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 46986,
+      "sha256": "5736c86988bc98cce4f8bbcdbbb0d471582a0865c09dc797cbe349181d9ad36e",
+      "originalSHA256": "a8e6e5e38cd620d4bb02d6ded0dbe0e54862f45ab7e4a1e39011382a82e75ac2",
+      "originalSize": [
+        1024,
+        1024
+      ],
+      "bounds": [
+        0.14583333333333334,
+        0.044270833333333336,
+        0.8541666666666666,
+        0.9557291666666666
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00340",
+      "key": "luluka",
+      "role": "art",
+      "version": "v01",
+      "path": "assets/characters/00340/00340_luluka_art.webp",
+      "width": 512,
+      "height": 768,
+      "bytes": 101858,
+      "sha256": "0c11c7d84a1ea4be0e93b4c9b136e2d47d0084d216d214bffab2b639204ae22f",
+      "originalSHA256": "1d49d37003f0eaaac38fd0c983f7c6f89bf01a121c5cf67863bdcfa7b998d27e",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.146484375,
+        0.046875,
+        0.85546875,
+        0.953125
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00340",
+      "key": "luluka",
+      "role": "face",
+      "version": "v01",
+      "path": "assets/characters/00340/00340_luluka_face.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 117738,
+      "sha256": "09c85939f66026dd73a219b9a6c078d85183f679f456b039d949bdc3246fe82a",
+      "originalSHA256": "3ff89e2b5db54bc70bb014809dcecfefbd5eaf96c142729dadf7ee0709a7e013",
+      "originalSize": [
+        512,
+        512
+      ],
+      "bounds": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    },
+    {
+      "number": "00340",
+      "key": "luluka",
+      "role": "attack",
+      "version": "v01",
+      "path": "assets/characters/00340/00340_luluka_attack.webp",
+      "width": 567,
+      "height": 850,
+      "bytes": 124656,
+      "sha256": "6aa6e865e8111bd68a9d9fb2e3dfa34dcbee7c2f777286d15d105a7ec251dd9e",
+      "originalSHA256": "ad57280696fb8b686536ec7634bae7d5bcbee6f69767422f75e40ef258dcf804",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "bounds": [
+        0.04585537918871252,
+        0.047058823529411764,
+        0.9559082892416225,
+        0.9529411764705882
+      ],
+      "webpQuality": 82,
+      "webpMethod": 4
+    }
+  ]
+}

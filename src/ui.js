@@ -67,7 +67,7 @@ const starHTML=p=>{
 };
 const tacticalInfo=piece=>piece?Engine.statusEffects(state,piece.id).map(e=>`${e.name}${e.role==='source'&&e.targetId?'（付与元）':''}${e.remaining==null?(e.detail?`（${e.detail}）`:'（隣接中）'):` 残り${e.remaining}${e.kind==='bleed'?'回の自軍終了処理':['roar','wingBlessing','champagneCall','schoolBroadcast','lateHabit','morningPractice'].includes(e.kind)?'自軍ターン':'敵軍ターン'}`}`).join(' ／ '):'';
 const tacticalHTML=piece=>piece?Engine.statusEffects(state,piece.id).map(e=>Icon.effect(e,11)+Icon.escape(`${e.name}${e.role==='source'&&e.targetId?'（付与元）':''}${e.remaining==null?(e.detail?'（'+e.detail+'）':'（隣接中）'):' 残り'+e.remaining+(['roar','wingBlessing','champagneCall','schoolBroadcast','lateHabit','morningPractice'].includes(e.kind)?'自軍ターン':'敵軍ターン')}`)).join(' ／ '):'';
-const mirrorInfo=piece=>piece&&Engine.passivesFor(piece).some(p=>p.id==='meikyoShisui')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece)*100)}%`:'';
+const mirrorInfo=piece=>piece&&Engine.passivesFor(piece).some(p=>p.id==='meikyoShisui')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece,state)*100)}%`:'';
 const board = $('board'), pieceLayer = $('pieceLayer'), cells = $('cells'), overlay = $('overlay'), modal = $('modal');
 const names = ['はじまりの回廊','苔むした階段','忘れられた門','薄明の広間','石像の庭','残響の迷宮','深緑の祭壇','竜影の回廊','世界の継ぎ目','底へ続く扉'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -411,6 +411,9 @@ function currentTargets(u) {
 }
 // Shared explanatory diagram; it never reads or changes battle targeting.
 function skillRangeHTML(skill){
+  if(skill?.column088)return '<p>縦表示の横1列・論理x固定の5マス。空列も選択可。水域化し味方の毒・出血・魅了のみ解除。</p>';
+  if(skill?.waterCross088)return '<p>敵単体を中心とする十字5マス。発動前の水域は所有側を問わず300%、通常マスは150%。対象をタップすると確認。</p>';
+  if(skill?.waterRescue088)return '<p>味方→自軍水域の空きマス。距離不問、足止めや前借りの解除・自力移動特性の起動なし。</p>';
   if(skill?.column087)return '<p>論理盤面の縦1列。敵のいる列のマスを選び、もう一度必殺で確定。</p>';
   if(skill?.gaugeSwap087)return '<p>距離3以内の味方→敵の順に選択し、通常ゲージを同時交換。保管ゲージは維持。</p>';
   if(skill?.id!=='petalStorm')return '';
@@ -441,7 +444,7 @@ function paintPieceCommands() {
   const info=Engine.skillInfo(state,u.id).ultimate;if(!info?.usable&&u.type!=='king')return;
   const group=document.createElement('div');group.className='unit-commands';group.dataset.commandUnitId=u.id;Object.assign(group.style,displayPosition(u));
   if(info?.usable||u.type==='king'){
-    const button=document.createElement('button');button.id='pieceUltimateBtn';button.className='unit-command ultimate-command';button.textContent=rescueTargetId?'移動先':pairTargeting()?(pairSelection.length===2?'発動':`${pairSelection.length}/2`):areaPreview()||centerTargeting()&&skillCenter?'発動':centerTargeting()?(info.column087?'列':info.lineRange?'方向':'中心'):'必殺';button.setAttribute('aria-pressed',String(areaPreview()||centerTargeting()||pairTargeting()));button.setAttribute('aria-label',info?`${info.name}${(info.pairAllies||info.pairEnemies)?(pairSelection.length===2?'を発動確定':`の交換対象を2体選択・現在${pairSelection.length}体`):info.centerRange?(skillCenter?'を発動確定':info.lineRange?'の方向を選択':'の中心マスを選択'):info.area?(areaPreview()?'を発動確定':'の範囲を確認'):'を発動'}`:'必殺技未設定');button.disabled=!info?.usable;button.title=info?`${info.name} · ${info.reason||'発動可能'}`:'必殺技未設定';
+    const button=document.createElement('button');button.id='pieceUltimateBtn';button.className='unit-command ultimate-command';button.textContent=rescueTargetId?'移動先':pairTargeting()?(pairSelection.length===2?'発動':`${pairSelection.length}/2`):areaPreview()||centerTargeting()&&skillCenter?'発動':centerTargeting()?((info.column087||info.column088)?'列':info.lineRange?'方向':'中心'):'必殺';button.setAttribute('aria-pressed',String(areaPreview()||centerTargeting()||pairTargeting()));button.setAttribute('aria-label',info?`${info.name}${(info.pairAllies||info.pairEnemies)?(pairSelection.length===2?'を発動確定':`の交換対象を2体選択・現在${pairSelection.length}体`):info.centerRange?(skillCenter?'を発動確定':info.lineRange?'の方向を選択':'の中心マスを選択'):info.area?(areaPreview()?'を発動確定':'の範囲を確認'):'を発動'}`:'必殺技未設定');button.disabled=!info?.usable;button.title=info?`${info.name} · ${info.reason||'発動可能'}`:'必殺技未設定';
     button.addEventListener('click',e=>{e.stopPropagation();startUltimate();});group.append(button);
   }
   pieceLayer.append(group);
@@ -483,8 +486,9 @@ function paintHighlights() {
     c.classList.toggle('ultimate-target',attackMode&&attackKind==='ultimate'&&target);c.classList.toggle('ultimate-ally-target',attackMode&&attackKind==='ultimate'&&target&&targets.find(t=>t.x===x&&t.y===y)?.side===u?.side);c.classList.toggle('ambush-destination',!!ambushDestination&&ambushDestination.x===x&&ambushDestination.y===y);
     c.classList.toggle('placement-zone',placing&&x<3);c.classList.toggle('legal',move||deployment);c.classList.toggle('deployable',deployment); c.classList.toggle('attackable',target);
     c.classList.toggle('selected',!!u&&u.x===x&&u.y===y);
+    const water=Engine.waterAt(state,x,y);let waterLayer=c.querySelector('.terrain-water');if(water&&!waterLayer){waterLayer=document.createElement('span');waterLayer.className='terrain-water';waterLayer.setAttribute('aria-hidden','true');c.append(waterLayer);}if(waterLayer){waterLayer.hidden=!water;if(water){waterLayer.dataset.side=water.side;waterLayer.textContent=water.side==='player'?'水・味':'水・敵';}}c.dataset.terrain=water?'water':'';c.title=water?`水域・${water.side==='player'?'味方':'敵'}所有／残り${Engine.waterRemaining(state,water)}所有側ターン`:'';
     c.disabled = busy || !['player','placement'].includes(state.phase);
-    c.setAttribute('aria-label',`${displayLabel({x,y})}${(state.breaths073||[]).some(e=>e.cells.some(p=>p.x===x&&p.y===y))?' 灼熱の息吹・予告範囲':''}${move?' 移動可能':''}${area?' 必殺範囲':''}${target?' 攻撃可能':''}${deployment?' 手駒を出撃可能':''}`);
+    c.setAttribute('aria-label',`${displayLabel({x,y})}${c.title?' '+c.title:''}${(state.breaths073||[]).some(e=>e.cells.some(p=>p.x===x&&p.y===y))?' 灼熱の息吹・予告範囲':''}${move?' 移動可能':''}${area?' 必殺範囲':''}${target?' 攻撃可能':''}${deployment?' 手駒を出撃可能':''}`);
   }
   for (const [id,el] of unitElements) {
     const piece=find(id);
@@ -697,6 +701,11 @@ function selectSkillCenter(x,y) {
   if(skillCenter?.x===x&&skillCenter?.y===y){doAction({type:'ultimate',unitId:selectedId,x,y});return;}
   skillCenter={x,y};render();
 }
+function confirmWater088(actor,target){
+  const preview=Engine.waterSkillPreview(state,actor.id,target.id),cross=Array.from({length:9},(_,i)=>`<span>${i===4?'中':[1,3,5,7].includes(i)?'×':'·'}</span>`).join('');
+  openModal('waterConfirm088',`<h2 id="modalTitle">ディーププレッシャー</h2><div class="water-cross-preview" aria-label="中心と上下左右の十字5マス">${cross}</div><p>この十字全体を自軍水域に変えてから攻撃。倍率は発動前の各元対象マスで固定するよ。</p><ul>${preview.map(t=>`<li>${Icon.escape(characterInfo(find(t.id)).name)}：${t.multiplier*100}%・軽減／回避前 ${Math.floor(t.raw)}</li>`).join('')}</ul><p>通常150%／自軍・敵軍水域300%。守護先で倍率は変わらず、軽減と回避は攻撃時に判定。</p><div class="modal-actions"><button id="waterCancel088" class="quiet">対象選択に戻る</button><button id="waterConfirm088" class="primary">発動</button></div>`);
+  $('waterCancel088').onclick=()=>{closeModal();render();};$('waterConfirm088').onclick=()=>{closeModal();doAction({type:'ultimate',unitId:actor.id,targetId:target.id});};
+}
 function confirmAncestralRite0842(actor,target) {
   const friendly=actor.side===target.side;
   openModal('ancestralConfirm0842',`<div class="eyebrow">ULTIMATE SKILL</div><h2 id="modalTitle">《始祖たる所以》の対象を確認</h2><p class="${friendly?'save-error':''}"><b>${friendly?'味方を攻撃する':'敵を攻撃する'}：${Icon.escape(characterInfo(target).name)}</b><br>HP ${target.hp} / ${target.maxHp}</p><p>ATK100%の初撃と、毎回独立70%の追撃。回避・軽減・割込があるため、撃破や能力吸収は保証されないよ。守護などで実際の受け手が変わることがある。自身・自軍王は肩代わりしても吸収しない。</p><p>この必殺で直接倒した駒だけ、捕獲・駒台復帰・獲得候補から除外。対象最大HPの15%／ATKの50%を個体ごとに切り捨てて吸収し、この戦闘限り。${friendly?'<b>味方を失う危険がある。</b>':''}永久所有駒は今回の探索中だけ出撃不可になり、次の新規探索で復帰するよ。後から出血で倒れた場合は通常の処理になる。</p><div class="modal-actions"><button id="ancestralCancel0842" class="quiet">対象選択に戻る</button><button id="ancestralConfirm0842" class="${friendly?'danger':'primary'}">この対象へ発動</button></div>`);
@@ -725,7 +734,7 @@ function unitTap(id) {
   if(attackMode&&attackKind==='ultimate'){
     if(areaPreview()){if(currentTargets(actor).some(t=>t.id===target.id))return;attackMode=false;selectedId=target.side==='player'&&target.id!==actor.id?target.id:null;render();return;}
     if(actor&&currentTargets(actor).some(t=>t.id===id)&&Engine.skillInfo(state,actor.id).ultimate?.rescue){rescueTargetId=id;render();toast('光る空きマスを選んで移動。');return;}
-    if(actor&&currentTargets(actor).some(t=>t.id===id)){if(Engine.skillInfo(state,actor.id).ultimate?.id==='ancestralRite')confirmAncestralRite0842(actor,target);else doAction({type:'ultimate',unitId:actor.id,targetId:id});return;}
+    if(actor&&currentTargets(actor).some(t=>t.id===id)){if(Engine.skillInfo(state,actor.id).ultimate?.id==='ancestralRite')confirmAncestralRite0842(actor,target);else if(Engine.skillInfo(state,actor.id).ultimate?.waterCross088)confirmWater088(actor,target);else doAction({type:'ultimate',unitId:actor.id,targetId:id});return;}
     attackMode=false;ambushDestination=null;selectedHandId=null;selectedId=target.side==='player'&&target.id!==actor?.id?target.id:null;render();return;
   }
   if(actor?.side==='player'&&target.side==='enemy'&&currentTargets(actor).some(t=>t.id===id)){
@@ -1239,7 +1248,7 @@ const collectionPageSize=24;
 const freshCollectionView=()=>({mode:'individual',listFilter:'all',query:'',sort:'rank',direction:'desc',rank:'',species:'',favorite:false,formation:false,isNew:false,type:null,page:0});
 let collectionView=freshCollectionView();
 const ownedPiece=id=>id===state.kingId?state.king:state.roster.find(p=>p.id===id);
-const speciesName=code=>code==='GAM'?'賭博族（GAM）':code==='WRA'?'屍霊族（WRA）':code==='DMI'?'亜人族（DMI）':code==='TIM'?'時空族（TIM）':code==='SHD'?'盾姫族（SHD）':code==='VAM'?'吸血族（VAM）':code==='INS'?'昆虫族（INS）':code==='IDL'?'偶像族（IDL）':code==='PSN'?'毒属（PSN）':code==='BOV'?'牛娘属（BOV）':code==='DIV'?'神族（DIV）':code==='HUM'?'人間（HUM）':code==='GOL'?'ゴーレム（GOL）':code==='BST'?'獣（BST）':code==='DEM'?'魔族（DEM）':code==='UND'?'不死族（UND）':code==='DRG'?'竜族（DRG）':code==='UNSET'?'未設定':code;
+const speciesName=code=>code==='AQU'?'水棲族（AQU）':code==='GAM'?'賭博族（GAM）':code==='WRA'?'屍霊族（WRA）':code==='DMI'?'亜人族（DMI）':code==='TIM'?'時空族（TIM）':code==='SHD'?'盾姫族（SHD）':code==='VAM'?'吸血族（VAM）':code==='INS'?'昆虫族（INS）':code==='IDL'?'偶像族（IDL）':code==='PSN'?'毒属（PSN）':code==='BOV'?'牛娘属（BOV）':code==='DIV'?'神族（DIV）':code==='HUM'?'人間（HUM）':code==='GOL'?'ゴーレム（GOL）':code==='BST'?'獣（BST）':code==='DEM'?'魔族（DEM）':code==='UND'?'不死族（UND）':code==='DRG'?'竜族（DRG）':code==='UNSET'?'未設定':code;
 const passiveDetailsHTML=type=>Engine.passivesFor(type).map(p=>`<details class="passive-description"><summary><b>${p.name}</b></summary><p>${p.description}</p></details>`).join('')||'<p>パッシブなし</p>';
 
 function collectionEntries() {

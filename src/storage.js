@@ -134,7 +134,7 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
-const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.87.1',maxBytes:64*1024*1024});
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.88',maxBytes:64*1024*1024});
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -147,6 +147,7 @@ function validateRecord(data){
   const queue=[[data,0]];
   while(queue.length){const [v,depth]=queue.pop();need(depth<80,'記録の構造が深すぎます。');if(typeof v==='number')need(Number.isFinite(v),'記録に不正な数値があります。');if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){need(!['__proto__','prototype','constructor'].includes(k),'記録に未対応の項目があります。');queue.push([x,depth+1]);}}
   const c=data.collection,s=data.exploration;
+  if(s?.terrain088!==undefined){need(obj(s.terrain088)&&Object.keys(s.terrain088).length<=35,'地形の記録が不正です。');for(const [key,w]of Object.entries(s.terrain088))need(obj(w)&&int(w.x,0,6)&&int(w.y,0,4)&&key===w.x+','+w.y&&['player','enemy'].includes(w.side)&&int(w.startsAfter)&&int(w.expiresAt)&&w.expiresAt===w.startsAfter+3,'水域の記録が不正です。');}if(s?.waterStarted088!==undefined)need(typeof s.waterStarted088==='boolean','戦闘開始地形の記録が不正です。');
   if(s?.enemyFormationTotal0841!==undefined)need(int(s.enemyFormationTotal0841,2,12),'探索開始時の敵編成数が不正です。');
   need(obj(c)&&obj(s)&&obj(c.king)&&c.king.type==='king'&&Array.isArray(c.roster)&&Array.isArray(c.formation),'所有記録の必須項目がありません。');
   need(Array.isArray(s.roster)&&Array.isArray(s.formation)&&Array.isArray(s.units)&&obj(s.hands)&&Array.isArray(s.hands.player)&&Array.isArray(s.hands.enemy),'探索記録の必須項目がありません。');
@@ -201,7 +202,7 @@ function inspectBackup(text){
     need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
     need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
     const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
-    need(envelope.gameVersion===BACKUP_INFO.gameVersion||['0.0.84','0.0.84.1','0.0.84.2','0.0.85','0.0.86','0.0.86.1','0.0.87'].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(envelope.gameVersion===BACKUP_INFO.gameVersion||['0.0.84','0.0.84.1','0.0.84.2','0.0.85','0.0.86','0.0.86.1','0.0.87','0.0.87.1'].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
     need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
     validateRecord(envelope.record);
     const decoded=decodeRecord(JSON.stringify(envelope.record));
@@ -210,7 +211,7 @@ function inspectBackup(text){
 }
 function exportBackup(){
   try{const current=currentRecord();need(current.ok,current.error);need(current.raw!==null,'書き出せる確定済み記録がありません。');const record=JSON.parse(current.raw);validateRecord(record);decodeRecord(current.raw);
-    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER087_1_'+createdAt.replace(/[-:.]/g,'')+'.json'};
+    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER088_'+createdAt.replace(/[-:.]/g,'')+'.json'};
   }catch(error){return {ok:false,error:error.message||'確定済み記録を書き出せません。'};}
 }
 function restoreBackup(candidate,expectedRaw){
