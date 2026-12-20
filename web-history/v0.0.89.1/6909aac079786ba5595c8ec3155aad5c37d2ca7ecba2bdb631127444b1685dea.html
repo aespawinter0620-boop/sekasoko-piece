@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="セカソコ！VER.089.1"><meta name="application-name" content="セカソコ！VER.089.1"><meta name="theme-color" content="#050b13"><link rel="apple-touch-icon" href="runtime/a5bcc6c5284152aa4e91f251b4e40461f3480fbf8f5161f1b2a839a0c214b7b2.png"><link rel="icon" href="runtime/9259f714efb2718f5e4b591b2e0deae95fcdd1f2b6d2219f156c00e13e1148d1.png"><title>セカソコ！VER.089.1</title>
+<style>html{color-scheme:dark;background:#000;color:#ead8ae;font-family:system-ui,sans-serif}body{margin:0;min-height:100dvh;display:grid;place-items:center}main{width:min(520px,calc(100% - 32px));box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));text-align:center}.emblem{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 12px}.brand{font:600 20px serif;letter-spacing:.1em;color:#f4d789;margin:8px 0}.title{font:500 clamp(17px,4.4vw,24px)/1.5 serif;color:#f5dea1;margin:8px 0}.version{font-size:11px;color:#c7a55d;letter-spacing:.08em}p{line-height:1.6;overflow-wrap:anywhere}progress{display:block;width:100%;height:10px;border:1px solid #9f7b36;border-radius:8px;overflow:hidden;background:#201b11;accent-color:#d8b86c}progress::-webkit-progress-bar{background:#201b11}progress::-webkit-progress-value{background:linear-gradient(90deg,#98702f,#f4db88)}progress::-moz-progress-bar{background:linear-gradient(90deg,#98702f,#f4db88)}button{font:inherit;color:#f7e3b3;background:#17130c;border:1px solid #bd994e;border-radius:7px;min-height:44px;padding:8px 16px;cursor:pointer}button:disabled{opacity:.5}#update{background:linear-gradient(#e1bc64,#a17b34);color:#171008;font-weight:700}#actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#actions button{flex:1;min-width:100px}#error{color:#f1aaa3}#capacity{font-variant-numeric:tabular-nums;font-size:13px}#releaseInfo{color:#f4d789;font-weight:600}small{display:block;color:#a6aaa8;line-height:1.6;margin-top:16px}[hidden]{display:none!important}@media(max-height:440px){main{width:min(640px,calc(100% - 48px));padding-block:8px;display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;align-items:center}.emblem{grid-column:1;grid-row:1/10;width:96px;height:96px;margin:0}.brand{font-size:17px;margin:2px 0}.title{font-size:18px;margin:2px 0}.version{margin:2px}main>:not(.emblem){grid-column:2}p{margin:6px 0}small{margin-top:6px;font-size:11px}#actions{gap:8px}}@media(max-height:340px){.title{font-size:16px}small{font-size:10px}p{margin:4px 0}}</style></head>
+<body><main id="boot"><img class="emblem" src="runtime/a5bcc6c5284152aa4e91f251b4e40461f3480fbf8f5161f1b2a839a0c214b7b2.png" width="112" height="112" alt="黄金の紋章"><div class="brand">セカソコ！</div><h1 class="title">お気に入りの彼女と、世界の底へ。</h1><p class="version">VER.089.1</p><p id="releaseInfo"></p><p id="status" role="status">起動の準備を確認中…</p><progress id="progress"></progress><p id="capacity"></p><p id="error" role="alert" hidden></p><div id="actions"><button id="update" hidden>更新する</button><button id="retry" hidden>再試行</button><button id="saved" hidden>あとで</button></div><small id="hint">ゲームデータをこの端末に保存するよ。プレイ記録はそのまま使える。</small></main><script>
+/* The bootstrap owns game-file preparation only; player saves belong to the game. */
+(()=>{'use strict';
+const BOOT={version:'0.0.89.1',sequence:89001,loader:2},root=new URL('./',location.href),$=id=>document.getElementById(id),bytes=n=>(n/1048576).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1})+' MB';
+let worker,healthy=null,running=false;
+function status(text){$('status').textContent=text;}
+function progress(p){$('progress').max=p.totalBytes||1;$('progress').value=p.verifiedBytes;$('capacity').textContent='検証・保存済み '+bytes(p.verifiedBytes)+' / '+bytes(p.totalBytes)+'（'+Math.floor(p.verifiedBytes/Math.max(1,p.totalBytes)*100)+'%）';}
+function command(name,data,onProgress){return new Promise((resolve,reject)=>{const channel=new MessageChannel();channel.port1.onmessage=e=>{if(e.data.progress){onProgress?.(e.data.progress);return;}channel.port1.close();e.data.ok?resolve(e.data.result):reject(Error(e.data.error));};worker.postMessage({command:name,data},[channel.port2]);});}
+async function connect(){
+ if(!('serviceWorker'in navigator)||!crypto.subtle)throw Error('このブラウザではゲームデータを端末に保存できません。HTTPSで開くか、PC保存版を利用してね。');
+ const swURL=new URL('sw.js',root).href,current=await navigator.serviceWorker.getRegistration(root.href);
+ const registration=current?.scope===root.href?current:await navigator.serviceWorker.register(swURL,{scope:root.pathname,updateViaCache:'none'});
+ await navigator.serviceWorker.ready;
+ if(navigator.serviceWorker.controller?.scriptURL!==swURL)await new Promise(resolve=>{const changed=()=>{if(navigator.serviceWorker.controller?.scriptURL===swURL){navigator.serviceWorker.removeEventListener('controllerchange',changed);resolve();}};navigator.serviceWorker.addEventListener('controllerchange',changed);changed();});
+ worker=navigator.serviceWorker.controller||registration.active;
+}
+async function networkManifest(){const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),1800);try{const r=await fetch(new URL('manifest.json',root),{cache:'no-store',signal:abort.signal});if(!r.ok)throw Error('manifest');return await r.json();}catch{return null;}finally{clearTimeout(timer);}}
+async function launch(m){
+ status('保存済みのゲームを起動中…');const r=await fetch(new URL(m.game,root));if(!r.ok)throw Error('保存したゲーム本体を開けませんでした。通信を確認して再試行してね。');const html=(await r.text()).replace('</head>','<style>@keyframes sekasokoBootIn{from{opacity:0}to{opacity:1}}body{animation:sekasokoBootIn .24s ease-out}@media(prefers-reduced-motion:reduce){body{animation:none}}</style></head>');
+ document.open();document.write(html);document.close();
+}
+async function chooseUpdate(current,next){
+ status('新しいバージョンがあります');$('progress').hidden=true;
+ status('更新に必要な容量を確認中…');const check=await command('CHECK',next);
+ status('新しいバージョンがあります');$('releaseInfo').textContent=(current.displayVersion||current.version)+' → '+(next.displayVersion||next.version);
+ $('capacity').textContent='追加ダウンロード '+bytes(check.neededBytes)+'（'+check.neededBytes.toLocaleString('ja-JP')+' bytes）';
+ $('hint').textContent='変更のない素材は再利用するよ。「あとで」は保存済み版で起動し、次の起動時にまた確認する。';
+ $('update').hidden=false;$('saved').hidden=false;
+ const agreed=await new Promise(resolve=>{let chosen=false;const pick=value=>{if(chosen)return;chosen=true;$('update').disabled=true;$('saved').disabled=true;resolve(value);};$('update').onclick=()=>pick(true);$('saved').onclick=()=>pick(false);});
+ $('update').onclick=null;$('saved').onclick=null;$('update').hidden=true;$('saved').hidden=true;$('progress').hidden=false;
+ return agreed;
+}
+async function install(m,state,label){status(label);$('progress').removeAttribute('value');const result=await command('PREPARE',m,progress);const committed=await command('COMMIT',{manifest:m,expected:state.active?.build||null});if(!committed.active)throw Error('保存済み版が変わりました。再試行してね。');return{manifest:committed.active,result};}
+async function fail(error){
+ if(healthy){const saved=healthy;healthy=null;try{await launch(saved);return;}catch(e){error=e;}}
+ $('error').hidden=false;$('error').textContent=error.message==='quota'?'空き容量が足りず、ゲームデータを保存できませんでした。':'ゲームデータの保存を完了できませんでした。'+(/[ぁ-龯]/.test(error.message)?error.message:'通信や保存領域の設定を確認してね。');
+ if(error.message==='quota'){const state=await command('STATE').catch(()=>({})),total=state.pending?.totalBytes||0;$('hint').textContent='空き容量の目安：'+bytes(Math.ceil(total*1.2)+20*1048576)+'以上。端末の空き容量を確保して再試行してね。プレイ記録は削除しません。';}
+ else $('hint').textContent='初回保存や不足素材の修復には通信が必要だよ。取得済みの正常な分は次の再試行で使える。プレイ記録は削除しません。';
+ $('retry').hidden=false;status('保存は未完了です');
+}
+async function start(){if(running)return;running=true;healthy=null;$('error').hidden=true;$('retry').hidden=true;$('saved').hidden=true;$('update').hidden=true;$('update').disabled=false;$('saved').disabled=false;$('releaseInfo').textContent='';$('progress').hidden=false;$('progress').removeAttribute('value');$('capacity').textContent='';status('起動の準備を確認中…');
+ let fresh=null,finished=false;const requested=networkManifest().then(m=>{fresh=m;finished=true;return m;});
+ try{
+  await connect();const state=await command('STATE');
+  if(state.active){const check=await command('CHECK',state.active);if(check.healthy)healthy=state.active;}
+  if(healthy){
+   // A slow/offline metadata response never holds a playable saved game hostage.
+   if(!finished||!fresh||fresh.loader>BOOT.loader||fresh.sequence<state.active.sequence||fresh.build===state.active.build){await launch(healthy);return;}
+   if(!await chooseUpdate(healthy,fresh)){await launch(healthy);return;}
+   $('hint').textContent='全体の検証・保存済み量を表示中。変更のない素材は再利用し、追加・変更・不足・破損分だけ取得するよ。';
+   const installed=await install(fresh,state,'更新データを取得・検証中…');await launch(installed.manifest);return;
+  }
+  fresh=await requested;const target=state.active||fresh||state.pending;
+  if(!target)throw Error('接続を確認して再試行してね。');
+  if(!state.active&&target.loader>BOOT.loader)throw Error('起動ページが更新されているよ。通信を確認して、ページを開き直してね。');
+  const installed=await install(target,state,state.active?'保存データを修復中…':'ゲームデータを保存中…');await launch(installed.manifest);
+ }catch(error){await fail(error);}finally{running=false;}
+}
+$('retry').onclick=start;start();
+})();
+
+</script></body></html>
