@@ -517,10 +517,10 @@ function paintTrayCommands(){
   const available=!busy&&overlay.hidden&&state.phase==='player',id=Engine.playerOwnedId(state,u),develop=!!id&&Engine.canDevelop(state,id);
   const training=available&&develop&&(state.crystals||0)>0;
   const awakening=u.type!=='king'&&develop&&Engine.awakeningPreview(state,id,[]).ok&&state.roster.some(p=>p.id!==id&&p.type===u.type&&!Engine.materialError(state,p.id,'awakening'));
-  const controls=[['trayHands','駒台 '+hands('player').length,available,available?'手駒一覧':'操作待ち'],['trayTrain','強化',training,!available?'操作待ち':!develop?'所有・育成対象外':!state.crystals?'結晶なし':'ターンなし'],['trayAwaken','覚醒',available&&awakening,!available?'操作待ち':u.type==='king'?'王は不可':!develop?'所有・育成対象外':!awakening?'合法素材なし':'ターンなし'],['trayWait','待機',available&&Engine.canWait(state,u.id),available?'1行動':'操作待ち']];
+  const controls=[['trayHands','駒台 '+hands('player').length,available,available?'手駒一覧':'操作待ち'],['trayTrain','強化',training,!available?'操作待ち':!develop?'所有・育成対象外':!state.crystals?'結晶なし':'ターンなし'],['trayAwaken','覚醒',available&&awakening,!available?'操作待ち':u.type==='king'?'王は不可':!develop?'所有・育成対象外':!awakening?'合法素材なし':'ターンなし'],['trayItems','アイテム',available,available?'ターンなし':'操作待ち'],['trayWait','待機',available&&Engine.canWait(state,u.id),available?'1行動':'操作待ち']];
   for(const [key,label,enabled,reason]of controls){const b=$(key);b.disabled=!enabled;b.innerHTML=`<b>${label}</b><small>${reason}</small>`;b.title=label+'：'+reason;b.classList.toggle('is-legal',enabled&&['trayTrain','trayAwaken'].includes(key));}
 }
-$('trayHands').onclick=cancelSelection;$('trayTrain').onclick=()=>openStatusDevelopment('training');$('trayAwaken').onclick=()=>openStatusDevelopment('awakening');
+$('trayItems').onclick=openItems089;$('trayHands').onclick=()=>{closeItems089();cancelSelection();};$('trayTrain').onclick=()=>openStatusDevelopment('training');$('trayAwaken').onclick=()=>openStatusDevelopment('awakening');
 $('trayWait').onclick=()=>{const u=find(selectedId);if(!busy&&overlay.hidden&&u&&Engine.canWait(state,u.id))doAction({type:'wait',unitId:u.id});};
 function paintHands() {
   for(const side of ['player','enemy']) {
@@ -532,7 +532,7 @@ function paintHands() {
     if(!pieces.length){const empty=document.createElement('span');empty.className='hand-empty';empty.textContent='捕獲手駒なし';fragment.append(empty);}
     list.replaceChildren(fragment);list.scrollLeft=left;list.scrollTop=top;
   }
-  paintTrayCommands();
+  paintTrayCommands();paintItems089();
 }
 function suppressScrollTap(list) {
   let gesture=null;
@@ -695,7 +695,7 @@ function placeSelected(x,y) {
   if(!result.ok){toast(result.error);return;}
   saveState();render();
 }
-function cancelSelection(){selectedId=null;selectedHandId=null;attackMode=false;ambushDestination=null;render();}
+function cancelSelection(){closeItems089();selectedId=null;selectedHandId=null;attackMode=false;ambushDestination=null;render();}
 function selectSkillCenter(x,y) {
   if(!Engine.skillCenters(state,selectedId).some(p=>p.x===x&&p.y===y)){cancelSelection();return;}
   if(skillCenter?.x===x&&skillCenter?.y===y){doAction({type:'ultimate',unitId:selectedId,x,y});return;}
@@ -717,6 +717,7 @@ function confirmAncestralRite0842(actor,target) {
   };
 }
 function unitTap(id) {
+  if(itemPane089){if(busy||state.phase!=="player")return;const p=find(id);if(!p)return;if(p.side==="player"){selectedId=id;if(itemChoice089&&!['damage','gravity','revive'].includes(ItemMaster089[itemChoice089].effect))itemTarget089=id;}else if(itemChoice089&&["damage","gravity"].includes(ItemMaster089[itemChoice089].effect))itemTarget089=id;render();return;}
   if(state.phase==='placement'){
     if(busy||!overlay.hidden)return;const target=find(id);if(!target||target.side!=='player')return;
     if(selectedId&&selectedId!==id){placeSelected(target.x,target.y);return;}
@@ -1361,7 +1362,7 @@ function showResult() {
   const loot=acquired.map(p=>`<span class="loot-chip">${characterHTML(p.type)} ${characterInfo(p).name} · ${rankText(p)} · Lv.${Growth.level(p)} <small>#${p.id}</small></span>`).join('');
   const wd=result.wd||Sekasoko.Economy.run(state),e=Sekasoko.Economy.ensure(state),piece=acquired[0];
   const data={total:wd.earned||0,balance:e.wd,rights:wdRights078(),rankNotice:wdRankNotice078(),reason:`終了理由：${won?`${state.floor}F踏破`:returned?'途中帰還':'敗北'}`,endingTitle:won?'世界の底へ、最初の一歩。':returned?'仲間と成果を持ち帰った。':'王は倒れた。でも、また潜れる。',stats:[['到達世界深度',result.maxDepth+'F'],['突破階層数',result.clearedFloors+'階'],['新規獲得手駒数',acquired.length+'体'],['経験の結晶・総獲得量',result.crystalsEarned+' EXP'],['敵撃破数',result.enemyKills+'体'],['合計Lv上昇数','＋'+result.levelUps]],piece:piece?{...piece,asset:'loot0',name:characterInfo(piece).name,rank:rankText(piece)}:null,piecesCount:acquired.length,lootHTML:loot,keptText:`返還 ${state.lastReturns?.length||0}体 · 所有・EXP・結晶を保持`};
-  showWDScene078('ending','Return',data,id=>{if(id==='library'){openLibrary079();return;}if(commitExplorationChange(()=>Engine.acknowledgeExpeditionResult(state)))showHome();},rankRewardsHTML()+`${loot?'':'新規獲得なし'}<p>成果は反映済み。報酬の再付与はない。新規探索は解放済みの開始地点から全回復・復帰して開始。</p>`);
+  showWDScene078('ending','Return',data,id=>{if(id==='library'){openLibrary079();return;}if(commitExplorationChange(()=>Engine.acknowledgeExpeditionResult(state)))showHome();},rankRewardsHTML()+`${state.itemsRun089?.lastDrop?.floor===state.floor&&state.itemsRun089.lastDrop.id?'<p>アイテム獲得：'+Sekasoko.ITEM_MASTER[state.itemsRun089.lastDrop.id].name+' ×1</p>':''}${loot?'':'新規獲得なし'}<p>成果は反映済み。報酬の再付与はない。新規探索は解放済みの開始地点から全回復・復帰して開始。</p>`);
   acknowledgeRankRewards();
 
 }

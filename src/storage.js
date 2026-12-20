@@ -1,7 +1,7 @@
 /* One atomic localStorage record keeps permanent ownership and exploration in sync. */
 (() => {
 'use strict';
-const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, RoyalDiscovery, Economy, Library, Summoning, Shop, Engine } = globalThis.Sekasoko;
+const { MASTER, ARMY_RULES, EXPLORATION_RULES, Growth, OwnedData, PlayerProgress, Discovery, RoyalDiscovery, Economy, Library, Summoning, Shop, Items, Engine } = globalThis.Sekasoko;
 const KEY = 'sekasoko-piece.save.v1';
 let readError = false;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -24,6 +24,7 @@ function decodeRecord(raw) {
       awakeningMigrated=!!(Engine.migrateAwakening083(s)+Engine.migrateAwakening083(c));
       if(JSON.stringify(c.roster)!==JSON.stringify(s.roster))throw Error('Invalid ownership');
       awakeningMigrated=Engine.migrateStarterRanks0861(s)||awakeningMigrated;awakeningMigrated=Engine.migrateStarterRanks0861(c)||awakeningMigrated;
+      awakeningMigrated=Items.migrate(c,s)||awakeningMigrated;
       s.defeatedForEXP ||= []; s.damageContributors ||= {}; s.lastCrystalReward ??= 0;
       c.deploymentLayout ||= {}; s.deploymentLayout ||= clone(c.deploymentLayout);
       for (const piece of [...s.units, ...s.hands.player, ...s.hands.enemy, ...(s.consumedUnits||[]), ...(s.annihilatedUnits||[])]) {
@@ -86,6 +87,7 @@ function load() {
 }
 
 function sync(collection, state) {
+  Items.ensure(state);state.itemsRun089 ||=Items.run(0);collection.items089=clone(state.items089);
   collection.starterRankRulesVersion=state.starterRankRulesVersion=861;
   if(state.initialChoice)collection.initialChoice=clone(state.initialChoice);
   collection.kingRulesVersion = state.kingRulesVersion = 46;
@@ -152,6 +154,8 @@ function validateRecord(data){
   need(obj(c)&&obj(s)&&obj(c.king)&&c.king.type==='king'&&Array.isArray(c.roster)&&Array.isArray(c.formation),'所有記録の必須項目がありません。');
   need(Array.isArray(s.roster)&&Array.isArray(s.formation)&&Array.isArray(s.units)&&obj(s.hands)&&Array.isArray(s.hands.player)&&Array.isArray(s.hands.enemy),'探索記録の必須項目がありません。');
   need(['preparation','placement','player','enemy','victory','defeat','clear','returned'].includes(s.phase)&&int(s.floor,1,100)&&int(s.turn,1)&&int(c.nextId,1)&&s.nextId===c.nextId&&s.kingId===c.king.id,'階層・手番・個体番号の記録が不正です。');
+  for(const x of [c,s])if(x.items089!==undefined){need(obj(x.items089)&&x.items089.version===89&&x.items089.starterGranted===true&&obj(x.items089.counts),'アイテム記録が不正です。');for(const[k,v]of Object.entries(x.items089.counts))need(!!Items.master[k]&&int(v,0),'所持数が不正です。');}
+  if(s.itemsRun089!==undefined){const q=s.itemsRun089;need(obj(q)&&q.version===89&&int(q.supply,0,1)&&obj(q.deferred)&&obj(q.drops)&&obj(q.losses),'探索アイテム記録が不正です。');for(const[k,v]of Object.entries(q.deferred))need(!!Items.master[k]&&int(v,0)&&v<=Items.count(s,k),'中断購入数が不正です。');for(const[f,id]of Object.entries(q.drops))need(int(Number(f),1,100)&&(id===null||!!Items.master[id]),'ドロップ記録が不正です。');for(const[id,l]of Object.entries(q.losses))need(validId(id)&&obj(l)&&int(l.floor,1,100)&&['defeat','annihilate','ancestralRite','sacrifice'].includes(l.reason),'喪失記録が不正です。');}
   const owned=[c.king,...c.roster],owners=new Map();
   function piece(p){need(obj(p)&&validId(p.id)&&knownType(p.type),'個体IDまたはキャラクター種別が不正です。');for(const [k,min,max]of [['level',1],['exp',0],['awakening',p.type==='king'?0:1,10],['awakeningCarry',0],['awakeningRulesVersion',0,83],['hp',0],['maxHp',1],['ultimateGauge',0,5]])if(p[k]!==undefined)need(int(p[k],min,max),'個体のHP・成長・覚醒・ゲージが不正です。');}
   for(const p of owned){piece(p);need(!owners.has(p.id),'所有個体IDが重複しています。');owners.set(p.id,p);}

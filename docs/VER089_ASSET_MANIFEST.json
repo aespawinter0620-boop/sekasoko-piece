@@ -1,0 +1,148 @@
+{
+  "version": "VER.089",
+  "assets": [
+    {
+      "key": "water",
+      "name": "天然水",
+      "path": "assets/items/water.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 25036,
+      "sha256": "5415581e19cd4d744ed0193102ea5fbda4f4d2502bee285d7fc7f87757cfabaa",
+      "originalSHA256": "0e458319a9ad52a810e1204f23f69d79e47212c9ce33a341e33f5d08f22547ac"
+    },
+    {
+      "key": "potion",
+      "name": "回復薬",
+      "path": "assets/items/potion.webp",
+      "version": "v02",
+      "width": 384,
+      "height": 384,
+      "bytes": 25388,
+      "sha256": "2aeb89ec6ba1778b19cab81c6ff6370ebbed7828fe9c4278d12fb63cf6cdde39",
+      "originalSHA256": "01a10a17780ac65533dad66a90326458950330ddb20761f77afc0d85d25c69c7"
+    },
+    {
+      "key": "greaterPotion",
+      "name": "上級薬",
+      "path": "assets/items/greaterPotion.webp",
+      "version": "v03",
+      "width": 384,
+      "height": 384,
+      "bytes": 23856,
+      "sha256": "b9a63f541d36b0910f8ee73df2c5b3789c16351bf37e71101c8fab39fb5a710c",
+      "originalSHA256": "78114d0397b388ea9afa39ae8f63e2eaaf11d77581e991826a177779b40c45bb"
+    },
+    {
+      "key": "royalPotion",
+      "name": "特級薬",
+      "path": "assets/items/royalPotion.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 30096,
+      "sha256": "e53b02eb6d1cbb14911bf7033c3dbd99928f6012aded7e66ab9a9841d467723b",
+      "originalSHA256": "ff114be70f5591f1d9c0f6c3683bc0cf595ab70d979b8c9abd971b6c49245220"
+    },
+    {
+      "key": "elixir",
+      "name": "エリクサー",
+      "path": "assets/items/elixir.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 43702,
+      "sha256": "b35c2f371d6b6533f0283a6468124069a6a99ac9823d337cd4c2eb70dd789efa",
+      "originalSHA256": "07ff272745fc23de8d223709f00570547f74dbfdb2f520605fcd57b8bd1493c5"
+    },
+    {
+      "key": "remedy",
+      "name": "万能薬",
+      "path": "assets/items/remedy.webp",
+      "version": "v02",
+      "width": 384,
+      "height": 384,
+      "bytes": 34148,
+      "sha256": "56567c435755504dc2b6a3c903aef06f6bdf38008375863108c576bb3425f6d7",
+      "originalSHA256": "69dfb12878c8cc07895a8236cbcfdcb0fcdf4288faab3f03546a1cb8515f13fb"
+    },
+    {
+      "key": "revive",
+      "name": "復活薬",
+      "path": "assets/items/revive.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 43858,
+      "sha256": "439b9c129c85e1f920be02bbb7d93f9a2bee576232998fdd4e6e168a3eb39ee3",
+      "originalSHA256": "58f1b309f5aa0a2001c1f6f5f09b61f8e0ea1bf86c4cdd12c13501b9ceb07364"
+    },
+    {
+      "key": "fire",
+      "name": "火炎瓶",
+      "path": "assets/items/fire.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 34564,
+      "sha256": "0340aabafe408126f7c77300889445b170eca7896176ce36e6cf024e7ff219a6",
+      "originalSHA256": "bd97ea1c060b18c57fdf692e39dfd2ebd147b9b5bc9596488420903d3dffd877"
+    },
+    {
+      "key": "bomb",
+      "name": "爆発弾",
+      "path": "assets/items/bomb.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 35934,
+      "sha256": "34892913805e56ec276fd5ad3fe078497303b5d284bdc11f7ecf899936e5553b",
+      "originalSHA256": "2fab6db3c73d9ec38c8fdf7e4f58e9feee1b31e67d738b0e0bb9b26d506364d5"
+    },
+    {
+      "key": "gravity",
+      "name": "重力玉",
+      "path": "assets/items/gravity.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 34200,
+      "sha256": "f4dcfa25fcb37fd12f276bf9735e596e277ac1bdee32c59d86e0cd1f151e3530",
+      "originalSHA256": "2ad5a9e3da5ad0b62b675f19570a66bac146382ab002170b6a98fe2ce0c718b1"
+    },
+    {
+      "key": "might",
+      "name": "怪力薬",
+      "path": "assets/items/might.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 37164,
+      "sha256": "c80882528f2c9eddf7f715d6bfa83ea189cec604c6e5fb7a02de8e6f8270c62e",
+      "originalSHA256": "f0a27955b755af9d6dff4930bbb4bccea15014a454bec22ba103b299fd8b83d3"
+    },
+    {
+      "key": "giant",
+      "name": "巨人薬",
+      "path": "assets/items/giant.webp",
+      "version": "v02",
+      "width": 384,
+      "height": 384,
+      "bytes": 34160,
+      "sha256": "a889cc0d167d8a9a06ccc29d14f874e420cfe71ef3eadda3b191a1d38ce04115",
+      "originalSHA256": "7a00dd3617257b1254b98f1273367106eb58e6e10a194db844789877d837eee3"
+    },
+    {
+      "key": "charge",
+      "name": "興奮剤",
+      "path": "assets/items/charge.webp",
+      "version": "v01",
+      "width": 384,
+      "height": 384,
+      "bytes": 22312,
+      "sha256": "bd1e2624119b3aef39e75a0dad6820b5a0d5436975f375ec136dbe068f36d2b1",
+      "originalSHA256": "5440354ebfdb3acbc27d8562f5350796544264638e4c0e8f247e0352328631ff"
+    }
+  ]
+}

@@ -784,8 +784,8 @@ const Growth = (() => {
     while (consumed(count + 1) <= total) count++;
     piece.level += count; piece.exp = total - consumed(count);
     if (Object.hasOwn(piece,'maxHp')) {
-      piece.maxHp = stats(piece).hp+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0);
-      if (piece.hp > 0) piece.hp += stats(piece).hp-oldMax;
+      piece.maxHp = (stats(piece).hp+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0))*(piece.itemGiant089?2:1);
+      if (piece.hp > 0) piece.hp += (stats(piece).hp-oldMax)*(piece.itemGiant089?2:1);
     }
     return { from, to:piece.level };
   }
@@ -1022,6 +1022,21 @@ const Acquisition=Object.freeze({
 });
 
 /* Pure battle rules. UI and animation are deliberately outside this module. */
+const ITEM_MASTER = Object.freeze({"water":{"id":"water","name":"天然水","rank":"F","price":110,"effect":"heal","amount":15,"description":"HP15回復","image":"assets/items/water.webp"},"potion":{"id":"potion","name":"回復薬","rank":"F","price":200,"effect":"heal","amount":30,"description":"HP30回復","image":"assets/items/potion.webp"},"remedy":{"id":"remedy","name":"万能薬","rank":"E","price":150,"effect":"cleanse","amount":0,"description":"付与デバフを全解除","image":"assets/items/remedy.webp"},"fire":{"id":"fire","name":"火炎瓶","rank":"E","price":150,"effect":"damage","amount":30,"description":"30固定ダメージ","image":"assets/items/fire.webp"},"greaterPotion":{"id":"greaterPotion","name":"上級薬","rank":"D","price":500,"effect":"heal","amount":80,"description":"HP80回復","image":"assets/items/greaterPotion.webp"},"bomb":{"id":"bomb","name":"爆発弾","rank":"D","price":300,"effect":"damage","amount":80,"description":"80固定ダメージ","image":"assets/items/bomb.webp"},"might":{"id":"might","name":"怪力薬","rank":"C","price":250,"effect":"might","amount":0,"description":"この階で実効ATK2倍","image":"assets/items/might.webp"},"giant":{"id":"giant","name":"巨人薬","rank":"C","price":250,"effect":"giant","amount":0,"description":"この階で現在・最大HP2倍","image":"assets/items/giant.webp"},"royalPotion":{"id":"royalPotion","name":"特級薬","rank":"B","price":800,"effect":"healPercent","amount":50,"description":"最大HPの50％回復（切り捨て）","image":"assets/items/royalPotion.webp"},"gravity":{"id":"gravity","name":"重力玉","rank":"B","price":500,"effect":"gravity","amount":40,"description":"残HPの40％ダメージ（最低1）","image":"assets/items/gravity.webp"},"elixir":{"id":"elixir","name":"エリクサー","rank":"A","price":1500,"effect":"healPercent","amount":100,"description":"HP全快","image":"assets/items/elixir.webp"},"charge":{"id":"charge","name":"興奮剤","rank":"A","price":150,"effect":"charge","amount":5,"description":"通常必殺ゲージを5にする","image":"assets/items/charge.webp"},"revive":{"id":"revive","name":"復活薬","rank":"S","price":2000,"effect":"revive","amount":0,"description":"前階までに失った所有手駒をHP全快で駒台へ","image":"assets/items/revive.webp"}});
+const Items = (()=>{
+ const clone=x=>JSON.parse(JSON.stringify(x)),fresh=()=>({version:89,starterGranted:true,counts:{potion:3}}),run=supply=>({version:89,supply,deferred:{},drops:{},losses:{}});
+ function ensure(s){if(!s.items089)s.items089=fresh();return s.items089;}
+ function migrate(c,s){let changed=false;if(!c.items089){c.items089=s.items089?clone(s.items089):fresh();changed=true;}if(!s.items089){s.items089=clone(c.items089);changed=true;}if(!s.itemsRun089){s.itemsRun089=run(0);changed=true;}return changed;}
+ const active=s=>!!s.expeditionParty?.fixedIds&&!s.expeditionParty.ended;
+ const count=(s,id)=>s.items089?.counts?.[id]||0;
+ const available=(s,id)=>Math.max(0,count(s,id)-(active(s)?s.itemsRun089?.deferred?.[id]||0:0))+(id==='potion'?s.itemsRun089?.supply||0:0);
+ const unlocked=(s,id)=>!!ITEM_MASTER[id]&&'FEDCBAS'.indexOf(ITEM_MASTER[id].rank)<='FEDCBAS'.indexOf(s.shop081?.rank||'F');
+ function buy(s,id,quantity){const m=ITEM_MASTER[id],cost=m?.price*quantity,e=Economy.ensure(s);if(!m||!unlocked(s,id)||!Number.isSafeInteger(quantity)||quantity<1||!Number.isSafeInteger(cost)||cost>e.wd||!Number.isSafeInteger(count(s,id)+quantity))return {ok:false,error:'解放済みの商品と購入可能な個数を確認してね。'};ensure(s);s.itemsRun089 ||=run(0);e.wd-=cost;s.items089.counts[id]=count(s,id)+quantity;if(active(s))s.itemsRun089.deferred[id]=(s.itemsRun089.deferred[id]||0)+quantity;return {ok:true,id,quantity,cost,balance:e.wd,deferred:active(s)};}
+ function consume(s,id){if(id==='potion'&&s.itemsRun089.supply>0)s.itemsRun089.supply--;else s.items089.counts[id]--;}
+ function settle(s,draw=Math.random){const q=s.itemsRun089,p=q?.pendingVictory;if(!p)return;delete q.pendingVictory;const key=String(p.floor);if(Object.hasOwn(q.drops,key))return;const roll=draw(),pool=Object.values(ITEM_MASTER).filter(m=>m.rank===p.rank);const item=roll<.03&&pool.length?pool[Math.min(pool.length-1,Math.floor(roll/.03*pool.length))]:null;q.drops[key]=item?.id||null;q.lastDrop={floor:p.floor,id:item?.id||null};if(item){ensure(s).counts[item.id]=count(s,item.id)+1;s.log.push('アイテム獲得：'+item.name+' ×1');}}
+ return Object.freeze({master:ITEM_MASTER,fresh,run,ensure,migrate,active,count,available,unlocked,buy,consume,settle});
+})();
+
 const Engine = (() => {
   const WIDTH = 7, HEIGHT = 5;
   const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -1442,11 +1457,11 @@ const Engine = (() => {
     if(info.id==='recklessStrike'&&live()){const before=p.hp;p.hp=Math.max(1,p.hp-Math.floor(p.maxHp*.2));if(p.battleBonus)p.battleBonus.currentHp=Math.max(0,p.battleBonus.currentHp-(before-p.hp));lostHP068(s,p,before);events.push({type:'statusDamage',kind:'recklessCost',side,unitId:p.id,targetId:p.id,damage:before-p.hp,hpBefore:before,hpAfter:p.hp,maxHp:p.maxHp});}
   }
 
-  const clearBuffs = piece => {delete piece.borrowDebt087;delete piece.tatsuyaBoost075;delete piece.chips075;delete piece.reverseScale073;delete piece.heatStorage073;delete piece.metamorphosis073;delete piece.late072;delete piece.studyAhead072;delete piece.bottleGauge071;delete piece.tomboyAttack069;delete piece.vengeanceAttack069;delete piece.normalTarget069;if(piece.buffs)piece.buffs={};delete piece.plunderAttack068;delete piece.afterimage068;delete piece.feign068;delete piece.foresightClock068;delete piece.divineBlessingStacks;delete piece.imperialOrderStacks;delete piece.emperorAttackBonus;delete piece.strategistAttackBonus;delete piece.emperorMovedTurn;delete piece.emperorClock;delete piece.boardControlWard;delete piece.commandBonus;delete piece.rageBonus;delete piece.commandAttackBonus;delete piece.rageAttackBonus;delete piece.musicAttackBonus;delete piece.mistVeil;delete piece.poison;delete piece.charm;delete piece.attention;delete piece.bleed;if(piece.progenitorHPBonus||piece.progenitorAttackBonus){delete piece.progenitorHPBonus;delete piece.progenitorAttackBonus;piece.maxHp=Growth.stats(piece).hp+(piece.battleBonus?.hp||0);piece.hp=Math.min(piece.hp,piece.maxHp);}};
+  const clearBuffs = piece => {removeItemBoosts089(piece);delete piece.borrowDebt087;delete piece.tatsuyaBoost075;delete piece.chips075;delete piece.reverseScale073;delete piece.heatStorage073;delete piece.metamorphosis073;delete piece.late072;delete piece.studyAhead072;delete piece.bottleGauge071;delete piece.tomboyAttack069;delete piece.vengeanceAttack069;delete piece.normalTarget069;if(piece.buffs)piece.buffs={};delete piece.plunderAttack068;delete piece.afterimage068;delete piece.feign068;delete piece.foresightClock068;delete piece.divineBlessingStacks;delete piece.imperialOrderStacks;delete piece.emperorAttackBonus;delete piece.strategistAttackBonus;delete piece.emperorMovedTurn;delete piece.emperorClock;delete piece.boardControlWard;delete piece.commandBonus;delete piece.rageBonus;delete piece.commandAttackBonus;delete piece.rageAttackBonus;delete piece.musicAttackBonus;delete piece.mistVeil;delete piece.poison;delete piece.charm;delete piece.attention;delete piece.bleed;if(piece.progenitorHPBonus||piece.progenitorAttackBonus){delete piece.progenitorHPBonus;delete piece.progenitorAttackBonus;piece.maxHp=Growth.stats(piece).hp+(piece.battleBonus?.hp||0);piece.hp=Math.min(piece.hp,piece.maxHp);}};
   const clearSkills = piece => {if(piece.skills)piece.skills={};};
   const elapsedTurns = (state,side) => state.sideTurns?.[side] ?? Math.max(0,Math.floor((state.turn-(side==='player'?1:2))/2));
   const fixedAttack=(piece,kind)=>piece[kind+'AttackBonus']??(piece[kind==='royal'?'royalGrowth':kind+'Bonus']||0)*BALANCE_RULES[kind+'Attack'];
-  const battleStats = piece => ({hp:Growth.stats(piece).hp+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.progenitorAttackBonus||0)+fixedAttack(piece,'command')+fixedAttack(piece,'rage')+(piece.musicAttackBonus||0)+(piece.emperorAttackBonus||0)+(piece.strategistAttackBonus||0)+(piece.plunderAttack068||0)+(piece.tomboyAttack069||0)+(piece.vengeanceAttack069||0)+(piece.type==='king'&&!piece.kingType077&&piece.divineForm==='ascended'?fixedAttack(piece,'royal'):0)});
+  const battleStats = piece => ({hp:(Growth.stats(piece).hp+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0))*(piece.itemGiant089?2:1),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.progenitorAttackBonus||0)+fixedAttack(piece,'command')+fixedAttack(piece,'rage')+(piece.musicAttackBonus||0)+(piece.emperorAttackBonus||0)+(piece.strategistAttackBonus||0)+(piece.plunderAttack068||0)+(piece.tomboyAttack069||0)+(piece.vengeanceAttack069||0)+(piece.type==='king'&&!piece.kingType077&&piece.divineForm==='ascended'?fixedAttack(piece,'royal'):0)});
   function syncBattle(state,events=[],allowDescent=true,enableSuppa=true) {
     pruneBreaths073(state);
     const board=state.units.filter(p=>p.hp>0);
@@ -1457,7 +1472,7 @@ const Engine = (() => {
       const cows=onBoard&&hasPassive(p,'cowKin')?board.filter(q=>q.id!==p.id&&q.side===p.side&&characterInfo(q).species==='BOV').length:0;
       const musicians=onBoard&&hasPassive(p,'lightMusic')?board.filter(q=>q.id!==p.id&&q.side===p.side&&hasPassive(q,'lightMusic')).length:0;
       if((p.suppaBonus||0)!==bonus||(p.cowAllies||0)!==cows||(p.lightMusicAllies||0)!==musicians){
-        const extraMax=p.battleBonus?.hp||0,extraHP=Math.min(Math.max(0,p.hp),p.battleBonus?.currentHp||0),oldMax=Math.max(1,(p.maxHp||battleStats(p).hp)-extraMax),oldHP=Math.max(0,p.hp-extraHP);
+        const extraMax=(p.battleBonus?.hp||0)*(p.itemGiant089?2:1),extraHP=Math.min(Math.max(0,p.hp),p.battleBonus?.currentHp||0),oldMax=Math.max(1,(p.maxHp||battleStats(p).hp)-extraMax),oldHP=Math.max(0,p.hp-extraHP);
         p.suppaBonus=bonus;p.cowAllies=cows;p.lightMusicAllies=musicians;p.maxHp=battleStats(p).hp;
         const nextBase=p.maxHp-extraMax;
         p.hp=p.hp<=0?0:Math.min(p.maxHp,(oldHP>0?Math.max(1,Math.floor(oldHP*nextBase/oldMax)):0)+extraHP);
@@ -1509,6 +1524,7 @@ const Engine = (() => {
   }
 
   function clearBattleBonus(piece) {
+    removeItemBoosts089(piece);
     if(!piece.battleBonus)return;
     piece.hp=Math.max(0,piece.hp-(piece.battleBonus.currentHp||0));
     piece.maxHp=Growth.stats(piece).hp;delete piece.battleBonus;
@@ -1736,7 +1752,7 @@ const Engine = (() => {
     const added={hp:actor.maxHp,currentHp:actor.hp,atk:battleStats(actor).atk};
     target.battleBonus ||= {hp:0,currentHp:0,atk:0};
     for(const key of Object.keys(added))target.battleBonus[key]+=added[key];
-    target.maxHp+=added.hp;target.hp+=added.currentHp;
+    if(target.itemGiant089)target.battleBonus.currentHp+=added.currentHp;target.maxHp+=added.hp*(target.itemGiant089?2:1);target.hp+=added.currentHp*(target.itemGiant089?2:1);
     clearTactical(state,actor.id);clearBattleBonus(actor);clearBuffs(actor);clearSkills(actor);
     state.units=state.units.filter(p=>p.id!==actor.id);
     actor.location='consumed';actor.x=null;actor.y=null;
@@ -1847,6 +1863,7 @@ const Engine = (() => {
   function finishExpedition(state, reason) {
     if (state.expeditionResult) return;
     const progress=ensureJourney(state);
+    if(state.itemsRun089)state.itemsRun089.supply=0;
     const party=ensureExpedition(state);party.ended=true;party.stockIds=[];party.reserveIds=[];state.floorFlow=null;
     state.expeditionResult={...JSON.parse(JSON.stringify(progress)),reason,wd:JSON.parse(JSON.stringify(Economy.run(state))),
       acquired:progress.newOwnedIds.map(id=>state.roster.find(p=>p.id===id)).filter(Boolean).map(p=>({...p}))};
@@ -1942,6 +1959,7 @@ const Engine = (() => {
     if (error) return { ok: false, error, events: [] };
     const party=ensureExpedition(state);if(recordRoyal&&party.fixedIds==null)party.fixedIds=[state.kingId,...state.formation];
     delete state.progenitorPhase0842;state.defeatCauses0842={};
+    allBattleUnits(state).forEach(removeItemBoosts089);
     rememberGauges(state);
     Discovery.migrate(state);
     state.namedFormationVersion=1;
@@ -1998,13 +2016,62 @@ const Engine = (() => {
     return {ok:true,piece:{...piece},first};
   }
 
+
+  // Item previews never mutate state or consume RNG. The UI commits effects and quantities together.
+  const itemDebuffs089=(s,p)=>[
+    ...['poison','bleed','charm','attention'].filter(k=>p[k]).map(k=>({key:k,name:({poison:'毒',bleed:'出血',charm:'魅了',attention:'注目'})[k]})),
+    ...(s.tacticalEffects||[]).filter(e=>TACTICAL_EFFECTS[e.kind]?.id?.startsWith('DEB-')&&(e.targetId||e.sourceId)===p.id).map(e=>({effect:e,name:TACTICAL_EFFECTS[e.kind].name}))
+  ];
+  function itemTargets089(s,id,selected){
+    const m=ITEM_MASTER[id];if(!m||s.phase!=='player'||s.battleFinalized||Items.available(s,id)<1)return [];
+    if(m.effect==='revive')return s.roster.filter(p=>{const l=s.itemsRun089?.losses?.[p.id];return l&&l.floor<s.floor&&!['annihilate','ancestralRite','sacrifice'].includes(l.reason)&&s.expeditionVitals?.[p.id]?.unavailable&&!s.sacrificedOwned069?.includes(p.id);}).map(p=>({id:p.id,type:p.type,owned:true}));
+    if(['damage','gravity'].includes(m.effect))return s.units.filter(p=>p.side==='enemy'&&p.hp>0);
+    const p=find(s,selected);return p&&p.side==='player'&&p.hp>0&&p.location==='board'?[p]:[];
+  }
+  function itemPreview089(s,id,targetId,selected=targetId){
+    const m=ITEM_MASTER[id],p=itemTargets089(s,id,selected).find(p=>p.id===targetId),fail=error=>({ok:false,error});
+    if(!m||!p)return fail('今はこの対象に使えないよ。');
+    if(m.effect==='revive')return {ok:true,targetId,hpAfter:Growth.stats(s.roster.find(q=>q.id===targetId)).hp,text:'HP全快で自軍駒台に復帰（出撃は1行動）'};
+    let hpAfter=p.hp,text='';
+    if(['heal','healPercent'].includes(m.effect)){const amount=m.effect==='heal'?m.amount:Math.floor(p.maxHp*m.amount/100);hpAfter=Math.min(p.maxHp,p.hp+amount);if(hpAfter<=p.hp)return fail('HPが満タン、または回復効果がないよ。');text=`HP ${p.hp} → ${hpAfter} / ${p.maxHp}`;}
+    if(m.effect==='cleanse'){const debuffs=itemDebuffs089(s,p);if(!debuffs.length)return fail('解除できるデバフなし');text='解除：'+[...new Set(debuffs.map(d=>d.name))].join('・');}
+    if(m.effect==='might'){if(p.itemMight089)return fail('この階では強化済み');text=`ATK ${combatInfo(s,p.id).atk} → ${combatInfo(s,p.id).atk*2}（この階）`;}
+    if(m.effect==='giant'){if(p.itemGiant089)return fail('この階では強化済み');hpAfter=p.hp*2;text=`HP ${p.hp}/${p.maxHp} → ${hpAfter}/${p.maxHp*2}（この階）`;}
+    if(m.effect==='charge'){if(gauge(p)>=5)return fail('通常ゲージは満タン');text=`通常ゲージ ${gauge(p)} → 5（保管分は維持）`;}
+    if(['damage','gravity'].includes(m.effect)){const damage=damageImmune(s,p)?0:m.effect==='damage'?m.amount:Math.max(1,Math.floor(p.hp*.4));hpAfter=Math.max(0,p.hp-damage);if(hpAfter===0&&damage>0&&hasPassive(p,'guts')&&!p.battleOnce068?.guts)hpAfter=1;text=`HP ${p.hp} → ${hpAfter} / ${p.maxHp}（回避・軽減・肩代わり無視）`;}
+    return {ok:true,targetId,hpAfter,text};
+  }
+  function removeItemBoosts089(p){delete p.itemMight089;if(!p.itemGiant089)return;const old=p.maxHp;delete p.itemGiant089;p.maxHp=battleStats(p).hp;p.hp=p.hp<=0?0:Math.max(1,Math.floor(p.hp*p.maxHp/old));if(p.battleBonus)p.battleBonus.currentHp=Math.min(p.hp,Math.floor(p.battleBonus.currentHp/2));}
+  function useItem089(s,id,targetId,selected=targetId,draw=Math.random){
+    const preview=itemPreview089(s,id,targetId,selected);if(!preview.ok)return preview;const m=ITEM_MASTER[id],events=[];
+    Items.ensure(s);s.itemsRun089 ||=Items.run(0);Items.consume(s,id);
+    if(m.effect==='revive'){
+      const owned=s.roster.find(p=>p.id===targetId),party=ensureExpedition(s);s.expeditionVitals[targetId]={hp:Growth.stats(owned).hp,unavailable:false};
+      for(const side of ['player','enemy'])s.hands[side]=handFor(s,side).filter(p=>playerOwnedId(s,p)!==targetId);s.units=s.units.filter(p=>playerOwnedId(s,p)!==targetId);s.consumedUnits=(s.consumedUnits||[]).filter(p=>playerOwnedId(s,p)!==targetId);
+      const p=unit(s,owned.type,'player',null,null,targetId,owned);p.location='hand';p.handKind='revived';s.hands.player.push(p);if(!party.fixedIds?.includes(targetId)&&!party.stockIds.includes(targetId))party.stockIds.push(targetId);party.reserveIds=party.reserveIds.filter(id=>id!==targetId);delete s.itemsRun089.losses[targetId];
+      events.push({type:'heal',unitId:p.id,amount:p.hp,hpBefore:0,hpAfter:p.hp,maxHp:p.maxHp});
+    }else{
+      const p=find(s,targetId),before=p.hp;
+      if(['heal','healPercent'].includes(m.effect))heal(s,p,preview.hpAfter-p.hp,events,'item');
+      if(m.effect==='cleanse'){const debuffs=itemDebuffs089(s,p);for(const d of debuffs)if(d.key)delete p[d.key];s.tacticalEffects=(s.tacticalEffects||[]).filter(e=>!debuffs.some(d=>d.effect===e));}
+      if(m.effect==='might')p.itemMight089=true;
+      if(m.effect==='giant'){p.itemGiant089=true;p.hp*=2;p.maxHp=battleStats(p).hp;if(p.battleBonus)p.battleBonus.currentHp*=2;}
+      if(m.effect==='charge')p.ultimateGauge=5;
+      if(['damage','gravity'].includes(m.effect)){
+        const damage=damageImmune(s,p)?0:m.effect==='damage'?m.amount:Math.max(1,Math.floor(p.hp*.4));p.hp=guts068(p,damage);lostHP068(s,p,before);if(p.battleBonus)p.battleBonus.currentHp=Math.max(0,p.battleBonus.currentHp-(before-p.hp));events.push({type:'statusDamage',kind:'item',unitId:p.id,targetId:p.id,damage:before-p.hp,hpBefore:before,hpAfter:p.hp,maxHp:p.maxHp});
+        if(p.hp<=0){awardDefeatEXP(s,p,{id:'item089',side:'player',item089:true},events,draw);defeated(s,p,events,'player',draw,{defeatCause:'item'});}
+      }
+    }
+    append(s,m.name+'を使用。'+preview.text);return {ok:true,events,preview};
+  }
+
   function createCollection() {
     const ids = { nextId: 1 };
     const king = rosterPiece(ids, 'king');
     const roster = [];
     OwnedData.ensureAll([king,...roster]);
     const collection = { economy:{version:78,wd:0,clearedFloors:0,freeRefreshes:0},kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,starterRankRulesVersion:861, king, roster, formation:roster.slice(0,2).map(piece=>piece.id),player:PlayerProgress.fresh(), nextId: ids.nextId, crystals: 0, deploymentLayout: {}, records:{maxDepth:0,maxClearedFloor:0},unlockedStarts:[1],startFloor:1, grants:{mikoto017:true},initialChoice:{version:861,complete:false} };
-    Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
+    Items.ensure(collection);Discovery.migrate(collection);RoyalDiscovery.migrate(collection);return collection;
   }
 
   const initialChoicePending=state=>[58,861].includes(state.initialChoice?.version)&&state.initialChoice.complete===false;
@@ -2022,12 +2089,13 @@ const Engine = (() => {
   }
 
   function createRun(collection = createCollection(), preparation = false) {
-    migrateStarterRanks0861(collection);
+    migrateStarterRanks0861(collection);Items.ensure(collection);
     Economy.ensure(collection);Library.reconcile(collection);Summoning.ensure(collection);Shop.ensure(collection);
     Discovery.migrate(collection);RoyalDiscovery.migrate(collection);
     const player=JSON.parse(JSON.stringify(PlayerProgress.ensure(collection)));
     const unlockedStarts=availableStarts(collection),startFloor=unlockedStarts.includes(collection.startFloor)?collection.startFloor:1;
     const state = {
+      items089:JSON.parse(JSON.stringify(collection.items089)),itemsRun089:Items.run(1),
       shop081:JSON.parse(JSON.stringify(collection.shop081)),summon080:JSON.parse(JSON.stringify(collection.summon080)),library079:Library.merge(collection.library079),economy:JSON.parse(JSON.stringify(collection.economy)),wdRun078:{version:78,cleared:0,earned:0,awardedFloors:[],last:null},
       starterRankRulesVersion:collection.starterRankRulesVersion,
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
@@ -2142,7 +2210,7 @@ const Engine = (() => {
   }
 
   function restoreRun(snapshot) {
-    const state = JSON.parse(JSON.stringify(snapshot));
+    const state = JSON.parse(JSON.stringify(snapshot));Items.ensure(state);state.itemsRun089 ||=Items.run(0);
     Economy.ensure(state);Economy.run(state);
     ensureBleedTotal076(state);
     migrateBalance(state);migrateRoyalHP(state);migrateStarterRanks0861(state);state.annihilatedUnits ||= [];
@@ -2417,7 +2485,7 @@ const Engine = (() => {
       && hasPassive(piece, 'inspiration') && distance(piece, actor) === 1).sort(byId);
     const baseAtk = battleStats(actor).atk;
     const allies=state.units.filter(p=>p.hp>0&&p.side===actor.side&&p.id!==actor.id),extraPercent=(characterInfo(actor).species==='AQU'&&waterAt088(state,actor.x,actor.y)?.side===actor.side?30:0)+(actor.tatsuyaBoost075||0)+(actor.metamorphosis073?.side===actor.side?30:0)+(hasPassive(actor,'deadQueen')?20*capturedHand072(state,actor.side).length:0)+(hasPassive(actor,'popular')?Math.min(100,state.units.filter(p=>p.hp>0&&p.side!==actor.side&&effectStacks(p,'charm')>0).length*20):0)+(hasPassive(actor,'desperation')&&actor.hp*10<=actor.maxHp*3?100:0)+(brave069(state,actor)?100:0)+(hasPassive(actor,'sociable')?Math.min(60,20*new Set(allies.filter(p=>inSquare(p,actor)).map(p=>characterInfo(p).species).filter(Boolean)).size):0)+(hasPassive(actor,'loneWolf')&&!allies.some(p=>inSquare(p,actor))?50:0)+(hasPassive(actor,'flock')?20*allies.filter(p=>inSquare(p,actor)&&characterInfo(p).species===characterInfo(actor).species).length:0);
-    const atk = Math.floor(Math.floor(baseAtk * (100 + knights.length * 50 + (actor.divineBlessingStacks||0)*20+(actor.imperialOrderStacks||0)*10+effectStacks(actor,'attention')*10+extraPercent)/100)*(affected(state,actor.id,'intimidate')?.5:1));
+    const atk = Math.floor(Math.floor(baseAtk * (100 + knights.length * 50 + (actor.divineBlessingStacks||0)*20+(actor.imperialOrderStacks||0)*10+effectStacks(actor,'attention')*10+extraPercent)/100)*(affected(state,actor.id,'intimidate')?.5:1))*(actor.itemMight089?2:1);
     const guards = guardsFor(state, actor);
     return {
       baseAtk, atk, bonusAtk: atk - baseAtk, knightIds: knights.map(piece => piece.id),
@@ -2512,6 +2580,7 @@ const Engine = (() => {
     if(won&&state.phase==='victory')state.floorFlow={floor:state.floor,stage:'rewards'};
     state.candidates = [];
     if (won) {
+      if(state.itemsRun089&&!Object.hasOwn(state.itemsRun089.drops,String(state.floor)))state.itemsRun089.pendingVictory={floor:state.floor,rank:state.itemKingRank089||'F'};
       const player=PlayerProgress.ensure(state),first=!player.firstClearedFloors.includes(state.floor);
       if(first)player.firstClearedFloors.push(state.floor);
       awardPlayerEXP(state,state.floor*100*(first?2:1),draw);
@@ -2543,14 +2612,14 @@ const Engine = (() => {
   }
 
   function awardDefeatEXP(state, target, killer, events,draw) {
-    if(killer.side!==target.side)for(const p of state.units.filter(p=>p.hp>0&&p.id!==target.id&&p.side===target.side&&hasPassive(p,'vengeance'))){p.vengeanceVictims069||=[];if(!p.vengeanceVictims069.includes(target.id)){p.vengeanceVictims069.push(target.id);p.vengeanceAttack069=(p.vengeanceAttack069||0)+1;}}
-    if(!target.plunderCredited068){target.plunderCredited068=true;const p=find(state,killer.id);if(p&&p.hp>0&&p.side!==target.side&&hasPassive(p,'plunder'))p.plunderAttack068=(p.plunderAttack068||0)+2;}
+    if(!killer.item089&&killer.side!==target.side)for(const p of state.units.filter(p=>p.hp>0&&p.id!==target.id&&p.side===target.side&&hasPassive(p,'vengeance'))){p.vengeanceVictims069||=[];if(!p.vengeanceVictims069.includes(target.id)){p.vengeanceVictims069.push(target.id);p.vengeanceAttack069=(p.vengeanceAttack069||0)+1;}}
+    if(!killer.item089&&!target.plunderCredited068){target.plunderCredited068=true;const p=find(state,killer.id);if(p&&p.hp>0&&p.side!==target.side&&hasPassive(p,'plunder'))p.plunderAttack068=(p.plunderAttack068||0)+2;}
     state.defeatedForEXP ||= [];
     if (state.defeatedForEXP.includes(target.id)) return;
     state.defeatedForEXP.push(target.id);
     if(target.side==='enemy'&&killer.side==='player')awardPlayerEXP(state,Growth.level(target)*10,draw);
     const participants = new Set(state.damageContributors?.[target.id] || []);
-    participants.add(killer.id);
+    if(!killer.item089)participants.add(killer.id);
     const base = Growth.level(target) * 50;
     for (const piece of allBattleUnits(state).filter(p => !['consumed','annihilated'].includes(p.location) && p.side === killer.side && participants.has(p.id)).sort(byId)) {
       const amount = piece.id === killer.id ? base : base / 2;
@@ -2675,6 +2744,7 @@ const Engine = (() => {
   }
 
   function defeated(state, target, events, captorSide, draw, options={}) {
+    state.itemsRun089 ||=Items.run(0);const lostId089=playerOwnedId(state,target);if(lostId089&&target.type!=='king')state.itemsRun089.losses[lostId089]={floor:state.floor,reason:options.annihilate?(options.ancestralRite0842?'ancestralRite':'annihilate'):'defeat'};if(target.type==='king'&&target.side==='enemy')state.itemKingRank089=Growth.rank(target.kingType077||'king');
     state.defeatCauses0842 ||= {};state.defeatCauses0842[target.id]={kind:options.ancestralRite0842?'ancestralRite':options.defeatCause||'attack',sourceId:options.sourceId||null};
     if(target.side==='enemy'&&captorSide==='player')ensureJourney(state).enemyKills++;
     clearTactical(state,target.id);
@@ -2774,7 +2844,7 @@ const Engine = (() => {
   function addProgenitorAttack0842(state,piece,events){piece.progenitorAttackBonus=(piece.progenitorAttackBonus||0)+1;events.push({type:'progenitorAttack',unitId:piece.id,trigger:'evasion',bonus:piece.progenitorAttackBonus});append(state,characterInfo(piece).name+'の始祖：ATK＋1。');}
   function absorbAncestral0842(state,actor,target,events) {
     const hp=Math.floor(target.maxHp*15/100),atk=Math.floor(battleStats(target).atk*50/100),hpBefore=actor.hp;
-    actor.battleBonus ||= {hp:0,currentHp:0,atk:0};actor.battleBonus.hp+=hp;actor.battleBonus.currentHp+=hp;actor.battleBonus.atk+=atk;actor.maxHp+=hp;actor.hp+=hp;
+    actor.battleBonus ||= {hp:0,currentHp:0,atk:0};actor.battleBonus.hp+=hp;actor.battleBonus.currentHp+=hp*(actor.itemGiant089?2:1);actor.battleBonus.atk+=atk;actor.maxHp+=hp*(actor.itemGiant089?2:1);actor.hp+=hp*(actor.itemGiant089?2:1);
     events.push({type:'ancestralAbsorb',unitId:actor.id,targetId:target.id,hp,atk,hpBefore,hpAfter:actor.hp,maxHp:actor.maxHp});
     append(state,characterInfo(actor).name+'の《始祖たる所以》：最大HP・現在HP＋'+hp+'／ATK＋'+atk+'（この戦闘限り）。');
   }
@@ -3319,7 +3389,7 @@ const Engine = (() => {
     state.floor++;
     return startBattle(state,recordRoyal);
   }
-  return Object.freeze({ waterAt:waterAt088,waterCells:waterCells088,waterRemaining:waterRemaining088,waterSkillPreview:waterSkillPreview088,migrateStarterRanks0861,migrateAwakening083, acknowledgeExpeditionResult, acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
+  return Object.freeze({ itemTargets:itemTargets089,itemPreview:itemPreview089,useItem:useItem089, waterAt:waterAt088,waterCells:waterCells088,waterRemaining:waterRemaining088,waterSkillPreview:waterSkillPreview088,migrateStarterRanks0861,migrateAwakening083, acknowledgeExpeditionResult, acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+globalThis.Sekasoko = { ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, ITEM_MASTER, Items, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };

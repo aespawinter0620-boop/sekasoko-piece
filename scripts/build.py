@@ -67,7 +67,7 @@ def assemble_game():
             javascript = javascript.replace("// WD_UI_SOURCE", (SOURCE / "royal-ui.js").read_text(encoding="utf-8") + "\n" + (SOURCE / "wd-ui.js").read_text(encoding="utf-8"))
             javascript = javascript.replace("// LIBRARY_UI_SOURCE", (SOURCE / "library-visuals.js").read_text(encoding="utf-8") + "\n" + (SOURCE / "library-ui.js").read_text(encoding="utf-8"))
             javascript = javascript.replace("// SUMMON_UI_SOURCE", "\n;\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ["sister-motion.js","commerce-motion.js","commerce-parts.js","summon-media.js","summon-ten.js","summon-common.js","summon-compose.js","summon-connect.js","summon-animation.js","summon-ui.js"]))
-            javascript = javascript.replace("// SHOP_UI_SOURCE", "\n;\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ["shop-visuals.js","shop-media.js","shop-sale.js","shop-ui.js"]))
+            javascript = javascript.replace("// SHOP_UI_SOURCE", "\n;\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ["shop-visuals.js","shop-media.js","shop-sale.js","shop-ui.js","items-ui.js"]))
             javascript = javascript.replace("// EXPEDITION_UI_SOURCE", (SOURCE / "expedition-ui.js").read_text(encoding="utf-8"))
             home = (SOURCE / "home-motion.js").read_text(encoding="utf-8") + "\n" + (SOURCE / "home-ui.js").read_text(encoding="utf-8")
             guide = json.loads((ROOT / "assets/home/guide/00070/rig-v01.json").read_text(encoding="utf-8"))
