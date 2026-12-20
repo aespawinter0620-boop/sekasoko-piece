@@ -158,7 +158,7 @@ npm run test:responsive
 npm run dev
 ```
 
-開発サーバーは `http://localhost:3000/`。同じWi-FiのiPhoneから確認する場合は `http://PCのIPアドレス:3000/` をSafariで開く。サーバーはCtrl+Cで停止する。
+開発サーバーは `http://localhost:3000/`（このPCのブラウザで使用）。通常版の端末保存にはHTTPSまたはlocalhostが必要なため、iPhone実機は公開HTTPS URLをSafariで開く。同じWi-FiのPCのHTTP IPアドレスではService Workerを使用できない。サーバーはCtrl+Cで停止する。
 
 `npm ci` とPlaywrightのブラウザー導入は開発・検証用。通常版の初回全件保存と素材修復にはHTTPS通信が必要。全件保存後とPC版はネットワーク不要。開発用HTTPはlocalhostでのみService Workerを使用できる。既存のChromiumを使う場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` に実行ファイルのパスを指定できる。
 
