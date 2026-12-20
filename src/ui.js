@@ -680,7 +680,7 @@ function render(skipUnits=false) {
   $('homeMenuBtn').disabled=busy||state.phase==='enemy';$('settingsBtn').disabled=busy||state.phase==='enemy';$('restartBtn').disabled=busy||state.phase==='enemy';$('clearSaveBtn').disabled=busy||state.phase==='enemy';
   const u=selected();
   $('boardHint').dataset.mode=attackMode?'attack':'normal';
-  $('boardHint').textContent=busy?'一手の行方を見届けよう。':state.phase==='enemy'?'敵が次の一手を考えている…':state.phase==='placement'?'駒を選択 → 自陣の空きマスへ。味方をタップで交換。':state.phase==='preparation'?'所有駒から軍団を編成して出撃しよう。':state.phase!=='player'?'この階層の戦いは決着した。':selectedHand()?(u.side==='enemy'?(Engine.deploymentBlockReason(state,u)||'敵の捕獲手駒を確認中。'):Engine.deploymentBlockReason(state,u)||(deploySquares().length?'光る空きマスへ出撃。1ターンを使う。':'空きマスがないため、今は出撃できない。')):pairTargeting()?`交換する対象を2体選択（${pairSelection.length}/2）。再タップで解除、2体選択後「発動」で確定。`:ambushDestination?'仮移動：赤い敵で奇襲 ／ 同じ青マスで移動。':centerTargeting()?(skillCenter?`${Engine.skillInfo(state,u.id).ultimate.fan?'扇状3列':Engine.skillInfo(state,u.id).ultimate.lineRange?'直線4マス':Engine.skillInfo(state,u.id).ultimate.square?'3×3':'十字'}：範囲 ／ 紫：合法敵。同じ候補か「発動」で確定。`:`黄金の候補マスを選んで${Engine.skillInfo(state,u.id).ultimate.fan?'扇状3列':Engine.skillInfo(state,u.id).ultimate.lineRange?'直線4マス':Engine.skillInfo(state,u.id).ultimate.square?'3×3':'十字'}範囲を確認。方向／中心は論理座標で維持。`):areaPreview()?(Engine.skillInfo(state,u.id).ultimate.allEnemies?'全体必殺：紫の合法敵が対象。盤内の「発動」で確定。':'薄紫：範囲 ／ 紫：合法対象。盤内の「発動」で確定。'):attackMode?(['ultimate'].includes(attackKind)?`光る対象をタップして${Engine.skillInfo(state,u?.id)[attackKind]?.name||'技'}。`:'赤い敵をタップして攻撃。'):u?(u.side==='enemy'?'敵の能力を確認中。':'青へ移動 ／ 赤い敵を攻撃。'):'';
+  $('boardHint').textContent=busy?'一手の行方を見届けよう。':state.phase==='enemy'?'敵が次の一手を考えている…':state.phase==='placement'?'駒を選択 → 自陣の空きマスへ。味方をタップで交換。':state.phase==='preparation'?'所有駒から軍団を編成して出撃しよう。':state.phase!=='player'?'この階層の戦いは決着した。':selectedHand()?(u.side==='enemy'?(Engine.deploymentBlockReason(state,u)||'敵の捕獲手駒を確認中。'):Engine.deploymentBlockReason(state,u)||(deploySquares().length?'光る空きマスへ出撃。1ターンを使う。':'空きマスがないため、今は出撃できない。')):pairTargeting()?`交換する対象を2体選択（${pairSelection.length}/2）。再タップで解除、2体選択後「発動」で確定。`:ambushDestination?'仮移動：赤い敵で奇襲 ／ 同じ青マスで移動。':centerTargeting()?(skillCenter?`${Engine.skillInfo(state,u.id).ultimate.fan?'扇状3列':Engine.skillInfo(state,u.id).ultimate.lineRange?'直線4マス':Engine.skillInfo(state,u.id).ultimate.square?'3×3':'十字'}：範囲 ／ 紫：合法敵。同じ候補か「発動」で確定。`:`黄金の候補マスを選んで${Engine.skillInfo(state,u.id).ultimate.fan?'扇状3列':Engine.skillInfo(state,u.id).ultimate.lineRange?'直線4マス':Engine.skillInfo(state,u.id).ultimate.square?'3×3':'十字'}範囲を確認。方向／中心は論理座標で維持。`):areaPreview()?(Engine.skillInfo(state,u.id).ultimate.allEnemies?'全体必殺：紫の合法敵が対象。盤内の「発動」で確定。':'薄紫：範囲 ／ 紫：合法対象。盤内の「発動」で確定。'):attackMode?(['ultimate'].includes(attackKind)?Engine.skillInfo(state,u?.id).ultimate?.id==='ancestralRite'?'赤：敵／青：味方。対象確認後に発動。直接撃破した駒だけ吸収。':`光る対象をタップして${Engine.skillInfo(state,u?.id)[attackKind]?.name||'技'}。`:'赤い敵をタップして攻撃。'):u?(u.side==='enemy'?'敵の能力を確認中。':'青へ移動 ／ 赤い敵を攻撃。'):'';
   $('logList').innerHTML=state.log.map(text=>`<li>${Icon.text(text.replaceAll('手番','ターン').replaceAll('支援攻撃','支援'),13)}</li>`).join('');
   if(!skipUnits) paintUnits(); paintHands();paintInspector();paintHighlights();paintWantedUnits079();notifyWanted079();
 }
@@ -694,6 +694,16 @@ function selectSkillCenter(x,y) {
   if(!Engine.skillCenters(state,selectedId).some(p=>p.x===x&&p.y===y)){cancelSelection();return;}
   if(skillCenter?.x===x&&skillCenter?.y===y){doAction({type:'ultimate',unitId:selectedId,x,y});return;}
   skillCenter={x,y};render();
+}
+function confirmAncestralRite0842(actor,target) {
+  const friendly=actor.side===target.side;
+  openModal('ancestralConfirm0842',`<div class="eyebrow">ULTIMATE SKILL</div><h2 id="modalTitle">《始祖たる所以》の対象を確認</h2><p class="${friendly?'save-error':''}"><b>${friendly?'味方を攻撃する':'敵を攻撃する'}：${Icon.escape(characterInfo(target).name)}</b><br>HP ${target.hp} / ${target.maxHp}</p><p>ATK100%の初撃と、毎回独立80%の追撃。回避・軽減・割込があるため、撃破や能力吸収は保証されないよ。守護などで実際の受け手が変わることがある。自身・自軍王は肩代わりしても吸収しない。</p><p>この必殺で直接倒した駒だけ、捕獲・駒台復帰・獲得候補から除外。最大HP・ATKの吸収はこの戦闘限り。${friendly?'<b>味方を失う危険がある。</b>':''}永久所有駒は今回の探索中だけ出撃不可になり、次の新規探索で復帰するよ。後から出血で倒れた場合は通常の処理になる。</p><div class="modal-actions"><button id="ancestralCancel0842" class="quiet">対象選択に戻る</button><button id="ancestralConfirm0842" class="${friendly?'danger':'primary'}">この対象へ発動</button></div>`);
+  $('ancestralCancel0842').onclick=()=>{closeModal();render();};
+  $('ancestralConfirm0842').onclick=()=>{
+    const valid=state.phase==='player'&&selectedId===actor.id&&Engine.skillTargets(state,actor.id).some(p=>p.id===target.id);
+    closeModal();if(!valid){render();toast('対象が変わったので、もう一度選んでね。');return;}
+    doAction({type:'ultimate',unitId:actor.id,targetId:target.id});
+  };
 }
 function unitTap(id) {
   if(state.phase==='placement'){
@@ -712,7 +722,7 @@ function unitTap(id) {
   if(attackMode&&attackKind==='ultimate'){
     if(areaPreview()){if(currentTargets(actor).some(t=>t.id===target.id))return;attackMode=false;selectedId=target.side==='player'&&target.id!==actor.id?target.id:null;render();return;}
     if(actor&&currentTargets(actor).some(t=>t.id===id)&&Engine.skillInfo(state,actor.id).ultimate?.rescue){rescueTargetId=id;render();toast('光る空きマスを選んで移動。');return;}
-    if(actor&&currentTargets(actor).some(t=>t.id===id)){doAction({type:'ultimate',unitId:actor.id,targetId:id});return;}
+    if(actor&&currentTargets(actor).some(t=>t.id===id)){if(Engine.skillInfo(state,actor.id).ultimate?.id==='ancestralRite')confirmAncestralRite0842(actor,target);else doAction({type:'ultimate',unitId:actor.id,targetId:id});return;}
     attackMode=false;ambushDestination=null;selectedHandId=null;selectedId=target.side==='player'&&target.id!==actor?.id?target.id:null;render();return;
   }
   if(actor?.side==='player'&&target.side==='enemy'&&currentTargets(actor).some(t=>t.id===id)){
@@ -876,7 +886,8 @@ async function animateEvents(events, context) {
       }
       continue;
     }
-    if(e.type==='annihilate'){toast(`${MASTER[e.unitType].name}は終焉技で消滅（捕獲・獲得抽選なし）`);continue;}
+    if(e.type==='annihilate'){toast(`${MASTER[e.unitType].name}は${e.reason==='ancestralRite'?'必殺の直接撃破':'終焉技'}で消滅（捕獲・獲得抽選なし）`);continue;}
+    if(e.type==='ancestralAbsorb'){toast(`戦闘中：最大HP・現在HP＋${e.hp}／ATK＋${e.atk}`);continue;}
     if(e.type==='consume'){paintUnits();continue;}
     if(e.type==='skill'){if(!context.skillAction)toast(`《${e.name}》発動`);continue;}
     if(e.type==='capture') {
@@ -1417,6 +1428,7 @@ document.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(event.key==='Escape'&&modalMode==='ancestralConfirm0842'){closeModal();render();return;}
   if(event.key==='Escape'&&['backupPreview','dataManagement'].includes(modalMode)){backupPending084=null;if(modalMode==='backupPreview')showBackupData084(backupBack084);else (backupBack084||showSettings)();return;}
   if(event.key==='Escape'&&modalMode.startsWith('shop')){closeShop081();return;}
   if(event.key==='Escape'&&modalMode.startsWith('summon')){closeSummon080();return;}
