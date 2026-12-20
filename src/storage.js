@@ -135,7 +135,7 @@ const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVer
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(v);
+const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(v)&&!['__proto__','prototype','constructor'].includes(v);
 const knownType=v=>typeof v==='string'&&Object.hasOwn(MASTER,v);
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const byteSize=text=>typeof TextEncoder==='function'?new TextEncoder().encode(text).byteLength:new Blob([text]).size;
@@ -175,7 +175,7 @@ function validateRecord(data){
     if(source.player){const p=source.player;need(obj(p)&&int(p.rank,1)&&int(p.exp)&&int(p.rewardedRank??p.rank,1)&&Array.isArray(p.firstClearedFloors)&&p.firstClearedFloors.every(n=>int(n,1,100))&&Array.isArray(p.pendingRewards),'プレイヤーRank・報酬の記録が不正です。');}
     if(source.economy){const e=source.economy;need(e.version===78&&['wd','clearedFloors','freeRefreshes'].every(k=>int(e[k])),'WD・無料権の記録が不正です。');}
     if(source.summon080){const q=source.summon080;need(q.version===80&&int(q.total)&&int(q.sinceS,0,29)&&int(q.nextId,1),'召喚回数・天井の記録が不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&[1,10].includes(tx.count)&&Array.isArray(tx.items)&&tx.items.length===tx.count&&['before','balance','cost'].every(k=>int(tx[k]))&&tx.items.every(p=>knownType(p.type)&&p.type!=='king'&&ownedType(p.ownedId,p.type)&&p.rank===Growth.rank(p.type)&&['normal','rainbow','promotion','sisters'].includes(p.variant)),'召喚の確定結果が不正です。');}
-    if(source.shop081){const q=source.shop081;need(q.version===81&&Shop.ranks.includes(q.rank)&&typeof q.initialized==='boolean'&&int(q.nextOffer,1)&&int(q.nextId,1)&&Array.isArray(q.stock),'店舗の投資・陳列記録が不正です。');need(new Set(q.stock.map(p=>p.id)).size===q.stock.length&&q.stock.every(p=>obj(p)&&validId(p.id)&&knownType(p.type)&&p.type!=='king'&&int(p.base)&&int(p.price)&&typeof p.sold==='boolean'&&typeof p.discount==='boolean')&&(!q.hold||q.stock.some(p=>p.id===q.hold&&!p.sold)),'店舗の陳列・取り置きが不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&['buy','refresh','invest'].includes(tx.kind)&&['before','balance','cost'].every(k=>int(tx[k]))&&Shop.ranks.includes(tx.rank)&&(tx.kind!=='buy'||obj(tx.piece)&&ownedType(tx.piece.id,tx.piece.type)&&knownType(tx.piece.type)&&obj(tx.offer)&&tx.offer.type===tx.piece.type&&int(tx.offer.price)&&int(tx.offer.base)&&typeof tx.offer.discount==='boolean'),'店舗の確定結果が不正です。');}
+    if(source.shop081){const q=source.shop081;need(q.version===81&&Shop.ranks.includes(q.rank)&&typeof q.initialized==='boolean'&&int(q.nextOffer,1)&&int(q.nextId,1)&&Array.isArray(q.stock)&&(!q.pending||q.initialized),'店舗の投資・陳列記録が不正です。');need(new Set(q.stock.map(p=>p.id)).size===q.stock.length&&q.stock.every(p=>obj(p)&&validId(p.id)&&knownType(p.type)&&p.type!=='king'&&int(p.base)&&int(p.price)&&typeof p.sold==='boolean'&&typeof p.discount==='boolean')&&(!q.hold||q.stock.some(p=>p.id===q.hold&&!p.sold)),'店舗の陳列・取り置きが不正です。');for(const tx of [q.pending,q.last].filter(Boolean))need(obj(tx)&&validId(tx.id)&&['buy','refresh','invest'].includes(tx.kind)&&['before','balance','cost'].every(k=>int(tx[k]))&&Shop.ranks.includes(tx.rank)&&(tx.kind!=='buy'||obj(tx.piece)&&ownedType(tx.piece.id,tx.piece.type)&&knownType(tx.piece.type)&&obj(tx.offer)&&tx.offer.type===tx.piece.type&&int(tx.offer.price)&&int(tx.offer.base)&&typeof tx.offer.discount==='boolean'),'店舗の確定結果が不正です。');}
     for(const [id,v]of Object.entries(source.deploymentLayout||{}))need(owners.has(id)&&obj(v)&&int(v.x,0,2)&&int(v.y,0,4),'初期配置が存在しない個体または盤外を参照しています。');
   }
   for(const key of ['economy','summon080','shop081','player'])if(c[key]&&s[key])need(JSON.stringify(c[key])===JSON.stringify(s[key]),'所有と探索の'+key+'記録が一致しません。');
@@ -197,7 +197,7 @@ function inspectBackup(text){
     need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
     need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
     const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
-    need(version&&int(Number(version[1]),10,84),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(version&&int(Number(version[1]),10,84)&&(Number(version[1])<84||envelope.gameVersion===BACKUP_INFO.gameVersion),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
     need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
     validateRecord(envelope.record);
     const decoded=decodeRecord(JSON.stringify(envelope.record));
