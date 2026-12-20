@@ -1042,3 +1042,12 @@
 - 正式13アイコンを透過WebPへ最適化、8完成見本・00422／00426を照合して既存部品で表示。原本／私的リンクは非公開、公開パスはdocs/VER089_ASSET_MANIFEST.json。通常／PC版・旧保存／既存戦闘と素材を維持。
 - 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50640383076（検証コード30f41aa992055032eb4d5857baa97d39335b633e、保存v0.0.89）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventory・生成一致を同規模で通過。勝利時の予測と確定を区別する既存フィクスチャ期待値だけ更新、新規CIケースなし。差分確認は新規3+支給1／旧保存3一度だけ、持込と中断購入の分離・1050WDでMAX5→残50、回復上限と巨人薬の最大HP200への50%回復・同薬重複不可・実効ATK最終2倍・保管ゲージ維持・行動0、万能薬と解除不可代償、重力500→300→180・無敵0とKING即決着・勝利抽選一度、前階記録のみ復活・同所有ID一意、根性1回・関与25EXPのみ／通常捕獲・被弾ゲージなし、手動バックアップの所持記録保持。実Chromiumの縦横駒台で選択／予告／使用／取消と支給優先・行動0、売場MAX選択／明示購入／次回解禁分を確認。PC実HTMLパーサー起動・外部依存0。大規模sim・独立監査・agentsなし。
 - 通常版初回1500件／101,776,467 bytes、088から差分15件／1,800,137 bytes。公開rootと全依存SHA／容量一致、保存済み088から任意更新・既存項目保持とアイテムだけの追加移行、完全終了後オフライン起動を確認。PC公開Release 117,230,433bytesの取得と同一生成物が一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.89/sekasoko_piece_ver089.html 。専用Docs正本／累積履歴とキャラクターマスター共通規格、制作指示／BL00026、盤面スキン素材規格・Design採用素材の実装状態／公開パス、各履歴を差分同期・読み戻し。atelier00426は別管理、既存部品流用の実装判断を00427へ記録。実機iPhone Safari／ホーム画面、PC file://直接起動（クラウド管理で禁止）、Google実画面は未確認。
+
+
+## VER.089.1 — 2026年12月20日
+
+- Issue #102／BL-00163／TASK-00428、089完成30f41aa／v0.0.89・同期5729adc／#101完了を継承。検証コード`d89f39cf0def5855be907c98aa482b1c1a95b104`、保存`v0.0.89.1`。
+- iOSホーム起動の縦HUD補正を上余白加算からOFF基準の戦闘全体の同量移動へ変更。Face／ステータス枠／盤面寸法を維持し、表示領域・下safe-areaと実下端から使える空き分だけ移動。設定OFF／Lv1〜5と保存／旧on、独立全画面必殺の補正を維持。通常Safari・非iOS・横へ補正を拡大しない。
+- 縦の主要能力HP現在/最大・実効ATK・現在MOV／RNGを太字1行化。重複HP・旧ATK内訳段を省きパッシブ領域を活用。狭幅／多桁で実文字幅に合わせ、Face／枠・詳細・横画面・性能／画像／既存保存を維持。
+- 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50642379552（検証コードd89f39cf0def5855be907c98aa482b1c1a95b104、保存v0.0.89.1）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventory・生成一致、追加CIケースなし。変更差分はChromiumのiOSホーム起動条件を模した390×844で同駒OFFと最大設定を比較し、枠／Face／盤面・上下駒台の寸法一致と全体の等量移動を確認。要求50pxに対し実安全余白内13pxへ制限し、設定5は保持。数値太字の4能力1行・幅320の多桁で溢れなし、縦→横→縦で二重加算／タップずれなし、アイテム使用と戻るを確認。PC実HTMLパーサー起動・外部依存0。大規模sim・全画面比較・独立監査・agentsなし。
+- 通常版初回1500件／101,779,158bytes、089から差分2件／1,378,410bytes。公開root／全依存のSHA・容量一致、保存済み089から同意更新・セーブ不変、完全終了後オフライン起動を確認。PC公開Release 117,231,118bytesの取得と同一生成物が一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.89.1/sekasoko_piece_ver089_1.html 。専用Docs現行仕様／累積履歴と共通規格・BL00163／TASK00428、各更新履歴を差分同期・読み戻し。既存の文書書式と累積履歴・セル書式／検証規則／rich／chipを保持。実機iPhoneのぼやけ・Safari／ホーム画面操作感、PC file://直接起動（環境で禁止）、Google実画面は未確認。
