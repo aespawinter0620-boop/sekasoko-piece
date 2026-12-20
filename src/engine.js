@@ -1772,7 +1772,7 @@ const Engine = (() => {
   }
 
   const formationLimit=state=>state.formationLimit??12;
-  const enemyFormationSize=rank=>PlayerProgress.capacity(rank);
+  const enemyFormationSize=rank=>rank>=50?12:PlayerProgress.capacity(rank)-1;
   function namedFormationError(state,ids=state.formation) {
     const seen=new Set();
     for(const id of ids){const piece=state.roster.find(p=>p.id===id);if(!MASTER[piece?.type]?.named)continue;
@@ -1819,7 +1819,8 @@ const Engine = (() => {
     state.sBossHistory077 ||= [];
     if(state.enemyKingFloors077[state.floor])return state.enemyKingFloors077[state.floor];
     const boss=state.floor%10===0;
-    const pool=Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false&&(boss?Growth.rank(type)==='S'&&!state.sBossHistory077.includes(type):Growth.rank(type)!=='S'));
+    const ranks=boss?'S':state.floor<=3?'F':state.floor<=6?'FE':state.floor<=9?'FED':state.floor<=19?'FEDC':state.floor<=29?'FEDCB':'FEDCBA';
+    const pool=Object.keys(MASTER).filter(type=>type!=='king'&&MASTER[type].implemented!==false&&ranks.includes(Growth.rank(type))&&(!boss||!state.sBossHistory077.includes(type)));
     const type=pool[Math.min(pool.length-1,Math.floor(Math.random()*pool.length))];
     const result={kingType077:type,kingHpMultiplier077:boss?2:1.5};
     state.enemyKingFloors077[state.floor]=result;
@@ -1868,7 +1869,7 @@ const Engine = (() => {
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, {...enemyProgress,...royal}));
     const rank=PlayerProgress.ensure(state).rank,selectedNamed=new Set(MASTER[source].named?[source]:[]);
     const escort=state.floor%10===0?encounterWeights(state.floor,rank).flatMap(e=>e.types).filter(t=>MASTER[t].species===MASTER[source].species&&!selectedNamed.has(t)):[];
-    const enemies=Array.from({length:formationLimit(state)-1},(_,i)=>{
+    const enemies=Array.from({length:(state.enemyFormationTotal0841??formationLimit(state))-1},(_,i)=>{
       const type=i===0&&escort.length?escort[Math.min(escort.length-1,Math.floor(Math.random()*escort.length))]:weightedEnemy(state.floor,rank,selectedNamed,state.debugSettings.allCharacters);if(MASTER[type].named)selectedNamed.add(type);return type;
     });
     enemies.forEach((type, index) => {
@@ -1931,7 +1932,7 @@ const Engine = (() => {
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
-      floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),turn:1,totalActions:0,phase:'player',units:[],
+      floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),enemyFormationTotal0841:enemyFormationSize(player.rank),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
       hands: { player: [], enemy: [] }, battleFinalized: false,
@@ -2024,6 +2025,8 @@ const Engine = (() => {
     const player=PlayerProgress.ensure(state);
     ensureExpedition(state);
     state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
+    // Missing snapshot means an existing expedition keeps its original enemy-count rule.
+    state.enemyFormationTotal0841??=state.formationLimit;
     state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
     state.sideStarted ||= {player:true,enemy:state.turn>=2};
     if (!state.journey) {

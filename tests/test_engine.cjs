@@ -369,6 +369,8 @@ test('Victory recruitment fixes rates, consumes failed retries and restores with
   const s=setup([unit('pk','king','player',0,4),unit('dragon','dragon','player',3,2),...defeated,
     unit('ek','king','enemy',6,2,1)]);
   const initial=s.roster.length;
+  // This existing recruitment scenario exercises the Rank.45 two-attempt bracket.
+  s.player.rank=s.player.rewardedRank=45;
   for(const enemy of defeated){s.phase='player';action(s,{type:'attack',unitId:'dragon',targetId:enemy.id});assert.equal(s.roster.length,initial);}
   assert.equal(s.candidates.length,11);const actor=s.units.find(u=>u.id==='dragon');actor.x=4;actor.y=2;s.phase='player';
   action(s,{type:'attack',unitId:'dragon',targetId:'ek'});

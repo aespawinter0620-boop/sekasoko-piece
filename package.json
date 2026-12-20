@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.84",
+  "version": "0.0.84.1",
   "private": true,
-  "description": "お気に入りの彼女と、世界の底へ。 VER.084 manual save backup and protected restore",
+  "description": "お気に入りの彼女と、世界の底へ。 VER.084.1 staged KINGs, expedition enemy count and six-level iOS HUD correction",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

@@ -1,9 +1,9 @@
 'use strict';
-// Preserve existing full-army cases with the Rank.45 formation unlock.
+// Preserve existing full-army cases with Rank.50's twelve enemies (VER.084.1).
 module.exports = function armyCollection() {
   const types = ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'];
   const roster = types.map((type,i) => ({ id: `r${i+2}`, type }));
-  return { king: { id: 'r1', type: 'king' }, roster, formation: roster.map(p => p.id), nextId: 13, player:{rank:45,exp:0,rewardedRank:45,firstClearedFloors:[],pendingRewards:[]} };
+  return { king: { id: 'r1', type: 'king' }, roster, formation: roster.map(p => p.id), nextId: 13, player:{rank:50,exp:0,rewardedRank:50,firstClearedFloors:[],pendingRewards:[]} };
 };
 
 // Existing synthetic hand/recapture fixtures represent already successful captures.
