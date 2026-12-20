@@ -9,10 +9,10 @@ function paintItems089(){
  const tray=$('playerTray'),rail=$('itemRail089'),preview=$('itemPreview089');if(!rail)return;
  const open=itemPane089&&state.phase==='player'&&!!find(selectedId)&&!homeVisible;
  tray.classList.toggle('has-items089',open);rail.hidden=!open;preview.hidden=!open||!itemChoice089;if(!open)return;
- const old=$('itemList089');if(old&&!itemChoice089){itemScroll089={left:old.scrollLeft,top:old.scrollTop};}
+ const old=$('itemList089');if(old?.dataset.mode==='list'){itemScroll089={left:old.scrollLeft,top:old.scrollTop};}
  const m=ItemMaster089[itemChoice089],targets=m?Engine.itemTargets(state,m.id,selectedId):[],target=targets.find(p=>p.id===itemTarget089),result=target?Engine.itemPreview(state,m.id,target.id,selectedId):null;
  rail.innerHTML='<button id="itemBack089" aria-label="アイテムから戻る">↩<small>戻る</small></button><div id="itemList089" class="item-list089"></div>';
- $('itemBack089').onclick=()=>{if(busy)return;if(itemChoice089){itemChoice089=itemTarget089=null;paintItems089();}else closeItems089();};const list=$('itemList089');
+ $('itemBack089').onclick=()=>{if(busy)return;if(itemChoice089){itemChoice089=itemTarget089=null;paintItems089();}else closeItems089();};const list=$('itemList089');list.dataset.mode=m?'confirm':'list';
  for(const item of (m?[m]:Object.values(ItemMaster089))){
   const candidates=Engine.itemTargets(state,item.id,selectedId),usable=candidates.some(p=>Engine.itemPreview(state,item.id,p.id,selectedId).ok),b=document.createElement('button');b.className='item-card089';b.disabled=busy||!usable;b.classList.toggle('chosen',item.id===itemChoice089);b.setAttribute('aria-label',item.name+' 使用可'+Items089.available(state,item.id)+'個');b.innerHTML=`<img src="${item.image}" alt=""><b>${item.name}</b><small>${Items089.available(state,item.id)}個</small>`;b.onclick=()=>{if(!itemChoice089){itemScroll089={left:list.scrollLeft,top:list.scrollTop};itemSelection089(item.id);}};list.append(b);
  }
