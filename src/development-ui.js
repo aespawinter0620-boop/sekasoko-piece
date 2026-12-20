@@ -24,7 +24,7 @@ function showAwakening(baseId,chosen=[],backTo=null){
   const rows=developmentSort090(state.roster.filter(p=>p.id!==baseId&&p.type===base.type&&!Engine.materialError(state,p.id,'awakening')&&(!v.onlySelected||chosen.includes(p.id))),v.sort),pages=Math.max(1,Math.ceil(rows.length/24));v.page=Math.min(v.page,pages-1);
   box.innerHTML=rows.slice(v.page*24,(v.page+1)*24).map(p=>developmentCard090(p,{role:'消費する子',selected:chosen.includes(p.id),attribute:`data-awake-material="${p.id}"`})).join('')||'<p>適格な子がいないよ。</p>';box.scrollTop=v.scroll;
   $('awakeningPreview').innerHTML=`選択 <b>${chosen.length}体</b> · 親 ★${result.from} → <b>★${result.to}</b> · 継承EXP <b>＋${result.inheritedEXP}</b>${result.discarded?`<strong> · 超過${result.discarded}体分は消滅</strong>`:''}`;
-  $('awakePage').textContent=`${v.page+1}/${pages}`;$('awakePrev').disabled=v.page===0;$('awakeNext').disabled=v.page===pages-1;$('awakeConfirm').disabled=!chosen.length||result.to<=result.from;
+  $('awakePage').textContent=`${v.page+1}/${pages}`;$('awakePrev').disabled=v.page===0;$('awakeNext').disabled=v.page===pages-1;$('awakeConfirm').disabled=!chosen.length;
  }
  $('awakeningMaterials').onscroll=e=>v.scroll=e.target.scrollTop;
  $('awakeningMaterials').onclick=e=>{const id=e.target.closest('[data-awake-material]')?.dataset.awakeMaterial;if(!id)return;chosen=chosen.includes(id)?chosen.filter(x=>x!==id):[...chosen,id];refresh();};
@@ -32,7 +32,7 @@ function showAwakening(baseId,chosen=[],backTo=null){
  for(const[id,n]of [['awakePrev',-1],['awakeNext',1]])$(id).onclick=()=>{v.page+=n;v.scroll=0;refresh();};
  $('awakeClear090').onclick=()=>{chosen=[];refresh();};$('awakeAuto090').onclick=()=>{chosen=Engine.awakeningAutoSelect(state,baseId,chosen);refresh();};$('awakeBack').onclick=()=>backTo?backTo():showDevelopment090('awakening');
  $('awakeConfirm').onclick=()=>{
-  const result=Engine.awakeningPreview(state,baseId,chosen);if(!result.ok||!chosen.length||result.to<=result.from){toast(result.error||'実際に★が上がる組合せを選んでね。');return;}
+  const result=Engine.awakeningPreview(state,baseId,chosen);if(!result.ok||!chosen.length){toast(result.error||'適格な素材を選んでね。');return;}
   openModal('awakeningConfirm',`<header><div class="eyebrow">CONFIRM MATERIAL CONSUMPTION</div><h2 id="modalTitle">${chosen.length}体の子を消費する？</h2></header><div class="development-scroll090">${developmentCard090(base,{role:'残す親',disabled:true})}${chosen.map(id=>developmentCard090(ownedPiece(id),{role:'消費する子',selected:true,disabled:true})).join('')}</div><footer class="development-footer090"><p>親 ★${result.from} → ★${result.to} · 継承EXP ＋${result.inheritedEXP}<br>Lv ${Growth.level(base)} → ${Growth.level(result.future)} · 最大HP ${result.before.hp} → ${result.after.hp} · ATK ${result.before.atk} → ${result.after.atk}${result.discarded?`<br><strong>★10超過${result.discarded}体分は消滅</strong>`:''}<br>子は永久に消費するよ。</p><div class="development-actions090"><button id="awakeCancel">選択へ戻る</button><button id="awakeApply" class="primary">確認して消費する</button></div></footer>`);
   $('awakeCancel').onclick=()=>showAwakening(baseId,chosen,backTo);$('awakeApply').onclick=async()=>{if(busy||$('awakeApply').disabled)return;busy=true;$('awakeApply').disabled=true;const r=commitExplorationChange(()=>Engine.awaken(state,baseId,chosen,true));busy=false;if(!r){showAwakening(baseId,chosen,backTo);return;}await presentAutomaticDescents(r.events);render();if(backTo)backTo();else showDevelopment090('awakening');toast(`★${r.from} → ★${r.to}`);};
  };
