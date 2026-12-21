@@ -1,0 +1,98 @@
+{
+  "version": "v01",
+  "guides": "TASK-00444 v02",
+  "sisters": "TASK-00443 v01",
+  "icons": "TASK-00445 v01",
+  "assets": [
+    {
+      "id": "awakening",
+      "path": "assets/home/ver091/awakening.webp",
+      "size": [
+        288,
+        288
+      ],
+      "bytes": 22026,
+      "sha256": "89e224fb2228ebdb8ed04355becb6820836ba3301a536c86b0f4d8fe8102f7ed"
+    },
+    {
+      "id": "colette",
+      "path": "assets/home/ver091/colette.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 891242,
+      "sha256": "6acbfcfeca35f4147553dc2719fd600cae6f1eb888aea07748e33ff0a26b921d"
+    },
+    {
+      "id": "fusion",
+      "path": "assets/home/ver091/fusion.webp",
+      "size": [
+        288,
+        288
+      ],
+      "bytes": 20920,
+      "sha256": "feaa26000f4562d759377e5e31aa22bd7969f6750f374a244819629b14509dba"
+    },
+    {
+      "id": "luca",
+      "path": "assets/home/ver091/luca.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 535510,
+      "sha256": "61b4eb986d74a3c91777f1411f616748529edbbe2709a6c17bd6a9cd89d9025d"
+    },
+    {
+      "id": "miel",
+      "path": "assets/home/ver091/miel.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 725816,
+      "sha256": "e7349f0e2ab54b3736ccfe64f8fbc878183f99588b57b248154f1ec196808d9a"
+    },
+    {
+      "id": "noela",
+      "path": "assets/home/ver091/noela.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 801498,
+      "sha256": "09f7e3dcb4d216f1f4d1f60b46ecbb51461fa387a580a7c37e72bc2bf5c7454a"
+    },
+    {
+      "id": "theo",
+      "path": "assets/home/ver091/theo.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 559094,
+      "sha256": "8abaaaf34750e39290366884f7cc2c0e75c925b52a0ad9d067c90963058c8ce5"
+    },
+    {
+      "id": "training",
+      "path": "assets/home/ver091/training.webp",
+      "size": [
+        288,
+        288
+      ],
+      "bytes": 21730,
+      "sha256": "614babb0ae4861b8b4f2c378adbcbc0a0a2d1e8edd879a05e85164f5ba2fa977"
+    },
+    {
+      "id": "viola",
+      "path": "assets/home/ver091/viola.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 507556,
+      "sha256": "0b23d2de318d0974aa5403bd30dbfdf9512fcd585a06fc000ee1650a70205445"
+    }
+  ]
+}

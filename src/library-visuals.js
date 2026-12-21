@@ -10,13 +10,12 @@ function icon(k,x,y,z=24,col=G){
  if(k==='lock'){st('M-7 -2 V-7 C-7 -15 7 -15 7 -7 V-2 M-10 -2 H10 V13 H-10 Z',2);circle(0,4,1.7,col);st('M0 4 V8')}
  c.restore()
 }
-function entry(id,label,x,y){
- const r=26
+function entry(id,label,x,y,r=26,labelSize=15){
  hit(id,label,x-44,y-34,88,92)
  shade(()=>circle(x,y,r,'#060f22','#efcb82',1.4));circle(x,y,r-3,ver(y-r,2*r,'#1c3252','#07172b','#10263e'),'#b89451',.85)
  icon(id,x,y,r*1.05,'#ffdf99')
  for(let a=0;a<4;a++){let X=x+Math.cos(a*Math.PI/2)*r,Y=y+Math.sin(a*Math.PI/2)*r;dia(X,Y,4.1,G);dia(X,Y,2.65,'#0f4e8c');star(X,Y,2.4,U)}
- fade(x,y+42,70,22,'#020912f0','#040916cf','#00000000');shade(()=>t(label,x,y+43,15,U,jp,700,'center',1,86),3)
+ fade(x,y+42,70,22,'#020912f0','#040916cf','#00000000');shade(()=>t(label,x,y+(labelSize===14?40:43),labelSize,U,jp,700,'center',1,86),3)
 }
 function home(){
  protect('guide.face',...(P?[99,122,96,108]:[282,31,92,94]))
@@ -76,9 +75,9 @@ function home(){
  if(!data.homeOverlay)c.drawImage(images['home'+F],0,0,W,H)
  protect('guide.face',...(P?[99,122,96,108]:[282,31,92,94]))
  for(let [i,[id,name]] of titles.entries.entries()){
- let x=P?311:549+101*i,y=P?329+116*i:168
+ let x=P?344:565+101*i,y=P?454+87*i:120
  const disabled=i>0&&!(data.ready||{})[id]
- ctx(()=>{if(disabled)c.globalAlpha=.73;entry(id,name,x,y)})
+ ctx(()=>{if(disabled)c.globalAlpha=.73;entry(id,name,x,y,23,14)})
  if(disabled){
   const it=ui.report().hits.pop();protect(id+'.disabled',...it.box)
   hint('準備中',x,y+71,62,'#d1d7e0')

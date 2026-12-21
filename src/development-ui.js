@@ -38,6 +38,7 @@ function showAwakening(baseId,chosen=[],backTo=null){
  };
  refresh();
 }
-// Use existing golden UI vectors and HTML; there are no new unadopted images.
+// Accepted standalone circular assets already contain their golden rims.
 const homeDevelopment090=document.createElement('nav');homeDevelopment090.className='home-development090';homeDevelopment090.setAttribute('aria-label','育成');
-homeDevelopment090.innerHTML=['training','awakening','fusion'].map((id,i)=>`<button data-home-action="${id}" aria-label="${['強化','覚醒','ランクアップ合成'][i]}"><svg viewBox="0 0 194 61" aria-hidden="true"><use href="#ssh93-frame"/></svg><b>${['強化','覚醒','ランクアップ合成'][i]}</b></button>`).join('');$('homeScene').append(homeDevelopment090);
+const homeDevelopmentIcons091={training:'assets/home/ver091/training.webp',awakening:'assets/home/ver091/awakening.webp',fusion:'assets/home/ver091/fusion.webp'};
+homeDevelopment090.innerHTML=['training','awakening','fusion'].map((id,i)=>`<button data-home-action="${id}" aria-label="${['強化','覚醒','ランクアップ合成'][i]}"><img src="${homeDevelopmentIcons091[id]}" alt=""><b>${['強化','覚醒','ランクアップ'][i]}</b></button>`).join('');$('homeScene').append(homeDevelopment090);
