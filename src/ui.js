@@ -6,7 +6,6 @@ const { ENEMY_RANK_UNLOCKS, characterKey, characterInfo, ROYAL_FORMS, BOARD_SKIN
 const $ = id => document.getElementById(id);
 // Device names cannot identify the affected iOS builds. Keep this workaround opt-in.
 const hudCorrection=window.HudCorrection;
-const iosDevice=hudCorrection.iosDevice;
 let hudCorrectionLevel=hudCorrection.level,hudReady0891=false;
 function syncHudCorrection(){
   hudCorrectionLevel=hudCorrection.level;
@@ -324,7 +323,7 @@ function queueViewportRefresh(forceLayout=false,settle=true) {
     const editing=focused?.matches('input,textarea,select')||focused?.isContentEditable;
     // The page itself is non-scrolling. Only correct an observed document scroll
     // after standalone rotation; keep dialog/tray scroll and keyboard/pinch intact.
-    if(viewportRotationPending&&iosDevice&&(navigator.standalone===true||standaloneMedia.matches)
+    if(viewportRotationPending&&hudCorrection.iosHome()
       &&!editing&&Math.abs((vv?.scale||1)-1)<.001&&(scrollX!==0||scrollY!==0)) {
       window.scrollTo(0,0);
     }
