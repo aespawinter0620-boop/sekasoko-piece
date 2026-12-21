@@ -1,13 +1,13 @@
 # セカソコ！ 現行仕様
 
-- 対応バージョン：VER.090（v0.0.90）
-- 対応コードコミット：`991c67c1259fa405f9367438bd9e5beec3d43d00`
-- 更新日：2026年12月20日（JST）
+- 対応バージョン：VER.090.1（v0.0.90.1）
+- 対応コードコミット：`68012284c26fb0abc750541fc1ef18c09bc277bc`
+- 更新日：2026年12月21日（JST）
 - 作品名：『お気に入りの彼女と、世界の底へ。』
 - 公開リポジトリ：https://github.com/aespawinter0620-boop/sekasoko-piece
 - ゲーム：https://aespawinter0620-boop.github.io/sekasoko-piece/
 
-この文書は対応コードコミットで動作する現行仕様全文。実装参照元は `src/engine.js`、`src/ui.js`、`src/showcase.js`、`src/home-ui.js`、`src/home-motion.js`、`src/ui-icons.js`、`src/portable-loader.js`、`src/royal-ui.js`、`src/wd-ui.js`、`src/expedition-ui.js`、`src/library-ui.js`、`src/library-visuals.js`、`src/summon-ui.js`、`src/summon-media.js`、`src/summon-ten.js`、`src/sister-motion.js`、`src/shop-ui.js`、`src/shop-visuals.js`、`src/shop-media.js`、`src/commerce-motion.js`、`src/commerce-parts.js`、`src/summon-common.js`、`src/summon-compose.js`、`src/summon-connect.js`、`src/summon-animation.js`、`src/shop-sale.js`、`src/items-ui.js`、`src/development-ui.js`、`src/shell.html`、`scripts/build.py`。059の22体88点に加え、063の黒咲 美歌・吸血族4体の正式Art／Piece／Face／Attack全20点、064の学園組9体全36点は採用・保存・archive登録済み。
+この文書は対応コードコミットで動作する現行仕様全文。実装参照元は `src/engine.js`、`src/ui.js`、`src/hud-correction.js`、`src/hud-correction.css`、`src/showcase.js`、`src/home-ui.js`、`src/home-motion.js`、`src/ui-icons.js`、`src/portable-loader.js`、`src/royal-ui.js`、`src/wd-ui.js`、`src/expedition-ui.js`、`src/library-ui.js`、`src/library-visuals.js`、`src/summon-ui.js`、`src/summon-media.js`、`src/summon-ten.js`、`src/sister-motion.js`、`src/shop-ui.js`、`src/shop-visuals.js`、`src/shop-media.js`、`src/commerce-motion.js`、`src/commerce-parts.js`、`src/summon-common.js`、`src/summon-compose.js`、`src/summon-connect.js`、`src/summon-animation.js`、`src/shop-sale.js`、`src/items-ui.js`、`src/development-ui.js`、`src/shell.html`、`scripts/build.py`。059の22体88点に加え、063の黒咲 美歌・吸血族4体の正式Art／Piece／Face／Attack全20点、064の学園組9体全36点は採用・保存・archive登録済み。
 
 ## 1. ゲームの単位と進行
 
@@ -1630,7 +1630,7 @@ ENCOUNTER_RULESの深度増減・上限とRank補正を維持。n=min(9,floor((�
 
 ログは初期状態で折りたたみ、縦横ともHUDの小型メニュー内「戦闘ログ」から開く。盤面やステータスを押し下げず、最大60件を新しい順に表示してパネル内スクロールできる。ログとメニューは同時に開かず、外側タップ・閉じる・Escapeで閉じる。
 
-戦闘中のメニューは小型HUDアイコンから開き、戦闘ログ・遊び方／手駒一覧・演出設定・HUD補正・やり直し等の既存項目を維持。配置／勝利では必要な操作位置に合わせて表示する。ログ／メニュー／詳細を操作しても選択を誤解除しない。HUDメニューとログはFloor／Tray／Dividerを使う黄金UIへ統一し、配置／勝利の既存ボタンも同じ素材で識別する。iOSホーム画面のHUD位置補正OFF／Lv.1〜5と端末ローカル保存を維持する。
+戦闘中のメニューは小型HUDアイコンから開き、戦闘ログ・遊び方／手駒一覧・演出設定・HUD補正・やり直し等の既存項目を維持。配置／勝利では必要な操作位置に合わせて表示する。ログ／メニュー／詳細を操作しても選択を誤解除しない。HUDメニューとログはFloor／Tray／Dividerを使う黄金UIへ統一し、配置／勝利の既存ボタンも同じ素材で識別する。iOSホーム画面のHUD位置補正OFF／Lv.1〜10と端末ローカル保存を維持する。
 
 捕獲成功はランク・種類・一時手駒への加入を短い通知とログで表示する。永久獲得の成否は勝利後の獲得抽選画面で別に示す。S・Aは短い発光と専用の色を使い、追加の操作停止・待ち時間を設けない。現行ルールでは非王の戦闘内捕獲失敗は発生しない。敵駒の詳細は非王の捕獲率100%・王の捕獲不可を表示する。
 
@@ -1746,11 +1746,11 @@ atelierで正式採用された `00001名切命_face.png`（512×512・RGBA）�
 
 創造主の実機報告では、使用中のiPhoneはホーム画面起動の縦HUDでぼやけ、同じ端末のSafari直接起動・横画面では発生しない。iPhone 14でも発生しないとの報告があるが、機種・OS・WebKitの原因は未確定。文字影・filter等の無効化だけでは解消しなかったが、Issue #24ではVER.022の位置補正でユーザー実機の解消確認済みと報告されている。システムのステータスバー／セーフエリア付近の合成処理を回避するための位置補正を用意する。
 
-iOS判定（iPhone／iPad／iPodのUA、またはタッチ対応MacIntel）と、`navigator.standalone === true` または `display-mode: standalone` の両条件を満たす場合にだけ補正設定を扱う。機種名・寸法で不具合の有無を推測せず初期OFFとし、必要な端末だけ設定の既存ボタンでOFF→Lv.1→Lv.2→Lv.3→Lv.4→Lv.5→OFFを選ぶ。現在値と追加量を明示し、即時反映・ゲーム保存／バックアップと別キーの端末ローカル保存とする。旧onはLv.2、旧off・未設定・破損値はOFF。保存不可時は今回起動中だけ適用し通知する。
+iOS判定（iPhone／iPad／iPodのUA、またはタッチ対応MacIntel）と、`navigator.standalone === true` または `display-mode: standalone` の両条件を満たす場合にだけ補正設定を扱う。機種名・寸法で不具合の有無を推測せず初期OFFとし、必要な端末だけ設定の既存ボタンでOFF→Lv.1〜Lv.10→OFFを選ぶ。現在値と追加量を明示し、即時反映・ゲーム保存／バックアップと別キーの端末ローカル保存とする。旧onはLv.2、旧off・未設定・破損値はOFF。保存不可時は今回起動中だけ適用し通知する。
 
-iOSホーム画面起動かつ縦向きのLv.1〜5で、既存viewport-fit=cover・セーフエリアと上余白を保持し、max(既存の最小余白, safe-area-inset-top)へ10／20／30／40／50pxを一度だけ加える。メニュー／ログは既存の画面内パネル配置を保ち、補正中だけ利用可能高さが減る。独立全画面の必殺も、登場絵・攻撃絵の共通上端へmax(従来2%, safe-area-inset-top)＋同じ追加量を反映し、既存heroBounds・可視高／足元共通計算で両絵を縦横比維持して収める。背景は全画面、技名／下部スキップと盤上FXの座標変換・タップ判定は従来どおり。文字色・フォント・描画装飾・画像は変更しない。
+iOSホーム画面起動かつ縦向きのLv.1〜10（10px刻み・最大100 CSS px）を、起動・初回保存／差分更新／エラー／再試行からHOME、ショップ、召喚、SHOWCASE／図鑑、編成／強化／覚醒／合成、探索・戦闘・結果、設定／ログ／データ管理、通知と独立演出まで共用。src/hud-correction.jsを通常版・PC版の独立起動とゲームのheadで先行実行し、保存済み設定を初回描画から読む。背景・全画面暗幕を動かさず、前景と操作判定を一度だけ移動。既存の上部余白加算・必殺hero上端だけの補正は廃止し、前景全体の共通移動へ統合する。
 
-OFFでは元の配置に戻り、Lv.1〜5を保存していてもSafari通常起動・非iOS・横向きには補正を適用しない。回転後に縦向きへ戻すと設定に従って再適用する。正常端末のHUDへ自動適用しない。戦闘処理・保存形式・キャラクター性能・画像・その他の採用済みUIは維持する。
+OFFでは元の配置に戻り、Lv.1〜10を保存していてもSafari通常起動・非iOS・横向きには補正を適用しない。回転後に縦向きへ戻すと設定に従って再適用する。正常端末のHUDへ自動適用しない。戦闘処理・保存形式・キャラクター性能・画像・その他の採用済みUIは維持する。
 
 ### 回転後のviewport・入力領域の再同期（VER.039.1）
 
@@ -1760,7 +1760,7 @@ viewportSignatureは縦横・innerWidth/Height・layout viewport寸法に加え�
 
 主操作のDOM配置を確定してから盤面と固定バーの位置を測る。安定後の同一signature再計測ではレイアウトだけを更新し、新しい演出を取り消さず、戦闘・AI・保存・報酬を再実行しない。実際にviewportが変わった場合の既存の表示世代・演出取消・選択やHPの保持を維持する。
 
-iOS standaloneでの回転後に限り、等倍・入力要素の編集外で実際のdocument scrollが残っている場合は、もともとoverflow:hiddenのページ原点へ戻す。駒台・ログ・ダイアログ内のスクロール、キーボードとpinch中は対象外。一般ブラウザのscrollには適用しない。タップ座標への定数加減算・独自転送・強制再読込は行わない。HUD位置補正のOFF／Lv.1〜5と独立した設定、黄金の王盤、盤面寸法・比率、040以降のUIを維持する。
+iOS standaloneでの回転後に限り、等倍・入力要素の編集外で実際のdocument scrollが残っている場合は、もともとoverflow:hiddenのページ原点へ戻す。駒台・ログ・ダイアログ内のスクロール、キーボードとpinch中は対象外。一般ブラウザのscrollには適用しない。タップ座標への定数加減算・独自転送・強制再読込は行わない。HUD位置補正のOFF／Lv.1〜10と独立した設定、黄金の王盤、盤面寸法・比率、040以降のUIを維持する。
 
 ### 初心者向け管理と駒台コマンド（VER.060／Issue #67）
 
@@ -2176,7 +2176,7 @@ TASK00418／00419の正式13透過PNG（384×384）と00420／00423の縦横完�
 
 089完成30f41aa／v0.0.89・同期5729adc／#101の必須CI・両版公開・正本読戻し完了を継承。戦闘性能・素材・089アイテム・保存キーを維持。
 
-補正OFF時の表示可能高とステータス・Face・敵駒台・盤面・味方駒台／操作域をそのまま算出する。補正量をapp上余白へ加算せず、iOSホーム起動の縦向きだけ戦闘スタック全体を同量移動。背景全面・相対配置・枠高・Face寸法・マス／盤面寸法を維持。実際の表示領域、下部safe-area、表示中のHUD／ステータス／駒台／操作域と黄金枠の実寸から下端の安全な空きだけを使い、不足時のみ移動量を抑える。特定機種や実機画像の余白は固定しない。設定はOFF／Lv1〜5=10／20／30／40／50pxと旧on互換を保持、実移動の制限時も設定値を保持。即時再計算・端末保存。
+補正OFF時の表示可能高とステータス・Face・敵駒台・盤面・味方駒台／操作域を基準に算出し、共通補正で戦闘全体を同量移動。背景全面・相対配置・枠高・Face寸法・マス／盤面寸法・主要4能力の太字1行表示を維持。要求値はOFF／Lv1〜10＝0〜100 CSS px、端末キーと旧on＝2／旧0〜5を維持。現在のvisualViewport下端（なければinnerHeight）、一度だけのsafe-areaとOFF基準の表示中前景下端から安全余白を計算する。不要な空操作枠・非表示要素を除外し、innerHeightによるvisualViewportの過小な切捨ても廃止。固定画面で余白不足のときだけ実移動を抑え、設定は保持。同じ条件では移動量は単調非減少。
 
 通常Safari／非iOS／横向きに補正を適用しない。位置はlive DOM矩形で再計算し、タップ座標へ固定値を加えない。回転・選択・配置／戦闘／決着・アイテム予告／取消と復帰で再計算し、二重加算しない。独立した全画面必殺は既存の補正をそのまま使い、戦闘スタックの移動を重ねない。メニュー／ログ／詳細は既存の独立表示を維持。
 
@@ -2203,8 +2203,21 @@ HOMEの強化は所有個体選択から共通強化へ、覚醒は実際に★�
 
 SHOWCASE／編成／強化／覚醒／ランクアップ合成／図鑑の6画面へ種族順を追加。種族マスター登録順HUM→GOL→BST→DEM→UND→DRG→DIV→BOV→IDL→PSN→INS→VAM→SHD→TIM→DMI→WRA→GAM→AQU、続いてランク高→駒No.→★多→Lv高→入手順。既存の集約件数・代表個体と素材選択数を維持。未遭遇図鑑は固定順と？？？を維持し、未公開種族／能力をソートへ漏らさない。
 
-通常表示・ホーム追加名VER.090／バックアップ0.0.90、PC単一HTMLはsekasoko_piece_ver090.html。同じ戦闘・性能・正式素材・保存キー／所有／WD／進行・089アイテム／089.1HUDを保持。既存の更新前クライアント修復用に088／089／089.1の検証済み起動HTML・ゲームHTML・manifestを追加保持し、通常版の初回一括保存／任意差分更新／オフライン起動を維持。
+通常表示・ホーム追加名VER.090.1／バックアップ0.0.90.1、PC単一HTMLはsekasoko_piece_ver090_1.html。同じ戦闘・性能・正式素材・保存キー／所有／WD／進行・089アイテムを保持。更新前クライアント修復用に088／089／089.1／090および090.1初回CI版の検証済み起動HTML・ゲームHTML・manifestを保持し、通常版の初回一括保存／任意差分更新／オフライン起動を維持。
 
 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50646424307（検証コード991c67c1259fa405f9367438bd9e5beec3d43d00、保存v0.0.90）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventory・生成一致、追加CIケースなし。変更差分は指定の覚醒3例（親6＋手動2＋待機2で10／ロック待機なら通常1で9／親9はLv1待機★1優先）・手動維持と予告不変／同時退役、終了後育成の資格と新規探索／支給なしを確認。Chromium実UI縦横でHOME3入口非重複・共有強化と戻り・SHOWCASEタップ詳細のみ・初出撃前の1タップ交代と独立詳細・探索中HOME無効、戦闘共通覚醒の親子比較／並べ替え／選択中のみ／自動／確認取消／一度消費・行動0、保存失敗時の成長と消費の巻戻しを確認。終了後HOME育成・旧購入結果の一度確認後復帰と購入／召喚停止、未遭遇図鑑の固定順、終了後HOME合成の保存済み未確認結果再開→HOME復帰→再読込で再消費／再抽選なしを確認。PC実HTML起動・外部依存0。大規模sim・独立監査・agentsなし。
 
 通常版初回1500件／101,798,559bytes、089.1から差分2件／1,397,811bytes。公開rootと全依存のSHA／容量一致、保存済み089.1から同意更新・セーブ不変、完全終了後オフライン起動を確認。PC公開Release 117,237,190bytesの取得と同一生成物が一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.90/sekasoko_piece_ver090.html 。専用Docs現行仕様／累積履歴と共通規格、BL00162／TASK00429、各更新履歴を差分同期・読み戻し。既存の書式・検証規則・rich／chip・累積履歴を保持。実機iPhone Safari／ホーム画面と操作感、PC file://直接起動（環境で禁止）、Google実画面は未確認。
+
+
+## 全画面の縦位置補正・Lv.10と実余白（VER.090.1／Issue #104）
+
+090完成7fe5e46／v0.0.90・#103の必須CI／両版公開／正本同期完了を引継ぎ、BL-00164／TASK-00430と12月21日追加本文を照合。共通の端末設定OFF→1〜10→OFF、旧onは2、二桁10・旧0〜5を読み戻す。初期OFF・保存不可時の起動継続と今回だけの適用を維持。通常Safari・横向き・非iOSには適用しない。
+
+HOMEは既存の背景・shade／veilを全面に保持し、前景のキャラ・文字・キャンバス・ボタンを一組で移動。ショップ／召喚／図鑑／報酬の共通RoyalUIは背景専用キャンバスを分け、既存の拡縮・縦横比と前景／DOM操作の位置関係を維持。通常ダイアログはOFF上端を基準にスクロール領域の高さだけ調整し、文字・キャラ・ボタンを縮小せず戻る／決定へ到達可能。画面切替・開閉・回転・viewport変更・再表示で再計算し、入力座標への固定加算や購入／抽選／報酬の再処理は行わない。
+
+必殺はhero両絵・caption・スキップ表示を一度だけ共通移動し、背景／flash／盤上エフェクトは全面／live盤面位置を維持。捕獲飛行・捕獲通知の盤面アンカー、駒内ダメージ／パッシブは既に補正された盤面／駒台矩形へ追従するため再加算しない。通常通知・王立書庫の入手通知・メニュー／ログは独立前景として扱う。装飾・キャラ素材・戦闘／性能・所有／経験／WD・探索保存は変更しない。
+
+ChromiumでiOSホーム縦向きを模した同一戦闘状態のCSS px比較：390×932はOFF／Lv.5／Lv.10＝0／13／13、320×568も0／13／13。OFF前景下端918.9967／554.9967、visualViewport下端932／568、安全域0（模擬環境）、黄金枠下端を守る実余白は各13.0033。Lv.1は10、Lv.6も13で単調非減少。縦長でも戦闘レイアウトが高さを使うため最大要求100まで移せず、盤面・Face・枠を縮めていない。画像pxをCSS pxへ換算・固定しない。余白が十分な起動390×932と育成390×844はLv.10で実100。390×844のHOMEは48、ショップ17、召喚32、320×568の必殺は12へ制限し下端を保持。機種固有値ではなく現在の矩形から求める。上部のぼやけが残る可能性・これら固定画面の移動上限は実機確認が必要。
+
+検証コード68012284c26fb0abc750541fc1ef18c09bc277bc、保存タグv0.0.90.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50732522896 はverify／package_site／deploy全成功。engine73／UI25／responsive32とoracle／inventory・生成整合性、追加CIケースなし。変更差分の起動・HOME／ショップ／召喚・新規育成／詳細／設定・メニュー／戦闘／必殺、Lv0/1/5/6/10・設定即時反映／10再起動・OFF復帰／P-L-P／通常Safari不適用・下端操作／駒選択／演出スキップ・保存不変をChromiumで確認。390×844のHOME／ショップ／育成の表示を確認。大規模sim・独立監査・agentsなし。通常公開rootと全1500依存101,817,520bytesのSHA／容量一致、保存済み090から任意差分更新・セーブ不変・完全終了後オフライン起動。PC実パーサ起動と外部依存0、公開取得117,249,369bytesのSHA／生成物一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.90.1/sekasoko_piece_ver090_1.html。専用Docs現行仕様／累積履歴と共通規格、BL-00164／TASK-00430、各履歴を差分同期・読戻し。既存の書式／検証規則／rich／chip／累積履歴を保持。iPhone実機Safari／ホーム画面のぼやけとsafe-area／操作感、PC file://直接起動（環境で禁止）、Google実画面は未確認。

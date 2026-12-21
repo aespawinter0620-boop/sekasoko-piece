@@ -1062,3 +1062,13 @@
 - 6画面へ正式種族登録順→高ランク→No→高★→高Lv→入手順、未知図鑑は固定順・？？？を維持。⑨所持数表示は追加せず、既存集約件数・代表選出を維持。正式部品流用・新規画像なし。更新前088／089／089.1の検証済み修復用起動ファイルを保持。
 - 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50646424307（検証コード991c67c1259fa405f9367438bd9e5beec3d43d00、保存v0.0.90）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventory・生成一致、追加CIケースなし。変更差分は指定の覚醒3例（親6＋手動2＋待機2で10／ロック待機なら通常1で9／親9はLv1待機★1優先）・手動維持と予告不変／同時退役、終了後育成の資格と新規探索／支給なしを確認。Chromium実UI縦横でHOME3入口非重複・共有強化と戻り・SHOWCASEタップ詳細のみ・初出撃前の1タップ交代と独立詳細・探索中HOME無効、戦闘共通覚醒の親子比較／並べ替え／選択中のみ／自動／確認取消／一度消費・行動0、保存失敗時の成長と消費の巻戻しを確認。終了後HOME育成・旧購入結果の一度確認後復帰と購入／召喚停止、未遭遇図鑑の固定順、終了後HOME合成の保存済み未確認結果再開→HOME復帰→再読込で再消費／再抽選なしを確認。PC実HTML起動・外部依存0。大規模sim・独立監査・agentsなし。
 - 通常版初回1500件／101,798,559bytes、089.1から差分2件／1,397,811bytes。公開rootと全依存のSHA／容量一致、保存済み089.1から同意更新・セーブ不変、完全終了後オフライン起動を確認。PC公開Release 117,237,190bytesの取得と同一生成物が一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.90/sekasoko_piece_ver090.html 。専用Docs現行仕様／累積履歴と共通規格、BL00162／TASK00429、各更新履歴を差分同期・読み戻し。既存の書式・検証規則・rich／chip・累積履歴を保持。実機iPhone Safari／ホーム画面と操作感、PC file://直接起動（環境で禁止）、Google実画面は未確認。
+
+
+## VER.090.1 — 2026年12月21日
+
+- Issue #104（最新Lv.10／下端余白追加指示）、BL-00164／TASK-00430。090完成7fe5e46・v0.0.90を継承。検証コード `68012284c26fb0abc750541fc1ef18c09bc277bc`、新規注釈タグ `v0.0.90.1`。
+- iOSホーム縦向きの補正を、独立起動・保存／更新／通信失敗からHOME・ショップ・召喚・育成・探索／戦闘／結果・設定／通知・独立必殺まで共用。OFF→1〜10→OFF、旧on＝2／旧0〜5・二桁10・同じ端末キー／初期OFF。背景と全面暗幕は固定、前景と当たり判定を同時移動。
+- 既存の上部padding／必殺上端だけの補正を共通移動へ統合。RoyalUI背景分離、可変一覧はOFF上端と文字・キャラ・ボタン寸法を保ってスクロール域を調整。空操作枠・非表示部を除外しvisualViewport実下端とsafe-area一度の控除で算出。盤上FX／捕獲はlive座標追従で二重加算なし。
+- 同一戦闘のChromium模擬390×932／320×568ともOFF／5／10＝0／13／13 CSS px、OFF下端918.9967／554.9967・VV下端932／568・safe0。黄金枠を縮めず下端を守るため13pxへ制限。Lv1＝10・6＝13で単調。余白十分な起動・育成ではLv10実100、HOME48／ショップ17／召喚32／小型必殺12へ制限。固定画面の移動上限と実機でのぼやけ残存可能性を報告。
+- 戦闘性能・キャラ／正式素材・保存キーと所有／経験／WD／進行を維持。通常・ホーム追加名・バックアップ0.0.90.1／PCファイルsekasoko_piece_ver090_1.html。090起動／ゲーム／manifestを旧クライアント修復用に追加保持。
+- 検証コード68012284c26fb0abc750541fc1ef18c09bc277bc、保存タグv0.0.90.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50732522896 はverify／package_site／deploy全成功。engine73／UI25／responsive32とoracle／inventory・生成整合性、追加CIケースなし。変更差分の起動・HOME／ショップ／召喚・新規育成／詳細／設定・メニュー／戦闘／必殺、Lv0/1/5/6/10・設定即時反映／10再起動・OFF復帰／P-L-P／通常Safari不適用・下端操作／駒選択／演出スキップ・保存不変をChromiumで確認。390×844のHOME／ショップ／育成の表示を確認。大規模sim・独立監査・agentsなし。通常公開rootと全1500依存101,817,520bytesのSHA／容量一致、保存済み090から任意差分更新・セーブ不変・完全終了後オフライン起動。PC実パーサ起動と外部依存0、公開取得117,249,369bytesのSHA／生成物一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.90.1/sekasoko_piece_ver090_1.html。専用Docs現行仕様／累積履歴と共通規格、BL-00164／TASK-00430、各履歴を差分同期・読戻し。既存の書式／検証規則／rich／chip／累積履歴を保持。iPhone実機Safari／ホーム画面のぼやけとsafe-area／操作感、PC file://直接起動（環境で禁止）、Google実画面は未確認。
