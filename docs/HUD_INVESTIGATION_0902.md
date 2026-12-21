@@ -57,4 +57,4 @@ ChromiumでiOSホーム起動条件を模した確認。iPhone／WebKitのぼや
 
 選択状態を揃えたステータス枠・表示中の顔・盤面・敵味方駒台の幅と高さは、試験前後で0.5 CSS px未満の差。縦→横→縦・方式復帰・同一文字のCSS一致・通常セーブと設定の不変を確認。未確認は実機のぼやけ解消、iOS実safe-areaとスクロール／配置操作の両立。本編の戦闘仕様変更・新しいゲーム版の採番は行っていない。
 
-__HUD_DIAGNOSTIC_VALIDATION__
+診断ページコード9a11fafe33be42a28120ae1a20a55ead3d7cd88f、保存タグhud-diagnostic-0902.1。本編VER.090.2／v0.0.90.2は維持。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50774854752 はverify／package_site／deploy全成功、engine73／UI25／responsive32とoracle／inventory・生成整合性、追加CIケースなし。通常版公開rootと1500依存・既存保存済み版の終了後オフライン起動を確認し、通常index／manifest／workerとゲーム／PC生成元の差分なし。診断4ファイルは公開内容と一致し、公開URLでの起動・現行13px／先行確保100px・通常セーブ／設定不変をChromium模擬iOS条件で確認。専用の現行仕様／累積履歴・共通規格とBL-00164／TASK-00430への追記を差分同期・読戻し、従来の完了状態・本編の版表示・書式／検証規則／rich／chip・累積履歴を保持。新たな正式ゲーム版の採番・本編へのスクロール導入・PC版再配布は行わない。iPhone実機でのぼやけ解消・必要な安全領域高・スクロールと配置／演出の両立、Google実画面は未確認。
