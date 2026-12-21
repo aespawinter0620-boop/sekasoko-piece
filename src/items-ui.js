@@ -50,9 +50,8 @@ async function paintItemShop089(ui,stage,images,copy,k,revision){
  const select=x=>{if(v.confirm||!Items089.unlocked(state,x.id))return;v.id=x.id;v.quantity=1;v.receipt='';paintShop081();};
  page.forEach((x,i)=>{
   const cx=P?278:393,y=P?265+i*112:125+i*64,locked=!Items089.unlocked(state,x.id),w=P?92:54,chosen=x.id===v.id;
-  if(chosen)ui.plate(cx-(P?65:62),y-(P?78:45),P?130:124,P?108:60,1,6,true);
   ui.c.save();if(locked){ui.c.filter='brightness(0)';ui.c.globalAlpha=.65;}ui.c.drawImage(imgs[i],cx-w/2,y-w*.8,w,w);ui.c.restore();
-  ui.plate(cx-(P?65:62),y+(P?18:11),P?130:124,P?31:25,0,5,true);ui.note(locked?'🔒 '+x.rank+'店で解放':x.name+' '+fmt(x.price)+' WD',cx,y+(P?34:24),P?13:11,locked?ui.S:ui.G);
+  ui.plate(cx-(P?65:62),y+(P?18:11),P?130:124,P?31:25,chosen?1:0,5,true);ui.note(locked?'🔒 '+x.rank+'店で解放':x.name+' '+fmt(x.price)+' WD',cx,y+(P?34:24),P?13:11,locked?ui.S:ui.G);
   const rect=P?[211,188.8+i*112,134,110]:[329,79.1+i*64,128,62],b=libraryControl079(stage,locked?'🔒 '+x.rank+'店で解放':x.name,rect,()=>select(x),'item-product-'+x.id,k);
   b.disabled=locked||v.confirm;b.dataset.itemId=x.id;b.setAttribute('aria-pressed',String(chosen));
  });
