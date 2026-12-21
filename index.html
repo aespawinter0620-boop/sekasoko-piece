@@ -27,7 +27,7 @@ function update(){
  const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)');
  if(need&&visible(modal)){
   // Measure the OFF layout synchronously; only the list's scroll viewport changes.
-  html.classList.remove('hud-position-corrected');const r=modal.getBoundingClientRect(),offTop=r.top-(roots.get(modal)?.shift||0),parent=modal.parentElement,pr=parent.getBoundingClientRect(),pad=parseFloat(getComputedStyle(parent).paddingTop)||0;
+  html.classList.remove('hud-position-corrected');const r=modal.getBoundingClientRect(),offTop=r.top,parent=modal.parentElement,pr=parent.getBoundingClientRect(),pad=parseFloat(getComputedStyle(parent).paddingTop)||0;
   put(modal,'--hud-modal-top',Math.max(0,offTop-pr.top-pad)+'px');put(modal,'--hud-modal-height',Math.max(44,limit-offTop-need-12)+'px');html.classList.add('hud-position-corrected');
  }
 
@@ -71,7 +71,7 @@ window.HudCorrection={get level(){return level;},iosDevice:ios,iosHome,parse,vis
 sync();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script><style>/* Foreground translation is independent of existing artwork transforms/animations. */
-[data-hud-surface]{translate:0 var(--hud-surface-shift,0px)}
+@media(orientation:portrait){html.ios-home-app.hud-position-corrected [data-hud-surface]{translate:0 var(--hud-surface-shift,0px)}}
 .hud-safe-probe{position:fixed!important;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 .hud-canvas-background{position:absolute;pointer-events:none;transform-origin:top left;z-index:0}#commerceStage80,#libraryStage79,#wdStage78{z-index:1}
 @media(orientation:portrait){

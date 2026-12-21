@@ -1,5 +1,5 @@
 /* Foreground translation is independent of existing artwork transforms/animations. */
-[data-hud-surface]{translate:0 var(--hud-surface-shift,0px)}
+@media(orientation:portrait){html.ios-home-app.hud-position-corrected [data-hud-surface]{translate:0 var(--hud-surface-shift,0px)}}
 .hud-safe-probe{position:fixed!important;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 .hud-canvas-background{position:absolute;pointer-events:none;transform-origin:top left;z-index:0}#commerceStage80,#libraryStage79,#wdStage78{z-index:1}
 @media(orientation:portrait){

@@ -25,7 +25,7 @@ function update(){
  const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)');
  if(need&&visible(modal)){
   // Measure the OFF layout synchronously; only the list's scroll viewport changes.
-  html.classList.remove('hud-position-corrected');const r=modal.getBoundingClientRect(),offTop=r.top-(roots.get(modal)?.shift||0),parent=modal.parentElement,pr=parent.getBoundingClientRect(),pad=parseFloat(getComputedStyle(parent).paddingTop)||0;
+  html.classList.remove('hud-position-corrected');const r=modal.getBoundingClientRect(),offTop=r.top,parent=modal.parentElement,pr=parent.getBoundingClientRect(),pad=parseFloat(getComputedStyle(parent).paddingTop)||0;
   put(modal,'--hud-modal-top',Math.max(0,offTop-pr.top-pad)+'px');put(modal,'--hud-modal-height',Math.max(44,limit-offTop-need-12)+'px');html.classList.add('hud-position-corrected');
  }
 
