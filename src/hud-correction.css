@@ -9,3 +9,6 @@ html.ios-home-app.hud-position-corrected #modal:not(.commerce-modal):not(.librar
 html.ios-home-app.hud-position-corrected #modal.commerce-modal,html.ios-home-app.hud-position-corrected #modal.library-modal,html.ios-home-app.hud-position-corrected #modal.wd-reward-modal{overflow:visible}
 html.ios-home-app.hud-position-corrected #commerceViewport80,html.ios-home-app.hud-position-corrected #libraryViewport79,html.ios-home-app.hud-position-corrected #wdViewport78{overflow:visible}
 }
+
+/* The reserved HUD row can overlap only unused status space, above its painted frame. */
+@media(orientation:portrait){html.ios-home-app.hud-position-corrected .command-region>#hud{position:relative;z-index:4}}

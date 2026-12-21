@@ -3,13 +3,15 @@
 'use strict';
 window.HudCorrection?.destroy();
 const key='sekasoko-piece.ui.hud-position-correction.v1',html=document.documentElement;
+const iphone=/iPhone/.test(navigator.userAgent);
 const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)'),portrait=matchMedia('(orientation: portrait)');
 const parse=v=>v==='on'?2:/^(?:[0-9]|10)$/.test(v||'')?Number(v):0;
 let level=0,frame=0,observer,resizeObserver,probe,dead=false;
-try{level=parse(localStorage.getItem(key));}catch{}
-const roots=new Map,groups=new Map,backgrounds=new Map;
+try{const saved=localStorage.getItem(key);level=saved===null&&iphone?3:parse(saved);}catch{}
+const roots=new Map,groups=new Map,backgrounds=new Map;let battleLayout=null,battleSignature='';
 const iosHome=()=>ios&&(navigator.standalone===true||standalone.matches);
+const phonePortrait=()=>iphone&&iosHome()&&portrait.matches;
 const requested=()=>iosHome()&&portrait.matches?level*10:0;
 const visible=el=>{if(!el?.isConnected||!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
 const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v);};
@@ -22,6 +24,8 @@ function choose(bottom,current,limit,need){const off=bottom-current,space=Math.m
 function diagnostics(el,q,b,need){for(const[k,v]of Object.entries({hudShift:q.shift,hudRequested:need,hudOffBottom:q.off,hudViewportBottom:b.bottom,hudSafeBottom:b.safe,hudLimitReason:q.shift<need?'foreground-bottom':'requested'}))if(el.dataset[k]!==String(v))el.dataset[k]=String(v);}
 function update(){
  if(dead)return;sync();const need=requested(),b=bounds(),limit=b.bottom-b.safe;
+ const signature=[level,phonePortrait(),innerWidth,innerHeight,b.bottom,b.safe].join(':');
+ if(battleLayout&&signature!==battleSignature){battleSignature=signature;battleLayout();}
  const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)');
  if(need&&visible(modal)){
   // Measure the OFF layout synchronously; only the list's scroll viewport changes.
@@ -31,6 +35,7 @@ function update(){
 
  for(const[el,r]of roots){if(!el.isConnected){roots.delete(el);resizeObserver?.unobserve(el);continue;}
   if((el.id==='toast'&&el.classList.contains('capture-notice')&&el.style.top)||!visible(el)||[...roots.keys()].some(p=>p!==el&&p.contains(el))){put(el,'--hud-surface-shift','0px');r.shift=0;continue;}
+  if(el.matches('.battle-layout')&&phonePortrait()){r.shift=0;put(el,'--hud-surface-shift','0px');continue;}
   const q=choose(r.bottom(),r.shift,limit,need);r.shift=q.shift;const k=r.scale?.()||1;
   put(el,'--hud-surface-shift',q.shift/k+'px');diagnostics(el,q,b,need);r.after?.();
  }
@@ -65,6 +70,6 @@ function canvasLayer(canvas,W,H,dpr){
 }
 const events=['resize','orientationchange','pageshow','focus'];for(const e of events)window.addEventListener(e,refresh);window.visualViewport?.addEventListener('resize',refresh);window.visualViewport?.addEventListener('scroll',refresh);standalone.addEventListener('change',refresh);portrait.addEventListener('change',refresh);
 function start(){if(dead)return;scan();resizeObserver=new ResizeObserver(refresh);for(const el of roots.keys())resizeObserver.observe(el);observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'||['hidden','class'].includes(r.attributeName)))scan();else refresh();});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});document.addEventListener('load',refresh,true);update();}
-window.HudCorrection={get level(){return level;},iosDevice:ios,iosHome,parse,visible,register,group,canvas:canvasLayer,refresh,update,diagnostics:()=>({requested:requested(),...bounds()}),setLevel(value){level=Math.max(0,Math.min(10,Math.trunc(value)||0));let saved=true;try{localStorage.setItem(key,String(level));}catch{saved=false;}sync();window.dispatchEvent(new Event('hudcorrectionchange'));update();return saved;},destroy(){dead=true;cancelAnimationFrame(frame);observer?.disconnect();resizeObserver?.disconnect();for(const e of events)window.removeEventListener(e,refresh);window.visualViewport?.removeEventListener('resize',refresh);window.visualViewport?.removeEventListener('scroll',refresh);standalone.removeEventListener('change',refresh);portrait.removeEventListener('change',refresh);document.removeEventListener('load',refresh,true);}};
+window.HudCorrection={get level(){return level;},iosDevice:ios,iosHome,phonePortrait,layout(fn){battleLayout=fn;battleSignature='';refresh();},parse,visible,register,group,canvas:canvasLayer,refresh,update,diagnostics:()=>({requested:requested(),...bounds()}),setLevel(value){level=Math.max(0,Math.min(10,Math.trunc(value)||0));let saved=true;try{localStorage.setItem(key,String(level));}catch{saved=false;}sync();window.dispatchEvent(new Event('hudcorrectionchange'));update();return saved;},destroy(){dead=true;cancelAnimationFrame(frame);observer?.disconnect();resizeObserver?.disconnect();for(const e of events)window.removeEventListener(e,refresh);window.visualViewport?.removeEventListener('resize',refresh);window.visualViewport?.removeEventListener('scroll',refresh);standalone.removeEventListener('change',refresh);portrait.removeEventListener('change',refresh);document.removeEventListener('load',refresh,true);}};
 sync();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

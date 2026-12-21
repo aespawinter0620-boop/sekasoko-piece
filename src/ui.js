@@ -163,8 +163,39 @@ function portraitReference() {
   return {board:b,outerWidth:b+14+2*v.outerX,outerHeight:b*63/50+14+2*v.tray+2*v.outerY};
 }
 let landscapeGeometry=null;
+let fittingBattle0903=false,battleHeadOffset0903=0;
 function fitBattleLayout() {
-  const root=document.querySelector('.battle-layout'),rect=root.getBoundingClientRect(),w=rect.width,h=rect.height;
+ if(fittingBattle0903)return;fittingBattle0903=true;
+ const root=document.querySelector('.battle-layout'),app=$('app'),hud=$('hud');
+ try{
+  // Take an OFF baseline for this phase/selection, never the previous corrected frame.
+  app.style.removeProperty('padding-top');root.style.removeProperty('height');hud.style.removeProperty('margin-bottom');
+  if(hudCorrection.phonePortrait()||root.dataset.hudReclaimed!==undefined)root.style.setProperty('--hud-surface-shift','0px');battleHeadOffset0903=0;
+  fitBattleGeometry0903();paintRoyalFrame();
+  if(!hudCorrection.phonePortrait()){delete root.dataset.hudReclaimed;return;}
+  const d=hudCorrection.diagnostics(),need=d.requested,limit=d.bottom-d.safe,off=root.getBoundingClientRect(),pad=parseFloat(getComputedStyle(app).paddingTop)||0;
+  const hr=hud.getBoundingClientRect(),face=$('statusImageFrame').getBoundingClientRect(),head=$('inspector').querySelector('.panel-head').getBoundingClientRect(),scroll=$('inspectorScroll').getBoundingClientRect(),stats=$('inspectorBody').querySelector('.stats')?.getBoundingClientRect();
+  const offBottom=battleForegroundBottom0903(),slack=Math.max(0,limit-offBottom);
+  // Reuse the HUD's flow row before consuming bottom slack. The gold frame, Face,
+  // cells and trays retain their OFF dimensions; only existing inner text space is used.
+  const row=hr.height+(parseFloat(getComputedStyle($('commandRegion')).rowGap)||0);
+  const textSlack=stats?Math.max(0,scroll.bottom-stats.bottom):Math.max(0,scroll.height-44);
+  const capacity=Math.max(0,Math.min(row,face.top-hr.bottom-2,head.top-hr.bottom-2+textSlack));
+  const band=Math.min(need,Math.floor(capacity+.001)),actual=Math.min(need,band+Math.floor(slack+.001));
+  app.style.paddingTop=(pad+actual)+'px';root.style.height=(off.height-band)+'px';hud.style.marginBottom=-band+'px';
+  battleHeadOffset0903=Math.max(0,hr.bottom+band+2-head.top);
+  fitBattleGeometry0903(off.height,band);paintRoyalFrame();
+  Object.assign(root.dataset,{hudShift:String(actual),hudRequested:String(need),hudShortage:String(need-actual),hudOffBottom:String(offBottom),hudViewportBottom:String(d.bottom),hudSafeBottom:String(d.safe),hudReclaimed:String(band),hudLimitReason:actual<need?'fixed-dimensions-and-safe-bottom':'requested'});
+  placeCaptureNotice();
+ }finally{fittingBattle0903=false;}
+}
+function battleForegroundBottom0903(){
+ const nodes=['hud','inspector','enemyTray','playerTray','portraitControlsSlot','menuBtn'].map($).filter(Boolean);
+ const bottoms=nodes.filter(el=>hudCorrection.visible(el)&&(el.id!=='portraitControlsSlot'||[...el.children].some(hudCorrection.visible))).map(el=>el.getBoundingClientRect().bottom);
+ const frame=boardFrameVisibleRect();if(frame)bottoms.push(frame.bottom);return Math.max(...bottoms);
+}
+function fitBattleGeometry0903(baselineHeight=null,reclaimed=0) {
+  const root=document.querySelector('.battle-layout'),rect=root.getBoundingClientRect(),w=rect.width,h=baselineHeight??rect.height;
   const portrait=orientationMedia.matches,view=BOARD_VIEW.portrait,frame=14,gap=4,controls=['player','enemy'].includes(state.phase)?0:52;
   let bw,bh,aw,ah,arenaW,arenaH,scale=1,tray=view.tray;
   const reference=portraitReference();
@@ -184,7 +215,7 @@ function fitBattleLayout() {
     (compact?$('compactHud'):$('commandRegion')).prepend($('hud'));
     (compact?$('compactHud'):$('inspector').querySelector('.status-tools')).append($('statusDevelopment'));
   }
-  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--tray-size':tray+'px','--rotated-wrap-inset':7*scale+'px','--rotated-tray-inset':3*scale+'px','--status-min':(portrait?view.status:0)+'px','--landscape-info-height':Math.max(62,Math.min(94,h*.21))+'px','--command-left':(rect.left+(portrait||compact?0:arenaW+gap))+'px','--command-width':(portrait||compact?w:Math.max(0,w-arenaW-gap))+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
+  const vars={'--assembly-width':aw+'px','--assembly-height':ah+'px','--arena-width':arenaW+'px','--arena-height':arenaH+'px','--tray-size':tray+'px','--rotated-wrap-inset':7*scale+'px','--rotated-tray-inset':3*scale+'px','--status-min':(portrait?Math.max(0,view.status-reclaimed):0)+'px','--landscape-info-height':Math.max(62,Math.min(94,h*.21))+'px','--command-left':(rect.left+(portrait||compact?0:arenaW+gap))+'px','--command-width':(portrait||compact?w:Math.max(0,w-arenaW-gap))+'px','--command-offset-bottom':Math.max(0,innerHeight-rect.bottom)+'px'};
   for(const [key,value]of Object.entries(vars))document.documentElement.style.setProperty(key,value);
   if(compactChanged)syncPrimaryControls();
 }
@@ -248,6 +279,8 @@ function fitMajorStats0891(){
  for(let i=0;i<8&&el.scrollWidth>available;i++){const size=parseFloat(getComputedStyle(el).fontSize);el.style.setProperty('--major-stat-size',Math.max(1,size*available/el.scrollWidth-.05)+'px');}
 }
 function applyHudShift0891(){
+ if(fittingBattle0903)return;
+ if(hudCorrection.phonePortrait()){fitBattleLayout();return;}
  const root=document.querySelector('.battle-layout'),html=document.documentElement;
  hudCorrection.register(root,()=>{
   const nodes=['hud','inspector','enemyTray','playerTray','portraitControlsSlot','menuBtn'].map($).filter(Boolean);
@@ -278,12 +311,12 @@ function fitStatusFrame(){
   const target=parent.getBoundingClientRect();paintUiFrame(frame,target.width,target.height,'gold');
   const b=inspector.getBoundingClientRect(),q=Math.min(.16,b.width/800,b.height/1000),pad=portrait?Math.max(6,65*q+2):0;
   const image=$('statusImageFrame'),info=$('statusInfoFrame');let x,y,w,h,ix,iy,iw,ih;
-  if(portrait){w=h=Math.max(0,Math.min(b.height-2*pad,(b.width-2*pad-8)*.46));x=pad;y=(b.height-h)/2;ix=x+w+8;iy=pad+24;iw=Math.max(0,b.width-ix-pad);ih=Math.max(0,b.height-iy-pad);}
+  if(portrait){w=h=Math.max(0,Math.min(b.height-2*pad,(b.width-2*pad-8)*.46));x=pad;y=(b.height-h)/2;ix=x+w+8;iy=pad+24+battleHeadOffset0903;iw=Math.max(0,b.width-ix-pad);ih=Math.max(0,b.height-iy-pad);}
   else{const infoH=Math.min(Math.max(70,b.height*.34),148,b.height*.55);x=y=0;w=b.width;h=Math.max(0,b.height-infoH-6);ix=0;iy=h+6;iw=b.width;ih=infoH;}
   Object.assign(image.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
   Object.assign(info.style,{left:ix+'px',top:iy+'px',width:iw+'px',height:ih+'px'});
   Object.assign($('inspectorScroll').style,{left:ix+'px',top:iy+'px',width:iw+'px',height:ih+'px'});
-  inspector.style.setProperty('--status-head-left',(portrait?ix:0)+'px');inspector.style.setProperty('--status-head-top',(portrait?pad:iy+2)+'px');
+  inspector.style.setProperty('--status-head-left',(portrait?ix:0)+'px');inspector.style.setProperty('--status-head-top',(portrait?pad+battleHeadOffset0903:iy+2)+'px');
   // Inner ornaments removed; the independent outer gold perimeter stays unchanged.
   fitNormalPortrait();fitMajorStats0891();applyHudShift0891();
 }
@@ -1436,7 +1469,7 @@ $('restartBtn').addEventListener('click',()=>{
 });
 function showSettings(){
   if(busy||state.phase==='enemy')return;
-  openModal('settings',`<div class="eyebrow">EXPEDITION SETTINGS</div><h2 id="modalTitle">設定</h2><p>表示・演出設定と保存データを管理する。</p><p>全画面の縦位置補正：iOSホーム画面からの縦向き起動で、起動・HOME・購入・召喚・育成・戦闘・通知に共用。OFF→Lv.1〜10（10px刻み、最大100px）。下端の操作を守るため、余白が少ない固定画面は実際の移動量を抑える。</p><div id="settingsSlot" class="management-card"></div>${homeBackgroundOptions()}<div class="modal-actions"><button id="dataManagementBtn">データ管理</button><button id="settingsBack">盤面へ戻る</button></div>`);
+  openModal('settings',`<div class="eyebrow">EXPEDITION SETTINGS</div><h2 id="modalTitle">設定</h2><p>表示・演出設定と保存データを管理する。</p><p>全画面の縦位置補正：iOSホーム画面からの縦向き起動で、起動・HOME・購入・召喚・育成・戦闘・通知に共用。未設定のiPhoneはLv.3（30px）、保存済みのOFF・各Lv.を優先。OFF→Lv.1〜10（10px刻み、最大100px）。iPhoneの戦闘画面は上端の余白を先に確保し、HUDの行と上部の空きを共用する。部品の寸法と下端の安全域を守れない補正量は抑える。</p><div id="settingsSlot" class="management-card"></div>${homeBackgroundOptions()}<div class="modal-actions"><button id="dataManagementBtn">データ管理</button><button id="settingsBack">盤面へ戻る</button></div>`);
   $('homeBackgroundSelect').onchange=e=>setHomeBackground(e.target.value);$('settingsBack').textContent=homeModalReturn?'HOMEへ戻る':'盤面へ戻る';$('settingsSlot').append($('settingsControls'));$('dataManagementBtn').onclick=showDataManagement;$('settingsBack').onclick=closeModal;
 }
 function showDataManagement(){showBackupData084(showSettings);}
@@ -1491,7 +1524,7 @@ document.addEventListener('keydown',event=>{
   else if(!event.shiftKey&&(document.activeElement===last||document.activeElement===modal)){event.preventDefault();first.focus();}
 });
 // HOME_UI_SOURCE
-hudReady0891=true;fitBattleLayout();paintProjection();render();saveState();
+hudCorrection.layout(fitBattleLayout);hudReady0891=true;fitBattleLayout();paintProjection();render();saveState();
 resumeSavedGame084();
 // Read-only snapshot allows reproducible QA without affecting gameplay.
 if(state.balanceMigrationNotice){const notice=state.balanceMigrationNotice;delete state.balanceMigrationNotice;saveState();toast(notice);}
