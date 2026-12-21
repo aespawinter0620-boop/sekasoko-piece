@@ -1,13 +1,13 @@
 # セカソコ！ 現行仕様
 
-- 対応バージョン：VER.090.1（v0.0.90.1）
-- 対応コードコミット：`68012284c26fb0abc750541fc1ef18c09bc277bc`
+- 対応バージョン：VER.090.2（v0.0.90.2）
+- 対応コードコミット：`06631e36b18895eb7ad44811d9f36c9a0c13d5bb`
 - 更新日：2026年12月21日（JST）
 - 作品名：『お気に入りの彼女と、世界の底へ。』
 - 公開リポジトリ：https://github.com/aespawinter0620-boop/sekasoko-piece
 - ゲーム：https://aespawinter0620-boop.github.io/sekasoko-piece/
 
-この文書は対応コードコミットで動作する現行仕様全文。実装参照元は `src/engine.js`、`src/ui.js`、`src/hud-correction.js`、`src/hud-correction.css`、`src/showcase.js`、`src/home-ui.js`、`src/home-motion.js`、`src/ui-icons.js`、`src/portable-loader.js`、`src/royal-ui.js`、`src/wd-ui.js`、`src/expedition-ui.js`、`src/library-ui.js`、`src/library-visuals.js`、`src/summon-ui.js`、`src/summon-media.js`、`src/summon-ten.js`、`src/sister-motion.js`、`src/shop-ui.js`、`src/shop-visuals.js`、`src/shop-media.js`、`src/commerce-motion.js`、`src/commerce-parts.js`、`src/summon-common.js`、`src/summon-compose.js`、`src/summon-connect.js`、`src/summon-animation.js`、`src/shop-sale.js`、`src/items-ui.js`、`src/development-ui.js`、`src/shell.html`、`scripts/build.py`。059の22体88点に加え、063の黒咲 美歌・吸血族4体の正式Art／Piece／Face／Attack全20点、064の学園組9体全36点は採用・保存・archive登録済み。
+この文書は対応コードコミットで動作する現行仕様全文。実装参照元は `src/engine.js`、`src/ui.js`、`src/hud-correction.js`、`src/hud-correction.css`、`src/showcase.js`、`src/home-ui.js`、`src/home-motion.js`、`src/ui-icons.js`、`src/portable-loader.js`、`src/royal-ui.js`、`src/wd-ui.js`、`src/expedition-ui.js`、`src/library-ui.js`、`src/library-visuals.js`、`src/summon-ui.js`、`src/summon-media.js`、`src/summon-ten.js`、`src/sister-motion.js`、`src/shop-ui.js`、`src/shop-visuals.js`、`src/shop-media.js`、`src/commerce-motion.js`、`src/commerce-parts.js`、`src/summon-common.js`、`src/summon-compose.js`、`src/summon-connect.js`、`src/summon-animation.js`、`src/shop-sale.js`、`src/items-ui.js`、`src/development-ui.js`、`src/items-ui.js`、`src/shell.html`、`scripts/build.py`。059の22体88点に加え、063の黒咲 美歌・吸血族4体の正式Art／Piece／Face／Attack全20点、064の学園組9体全36点は採用・保存・archive登録済み。
 
 ## 1. ゲームの単位と進行
 
@@ -1698,7 +1698,7 @@ No.00001 名切 命は正式Face／Attackを採用済み。他の未登録キャ
 
 GitHub Pagesは検証に合格したmainの軽量index.html・manifest.json・sw.js・全依存runtimeとarchive連携用WebPを配信する。PR・タグpushでは公開しない。PC版・原本・試作・開発資料を通常版の配布／初回保存へ混ぜない。CIは既存検証通過後だけ配布物を作り、承認待ち再実行は同じ成果物を使う。
 
-BGM・効果音、希少度、必殺未設定の非王への追加技、王の任意選択、巨大駒、装備、恒久的なガイド解放、多言語、アプリ化、クラウドセーブは未実装。黄金UI・Face刷新と神族王基盤は現行実装、奇襲型7種・雷撃／手裏剣は現行実装。SHOWCASE・展示台座／棚・王4形態16素材は現行実装。戦闘台座撤廃・覚醒装飾・王選択・既存仮キャラの正式化は未実装。回復アイテム・階層間回復・陣形ボーナス・追加プリセットを加えず、本編へアクセス・変更しない。
+BGM・効果音、希少度、必殺未設定の非王への追加技、王の任意選択、巨大駒、装備、恒久的なガイド解放、多言語、アプリ化、クラウドセーブは未実装。黄金UI・Face刷新と神族王基盤は現行実装、奇襲型7種・雷撃／手裏剣は現行実装。SHOWCASE・展示台座／棚・王4形態16素材は現行実装。戦闘台座撤廃・覚醒装飾・王選択・既存仮キャラの正式化は未実装。探索アイテム13品は実装済み。自動の階層間回復・陣形ボーナス・追加プリセットは加えず、本編へアクセス・変更しない。
 
 ### 正式キャラクター画像
 
@@ -2149,7 +2149,7 @@ PC版は同じ正式素材・ソースのVER.086単一HTMLを別生成し、同�
 
 各実勝利の新しい報酬確定で敵KINGの元ランクを保存し、同じ保存トランザクション内で合計3%の1品抽選。F〜A各2品は1.5%ずつ、S復活薬3%、97%なし。通常／ボス・初10F・100F・アイテムKING撃破に適用。店舗未解放でも入手・使用可。各階の確定結果と受取記録を保持し、既に精算済み旧保存・予測・再表示・再開・未踏破階では抽選しない。結果・ログで入手品を表示。
 
-売場は±1／±10／MAXで数量だけ変更し、単価・合計・残高を確認後に明示決済。MAX=floor(WD/単価)、1,050WDの回復薬は5個・1,000WD・残50WD。0個・残高不足・未解放は不可。探索中断購入分だけdeferredとして同じ探索での使用可能数から除く。持込2＋購入3なら所持5・使用可2、支給と新ドロップは別で引続き使用可。WDと購入個数を一体保存、多重確定を抑止。
+売場は棚と横の右3行で同じ商品IDを選択し、強調・詳細・購入対象を同期。ページ変更は先頭の解放済み品・数量1、全ロックは未選択、最終空行は無効。未解放は暗い輪郭・鍵・解放ランク。残高不足品も選べるが確定不可。±1／±10／MAXは数量だけ変更、単価・合計・購入前後残高と確定個数を動的表示し、明示確定時だけ購入する。MAX=floor(WD/単価)、1,050WDの回復薬は5個・1,000WD・残50WD。0個・残高不足・未解放は不可。取消・数量変更はWD／所持／保存を変えず、確認中の棚・一覧・ページ・売場切替・HOMEを無効化する。WDと購入個数を一体保存、古い描画世代／連打の重複決済を抑止。新規購入は探索外だけ。旧中断データのdeferredは同じ探索での使用可能数から除き、持込2＋旧購入3なら所持5・使用可2、支給と新ドロップは別で引続き使用可の互換処理を保持する。
 
 ### 駒台・対象・効果
 
@@ -2203,7 +2203,7 @@ HOMEの強化は所有個体選択から共通強化へ、覚醒は実際に★�
 
 SHOWCASE／編成／強化／覚醒／ランクアップ合成／図鑑の6画面へ種族順を追加。種族マスター登録順HUM→GOL→BST→DEM→UND→DRG→DIV→BOV→IDL→PSN→INS→VAM→SHD→TIM→DMI→WRA→GAM→AQU、続いてランク高→駒No.→★多→Lv高→入手順。既存の集約件数・代表個体と素材選択数を維持。未遭遇図鑑は固定順と？？？を維持し、未公開種族／能力をソートへ漏らさない。
 
-通常表示・ホーム追加名VER.090.1／バックアップ0.0.90.1、PC単一HTMLはsekasoko_piece_ver090_1.html。同じ戦闘・性能・正式素材・保存キー／所有／WD／進行・089アイテムを保持。更新前クライアント修復用に088／089／089.1／090および090.1初回CI版の検証済み起動HTML・ゲームHTML・manifestを保持し、通常版の初回一括保存／任意差分更新／オフライン起動を維持。
+通常表示・ホーム追加名VER.090.2／バックアップ0.0.90.2、PC単一HTMLはsekasoko_piece_ver090_2.html。同じ戦闘・性能・正式素材・保存キー／所有／WD／進行・089アイテムを保持。更新前クライアント修復用に088／089／089.1／090／090.1および090.1初回CI版の検証済み起動HTML・ゲームHTML・manifestを保持し、通常版の初回一括保存／任意差分更新／オフライン起動を維持。
 
 必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50646424307（検証コード991c67c1259fa405f9367438bd9e5beec3d43d00、保存v0.0.90）はverify／package_site／deploy全成功。既存engine73／UI25／responsive32・oracle／inventory・生成一致、追加CIケースなし。変更差分は指定の覚醒3例（親6＋手動2＋待機2で10／ロック待機なら通常1で9／親9はLv1待機★1優先）・手動維持と予告不変／同時退役、終了後育成の資格と新規探索／支給なしを確認。Chromium実UI縦横でHOME3入口非重複・共有強化と戻り・SHOWCASEタップ詳細のみ・初出撃前の1タップ交代と独立詳細・探索中HOME無効、戦闘共通覚醒の親子比較／並べ替え／選択中のみ／自動／確認取消／一度消費・行動0、保存失敗時の成長と消費の巻戻しを確認。終了後HOME育成・旧購入結果の一度確認後復帰と購入／召喚停止、未遭遇図鑑の固定順、終了後HOME合成の保存済み未確認結果再開→HOME復帰→再読込で再消費／再抽選なしを確認。PC実HTML起動・外部依存0。大規模sim・独立監査・agentsなし。
 
@@ -2221,3 +2221,20 @@ HOMEは既存の背景・shade／veilを全面に保持し、前景のキャラ�
 ChromiumでiOSホーム縦向きを模した同一戦闘状態のCSS px比較：390×932はOFF／Lv.5／Lv.10＝0／13／13、320×568も0／13／13。OFF前景下端918.9967／554.9967、visualViewport下端932／568、安全域0（模擬環境）、黄金枠下端を守る実余白は各13.0033。Lv.1は10、Lv.6も13で単調非減少。縦長でも戦闘レイアウトが高さを使うため最大要求100まで移せず、盤面・Face・枠を縮めていない。画像pxをCSS pxへ換算・固定しない。余白が十分な起動390×932と育成390×844はLv.10で実100。390×844のHOMEは48、ショップ17、召喚32、320×568の必殺は12へ制限し下端を保持。機種固有値ではなく現在の矩形から求める。上部のぼやけが残る可能性・これら固定画面の移動上限は実機確認が必要。
 
 検証コード68012284c26fb0abc750541fc1ef18c09bc277bc、保存タグv0.0.90.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50732522896 はverify／package_site／deploy全成功。engine73／UI25／responsive32とoracle／inventory・生成整合性、追加CIケースなし。変更差分の起動・HOME／ショップ／召喚・新規育成／詳細／設定・メニュー／戦闘／必殺、Lv0/1/5/6/10・設定即時反映／10再起動・OFF復帰／P-L-P／通常Safari不適用・下端操作／駒選択／演出スキップ・保存不変をChromiumで確認。390×844のHOME／ショップ／育成の表示を確認。大規模sim・独立監査・agentsなし。通常公開rootと全1500依存101,817,520bytesのSHA／容量一致、保存済み090から任意差分更新・セーブ不変・完全終了後オフライン起動。PC実パーサ起動と外部依存0、公開取得117,249,369bytesのSHA／生成物一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.90.1/sekasoko_piece_ver090_1.html。専用Docs現行仕様／累積履歴と共通規格、BL-00164／TASK-00430、各履歴を差分同期・読戻し。既存の書式／検証規則／rich／chip／累積履歴を保持。iPhone実機Safari／ホーム画面のぼやけとsafe-area／操作感、PC file://直接起動（環境で禁止）、Google実画面は未確認。
+
+
+## 探索アイテム売場・まとめ買いUI（VER.090.2／Issue #105）
+
+090.1完成88c3016／v0.0.90.1・#104の必須CI／通常とPC公開／正本同期・Closeを継承。BL-00167／TASK-00437と、完了済みTASK-00426・Design「UI実装準備」16〜29行、売場①v02／購入確認②v01を照合。既存店舗・メルティア・WD・枠と正式13品のWebPを共用し、新規画像・原画変更・見本焼込みを行わない。
+
+基準は縦390×844／横844×390のCSS px。縦棚の中心x278と基準y265＋112×段番号を維持し、判定を［211,188.8＋112×段番号,134,110］へ変更。高さ114から110、隣接重複2pxを隙間2pxにする。横は右パネル［490,69,336,303］、最大3行［509,127/179/231,298,46］で棚と同じ商品を選ぶ。選択枠・aria-pressed・名前／効果／単価／所持と購入対象を同期。横の購入確認入口［627,293,177,51］、縦は［213,764,144,49］。未解放は暗い輪郭・鍵・解放ランクと無効判定。全未解放ページでは前の商品を残さず未選択・購入不可。ページ変更で先頭の解放済み品と数量1へ戻り、最終ページの空行は無効。
+
+購入確認は縦［13,511,364,322］／横［469,58,364,322］。そのパネル内相対値で数量−10／−1／＋1／＋10／MAXはx20/85/150/215/280、y128、高44、幅59（MAX64）。取消［20,258,117,46］、購入［146,258,198,46］。画像・商品名／所持・単価・数量・合計・前→後残高・購入ボタンの個数を同じ選択IDから動的表示する。多桁は数値を隠さず折返しと確認内容内のスクロールへ切替え、下部の取消／確定を固定する。
+
+縮小時はアイテム売場だけ、基準へのfit倍率が44/46未満ならその倍率を下限として実画面の操作域短辺44 CSS px以上を確保し、売場viewportの縦横スクロールで全操作へ到達可能にする。基準サイズでは採用座標をそのまま使い、下限倍率では44pxの数量ボタン・HOME等の高さを必要分だけ拡張しても隣接判定を重ねない。描画とHTML判定は同じstage・原点・倍率を使い、090.1の共通補正OFF〜Lv10とsafe-area／下端制限はそのstageへ一度だけ適用する。背景専用canvasは固定。回転はページ・商品・数量を保持して再描画する。
+
+確認中はHOMEを含む背後の棚・一覧・ページ・売場切替を操作できず、数量変更／取消だけでは消費・保存を行わない。確定で既存Items.buyと原子的保存を一度だけ使い、直前の合法性・残高・個数を既存処理で確認。古い描画世代・連打からの再決済を拒否する。価格・効果・数量式・解放条件・WD／所持／保存形式、手駒売場／投資、戦闘中の使用／駒台は変更しない。探索開始後のHOME・新規購入禁止を維持し、旧中断案内のために入口を復活させない。
+
+通常表示・ホーム追加名VER.090.2、バックアップ0.0.90.2、PC単一HTMLはsekasoko_piece_ver090_2.html。旧090.1と090.2初回CI版の起動／ゲーム／manifestを修復用に追加保持し、通常の初回一括保存・任意差分更新・旧セーブ互換・オフライン起動を維持する。
+
+検証コード06631e36b18895eb7ad44811d9f36c9a0c13d5bb、保存v0.0.90.2。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50758030943 はverify／package_site／deploy全成功。engine73／UI25／responsive32、oracle／inventory・生成整合性、追加CIケースなし。変更差分はChromium模擬iOSホーム・Lv10の縦390×844／横844×390／狭幅320×568で縦棚境界・非重複／横相互選択・未解放／全ロック／ページ先頭／最終空行・回転・短辺44px以上／スクロール到達、多桁、数量5操作・取消／残高不足／0個／連打一重決済を確認。1050WDで回復薬MAX5・1000WD消費・残50、変更／取消で保存不変。PC実HTMLパーサー起動・外部依存0／display-mode経由standalone回転復帰。大規模sim・独立監査・agentsなし。公開rootと全1500依存101,823,634bytesのSHA／容量一致、090.1から任意差分更新・セーブ不変・完全終了後オフライン起動を確認。PC公開取得117,251,205bytesのSHA／生成物一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.90.2/sekasoko_piece_ver090_2.html。専用Docs現行仕様／累積履歴、共通規格、BL-00167／TASK-00437と各履歴を差分同期・読戻し、既存書式／検証規則／rich／chip／累積履歴を保持。iPhone実機Safari／ホーム画面のblur・safe-area・スクロール操作、PC file://直接起動（環境で禁止）、Google実画面は未確認。
