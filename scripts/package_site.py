@@ -15,6 +15,9 @@ def stage():
   if 'originals' not in path.parts:copy(path.relative_to(ROOT).as_posix())
  for path in (ROOT/'assets/icons').glob('*'):
   if path.name in ['apple-touch-icon.png','favicon-16x16.png','favicon-32x32.png','favicon.ico']:copy(path.relative_to(ROOT).as_posix())
+ # Optional diagnostics are separate entry points, never part of the game cache.
+ for path in (ROOT/'diagnostics/hud').glob('*'):
+  if path.is_file() and path.suffix in ['.html','.js','.css']:copy(path.relative_to(ROOT).as_posix())
  # Small saved web boot/game documents keep previous clients repairable.
  for record in sorted((ROOT/'web-history').glob('*/manifest.json')):
   old=json.loads(record.read_text())
