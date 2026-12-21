@@ -5,28 +5,21 @@
 const { ENEMY_RANK_UNLOCKS, characterKey, characterInfo, ROYAL_FORMS, BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition } = globalThis.Sekasoko;
 const $ = id => document.getElementById(id);
 // Device names cannot identify the affected iOS builds. Keep this workaround opt-in.
-const hudCorrectionKey='sekasoko-piece.ui.hud-position-correction.v1';
-const iosDevice=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const standaloneMedia=matchMedia('(display-mode: standalone)');
-let hudCorrectionLevel=0,hudReady0891=false;
-try{const saved=localStorage.getItem(hudCorrectionKey);hudCorrectionLevel=saved==='on'?2:/^[0-5]$/.test(saved)?Number(saved):0;}catch{}
-function syncHudCorrection() {
-  const iosHome=iosDevice&&(navigator.standalone===true||standaloneMedia.matches);
-  document.documentElement.classList.toggle('ios-home-app',iosHome);
-  document.documentElement.classList.toggle('hud-position-corrected',iosHome&&hudCorrectionLevel>0);
-  document.documentElement.style.setProperty('--hud-correction-extra',`${hudCorrectionLevel*10}px`);
-  if(hudReady0891)requestAnimationFrame(()=>{fitBattleLayout();paintRoyalFrame();});
-  const button=$('hudCorrectionBtn');button.hidden=!iosHome;
+const hudCorrection=window.HudCorrection;
+const iosDevice=hudCorrection.iosDevice;
+let hudCorrectionLevel=hudCorrection.level,hudReady0891=false;
+function syncHudCorrection(){
+  hudCorrectionLevel=hudCorrection.level;
+  const button=$('hudCorrectionBtn');button.hidden=!hudCorrection.iosHome();
   button.setAttribute('aria-pressed',String(hudCorrectionLevel>0));
-  button.textContent=`縦画面HUD位置補正：${hudCorrectionLevel?`Lv.${hudCorrectionLevel}（＋${hudCorrectionLevel*10}px）`:'OFF（＋0px）'}`;
+  button.textContent=`全画面の縦位置補正：${hudCorrectionLevel?`Lv.${hudCorrectionLevel}（＋${hudCorrectionLevel*10}px）`:'OFF（＋0px）'}`;
+  hudCorrection.refresh();
+  if(hudReady0891)requestAnimationFrame(()=>{fitBattleLayout();paintRoyalFrame();});
 }
 syncHudCorrection();
-standaloneMedia.addEventListener('change',syncHudCorrection);
+window.addEventListener('hudcorrectionchange',syncHudCorrection);
 $('hudCorrectionBtn').addEventListener('click',()=>{
-  hudCorrectionLevel=(hudCorrectionLevel+1)%6;
-  try{localStorage.setItem(hudCorrectionKey,String(hudCorrectionLevel));}
-  catch{toast('HUD位置補正は今回の起動中だけ適用するよ。端末の保存設定を確認してね。');}
-  syncHudCorrection();
+  if(!hudCorrection.setLevel((hudCorrection.level+1)%11))toast('位置補正は今回の起動中だけ適用するよ。端末の保存設定を確認してね。');
 });
 const mediaOptions=(value,kind)=>{const type=characterKey(value);return [...new Set(kind==='handFace'?['face','piece']:kind==='face'?['face','art','piece']:kind==='attack'?['attack','art','piece']:kind==='art'?['art','piece']:['piece'])].filter(role=>CHARACTER_MEDIA[type]?.[role]).map(role=>({role,src:CHARACTER_MEDIA[type][role]}));};
 const characterHTML=(value,kind='piece')=>{
@@ -227,7 +220,7 @@ function paintRoyalFrame(){
 // The board's canvas includes transparent margins; use the masked ring's visible bounds.
 function boardFrameVisibleRect(){
   const r=decorationLayer.querySelector('.royal-outer-frame')?.getBoundingClientRect();if(!r)return null;
-  const portrait=orientationMedia.matches,q=18/76*(portrait?1:landscapeGeometry.scale);
+  const portrait=orientationMedia.matches,q=18/76*(portrait?1:(landscapeGeometry?.scale??1));
   return portrait?{left:r.left+13*q,right:r.right-11*q,top:r.top,bottom:r.bottom-14*q}:
     {left:r.left,right:r.right-14*q,top:r.top+11*q,bottom:r.bottom-13*q};
 }
@@ -257,16 +250,13 @@ function fitMajorStats0891(){
 }
 function applyHudShift0891(){
  const root=document.querySelector('.battle-layout'),html=document.documentElement;
- const current=parseFloat(getComputedStyle(html).getPropertyValue('--battle-hud-shift'))||0;
- const requested=orientationMedia.matches&&html.classList.contains('ios-home-app')?hudCorrectionLevel*10:0;
- const nodes=['hud','inspector','enemyTray','playerTray','portraitControlsSlot','menuBtn'].map($).filter(Boolean);
- const bottoms=nodes.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect().bottom-current);
- const frame=boardFrameVisibleRect();if(frame)bottoms.push(frame.bottom-current);
- const safe=parseFloat(getComputedStyle(html).getPropertyValue('--battle-safe-bottom'))||0;
- const viewportBottom=Math.min(innerHeight,window.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight)-safe;
- const shift=requested?Math.max(0,Math.min(requested,Math.floor(viewportBottom-Math.max(...bottoms)))):0;
- html.style.setProperty('--battle-hud-shift',shift+'px');root.dataset.hudShift=String(shift);root.dataset.hudRequested=String(requested);
- const r=root.getBoundingClientRect();html.style.setProperty('--command-offset-bottom',Math.max(0,innerHeight-r.bottom)+'px');
+ hudCorrection.register(root,()=>{
+  const nodes=['hud','inspector','enemyTray','playerTray','portraitControlsSlot','menuBtn'].map($).filter(Boolean);
+  const bottoms=nodes.filter(el=>hudCorrection.visible(el)&&(el.id!=='portraitControlsSlot'||[...el.children].some(hudCorrection.visible))).map(el=>el.getBoundingClientRect().bottom);
+  const frame=boardFrameVisibleRect();if(frame)bottoms.push(frame.bottom);
+  return Math.max(...bottoms);
+ },()=>{const r=root.getBoundingClientRect();html.style.setProperty('--command-offset-bottom',Math.max(0,innerHeight-r.bottom)+'px');placeCaptureNotice();});
+ hudCorrection.update();
 }
 
 function fitStatusFrame(){
@@ -807,9 +797,9 @@ function fitSkillHeroPair(layer,type,actionType=type) {
   if(heroes.length!==2||!layer.isConnected)return;
   const root=layer.getBoundingClientRect();
   if(!portraitView)caption.style.maxWidth='38%';
-  const text=caption.getBoundingClientRect();
+  const text=caption.getBoundingClientRect(),captionShift=Number(layer.dataset.hudShift)||0;
   for(const hero of heroes) {
-    if(portraitView)hero.style.bottom=`${root.bottom-text.top+12}px`;
+    if(portraitView)hero.style.bottom=`${root.bottom-(text.top-captionShift)+12}px`;
     else {hero.style.left=`${text.right-root.left+12}px`;hero.style.right='3%';hero.style.bottom='3%';}
   }
   const frames=heroes.map(hero=>{
@@ -838,6 +828,7 @@ async function playSkillPresentation(event,context) {
   layer.innerHTML=kind==='unique'?`<div class="unique-strip"><div class="skill-face">${characterHTML(actor,visual.images.face)}</div>${caption}</div>`:`<div class="skill-hero intro">${characterHTML(actor,visual.images.intro)}</div><div class="skill-hero action">${characterHTML(actionActor,visual.images.action)}</div>${caption}`;
   layer.insertAdjacentHTML('beforeend',`<div class="skill-flash"></div><div class="skill-board-fx fx-${type}"><span>${Icon.skill(event.skillId,visual.glyph)}</span><i></i><i></i><i></i></div>${type==='merge'?`<div class="skill-flying-piece">${characterHTML(actor,'piece')}</div>`:''}<small class="skill-skip-label">タップでスキップ</small>`);
   document.body.append(layer);fitSkillHeroPair(layer,actor,actionActor);
+  hudCorrection.group(layer,[...layer.children].filter(el=>el.matches(".unique-strip,.skill-hero,.skill-caption,.skill-skip-label")));
   layer.querySelectorAll('.skill-hero img').forEach(img=>img.addEventListener('load',()=>fitSkillHeroPair(layer,actor,actionActor)));
   layer.focus({preventScroll:true});
   await new Promise(resolve=>{
@@ -1446,7 +1437,7 @@ $('restartBtn').addEventListener('click',()=>{
 });
 function showSettings(){
   if(busy||state.phase==='enemy')return;
-  openModal('settings',`<div class="eyebrow">EXPEDITION SETTINGS</div><h2 id="modalTitle">設定</h2><p>表示・演出設定と保存データを管理する。</p><div id="settingsSlot" class="management-card"></div>${homeBackgroundOptions()}<div class="modal-actions"><button id="dataManagementBtn">データ管理</button><button id="settingsBack">盤面へ戻る</button></div>`);
+  openModal('settings',`<div class="eyebrow">EXPEDITION SETTINGS</div><h2 id="modalTitle">設定</h2><p>表示・演出設定と保存データを管理する。</p><p>全画面の縦位置補正：iOSホーム画面からの縦向き起動で、起動・HOME・購入・召喚・育成・戦闘・通知に共用。OFF→Lv.1〜10（10px刻み、最大100px）。下端の操作を守るため、余白が少ない固定画面は実際の移動量を抑える。</p><div id="settingsSlot" class="management-card"></div>${homeBackgroundOptions()}<div class="modal-actions"><button id="dataManagementBtn">データ管理</button><button id="settingsBack">盤面へ戻る</button></div>`);
   $('homeBackgroundSelect').onchange=e=>setHomeBackground(e.target.value);$('settingsBack').textContent=homeModalReturn?'HOMEへ戻る':'盤面へ戻る';$('settingsSlot').append($('settingsControls'));$('dataManagementBtn').onclick=showDataManagement;$('settingsBack').onclick=closeModal;
 }
 function showDataManagement(){showBackupData084(showSettings);}

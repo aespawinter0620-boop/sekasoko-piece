@@ -17,7 +17,7 @@ OUTPUT = ROOT / "index.html"
 def portable_wrapper(html, encoded):
     head=html.split('<style>',1)[0]
     template=(SOURCE/'boot.html').read_text()
-    css=template.split('<style>',1)[1].split('</style>',1)[0]
+    css=(SOURCE/'hud-correction.css').read_text()+template.split('<style>',1)[1].split('</style>',1)[0]
     body=template.split('<body>',1)[1].split('<script>',1)[0]
     package=json.loads((ROOT/'package.json').read_text());display='VER.'+package['version'].split('.')[2].zfill(3)+('.'+package['version'].split('.')[3] if len(package['version'].split('.'))>3 else '')
     icon='data:image/png;base64,'+base64.b64encode((ROOT/'assets/icons/apple-touch-icon.png').read_bytes()).decode('ascii')
@@ -50,8 +50,12 @@ def decode_archive(encoded):
     return gzip.decompress(decoded)
 
 
+def hud_template(html):
+    return html.replace("<style>", "<script>"+(SOURCE/"hud-correction.js").read_text()+"</script><style>"+(SOURCE/"hud-correction.css").read_text(), 1)
+
+
 def assemble_game():
-    html = (SOURCE / "shell.html").read_text(encoding="utf-8")
+    html = hud_template((SOURCE / "shell.html").read_text(encoding="utf-8"))
     for marker, filename in (("ENGINE_SOURCE", "engine.js"), ("STORAGE_SOURCE", "storage.js"), ("UI_SOURCE", "ui.js")):
         token = f"<!-- {marker} -->"
         if html.count(token) != 1:
@@ -132,7 +136,7 @@ def web_build():
         result=add(asset.read_bytes(),asset.suffix,mimetypes.guess_type(asset.name)[0] or 'application/octet-stream');paths[path]=result;return result
     game=ASSET.sub(external,assemble_game()).encode('utf-8');game_url=add(game,'.html','text/html; charset=utf-8')
     worker=(SOURCE/'offline-worker.js').read_bytes();add(worker,'.js','text/javascript; charset=utf-8')
-    boot=(SOURCE/'boot.html').read_text().replace('// BOOT_SOURCE',(SOURCE/'boot.js').read_text())
+    boot=hud_template((SOURCE/'boot.html').read_text()).replace('// BOOT_SOURCE',(SOURCE/'boot.js').read_text())
     replacements={'__VERSION__':version,'__DISPLAY_VERSION__':display,'__SEQUENCE__':str(sequence),'__TOUCH_ICON__':paths['assets/icons/apple-touch-icon.png'],'__FAVICON__':paths['assets/icons/favicon-32x32.png']}
     for key,value in replacements.items():boot=boot.replace(key,value)
     boot=boot.encode('utf-8');boot_url=add(boot,'.html','text/html; charset=utf-8')
