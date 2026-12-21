@@ -2,6 +2,7 @@
 
 - 対応バージョン：VER.091.1（v0.0.91.1）
 - 対応コードコミット：`3bf61792eb401ede9e89d8d26127a606cdd0a448`
+- ステータスバーA/B独立診断コード：`bef2f2fe3dec66b242e2c0e69c99f3810f3d205c`（HUD-SB-0911.1／Issue #108。本編VER.091.1は維持）
 - HUD診断ページコード：`9a11fafe33be42a28120ae1a20a55ead3d7cd88f`（独立した診断ページ。本編は090.3の対策を継承し091へ更新）
 - 更新日：2026年12月22日（JST）
 - 作品名：『お気に入りの彼女と、世界の底へ。』
@@ -2311,3 +2312,18 @@ iOSホーム起動・縦向きのSHOWCASE／軍団編成／同じ全高の個体
 通常Safari・非iOS・横向きのSHOWCASE配置は従来のまま。戦闘HUD・盤面・駒台・HOME／ショップ等の共通補正、初期Lv.3と保存済みOFF／各Lv.、検索・絞込・仮想描画・詳細・編成規則・戦闘性能・全素材・保存キー／形式は維持する。旧091の検証済み起動／ゲーム／manifestを修復用に追加保持し、任意差分更新・保存互換・オフライン起動を維持する。
 
 検証コード3bf61792eb401ede9e89d8d26127a606cdd0a448、注釈タグv0.0.91.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50830288919 のverify／package_site／deploy全成功（engine73／UI25／responsive32・oracle／inventory・生成一致）。Chromium393×894のiPhoneホーム模擬・上安全余白47px／下34pxで、OFF／Lv.3／Lv.10のSHOWCASEと軍団編成の表示・一覧スクロール・検索／ランク絞込・詳細と戻り・編成外す／戻すを確認。一覧高667／637／567px、上端47／77／147px、下端860pxで一定。完全な潰れはChromiumでは未再現であり、実機iPhoneの解消確認は未完了。PC実HTML起動・外部依存0、通常公開rootと全1509依存106,055,140bytesのSHA／容量一致・任意差分更新で生セーブ不変・終了後offline再起動、公開PC122,048,732bytesが同じ生成物と一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.91.1/sekasoko_piece_ver091_1.html。現行仕様と累積履歴・共通規格・TASK-00446／BL-00169と各履歴を差分同期・読戻し。既存書式・検証規則・rich／chip・過去履歴を保持。追加CI／大規模検証／独立監査／agentsなし。実機WebKitの安全域／キーボード／表示、PC file://直接起動とGoogle実画面は未確認。
+
+
+## ステータスバーA/B独立診断（HUD-SB-0911.1／Issue #108）
+
+VER.091.1／v0.0.91.1・コード3bf6179と正本同期ae329e9を基準とする独立診断。創造主のiPhone 17 Pro Maxでは他アプリと通常Webは鮮明、ホーム画面追加版だけ上端がぼやけるとの実機報告。black-translucentは有力候補であり、原因・解消は未確定。SHOWCASE／軍団編成の高さ修正とは別判定。本編へのタグ削除・補正撤廃は今回行わない。
+
+A：https://aespawinter0620-boop.github.io/sekasoko-piece/diagnostics/hud/statusbar-a.html、ホーム表示名「診断A セカソコ」、初期HTML／描画後DOMともapple-mobile-web-app-status-bar-style=black-translucentを1件。B：https://aespawinter0620-boop.github.io/sekasoko-piece/diagnostics/hud/statusbar-b.html、表示名「診断B セカソコ」、当該タグ自体を省略し両方0件。独立した静的HTMLと共有statusbar.css／statusbar.jsを使い、同一ビルドHUD-SB-0911.1・同じviewport-fit=cover／Webアプリ指定／テーマ色／既存アイコン／座標規則と背景。識別情報と当該metaだけを分ける。補正は初回表示から0px固定で、本編の保存キーを削除・変更せず未設定Lv.3も維持。
+
+上端Y=8／32／56／80／104／128／152 CSS pxの7行と中央50vhに同じ「HUD Aa 0123456789 漢字かな」を16px・600・行高20pxで表示。影・ぼかし・transform・translateなし。高さ360px以下では末尾2行を隠す。左は10px刻み・20px数値のページ座標目盛り。中央文字の下だけを計測用スクロール欄にする。起動方式・A/B・ビルド・実meta件数／値・補正量・上下safe-area・inner／client／VisualViewport寸法／上端とscale・比較文字枠の実測Y／装飾・DPR／画面寸法／UAを表示・コピーする。UAから機種名を推測しない。
+
+実測YはDOM文字枠の上端であり、文字ベースラインや物理画面上端からの距離ではない。スクリーンショットで物理上端と目盛りを照合し、文字が下へ移っただけの場合と、同じ位置で鮮明になった場合を分ける。位置が揃わなければ原因判定は保留。各URLを同じSafariで通常Web対照として確認し、共有からA/Bを別々にホーム追加、縦向きで各アイコンから起動し、同じビルド／OFF／meta件数を確認してスクリーンショットとコピー値を採取する。既存ゲームアイコンは残し、データ消去・再インストールを前提にしない。詳細手順はdocs/STATUSBAR_AB_0911.md。
+
+既存HUD診断のloader.js／runtime.jsを流用せず、ゲーム取得・document.write等のHTML再生成・meta／タイトルの後付け書換え・別入口への自動転送を行わない。Bへの半透明meta再注入経路を持たない。localStorage／sessionStorage／IndexedDB／CacheStorageとService Workerの登録／更新／解除／メッセージを使わず、通常の更新・保存・PC版・初期Lv.3と手動調整・アイコン・既存診断・一覧高修正を維持。ゲーム素材の初回一括取得を要求しない。診断自体はオンラインで開く。実機写真・保存内容・非公開URLを公開リポジトリへ記録しない。
+
+診断コードbef2f2fe3dec66b242e2c0e69c99f3810f3d205c、保存タグhud-statusbar-ab-0911.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50835780240 のverify／package_site／deploy全成功（engine73／UI25／responsive32＋oracle／inventory・生成整合）。公開A/Bの初期HTMLと描画後DOMはA1件／B0件、共通CSS／JSのバイト一致、同一ビルドHUD-SB-0911.1と補正0px。Chromium393×894の通常Web／iOSホーム信号模擬で両入口の初回・再読込と同じURL保持、同一文字／フォント／装飾なし、計測欄非重複、コピーを確認。通常セーブ・HUD10を含む端末設定を維持し、診断から保存／キャッシュ／IDB／SW API呼出0。既存ゲームキャッシュを持つ公開用の合成プロファイルでも保護を確認。本編index／manifest／swと既存アイコンは091.1と同じバイト列であり、本編更新・再保存・PC再公開を要求しない。現行仕様／累積履歴と共通規格、TASK-00449／BL-00171および各履歴を差分同期・読戻し、書式・検証規則・rich／chip・過去履歴を保持。追加CI／大規模検証／独立監査／サブエージェントなし。未確認は実機iPhone／WebKitでの鮮明さ・上下safe-areaと物理表示開始差・実際のホーム追加／再起動、Google実画面。模擬だけで原因や解消を判定せず、本人実機比較後に本編への反映を別途判断する。

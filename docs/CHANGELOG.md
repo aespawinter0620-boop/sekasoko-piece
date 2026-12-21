@@ -1116,3 +1116,12 @@
 - iOSホーム縦のSHOWCASE・軍団編成と共通詳細を汎用モーダルのmax-height・移動・外側スクロールから分離。VisualViewportと上下安全余白・追加補正量から高さを明示し、見出しと操作部以外を既存内部一覧へ。モーダル再利用時の汎用監視も解除。
 - OFF／Lv.3／Lv.10、従来安全域・091のHOME／演出、その他のHUD補正・戦闘・性能・素材・保存形式を維持。通常Safari・非iOS・横の当該配置は従来どおり。旧091起動／ゲーム／manifestも修復用に保持。
 - 検証コード3bf61792eb401ede9e89d8d26127a606cdd0a448、注釈タグv0.0.91.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50830288919 のverify／package_site／deploy全成功（engine73／UI25／responsive32・oracle／inventory・生成一致）。Chromium393×894のiPhoneホーム模擬・上安全余白47px／下34pxで、OFF／Lv.3／Lv.10のSHOWCASEと軍団編成の表示・一覧スクロール・検索／ランク絞込・詳細と戻り・編成外す／戻すを確認。一覧高667／637／567px、上端47／77／147px、下端860pxで一定。完全な潰れはChromiumでは未再現であり、実機iPhoneの解消確認は未完了。PC実HTML起動・外部依存0、通常公開rootと全1509依存106,055,140bytesのSHA／容量一致・任意差分更新で生セーブ不変・終了後offline再起動、公開PC122,048,732bytesが同じ生成物と一致：https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.91.1/sekasoko_piece_ver091_1.html。現行仕様と累積履歴・共通規格・TASK-00446／BL-00169と各履歴を差分同期・読戻し。既存書式・検証規則・rich／chip・過去履歴を保持。追加CI／大規模検証／独立監査／agentsなし。実機WebKitの安全域／キーボード／表示、PC file://直接起動とGoogle実画面は未確認。
+
+
+## HUD-SB-0911.1 独立診断 — 2026年12月22日
+
+- Issue #108／BL-00171／TASK-00449。基準VER.091.1／v0.0.91.1・3bf6179／同期ae329e9を保持。診断コードbef2f2fe3dec66b242e2c0e69c99f3810f3d205c、診断タグhud-statusbar-ab-0911.1、本編バージョン変更なし。
+- A（半透明meta1件）／B（タグなし0件）の固有HTMLと短いホーム名、共有CSS／JS。同一ビルド・同じ比較文字／座標規則／背景、初回から補正0px固定。既存loaderやHTML再生成を使わずBへの再注入なし。
+- 上端7行と中央の同一16px文字、目盛り・実meta／補正量／safe-area／viewportと実測Y・コピー。スクショの物理位置で移動と鮮明化を分け、位置不一致なら原因保留。実機最短手順はdocs/STATUSBAR_AB_0911.md。
+- 本編・既存診断・通常更新／保存／設定／キャッシュ／PC／アイコン・初期Lv3と手動補正・一覧高修正を維持。ゲーム一括取得・再インストール・データ消去不要。実機評価後の本編採用は別判断。
+- 診断コードbef2f2fe3dec66b242e2c0e69c99f3810f3d205c、保存タグhud-statusbar-ab-0911.1。既存必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/50835780240 のverify／package_site／deploy全成功（engine73／UI25／responsive32＋oracle／inventory・生成整合）。公開A/Bの初期HTMLと描画後DOMはA1件／B0件、共通CSS／JSのバイト一致、同一ビルドHUD-SB-0911.1と補正0px。Chromium393×894の通常Web／iOSホーム信号模擬で両入口の初回・再読込と同じURL保持、同一文字／フォント／装飾なし、計測欄非重複、コピーを確認。通常セーブ・HUD10を含む端末設定を維持し、診断から保存／キャッシュ／IDB／SW API呼出0。既存ゲームキャッシュを持つ公開用の合成プロファイルでも保護を確認。本編index／manifest／swと既存アイコンは091.1と同じバイト列であり、本編更新・再保存・PC再公開を要求しない。現行仕様／累積履歴と共通規格、TASK-00449／BL-00171および各履歴を差分同期・読戻し、書式・検証規則・rich／chip・過去履歴を保持。追加CI／大規模検証／独立監査／サブエージェントなし。未確認は実機iPhone／WebKitでの鮮明さ・上下safe-areaと物理表示開始差・実際のホーム追加／再起動、Google実画面。模擬だけで原因や解消を判定せず、本人実機比較後に本編への反映を別途判断する。
