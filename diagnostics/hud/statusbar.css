@@ -1,0 +1,29 @@
+/* Shared by both static entry points. No HUD correction, shadow or compositing effects. */
+:root{color-scheme:dark;background:#050b13;color:#f4e7c6;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+.sample{position:absolute;left:44px;margin:0;padding:0;font:600 16px/20px system-ui,-apple-system,sans-serif;letter-spacing:normal;white-space:nowrap;text-shadow:none;filter:none;backdrop-filter:none;transform:none;translate:none;opacity:1}
+.upper .sample:nth-child(1){top:8px}
+.upper .sample:nth-child(2){top:32px}
+.upper .sample:nth-child(3){top:56px}
+.upper .sample:nth-child(4){top:80px}
+.upper .sample:nth-child(5){top:104px}
+.upper .sample:nth-child(6){top:128px}
+.upper .sample:nth-child(7){top:152px}
+.middle{top:50vh}
+.sample-caption{position:absolute;left:44px;top:174px;margin:0;font-size:11px;line-height:15px;color:#a9b9ca}
+#ruler{position:absolute;left:0;top:0;width:38px;pointer-events:none;overflow:hidden}
+.tick{position:absolute;right:0;width:8px;border-top:1px solid #647c8d}
+.tick.major{width:36px}
+.tick span{position:absolute;left:1px;top:0;font:10px/12px system-ui;color:#a9b9ca}
+#readout{position:absolute;left:10px;right:10px;top:calc(50vh + 36px);bottom:max(8px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px;border:1px solid #647c8d;border-radius:4px;background:#050b13;font-size:13px;line-height:1.5}
+h1{margin:0 0 4px;font-size:17px;line-height:1.4}
+p{margin:5px 0}
+#summary{white-space:pre-wrap;font-variant-numeric:tabular-nums}
+button{min-height:44px;padding:7px 12px;font:inherit;color:inherit;background:#122436;border:1px solid #a6bed1;border-radius:4px}
+pre,textarea{width:100%;font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{min-height:120px}
+#message{color:#bfe9dc}
+.warning{color:#ffbb9b}
+#safeProbe{position:absolute;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(max-height:360px){.upper .sample:nth-child(n+6){display:none}.sample-caption{top:126px}}

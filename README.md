@@ -1,5 +1,7 @@
 # セカソコ！ VER.091.1
 
+独立した[ステータスバー診断A](diagnostics/hud/statusbar-a.html)／[診断B](diagnostics/hud/statusbar-b.html)を追加（Issue #108／HUD-SB-0911.1）。Aは半透明指定あり、Bはタグなし、両方とも補正OFF固定。本編VER.091.1は変更していません。各URLをSafariから別々にホーム追加して比較してください。[手順と判定条件](docs/STATUSBAR_AB_0911.md)。
+
 VER.091.1はiOSホーム画面の縦画面で、SHOWCASE・軍団編成の高さ計算を汎用モーダル補正から分離。上端補正と下端安全域を除く残りの高さを一覧に使用する。VER.091のHOME・演出と既存の保存データは維持。
 
 VER.089.1は縦画面のHUD補正を戦闘全体の移動へ変更。OFF時のステータス・顔・盤面サイズを維持し、主要能力HP／ATK／MOV／RNGを太字の1行で表示。
