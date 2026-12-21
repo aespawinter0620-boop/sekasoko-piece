@@ -1,8 +1,8 @@
 {
   "name": "sekasoko-piece",
-  "version": "0.0.91",
+  "version": "0.0.91.1",
   "private": true,
-  "description": "セカソコ！VER.091 offline web distribution and separate PC HTML",
+  "description": "セカソコ！VER.091.1 offline web distribution and separate PC HTML",
   "scripts": {
     "build": "python3 scripts/build.py",
     "check": "python3 scripts/build.py --check",

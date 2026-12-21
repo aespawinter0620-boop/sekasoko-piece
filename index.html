@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="セカソコ！VER.091"><meta name="application-name" content="セカソコ！VER.091"><meta name="theme-color" content="#050b13"><link rel="apple-touch-icon" href="runtime/a5bcc6c5284152aa4e91f251b4e40461f3480fbf8f5161f1b2a839a0c214b7b2.png"><link rel="icon" href="runtime/9259f714efb2718f5e4b591b2e0deae95fcdd1f2b6d2219f156c00e13e1148d1.png"><title>セカソコ！VER.091</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="セカソコ！VER.091.1"><meta name="application-name" content="セカソコ！VER.091.1"><meta name="theme-color" content="#050b13"><link rel="apple-touch-icon" href="runtime/a5bcc6c5284152aa4e91f251b4e40461f3480fbf8f5161f1b2a839a0c214b7b2.png"><link rel="icon" href="runtime/9259f714efb2718f5e4b591b2e0deae95fcdd1f2b6d2219f156c00e13e1148d1.png"><title>セカソコ！VER.091.1</title>
 <script>// Device-only foreground positioning, shared by the independent loader and game.
 (()=>{
 'use strict';
@@ -17,7 +17,7 @@ const phonePortrait=()=>iphone&&iosHome()&&portrait.matches;
 const requested=()=>iosHome()&&portrait.matches?level*10:0;
 const visible=el=>{if(!el?.isConnected||!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
 const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v);};
-function sync(){html.classList.toggle('ios-home-app',iosHome());html.classList.toggle('hud-position-corrected',requested()>0);put(html,'--hud-correction-extra',requested()+'px');}
+function sync(){html.classList.toggle('ios-home-app',iosHome());html.classList.toggle('hud-position-corrected',requested()>0);put(html,'--hud-correction-extra',requested()+'px');const v=window.visualViewport;put(html,'--hud-viewport-top',(v?.offsetTop||0)+'px');put(html,'--hud-viewport-height',(v?.height||innerHeight)+'px');}
 function refresh(){if(!dead&&!frame)frame=requestAnimationFrame(()=>{frame=0;update();});}
 function register(el,bottom,after,scale){if(!el)return;const old=roots.get(el);roots.set(el,{bottom:bottom||(()=>el.getBoundingClientRect().bottom),after,scale,shift:old?.shift||0});if(!el.hasAttribute('data-hud-surface'))el.setAttribute('data-hud-surface','');resizeObserver?.observe(el);refresh();}
 function group(owner,nodes,measure,scale){groups.set(owner,{nodes,measure,scale,shift:groups.get(owner)?.shift||0});refresh();}
@@ -28,7 +28,7 @@ function update(){
  if(dead)return;sync();const need=requested(),b=bounds(),limit=b.bottom-b.safe;
  const signature=[level,phonePortrait(),innerWidth,innerHeight,b.bottom,b.safe].join(':');
  if(battleLayout&&signature!==battleSignature){battleSignature=signature;battleLayout();}
- const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)');
+ const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal):not(.showcase-modal)');
  if(need&&visible(modal)){
   // Measure the OFF layout synchronously; only the list's scroll viewport changes.
   html.classList.remove('hud-position-corrected');const r=modal.getBoundingClientRect(),offTop=r.top,parent=modal.parentElement,pr=parent.getBoundingClientRect(),pad=parseFloat(getComputedStyle(parent).paddingTop)||0;
@@ -57,8 +57,8 @@ function scan(){
   const nodes=[...home.children].filter(n=>!n.matches('.shade,.veil,svg'));
   const previous=groups.get(home);if(!previous||previous.nodes.length!==nodes.length||previous.nodes.some((n,i)=>n!==nodes[i]))group(home,nodes,()=>{const ns=[...home.querySelectorAll('button,.brand,.name,.opts')].filter(visible);return Math.max(...ns.map(n=>n.getBoundingClientRect().bottom));},()=>home.getBoundingClientRect().width/home.offsetWidth);
  }
- for(const sel of ['#boot','#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)','#menuPanel','#logPanel','#toast','#wantedNotice79'])for(const el of document.querySelectorAll(sel))if(!roots.has(el))register(el);
- const modal=document.getElementById('modal');if(modal&&modal.matches('.commerce-modal,.library-modal,.wd-reward-modal')&&roots.has(modal)){roots.delete(modal);modal.removeAttribute('data-hud-surface');put(modal,'--hud-surface-shift','0px');}
+ for(const sel of ['#boot','#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal):not(.showcase-modal)','#menuPanel','#logPanel','#toast','#wantedNotice79'])for(const el of document.querySelectorAll(sel))if(!roots.has(el))register(el);
+ const modal=document.getElementById('modal');if(modal&&modal.matches('.commerce-modal,.library-modal,.wd-reward-modal,.showcase-modal')&&roots.has(modal)){roots.delete(modal);resizeObserver?.unobserve(modal);modal.removeAttribute('data-hud-surface');put(modal,'--hud-surface-shift','0px');}
  // Capture flight/notice, damage numbers and board effects use already shifted live
  // board/tray rectangles. Their viewport coordinates must not be shifted a second time.
 
@@ -82,18 +82,30 @@ sync();if(document.readyState==='loading')document.addEventListener('DOMContentL
 @media(orientation:portrait){
 html.ios-home-app.hud-position-corrected #boot:not([data-hud-surface]){translate:0 var(--hud-correction-extra)}
 html.ios-home-app.hud-position-corrected #overlay{overflow:auto;align-items:flex-start}
-html.ios-home-app.hud-position-corrected #modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal){align-self:flex-start;margin-top:var(--hud-modal-top,0px);margin-bottom:0;max-height:var(--hud-modal-height,calc(100dvh - 40px));overflow:auto}
+html.ios-home-app.hud-position-corrected #modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal):not(.showcase-modal){align-self:flex-start;margin-top:var(--hud-modal-top,0px);margin-bottom:0;max-height:var(--hud-modal-height,calc(100dvh - 40px));overflow:auto}
 html.ios-home-app.hud-position-corrected #modal.commerce-modal,html.ios-home-app.hud-position-corrected #modal.library-modal,html.ios-home-app.hud-position-corrected #modal.wd-reward-modal{overflow:visible}
 html.ios-home-app.hud-position-corrected #commerceViewport80,html.ios-home-app.hud-position-corrected #libraryViewport79,html.ios-home-app.hud-position-corrected #wdViewport78{overflow:visible}
 }
 
 /* The reserved HUD row can overlap only unused status space, above its painted frame. */
 @media(orientation:portrait){html.ios-home-app.hud-position-corrected .command-region>#hud{position:relative;z-index:4}}
+
+/* Full-height SHOWCASE/formation owns one definite flex height. Do not combine
+   fixed insets with the generic auto-height/modal scroll measurement on iOS. */
+@media(orientation:portrait){
+ html.ios-home-app #modal.showcase-modal{
+  top:calc(var(--hud-viewport-top,0px) + var(--hud-showcase-inset-top,max(6px,env(safe-area-inset-top))) + var(--hud-correction-extra,0px));
+  bottom:auto;margin:0;min-height:0;max-height:none;flex:none;
+  height:max(0px,calc(var(--hud-viewport-height,100dvh) - var(--hud-showcase-inset-top,max(6px,env(safe-area-inset-top))) - var(--hud-showcase-inset-bottom,max(6px,env(safe-area-inset-bottom))) - var(--hud-correction-extra,0px)));
+  overflow:hidden;translate:none;
+ }
+ html.ios-home-app #overlay:has(>#modal.showcase-modal){overflow:hidden}
+}
 html{color-scheme:dark;background:#000;color:#ead8ae;font-family:system-ui,sans-serif}body{margin:0;min-height:100dvh;display:grid;place-items:center}main{width:min(520px,calc(100% - 32px));box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));text-align:center}.emblem{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 12px}.brand{font:600 20px serif;letter-spacing:.1em;color:#f4d789;margin:8px 0}.title{font:500 clamp(17px,4.4vw,24px)/1.5 serif;color:#f5dea1;margin:8px 0}.version{font-size:11px;color:#c7a55d;letter-spacing:.08em}p{line-height:1.6;overflow-wrap:anywhere}progress{display:block;width:100%;height:10px;border:1px solid #9f7b36;border-radius:8px;overflow:hidden;background:#201b11;accent-color:#d8b86c}progress::-webkit-progress-bar{background:#201b11}progress::-webkit-progress-value{background:linear-gradient(90deg,#98702f,#f4db88)}progress::-moz-progress-bar{background:linear-gradient(90deg,#98702f,#f4db88)}button{font:inherit;color:#f7e3b3;background:#17130c;border:1px solid #bd994e;border-radius:7px;min-height:44px;padding:8px 16px;cursor:pointer}button:disabled{opacity:.5}#update{background:linear-gradient(#e1bc64,#a17b34);color:#171008;font-weight:700}#actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#actions button{flex:1;min-width:100px}#error{color:#f1aaa3}#capacity{font-variant-numeric:tabular-nums;font-size:13px}#releaseInfo{color:#f4d789;font-weight:600}small{display:block;color:#a6aaa8;line-height:1.6;margin-top:16px}[hidden]{display:none!important}@media(max-height:440px){main{width:min(640px,calc(100% - 48px));padding-block:8px;display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;align-items:center}.emblem{grid-column:1;grid-row:1/10;width:96px;height:96px;margin:0}.brand{font-size:17px;margin:2px 0}.title{font-size:18px;margin:2px 0}.version{margin:2px}main>:not(.emblem){grid-column:2}p{margin:6px 0}small{margin-top:6px;font-size:11px}#actions{gap:8px}}@media(max-height:340px){.title{font-size:16px}small{font-size:10px}p{margin:4px 0}}</style></head>
-<body><main id="boot"><img class="emblem" src="runtime/a5bcc6c5284152aa4e91f251b4e40461f3480fbf8f5161f1b2a839a0c214b7b2.png" width="112" height="112" alt="黄金の紋章"><div class="brand">セカソコ！</div><h1 class="title">お気に入りの彼女と、世界の底へ。</h1><p class="version">VER.091</p><p id="releaseInfo"></p><p id="status" role="status">起動の準備を確認中…</p><progress id="progress"></progress><p id="capacity"></p><p id="error" role="alert" hidden></p><div id="actions"><button id="update" hidden>更新する</button><button id="retry" hidden>再試行</button><button id="saved" hidden>あとで</button></div><small id="hint">ゲームデータをこの端末に保存するよ。プレイ記録はそのまま使える。</small></main><script>
+<body><main id="boot"><img class="emblem" src="runtime/a5bcc6c5284152aa4e91f251b4e40461f3480fbf8f5161f1b2a839a0c214b7b2.png" width="112" height="112" alt="黄金の紋章"><div class="brand">セカソコ！</div><h1 class="title">お気に入りの彼女と、世界の底へ。</h1><p class="version">VER.091.1</p><p id="releaseInfo"></p><p id="status" role="status">起動の準備を確認中…</p><progress id="progress"></progress><p id="capacity"></p><p id="error" role="alert" hidden></p><div id="actions"><button id="update" hidden>更新する</button><button id="retry" hidden>再試行</button><button id="saved" hidden>あとで</button></div><small id="hint">ゲームデータをこの端末に保存するよ。プレイ記録はそのまま使える。</small></main><script>
 /* The bootstrap owns game-file preparation only; player saves belong to the game. */
 (()=>{'use strict';
-const BOOT={version:'0.0.91',sequence:91000,loader:2},root=new URL('./',location.href),$=id=>document.getElementById(id),bytes=n=>(n/1048576).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1})+' MB';
+const BOOT={version:'0.0.91.1',sequence:91001,loader:2},root=new URL('./',location.href),$=id=>document.getElementById(id),bytes=n=>(n/1048576).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1})+' MB';
 let worker,healthy=null,running=false;
 function status(text){$('status').textContent=text;}
 function progress(p){$('progress').max=p.totalBytes||1;$('progress').value=p.verifiedBytes;$('capacity').textContent='検証・保存済み '+bytes(p.verifiedBytes)+' / '+bytes(p.totalBytes)+'（'+Math.floor(p.verifiedBytes/Math.max(1,p.totalBytes)*100)+'%）';}

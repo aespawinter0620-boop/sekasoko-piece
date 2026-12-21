@@ -15,7 +15,7 @@ const phonePortrait=()=>iphone&&iosHome()&&portrait.matches;
 const requested=()=>iosHome()&&portrait.matches?level*10:0;
 const visible=el=>{if(!el?.isConnected||!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0;};
 const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v);};
-function sync(){html.classList.toggle('ios-home-app',iosHome());html.classList.toggle('hud-position-corrected',requested()>0);put(html,'--hud-correction-extra',requested()+'px');}
+function sync(){html.classList.toggle('ios-home-app',iosHome());html.classList.toggle('hud-position-corrected',requested()>0);put(html,'--hud-correction-extra',requested()+'px');const v=window.visualViewport;put(html,'--hud-viewport-top',(v?.offsetTop||0)+'px');put(html,'--hud-viewport-height',(v?.height||innerHeight)+'px');}
 function refresh(){if(!dead&&!frame)frame=requestAnimationFrame(()=>{frame=0;update();});}
 function register(el,bottom,after,scale){if(!el)return;const old=roots.get(el);roots.set(el,{bottom:bottom||(()=>el.getBoundingClientRect().bottom),after,scale,shift:old?.shift||0});if(!el.hasAttribute('data-hud-surface'))el.setAttribute('data-hud-surface','');resizeObserver?.observe(el);refresh();}
 function group(owner,nodes,measure,scale){groups.set(owner,{nodes,measure,scale,shift:groups.get(owner)?.shift||0});refresh();}
@@ -26,7 +26,7 @@ function update(){
  if(dead)return;sync();const need=requested(),b=bounds(),limit=b.bottom-b.safe;
  const signature=[level,phonePortrait(),innerWidth,innerHeight,b.bottom,b.safe].join(':');
  if(battleLayout&&signature!==battleSignature){battleSignature=signature;battleLayout();}
- const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)');
+ const modal=document.querySelector('#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal):not(.showcase-modal)');
  if(need&&visible(modal)){
   // Measure the OFF layout synchronously; only the list's scroll viewport changes.
   html.classList.remove('hud-position-corrected');const r=modal.getBoundingClientRect(),offTop=r.top,parent=modal.parentElement,pr=parent.getBoundingClientRect(),pad=parseFloat(getComputedStyle(parent).paddingTop)||0;
@@ -55,8 +55,8 @@ function scan(){
   const nodes=[...home.children].filter(n=>!n.matches('.shade,.veil,svg'));
   const previous=groups.get(home);if(!previous||previous.nodes.length!==nodes.length||previous.nodes.some((n,i)=>n!==nodes[i]))group(home,nodes,()=>{const ns=[...home.querySelectorAll('button,.brand,.name,.opts')].filter(visible);return Math.max(...ns.map(n=>n.getBoundingClientRect().bottom));},()=>home.getBoundingClientRect().width/home.offsetWidth);
  }
- for(const sel of ['#boot','#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal)','#menuPanel','#logPanel','#toast','#wantedNotice79'])for(const el of document.querySelectorAll(sel))if(!roots.has(el))register(el);
- const modal=document.getElementById('modal');if(modal&&modal.matches('.commerce-modal,.library-modal,.wd-reward-modal')&&roots.has(modal)){roots.delete(modal);modal.removeAttribute('data-hud-surface');put(modal,'--hud-surface-shift','0px');}
+ for(const sel of ['#boot','#modal:not(.commerce-modal):not(.library-modal):not(.wd-reward-modal):not(.showcase-modal)','#menuPanel','#logPanel','#toast','#wantedNotice79'])for(const el of document.querySelectorAll(sel))if(!roots.has(el))register(el);
+ const modal=document.getElementById('modal');if(modal&&modal.matches('.commerce-modal,.library-modal,.wd-reward-modal,.showcase-modal')&&roots.has(modal)){roots.delete(modal);resizeObserver?.unobserve(modal);modal.removeAttribute('data-hud-surface');put(modal,'--hud-surface-shift','0px');}
  // Capture flight/notice, damage numbers and board effects use already shifted live
  // board/tray rectangles. Their viewport coordinates must not be shifted a second time.
 
