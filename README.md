@@ -1,8 +1,10 @@
-# セカソコ！ VER.092
+# セカソコ！ VER.093
+
+VER.093は敵KINGを攻撃優先に変更。残HPや反撃死の危険で攻撃を避けず、相手KING撃破→手駒撃破→有効な攻撃必殺→連携込みの最大ダメージを優先します。KING自身の移動では攻撃位置へ接近し、安全確保だけの後退を選びません。一般駒の既存AI・能力値・反撃性能は維持。
 
 VER.092は、合法に自力移動できる敵味方の全駒が移動＋通常攻撃を1行動で実行。青マスで仮選択し、赤い敵で攻撃、同じ青マスを再タップすると移動のみ確定します。《奇襲》の個別割当は廃止。支援は150％→200％→250％…、《シャンパンコール》中は200％→250％→300％…です。反撃の一律強化・代替パッシブは追加していません。
 
-独立した[ステータスバー診断A](diagnostics/hud/statusbar-a.html)／[診断B](diagnostics/hud/statusbar-b.html)を追加（Issue #108／HUD-SB-0911.1）。Aは半透明指定あり、Bはタグなし、両方とも補正OFF固定。診断ページはVER.092でも変更していません。各URLをSafariから別々にホーム追加して比較してください。[手順と判定条件](docs/STATUSBAR_AB_0911.md)。
+独立した[ステータスバー診断A](diagnostics/hud/statusbar-a.html)／[診断B](diagnostics/hud/statusbar-b.html)を追加（Issue #108／HUD-SB-0911.1）。Aは半透明指定あり、Bはタグなし、両方とも補正OFF固定。診断ページはVER.093でも変更していません。各URLをSafariから別々にホーム追加して比較してください。[手順と判定条件](docs/STATUSBAR_AB_0911.md)。
 
 VER.091.1はiOSホーム画面の縦画面で、SHOWCASE・軍団編成の高さ計算を汎用モーダル補正から分離。上端補正と下端安全域を除く残りの高さを一覧に使用する。VER.091のHOME・演出と既存の保存データは維持。
 
@@ -396,13 +398,13 @@ VER.075以降、単一HTMLの搬送符号は125文字（NUL・CR・`<`を除くA
 
 ```sh
 npm run build        # index.html / manifest.json / sw.js とruntime/を生成
-npm run build:pc     # dist/sekasoko_piece_ver092.html（Git管理外）
+npm run build:pc     # dist/sekasoko_piece_ver093.html（Git管理外）
 npm run prepare:ci   # 追跡された起動ファイルを変更せずruntimeとPCを準備
 npm run check       # 正常版全ファイル・PC復元内容・Git容量を検証
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.092ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.92/sekasoko_piece_ver092.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.093ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.93/sekasoko_piece_ver093.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面
