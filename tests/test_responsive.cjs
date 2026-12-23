@@ -212,7 +212,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      await openLog();await fixed(b);await page.keyboard.press('Escape');await fixed(b);
      await page.locator('#menuBtn').click();await fixed(b);await page.locator('#closeMenuBtn').click();await fixed(b);
      await page.screenshot({path:path.join(artifacts,`${viewport.width}x${viewport.height}.png`)});
-     const before=await snapshot();await page.locator('.cell[data-x="3"][data-y="3"]').click();await ready();assert.equal((await snapshot()).totalActions,before.totalActions+2);await fixed(b);await assertLayout();
+     const before=await snapshot();await page.locator('.cell[data-x="3"][data-y="3"]').click();assert.deepEqual(await snapshot(),before);await page.locator('.cell[data-x="3"][data-y="3"]').click();await ready();assert.equal((await snapshot()).totalActions,before.totalActions+2);await fixed(b);await assertLayout();
    });
    await check('All 35 display centers obey the independent inverse transform and asymmetric real clicks preserve logical rules',async()=>{
      for(const viewport of [PORTRAIT,LANDSCAPE]){
@@ -237,7 +237,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        }
        const point=(x,y)=>({x:b.x+((portrait?y:x)+.5)*b.width/cols,y:b.y+((portrait?6-x:y)+.5)*b.height/rows});
        await page.mouse.click(...Object.values(point(1,0)));assert.equal(await page.locator('.unit.is-selected').getAttribute('data-unit-id'),'qa-asym-1');
-       await page.mouse.click(...Object.values(point(2,1)));await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+2);assert.deepEqual([after.units.find(u=>u.id==='qa-asym-1').x,after.units.find(u=>u.id==='qa-asym-1').y],[2,1]);await assertLayout();
+       await page.mouse.click(...Object.values(point(2,1)));assert.deepEqual(await snapshot(),before);await page.mouse.click(...Object.values(point(2,1)));await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+2);assert.deepEqual([after.units.find(u=>u.id==='qa-asym-1').x,after.units.find(u=>u.id==='qa-asym-1').y],[2,1]);await assertLayout();
        await page.screenshot({path:path.join(artifacts,`asymmetric-${viewport.width}x${viewport.height}.png`)});
      }
    });

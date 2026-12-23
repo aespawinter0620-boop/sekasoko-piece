@@ -3,7 +3,7 @@
 /*
  * VER.007 independent passive-resolution and capture oracle, captured from the original
  * read-only audit, adapted for VER.007 capture/return bookkeeping. The original
- * random generation stays unchanged; VER.016 updates the existing oracle to all-character support; VER.062 updates the same cases to sequential 100% + 25pt support.
+ * random generation stays unchanged; VER.016 updates the existing oracle to all-character support; VER.062 introduces sequential support; VER.092 updates the same cases to 150% + 50pt.
  * No production code, repository state, or network is changed.
  *
  * Run from the repository root:
@@ -78,7 +78,7 @@ function reference(source, actorId, targetId) {
     }
   }
   function strike(id, follow) {
-    const count=get(id)?.type==='hamster'?2:1,percent=follow?100+25*combo++:100;
+    const count=get(id)?.type==='hamster'?2:1,percent=follow?150+50*combo++:100;
     for(let i=0;i<count;i++)strikeOnce(id,follow,percent);
   }
   function strikeOnce(id, follow, percent) {
@@ -223,7 +223,7 @@ assert.equal(guardChosenThreat.kingKilledId, null);
 assert.equal(guardBadThreat.kingKilledId, 'eK');
 
 // Counterexample 2: king (5,2)->(4,2) enters the goblin's range. Its normal
-// damage is 14, but the archer at (5,0) supplies another 7, killing HP20.
+// damage is 3, and the first support supplies 4 (150%), killing HP4.
 const supportBoard = fixture([
   piece('eK', 'king', 'enemy', 5, 2, 4),
   piece('pG', 'goblin', 'player', 3, 2),
@@ -244,7 +244,7 @@ const supportBadThreat = Engine.predictAttack(supportBad, 'pG', 'eK');
 assert.equal(chosenThreats.some(p => p.kingKilledId === 'eK'), false);
 assert.equal(supportBadThreat.kingKilledId, 'eK');
 assert.deepEqual(Array.from(supportBadThreat.events.filter(e => e.type === 'attack'), e =>
-  [e.unitId, e.damage, e.followUp]), [['pG', 3, false], ['pA', 3, true]]);
+  [e.unitId, e.damage, e.followUp]), [['pG', 3, false], ['pA', 4, true]]);
 
 console.log(JSON.stringify({
   seedStart: 6007,
