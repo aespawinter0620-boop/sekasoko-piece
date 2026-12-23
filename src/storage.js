@@ -136,7 +136,7 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
-const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.92',maxBytes:64*1024*1024});
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.93',maxBytes:64*1024*1024});
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -206,7 +206,7 @@ function inspectBackup(text){
     need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
     need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
     const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
-    need(envelope.gameVersion===BACKUP_INFO.gameVersion||["0.0.84","0.0.84.1","0.0.84.2","0.0.85","0.0.86","0.0.86.1","0.0.87","0.0.87.1","0.0.88","0.0.89","0.0.89.1","0.0.90","0.0.90.1","0.0.90.2","0.0.90.3","0.0.91","0.0.91.1"].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(envelope.gameVersion===BACKUP_INFO.gameVersion||["0.0.84","0.0.84.1","0.0.84.2","0.0.85","0.0.86","0.0.86.1","0.0.87","0.0.87.1","0.0.88","0.0.89","0.0.89.1","0.0.90","0.0.90.1","0.0.90.2","0.0.90.3","0.0.91","0.0.91.1","0.0.92"].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
     need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
     validateRecord(envelope.record);
     const decoded=decodeRecord(JSON.stringify(envelope.record));

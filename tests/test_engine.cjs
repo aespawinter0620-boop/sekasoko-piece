@@ -308,11 +308,17 @@ test('A committed isolated king needs no deployable hand; allies prevent HP-base
   king.ultimateGauge=0;s.hands.enemy=[];const mobile=E.chooseAI(s);assert.equal(mobile.type,'move');action(s,mobile);
 });
 
-test('Enemy king does not use the progress fallback to enter lethal attack range', () => {
+test('Stone king stays immobile; mobile king attacks through lethal interception without crediting self damage', () => {
   const s=setup([unit('pk','king','player',0,0),unit('pa','archer','player',3,3),unit('ek','king','enemy',6,4,2)],'enemy');
   const a=E.chooseAI(s);
   assert.equal(a.type,'wait');
   action(s,a);
+  const mobile=setup([unit('ek','king','enemy',6,2,1,{kingType077:'slime'}),unit('target','yuito','player',4,2,100),unit('pk','king','player',0,4)],'enemy');
+  const before=json(mobile),chosen=Core.chooseAI(mobile);assert.deepEqual(json(mobile),before);assert.equal(chosen.type,'ambush');assert.equal(chosen.targetId,'target');
+  const p=Core.predictAction(mobile,chosen);assert.ok(p.damageById.target>0);assert.equal(p.kingKilledId,'ek');assert.deepEqual(json(mobile),before);const result=Core.act(mobile,chosen,()=>1,()=>1);assert.equal(result.ok,true);assert.equal(mobile.totalActions,before.totalActions+1);assert.equal(mobile.phase,'victory');
+  const zero=setup([unit('ek','king','enemy',6,2,1,{kingType077:'slime'}),unit('target','mikoto','player',5,2,100,{buffs:{meikyoShisui:10}}),unit('pk','king','player',0,4)],'enemy');
+  const onlySelf=Core.predictAttack(zero,'ek','target');assert.equal(onlySelf.damageById.target,undefined);assert.equal(onlySelf.damageById.ek,1);const untouched=json(zero),noAttack=Core.chooseAI(zero);assert.deepEqual(json(zero),untouched);assert.equal(noAttack.type,'wait');
+
 });
 
 test('AI returns legal actions across a reproducible sample of fight sequences', () => {

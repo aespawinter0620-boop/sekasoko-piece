@@ -3199,7 +3199,7 @@ const Engine = (() => {
     const loss=Object.values(predicted.damageById).reduce((sum,n)=>sum+n,0);
     return (predicted.kingKilledId===kingId?1000000:0)+predicted.killedIds.length*10000+Math.min(9000,loss*10+(predicted.damageById[kingId]||0)*40)-statusRisk(state,predicted);
   }
-  function chooseBoardAI(state) {
+  function chooseBoardAI(state,skipKing=false) {
     if (state.phase !== 'enemy') return { type: 'wait' };
     const enemies = state.units.filter(piece => piece.side === 'enemy' && piece.hp > 0).sort(byId);
     const opponents = state.units.filter(piece => piece.side === 'player' && piece.hp > 0).sort(byId);
@@ -3210,7 +3210,7 @@ const Engine = (() => {
     const scoreAttack=predicted=>aiAttackScore(state,predicted,playerKing?.id);
 
     let bestAttack = null, attackScore = -Infinity;
-    for (const actor of enemies) {
+    for (const actor of enemies.filter(p=>!skipKing||p.type!=='king')) {
       for (const target of targets(state, actor.id).sort(byId)) {
         const predicted = predictAttack(state, actor.id, target.id);
         let score = scoreAttack(predicted);
@@ -3225,7 +3225,7 @@ const Engine = (() => {
 
     const currentKingRisk = ownKing ? risksNow().get(ownKing.id) || 0 : 0;
     let bestMove = null, moveScore = -Infinity, progressMove = null, progressScore = -Infinity;
-    for (const actor of enemies) {
+    for (const actor of enemies.filter(p=>!skipKing||p.type!=='king')) {
       const stats = characterInfo(actor);
       const currentThreat = risksNow().get(actor.id) || 0;
       const currentGap = firingDistance(state, actor, actor, opponents);
@@ -3278,9 +3278,9 @@ const Engine = (() => {
   }
 
   // Keep the existing board policy, and compare every legal redeployment with it.
-  function chooseRegularAI(state,withScore=false) {
+  function chooseRegularAI(state,withScore=false,skipKing=false) {
     const finish=(action,value=0)=>withScore?{action,value}:action;
-    const boardAction = chooseBoardAI(state);
+    const boardAction = chooseBoardAI(state,skipKing);
     if (state.phase !== 'enemy' || !handFor(state, 'enemy').length) return finish(boardAction);
     const deployable = handFor(state, 'enemy').filter(piece => deploymentSquares(state, piece.id).length).sort(byId);
     if (!deployable.length) return finish(boardAction);
@@ -3335,9 +3335,9 @@ const Engine = (() => {
     return finish(bestAction,bestScore);
   }
 
-  function chooseAI(state) {
+  function chooseExistingAI(state,skipKing=false) {
     const royal=state.units.find(p=>p.type==='king'&&p.side==='enemy'),royalSkill=royal&&skillInfo(state,royal.id).ultimate;
-    const regular=chooseRegularAI(state,true),ordinary=regular.action;if(state.phase!=='enemy')return ordinary;
+    const regular=chooseRegularAI(state,true,skipKing),ordinary=regular.action;if(state.phase!=='enemy')return ordinary;
     const king=state.units.find(p=>p.side==='player'&&p.type==='king'),ownKing=state.units.find(p=>p.side==='enemy'&&p.type==='king');
     const score=p=>aiAttackScore(state,p,king?.id);
     let best=ordinary,value=ordinary.type==='attack'?score(predictAttack(state,ordinary.unitId,ordinary.targetId)):ordinary.type==='move'?5:ordinary.type==='deploy'?regular.value:0;
@@ -3356,7 +3356,7 @@ const Engine = (() => {
       }
       best=action;value=n;
     };
-    for(const piece of state.units.filter(p=>p.side==='enemy').sort(byId)){
+    for(const piece of state.units.filter(p=>p.side==='enemy'&&(!skipKing||p.type!=='king')).sort(byId)){
       if(canWait(state,piece.id)&&hasPassive(piece,'meditation')&&gauge(piece)<5&&!targets(state,piece.id).length&&danger(piece)<piece.hp)offer({type:'wait',unitId:piece.id},6+gauge(piece)*2);
       for(const move of moves(state,piece.id))for(const target of targetsAfterLegalMove(state,piece.id,move.x,move.y)){const action={type:'ambush',unitId:piece.id,x:move.x,y:move.y,targetId:target.id},predicted=predictAction(state,action);if(predicted.ok)offer(action,score(predicted),predicted);}
       if(hasPassive(piece,'merge')&&value<50)for(const move of moves(state,piece.id)){const absorbed=state.units.filter(p=>p.side===piece.side&&p.id!==piece.id&&p.type==='slime'&&distance(move,p)===1);if(absorbed.length)offer({type:'move',unitId:piece.id,x:move.x,y:move.y},absorbed.reduce((n,p)=>n+p.hp+battleStats(p).atk,0));}
@@ -3392,6 +3392,46 @@ const Engine = (() => {
       }
     }
     return best;
+  }
+
+  // VER.093: only the enemy KING's priorities change; all attacks use the common resolver.
+  function* attackActions093(state,piece) {
+    for(const target of targets(state,piece.id).sort(byId))yield {type:'attack',unitId:piece.id,targetId:target.id};
+    for(const move of moves(state,piece.id))for(const target of targetsAfterLegalMove(state,piece.id,move.x,move.y).sort(byId))yield {type:'ambush',unitId:piece.id,x:move.x,y:move.y,targetId:target.id};
+    const info=skillInfo(state,piece.id).ultimate;if(!info?.usable||!info.hits)return;
+    const candidates=info.rescue?legalSkillTargets(state,piece,info).flatMap(t=>skillLandings(state,piece.id,t.id).map(c=>({...t,landing:c}))):(info.pairAllies||info.pairEnemies)?skillPairs(state,piece.id):info.centerRange?skillCenters(state,piece.id):info.range?skillTargets(state,piece.id):[null];
+    for(const target of candidates)yield {type:'ultimate',unitId:piece.id,...(info.rescue?{targetId:target.id,...target.landing}:(info.pairAllies||info.pairEnemies)?{targetIds:target.map(p=>p.id)}:info.centerRange?{x:target.x,y:target.y}:target?{targetId:target.id}:{})};
+  }
+  function kingApproach093(state,royal) {
+    const legal=moves(state,royal.id);if(!legal.length)return null;
+    const copy=JSON.parse(JSON.stringify(state)),actor=find(copy,royal.id),occupied=new Set(copy.units.filter(p=>p.hp>0&&p.id!==actor.id).map(p=>`${p.x},${p.y}`)),passable=new Set(copy.units.filter(p=>p.hp>0&&p.side===actor.side&&hasPassive(p,'guide')).map(p=>`${p.x},${p.y}`)),flight=flies073(copy,actor),gaps=new Map(),queue=[];
+    // Reverse BFS from legal firing cells respects fixed attention, taunt and occupancy.
+    for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){const key=`${x},${y}`;if(occupied.has(key))continue;actor.x=x;actor.y=y;if(targets(copy,actor.id).length){gaps.set(key,0);queue.push({x,y});}}
+    for(let i=0;i<queue.length;i++){const p=queue[i];for(const [dx,dy]of [[1,0],[0,1],[0,-1],[-1,0]]){const x=p.x+dx,y=p.y+dy,key=`${x},${y}`;if(!inside(x,y)||gaps.has(key)||!flight&&occupied.has(key)&&!passable.has(key))continue;gaps.set(key,gaps.get(`${p.x},${p.y}`)+1);queue.push({x,y});}}
+    const current=gaps.get(`${royal.x},${royal.y}`)??WIDTH*HEIGHT,recent=(state.history[royal.id]||[]).slice(-2);let best=null,rank=null;
+    for(const move of legal){const gap=gaps.get(`${move.x},${move.y}`)??WIDTH*HEIGHT;if(gap>=current)continue;const next=[gap,recent.some(p=>p.x===move.x&&p.y===move.y)?1:0,move.path.length];if(!rank||next.some((n,i)=>n<rank[i]&&next.slice(0,i).every((v,j)=>v===rank[j]))){rank=next;best={type:'move',unitId:royal.id,x:move.x,y:move.y};}}
+    return best;
+  }
+  function chooseAI(state) {
+    const royal=state.phase==='enemy'&&state.units.find(p=>p.side==='enemy'&&p.type==='king'&&p.hp>0);
+    if(!royal)return chooseExistingAI(state);
+    const players=new Set(state.units.filter(p=>p.side==='player').map(p=>p.id)),playerKing=state.units.find(p=>p.side==='player'&&p.type==='king');
+    const outcome=action=>{const p=predictAction(state,action);if(!p.ok)return null;const damage=Object.entries(p.damageById).reduce((n,[id,v])=>n+(players.has(id)?v:0),0),kills=p.killedIds.filter(id=>players.has(id)),win=kills.includes(playerKing?.id);return {action,damage,win,rank:[win?4:kills.length?3:action.type==='ultimate'?2:1,kills.length,damage]};};
+    const better=(a,b)=>!b||a.rank.some((n,i)=>n>b.rank[i]&&a.rank.slice(0,i).every((v,j)=>v===b.rank[j]));let best=null;
+    for(const action of attackActions093(state,royal)){const p=outcome(action);if(p?.damage>0&&better(p,best))best=p;}
+    if(best){
+      // Preserve every other enemy piece's immediate winning attack, even while the KING is threatened.
+      for(const piece of state.units.filter(p=>p.hp>0&&p.side==='enemy'&&p.id!==royal.id).sort(byId))for(const action of attackActions093(state,piece)){const p=outcome(action);if(p?.win&&better(p,best))best=p;}
+      return best.action;
+    }
+    let ordinary=chooseExistingAI(state);
+    if(ordinary.unitId===royal.id&&['attack','ambush','ultimate'].includes(ordinary.type)&&(ordinary.type!=='ultimate'||skillInfo(state,royal.id).ultimate?.hits)&&!(outcome(ordinary)?.damage>0))ordinary=chooseExistingAI(state,true);
+    // Other pieces retain their existing choices. A KING move cannot retreat for safety alone.
+    if(ordinary.unitId===royal.id||ordinary.type==='wait'){
+      const approach=kingApproach093(state,royal);if(approach)return approach;
+      if(ordinary.type==='move')return {type:'wait',unitId:royal.id};
+    }
+    return ordinary;
   }
 
   function setFormation(state, ids) {
