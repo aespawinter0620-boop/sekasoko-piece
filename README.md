@@ -1,6 +1,8 @@
-# セカソコ！ VER.091.1
+# セカソコ！ VER.092
 
-独立した[ステータスバー診断A](diagnostics/hud/statusbar-a.html)／[診断B](diagnostics/hud/statusbar-b.html)を追加（Issue #108／HUD-SB-0911.1）。Aは半透明指定あり、Bはタグなし、両方とも補正OFF固定。本編VER.091.1は変更していません。各URLをSafariから別々にホーム追加して比較してください。[手順と判定条件](docs/STATUSBAR_AB_0911.md)。
+VER.092は、合法に自力移動できる敵味方の全駒が移動＋通常攻撃を1行動で実行。青マスで仮選択し、赤い敵で攻撃、同じ青マスを再タップすると移動のみ確定します。《奇襲》の個別割当は廃止。支援は150％→200％→250％…、《シャンパンコール》中は200％→250％→300％…です。反撃の一律強化・代替パッシブは追加していません。
+
+独立した[ステータスバー診断A](diagnostics/hud/statusbar-a.html)／[診断B](diagnostics/hud/statusbar-b.html)を追加（Issue #108／HUD-SB-0911.1）。Aは半透明指定あり、Bはタグなし、両方とも補正OFF固定。診断ページはVER.092でも変更していません。各URLをSafariから別々にホーム追加して比較してください。[手順と判定条件](docs/STATUSBAR_AB_0911.md)。
 
 VER.091.1はiOSホーム画面の縦画面で、SHOWCASE・軍団編成の高さ計算を汎用モーダル補正から分離。上端補正と下端安全域を除く残りの高さを一覧に使用する。VER.091のHOME・演出と既存の保存データは維持。
 
@@ -394,20 +396,20 @@ VER.075以降、単一HTMLの搬送符号は125文字（NUL・CR・`<`を除くA
 
 ```sh
 npm run build        # index.html / manifest.json / sw.js とruntime/を生成
-npm run build:pc     # dist/sekasoko_piece_ver085.html（Git管理外）
+npm run build:pc     # dist/sekasoko_piece_ver092.html（Git管理外）
 npm run prepare:ci   # 追跡された起動ファイルを変更せずruntimeとPCを準備
 npm run check       # 正常版全ファイル・PC復元内容・Git容量を検証
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.085ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.85/sekasoko_piece_ver085.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.092ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.92/sekasoko_piece_ver092.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面
 
 通常版は新版がある起動時だけ、保存済み版→新版と実際の追加ダウンロード容量を表示し、「更新する」「あとで」を選べる。「あとで」は保存済み版で再開し、同じ起動中は再案内しない。選択前に更新本体／差分を取得・切替しない。通信確認が遅い・圏外・更新に失敗した場合も健康な保存済み版を優先する。内容が同じファイルをハッシュで再利用し、不足・破損・変更分だけ取得する。未完了の更新は次回も選択を待つ。既存セーブ・設定・確定結果に変更なし。
 
-黒背景・既存黄金エンブレム・正式タイトル・金ゲージに進捗／容量を表示。未確定時は割合を出さず、完了後は待ち時間やタップ要求なしで既存の優先復帰先へ短くフェードする。PC用単一HTMLも同じ起動画面・全素材から生成する。初回全件保存は90,719,591 bytes、085からの変更2ファイルは1,280,921 bytes（未保存／破損がなければ）。PC版104,464,120 bytesは[VER.086ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.86/sekasoko_piece_ver086.html)。`npm run build:pc`の現行出力は`dist/sekasoko_piece_ver086.html`。旧版の小さな本体／起動ページを`web-history/`へ保存し、使用中の旧版の素材修復にも対応する。
+黒背景・既存黄金エンブレム・正式タイトル・金ゲージに進捗／容量を表示。未確定時は割合を出さず、完了後は待ち時間やタップ要求なしで既存の優先復帰先へ短くフェードする。PC用単一HTMLも同じ起動画面・全素材から生成する。初回全件保存は90,719,591 bytes、085からの変更2ファイルは1,280,921 bytes（未保存／破損がなければ）。PC版104,464,120 bytesは[VER.086ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.86/sekasoko_piece_ver086.html)。086当時の出力は`dist/sekasoko_piece_ver086.html`。旧版の小さな本体／起動ページを`web-history/`へ保存し、使用中の旧版の素材修復にも対応する。
 
 
 ## VER.086.1 初期手駒とFランク化
@@ -416,4 +418,4 @@ PC版は[VER.085ダウンロード](https://github.com/aespawinter0620-boop/seka
 
 騎士・弓兵は全体でD→F、基礎性能／技／素材は維持。旧所有の累積EXPを一度だけFのLv／繰越へ換算し、HP増分・戦闘不能・既存取引／価格／天井・ID・覚醒と保存を保持する。旧確定2体へ再配布・再選択はしない。Rank.1の編成上限3／敵2、Rank5・10の次探索からの上限4・5を維持する。
 
-現行PC出力は`dist/sekasoko_piece_ver086_1.html`、[PC保存版](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.86.1/sekasoko_piece_ver086_1.html)。通常版の保存・任意差分更新・旧版維持は086を継承。版の順序値はパッチを含む整数（086.1=86001、087=87000）で比較し、旧086への巻き戻りを防ぐ。過去タグは不変。
+086.1のPC出力は`dist/sekasoko_piece_ver086_1.html`、[PC保存版](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.86.1/sekasoko_piece_ver086_1.html)。通常版の保存・任意差分更新・旧版維持は086を継承。版の順序値はパッチを含む整数（086.1=86001、087=87000）で比較し、旧086への巻き戻りを防ぐ。過去タグは不変。
