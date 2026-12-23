@@ -285,7 +285,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    await check('Rotation during a player move animation preserves the action and produces exactly one AI response',async()=>{
      async function perform(rotating){
        await load();await fixture();await select();const before=await snapshot();
-       await page.locator('.cell[data-x="3"][data-y="1"]').click();
+       await page.locator('.cell[data-x="3"][data-y="1"]').click();assert.deepEqual(await snapshot(),before);await page.locator('.cell[data-x="3"][data-y="1"]').click();
        if(rotating){
          await stage('move');const actorId=before.units.find(u=>u.type==='knight'&&u.side==='player').id;await moveFrames(actorId,[{x:1,y:1},{x:2,y:1},{x:3,y:1}]);
          const inFlight=await snapshot();assert.equal(inFlight.totalActions,before.totalActions+1);
@@ -341,7 +341,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      const royal=interrupt==='support';
      async function perform(rotating){
        const ids=await passiveFixture(royal,rotating?PORTRAIT:LANDSCAPE);await page.locator(`[data-unit-id="${ids.actor}"]`).click();await selectNormalAttack();const before=await snapshot();
-       const predicted=await page.evaluate(({actor,target})=>{const p=Sekasoko.Engine.predictAttack(__qaState,actor,target);if(p.ok)Sekasoko.Items.settle(p.state,()=>1);return p;},ids);assert.equal(predicted.ok,true);assert.deepEqual(await snapshot(),before);assert.equal(predicted.damageById[ids.guard],4);assert.equal(predicted.state.units.find(u=>u.id===ids.target)?.hp,royal?undefined:30);
+       const predicted=await page.evaluate(({actor,target})=>{const p=Sekasoko.Engine.predictAttack(__qaState,actor,target);if(p.ok)Sekasoko.Items.settle(p.state,()=>1);return p;},ids);assert.equal(predicted.ok,true);assert.deepEqual(await snapshot(),before);assert.equal(predicted.damageById[ids.guard],4);assert.equal(predicted.state.units.find(u=>u.id===ids.target)?.hp,royal?undefined:27);
        await observePassiveNotifications();await page.locator(`[data-unit-id="${ids.target}"]`).click();await stage(interrupt);
        if(interrupt==='attack')await bumpDirection(ids.actor,before.units.find(u=>u.id===ids.target));
        if(interrupt==='guard'||interrupt==='support'){
@@ -351,7 +351,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
        if(royal){await finishRecruitment();await page.waitForSelector('#nextFloorBtn');}else await ready();const after=await snapshot();assert.equal(after.totalActions,before.totalActions+(royal?1:2));assert.equal(after.turn,before.turn+(royal?0:2));assert.ok(!after.units.some(u=>u.id===ids.guard));
        const notices=await page.evaluate(()=>__qaPassiveNotifications);assert.equal(notices.length,1);assert.match(notices[0],/ゴーレム/);assert.equal(await page.locator('#board .passive-cue').count(),0);
        if(royal){assert.equal(after.phase,'victory');assert.equal(after.roster.length,before.roster.length+1);assert.deepEqual(after.lastRewards,['golem']);assert.deepEqual(after.candidates,[]);assert.equal(await page.locator('.rewards .loot-chip').count(),1);const cues=await page.evaluate(()=>__qaPassiveCues);assert.ok(!cues.some(c=>c.source==='qa-chain-a3'));await assertCTA('#nextFloorBtn');}
-       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,30);assert.equal(after.units.find(u=>u.id===ids.actor).hp,87);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
+       else{assert.equal(after.phase,'player');assert.equal(after.units.find(u=>u.id===ids.target).hp,27);assert.equal(after.units.find(u=>u.id===ids.actor).hp,87);assert.equal(after.roster.length,before.roster.length);assert.deepEqual(after.candidates,['golem']);await projectedUnits();await assertLayout();}
        await page.waitForTimeout(750);assert.deepEqual(await snapshot(),after);return after;
      }
      const control=await perform(false),rotated=await perform(true);assert.deepEqual(rotated,control);
