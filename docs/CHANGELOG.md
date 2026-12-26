@@ -1159,3 +1159,17 @@ VER.092の実装・必須CI・両版公開・注釈v0.0.92・正本同期完了�
 PC https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.93/sekasoko_piece_ver093.html は122,050,339 bytes・SHA256 590c57a3d99fd9dba871300d5570db05812f12fcda91b5345b7f01bafecd2ae1で生成物と公開ストリームが一致。PC公開CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51461863198 成功。同じ実HTMLをChromium393×894へHTTP配信して起動、通常開始→仮移動で状態不変→確定1行動＋AI1行動→保存・再読込の盤面／行動数／生保存値維持、外部依存0・エラー0を確認。
 
 現行仕様全文・累積履歴のGitHub／正式Docs、戦闘共通規格と改訂履歴、BL-00172と更新履歴を差分同期・読戻し。既存の書式・検証規則・rich／chip・ID・過去履歴と別案件を保持。既存診断・独立iOS試作は変更なし。VER.093の実機iPhone／Safari・機内モード起動、PC file://直接起動、Google実画面は未確認。
+
+## VER.094 育成の棚・ショップ配置・盤上バフ表示（Issue #111）— 2026年12月26日
+
+VER.093の公開・正本同期完了（コードb4f8602／同期8dd4bae／v0.0.93・#110完了）を継承。強化対象・覚醒の親子・最終確認を、既存SHOWCASEの棚・台座・Piece・四隅金枠で表示。縦3列、横の対象一覧6列、横の子一覧3列と固定親を使う。名前・rank・Lv・★・個体ID・個体EXP・最大HP・ATKと探索ストックを保持。検索・全並べ替え・24件ページ・一覧スクロール、親子の役割、複数選択・能力比較・確認／取消・素材条件を維持し、出撃切替や長押しは追加しない。覚醒可能0体と検索0件を区別し、必要条件と強化／検索解除の次操作を示す。
+
+縦ショップの投資・入れ替え・アイテム売場を看板娘の顔より上の空きへ配置し、同じ座標から描画とタップ域を生成。既存の顔・立ち絵・モーション・商品棚・S指名・購入・WDと横配置は維持。盤上バッジだけで、他個体に付けたBUF効果の付与元行を除外する。実対象・本人対象の1件・鏡・スタック・残りターン・デバフと詳細の付与関係を残し、表示0件の容器を隠す。エンジンは093とバイト一致し、効果・戦闘・育成条件・保存構造は不変。
+
+検証コード394bfd35ebe1e03ff4b1da13d3c0c8ed66745ab3、注釈タグv0.0.94。必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51956268041 のverify／package_site／deploy全成功（engine73／UI25／responsive32、既存500盤面oracle・inventory・生成整合）。差分確認はChromiumの393×894・320×568・844×390・844×330、iPhoneホーム相当HUD OFF／Lv3、80体と0体・同種個体の並べ替え後選択保持・確認取消・縦横回転、バフの3対象／自己対象／デバフ、F・S店とモーション中の顔／タップ域を確認。追加CIケース・大規模検証・独立監査・サブエージェントなし。
+
+通常公開 https://aespawinter0620-boop.github.io/sekasoko-piece/ のroot／manifest／起動／ゲームが生成物と一致。初回1509依存106,067,345 bytes、093から変更2依存1,581,205 bytes・他1507依存を保持。表示・ホーム追加名094、バックアップ0.0.94と093を含む従来互換・旧093修復用データを保持。URL・アイコン・保存キー・差分更新／オフライン基盤は不変。
+
+PC https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.94/sekasoko_piece_ver094.html は122,052,211 bytes・SHA256 adfe5940c8b65a602f56634f210525cff497d7cc9a8273b4a96ed24ff2ce99a3で公開ストリームと一致。PC公開CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51957531477 成功。同じ実HTMLをChromium393×894へHTTP配信し、通常開始・仮移動で状態不変・確定1行動＋AI1行動・保存再読込を確認。外部依存0・エラー0。
+
+現行仕様全文・累積履歴のGitHub／正式Docs、関連マスターと履歴、BL-00182～00184と更新履歴を差分同期・読戻し。既存書式・検証規則・rich／chip・ID・過去履歴を保持。反撃支援BL-00194は保留、095は094同期完了後に着手。既存診断・独立iOS試作は変更なし。実機iPhone／Safari・機内モード起動、PC file://直接起動、Google実画面は未確認。
