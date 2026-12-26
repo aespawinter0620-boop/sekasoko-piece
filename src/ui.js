@@ -618,7 +618,7 @@ function paintUnits() {
     el.querySelector('.faction-mark').textContent=u.side==='player'?'●':'◆';
     el.dataset.rank=Growth.rank(u);el.classList.toggle('has-figure',!!CHARACTER_MEDIA[characterKey(u)]?.piece);
     placeUnit(el,u);
-    const badge=el.querySelector('.buff-badge'),effects=Engine.statusEffects(state,u.id);badge.hidden=!mirrorInfo(u)&&!effects.length;badge.replaceChildren();
+    const badge=el.querySelector('.buff-badge'),effects=Engine.statusEffects(state,u.id).filter(e=>!(e.id?.startsWith('BUF-')&&e.role==='source'&&e.targetId&&e.targetId!==u.id));badge.hidden=!mirrorInfo(u)&&!effects.length;badge.replaceChildren();
     const labels=[...(mirrorInfo(u)?[{html:Icon.mark('mirror',12)+Engine.buffStacks(u),kind:'mirror'}]:[]),...effects.map(e=>({html:Icon.effect(e,12)+(e.stacks??(e.remaining==null?'':e.remaining)),kind:e.kind||''}))];
     for(const label of labels){const span=document.createElement('span');span.className='effect-'+label.kind;span.innerHTML=label.html;badge.append(span);}badge.title=tacticalInfo(u);
     el.querySelector('.hp').textContent=u.hp;

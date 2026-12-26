@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.093">
-<meta name="application-name" content="セカソコ！VER.093">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.094">
+<meta name="application-name" content="セカソコ！VER.094">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>お気に入りの彼女と、世界の底へ。 | セカソコ！VER.093</title>
+<title>お気に入りの彼女と、世界の底へ。 | セカソコ！VER.094</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -778,6 +778,22 @@ body.in-board-commands #menuBtn,#menuBtn{color:#f3d493;border-color:#c6a25d;back
 #homeScene.wide #homeGuidePicker091{left:386px;top:17px;width:430px;height:356px;padding:16px}#homeScene.wide #homeGuideCandidates091{gap:7px}#homeScene.wide #homeGuideCandidates091 button{height:98px}#homeScene.wide #homeGuideCandidates091 canvas{width:60px;height:60px}#homeScene.wide #homeGuidePicker091 footer{margin-top:22px}#homeScene.wide #homeGuidePicker091 footer button{height:56px}
 #homeScene.guide-picking091 [data-home-action]{pointer-events:none;opacity:.35}
 
+
+/* VER.094 development shelves reuse SHOWCASE art, bases and corner frames. */
+.development090>header,.development-toolbar090,.development-footer090,.development-pager090{flex-shrink:0}
+.development090 .development-grid094{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:220px;gap:8px 5px;align-content:start;overflow-x:hidden;padding:4px 2px 12px;margin:0}
+.development090 .development-slot094{position:relative;min-width:0;height:220px;isolation:isolate}
+.development090 .development-slot094:after{content:'';position:absolute;left:0;right:0;bottom:79px;height:10px;border-style:solid;border-color:transparent;border-width:0 9px;border-image-source:var(--development-shelf094);border-image-slice:0 28 fill;border-image-width:0 9px;pointer-events:none;z-index:3}
+.development090 .development-card090{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0!important;padding:0;margin:0;background:transparent;border:0;border-radius:0;overflow:hidden;touch-action:pan-y}
+.development090 .development-card090[aria-pressed=true]{outline:2px solid #ffe0a1;outline-offset:-2px;background:#4b402d55}
+.development090 .sc-stage{inset:0 0 80px}.development090 .sc-caption{height:80px;min-height:80px;bottom:0;line-height:1.25;padding:3px 1px;text-align:center}
+.development090 .sc-caption b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.development090 .sc-caption small{font-size:9px;color:#d7ccaf}.development090 .development-role094{color:#a6e9dd!important}.development090 .consumption094{color:#ffc5a7!important}.development090 .development-id094{overflow-wrap:anywhere}
+.development090>header>.development-slot094{width:100%;height:90px}.development090>header .sc-stage{inset:0 auto 0 0;width:85px}.development090>header .sc-caption{left:94px;right:0;top:0;bottom:0;height:auto;text-align:left}.development090>header .development-slot094:after{display:none}
+.development090 .development-empty094{grid-column:1/-1;padding:16px 8px;align-self:start;height:auto}.development090 footer p{margin:4px 0;line-height:1.35}
+@media(orientation:landscape){.development090 .development-grid094{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:160px}.development090 .development-slot094{height:160px}.development090 .sc-caption b{font-size:11px}.development090 footer p{font-size:10px}
+#modal.development090:has(#awakeningMaterials){display:grid;grid-template-columns:205px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:'head tools' 'head mats' 'foot mats' 'foot pages';gap:4px 10px}
+.development090:has(#awakeningMaterials)>header{grid-area:head;min-height:0}.development090:has(#awakeningMaterials)>.development-toolbar090{grid-area:tools;margin:0;padding:0}.development090 #awakeningMaterials{grid-area:mats;grid-template-columns:repeat(3,minmax(0,1fr))}.development090:has(#awakeningMaterials)>.development-pager090{grid-area:pages}.development090:has(#awakeningMaterials)>.development-footer090{grid-area:foot;align-content:end;min-height:0;gap:3px}.development090:has(#awakeningMaterials) .development-actions090{display:grid;grid-template-columns:1fr 1fr;gap:3px}.development090:has(#awakeningMaterials)>header .development-slot094{height:82px}.development090:has(#awakeningMaterials)>header .sc-stage{width:65px}.development090:has(#awakeningMaterials)>header .sc-caption{left:70px}.development090:has(#awakeningMaterials) h2{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -812,7 +828,7 @@ body.in-board-commands #menuBtn,#menuBtn{color:#f3d493;border-color:#c6a25d;back
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.093</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.094</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">味方ターン</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="status-frame" id="statusFrame" aria-hidden="true"></div><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><span id="statusDevelopment" class="status-development"><button id="statusTrain" class="details-btn" disabled>強化</button><button id="statusAwaken" class="details-btn" disabled>覚醒</button><button id="detailsBtn" class="details-btn" disabled>詳細</button></span></div></div><div class="status-image-frame empty" id="statusImageFrame"><div id="statusImageBorder" class="status-image-border" aria-hidden="true"></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div></div><div class="status-info-frame" id="statusInfoFrame" aria-hidden="true" data-empty="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" hidden aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>
