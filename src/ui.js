@@ -38,7 +38,7 @@ const skillEffectsKey='sekasoko-piece.ui.skill-effects.v1';
 let skillEffectsMode='normal',activeSkillFinish=null,skipClickUntil=0;
 try{const saved=localStorage.getItem(skillEffectsKey);if(Object.hasOwn(SKILL_PRESENTATION,saved))skillEffectsMode=saved;}catch{}
 function syncSkillEffectsSetting(){ $('skillEffectsBtn').textContent=`技・抽選演出：${{normal:'通常',fast:'高速',off:'OFF'}[skillEffectsMode]}`; }
-$('skillEffectsBtn').onclick=()=>{skillEffectsMode={normal:'fast',fast:'off',off:'normal'}[skillEffectsMode];try{localStorage.setItem(skillEffectsKey,skillEffectsMode);}catch{toast('技演出設定は今回の起動中だけ適用するよ。');}syncSkillEffectsSetting();};
+$('skillEffectsBtn').onclick=()=>{skillEffectsMode={normal:'fast',fast:'off',off:'normal'}[skillEffectsMode];try{localStorage.setItem(skillEffectsKey,skillEffectsMode);}catch{toast('技演出設定は今回の起動中だけ適用するよ。');}syncSkillEffectsSetting();if(skillEffectsMode==='off')clearSupportEye095();};
 syncSkillEffectsSetting();
 const battleSpeedKey='sekasoko-piece.ui.battle-speed.v1';
 let battleSpeed=1;
@@ -47,7 +47,9 @@ function syncBattleSpeedSetting(){$('battleSpeedBtn').textContent=`戦闘速度�
 $('battleSpeedBtn').onclick=()=>{battleSpeed=battleSpeed===1?1.5:battleSpeed===1.5?2:1;try{localStorage.setItem(battleSpeedKey,String(battleSpeed));}catch{toast('戦闘速度は今回の起動中だけ適用するよ。');}syncBattleSpeedSetting();};
 syncBattleSpeedSetting();
 document.addEventListener('click',event=>{if(performance.now()<skipClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
-window.addEventListener('pagehide',()=>activeSkillFinish?.());
+window.addEventListener('pagehide',()=>{activeSkillFinish?.();clearSupportEye095();});
+window.addEventListener('pageshow',()=>clearSupportEye095());
+document.addEventListener('visibilitychange',()=>clearSupportEye095());
 const namedBadge=type=>MASTER[type]?.named?'<span class="named-label">NAMED</span>':'';
 const rankText=p=>p?.type==='king'?'KING':Growth.rank(p);
 const starText=p=>p?.type==='king'?'覚醒対象外':`★${Growth.stars(p)}`;
@@ -106,6 +108,7 @@ const unitElements = new Map();
 const orientationMedia = matchMedia('(orientation: portrait)');
 let portraitView = orientationMedia.matches, projectionRevision = 0, presentationContext = null;
 const activeAnimations = new Set();
+let supportEye095=null;
 // Pure display projection; battle coordinates always remain 7 × 5.
 const Display = Object.freeze({
   toDisplay: ({x,y}, portrait=false) => portrait ? {col:y,row:6-x} : {col:x,row:y},
@@ -332,7 +335,7 @@ function refreshPresentation(forceLayout=false) {
     if(forceLayout){fitBattleLayout();paintRoyalFrame();}
     return;
   }
-  lastViewportSignature=signature;portraitView=orientationMedia.matches;projectionRevision++;
+  lastViewportSignature=signature;portraitView=orientationMedia.matches;projectionRevision++;clearSupportEye095();
   activeSkillFinish?.();
   // Engine.act has already committed. Reconcile only presentation, never actions or AI.
   if(presentationContext)presentationContext.skipVisual=true;
@@ -913,7 +916,7 @@ function playCaptureVisuals(events,context) {
   const animations=[],glowing=new Set();let finish;
   const done=new Promise(resolve=>finish=resolve);
   const stop=()=>{for(const animation of animations)animation.cancel();finish();};
-  layer.onpointerdown=event=>{event.preventDefault();event.stopPropagation();context.skipVisual=true;skipClickUntil=performance.now()+400;stop();};
+  layer.onpointerdown=event=>{event.preventDefault();event.stopPropagation();context.skipVisual=true;clearSupportEye095();skipClickUntil=performance.now()+400;stop();};
   const rect=board.getBoundingClientRect(),dims=Display.dimensions(portraitView);
   for(const e of captures){
     const point=context.positions.get(e.unitId);if(!point)continue;
@@ -956,7 +959,7 @@ async function animateEvents(events, context) {
       continue;
     }
     if(e.type==='captureFailed'){toast(`捕獲失敗 · ${e.rank} ${MASTER[e.unitType].name}（${Math.round(e.chance*100)}%）は戦闘から消失。`);continue;}
-    if(!canAnimate(context))continue;
+    if(!canAnimate(context)){clearSupportEye095();continue;}
     if(e.type==='deploy') {
       const unit=find(e.unitId);if(!unit)continue;
       paintUnits();paintHighlights();const el=unitElements.get(e.unitId);if(!el)continue;
@@ -1017,7 +1020,7 @@ async function animateEvents(events, context) {
       const a=Display.toDisplay(actorPoint,portraitView),t=Display.toDisplay(aimPoint,portraitView);
       const {cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
       const dx=(t.col-a.col)/cols*rect.width,dy=(t.row-a.row)/rows*rect.height,dist=Math.hypot(dx,dy)||1;
-      const cue=e.counter?showPassiveCue(e.reaction==='mikiri'?'見切':'反撃',actorPoint):e.followUp&&e.supportFirstHit?showSupportCombo(e,actorPoint,speed):null;
+      const cue=e.counter?showPassiveCue(e.reaction==='mikiri'?'見切':'反撃',actorPoint):e.followUp&&e.supportFirstHit?showSupportCombo(e,actorPoint,speed,context):null;
       if(cue){cue.dataset.sourceId=e.unitId;cue.dataset.effect='support';}
       let complete;
       try {
@@ -1045,11 +1048,29 @@ async function animateEvents(events, context) {
   }
 }
 
-function showSupportCombo(event,point,speed=1){
+function showSupportCombo(event,point,speed=1,context){
+  if(context)showSupportEye095(event,speed,context);
   const cue=document.createElement('span'),{cols,rows}=Display.dimensions(portraitView),rect=board.getBoundingClientRect();
   cue.className='passive-cue support-combo';cue.innerHTML=`<b>${event.supportNumber} HIT</b><small>${event.supportPercent}%</small>`;
   cue.dataset.supportNumber=event.supportNumber;cue.dataset.supportPercent=event.supportPercent;
   Object.assign(cue.style,displayPosition(point,.5,.06));cue.style.width=86/cols+'%';cue.style.setProperty('--combo-size',Math.min(18,rect.height/rows*.24,rect.width/cols*.2)+'px');pieceLayer.append(cue);setTimeout(()=>cue.remove(),reducedMotion?1:500/speed);return cue;
+}
+// UI-only: follow the existing executed support-first-hit event; never predict participation.
+function clearSupportEye095(record=supportEye095){
+  if(!record)return;if(supportEye095===record)supportEye095=null;
+  record.animation?.cancel();activeAnimations.delete(record.animation);record.layer.remove();
+}
+function showSupportEye095(event,speed,context){
+  clearSupportEye095();
+  if(!event.followUp||!event.supportFirstHit||event.counter||event.reaction||!canAnimate(context)||skillEffectsMode==='off'||reducedMotion||document.hidden)return;
+  const actor=unitElements.get(event.unitId),key=actor?.dataset.characterKey,src=CHARACTER_MEDIA[key]?.face,frame=$('statusInfoFrame'),bounds=frame.getBoundingClientRect();
+  if(!src||bounds.width<40||bounds.height<20)return;
+  const layer=document.createElement('div'),img=document.createElement('img'),record={layer,animation:null};
+  layer.className='support-eye095';layer.dataset.side=actor.classList.contains('enemy')?'enemy':'player';layer.dataset.sourceId=event.unitId;layer.setAttribute('aria-hidden','true');
+  img.alt='';img.draggable=false;img.src=src;img.onerror=()=>clearSupportEye095(record);layer.append(img);frame.append(layer);supportEye095=record;
+  const duration=((context.supportDuration||150)+100)/speed;
+  record.animation=layer.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}],{duration,easing:'linear'});
+  activeAnimations.add(record.animation);record.animation.onfinish=record.animation.oncancel=()=>clearSupportEye095(record);
 }
 function showPassiveCue(text,point) {
   const cue=document.createElement('span');cue.className='passive-cue';cue.innerHTML=Icon.text(text,13);
@@ -1082,7 +1103,7 @@ async function doAction(action) {
     if(!context.skillEventsHandled)await animateEvents(result.events,context);
     await context.captureVisuals;
   } catch(error) {console.error(error);}
-  finally {if(presentationContext===context)presentationContext=null;delete board.dataset.animation;}
+  finally {clearSupportEye095();if(presentationContext===context)presentationContext=null;delete board.dataset.animation;}
   if(token!==generation)return;
   busy=false;selectedId=null;selectedHandId=null;render();
   if(['victory','defeat','clear'].includes(state.phase)) {await sleep(reducedMotion?1:300);showResult();}
