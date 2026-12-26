@@ -1173,3 +1173,17 @@ VER.093の公開・正本同期完了（コードb4f8602／同期8dd4bae／v0.0.
 PC https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.94/sekasoko_piece_ver094.html は122,052,211 bytes・SHA256 adfe5940c8b65a602f56634f210525cff497d7cc9a8273b4a96ed24ff2ce99a3で公開ストリームと一致。PC公開CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51957531477 成功。同じ実HTMLをChromium393×894へHTTP配信し、通常開始・仮移動で状態不変・確定1行動＋AI1行動・保存再読込を確認。外部依存0・エラー0。
 
 現行仕様全文・累積履歴のGitHub／正式Docs、関連マスターと履歴、BL-00182～00184と更新履歴を差分同期・読戻し。既存書式・検証規則・rich／chip・ID・過去履歴を保持。反撃支援BL-00194は保留、095は094同期完了後に着手。既存診断・独立iOS試作は変更なし。実機iPhone／Safari・機内モード起動、PC file://直接起動、Google実画面は未確認。
+
+## VER.095 支援の目元カットイン（Issue #112）— 2026年12月26日
+
+VER.094の実装・必須CI・Web／PC公開・注釈v0.0.94・正本同期と#111完了（コード394bfd3／同期a829480）を確認して継承。BL-00195の目元帯だけを採用。実行イベントのfollowUpかつsupportFirstHit、反撃・反応以外という既存showSupportCombo条件に同期し、敵味方とも実際に攻撃した支援個体の最初の1Hitだけ表示。起点・反撃／再反撃・見切・候補中止・二刀の後続Hit・肩代わり／分配先で増やさない。
+
+既存の正式Faceだけを等比で切り抜き、上端から40％を帯の中心に置く。人型・ハムスター・岩ころの目元を確認。素材がない／取得に失敗した時は帯を省略する。縦の上部情報欄・横の右情報欄の内側へ、味方は青、敵は赤の短い帯を重ね、既存HUD・盤面・当たり判定を動かさない。帯は現行の突進150ms＋被弾100ms内で並行表示し、250msを戦闘速度×1／×1.5／×2で一度だけ除算する。追加await・待機・音・振動はなし。次の支援で差し替え、OFF・低減動作は省略し、回転・スキップ・ページ中断／復帰・決着で消去する。古い終了／画像エラー処理は新しい帯を消さない。現行HIT・倍率キューを保持。
+
+検証コード6863c7ee01596e2ea7a6d6cf7f5213a6ca8a371d、注釈タグv0.0.95。必須CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51959580805 のverify／package_site／deploy全成功（engine73／UI25／responsive32、既存500盤面oracle・inventory・生成整合）。Chromium差分確認で支援0／1／複数、敵側、二刀、肩代わり／反撃開始の分配、途中撃破、反撃のみ、3速度とOFF／低減、回転・中断・取得不可／古いエラー処理、縦393×894／横844×330の表示回数・配置・入力透過・所要時間を照合。UI再生前後の戦闘状態が一致し、Engineは094とバイト一致。追加CIケース・大規模検証・独立監査・サブエージェントなし。
+
+通常公開 https://aespawinter0620-boop.github.io/sekasoko-piece/ のroot／manifest／起動／ゲームが生成物と一致。初回1509依存106,070,022 bytes、094から変更2依存1,583,882 bytes・他1507依存を保持。表示・ホーム追加名095、バックアップ0.0.95と094を含む従来互換・旧094修復用データを保持。既存アイコン・保存キー・差分更新／オフライン基盤・診断・独立iOS試作は不変。
+
+PC https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.95/sekasoko_piece_ver095.html は122,052,140 bytes・SHA256 7a6ded84ebc6d5ab939d7bdfb8945e8228b15c0cbb7c4bdeab11d988b4c46e67で公開ストリームと一致。PC公開CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51960870030 成功。同じ実HTMLをChromium393×894へHTTP配信し、通常開始・仮移動で状態不変・確定1行動＋AI1行動・保存再読込、外部依存0・エラー0を確認。
+
+現行仕様全文・累積履歴のGitHub／正式Docs、共通演出規格と改訂履歴、BL-00195の目元採用分と更新履歴を差分同期・読戻し。書式・検証規則・rich／chip・ID・過去履歴を保持。反撃支援BL-00194・共通CHAIN・倍率変更・連携数再定義・総ダメージ・決め演出／音／振動／WARNINGは保留を維持し、戦闘結果・乱数・参加条件／順序・AI・ターン・セーブを変更しない。実機iPhone／Safari・機内モード起動、PC file://直接起動、Google実画面は未確認。

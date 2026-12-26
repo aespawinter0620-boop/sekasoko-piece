@@ -1,4 +1,6 @@
-# セカソコ！ VER.094
+# セカソコ！ VER.095
+
+VER.095は現行支援の最初の1Hitで目元カットインを追加。既存Faceを情報欄内に味方は青・敵は赤で短く表示します。戦闘・HIT・倍率は維持し、反撃からの支援や追加の決め演出は保留です。
 
 VER.094は強化・覚醒をSHOWCASEの棚と台座へ統一。縦ショップのボタンを顔の上へ移し、盤上では他人に付けたバフの付与元表示だけを整理しました。戦闘計算・育成条件・既存セーブは維持。
 
@@ -406,7 +408,7 @@ npm run check       # 正常版全ファイル・PC復元内容・Git容量を�
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.094ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.94/sekasoko_piece_ver094.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.095ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.95/sekasoko_piece_ver095.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面
