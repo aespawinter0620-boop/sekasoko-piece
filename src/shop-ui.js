@@ -1,5 +1,5 @@
 // Rendering can acknowledge an already saved receipt, never debit or grant it again.
-const Shop081=Sekasoko.Shop,shopView081={mode:'main',selected:null,page:0,query:'',rank:'',listPage:0};
+const shopView081={mode:'main',selected:null,page:0,query:'',rank:'',listPage:0};
 let shopPaint081=0,shopClock081=null,shopActor081=null,shopActorImage081=null;
 function stopShop081(){ambientDetach091();if(shopClock081){cancelAnimationFrame(shopClock081.raf);shopClock081=null;}shopPaint081++;}
 function openShop081(){if(busy||state.phase==='enemy'&&!state.shop081?.pending||Sekasoko.Items.active(state)&&!state.shop081?.pending)return;if(!state.shop081?.initialized&&!commitExplorationChange(()=>Shop081.open(state)))return;ambientEnter091('meltya');showShop081(state.shop081.pending?'receipt':'main');}

@@ -2,7 +2,10 @@
 (() => {
 'use strict';
 // UI_ICONS_SOURCE
-const { ENEMY_RANK_UNLOCKS, characterKey, characterInfo, ROYAL_FORMS, BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition } = globalThis.Sekasoko;
+let { ENEMY_RANK_UNLOCKS, characterKey, characterInfo, ROYAL_FORMS, BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition, Library:Library079, Shop:Shop081, Items:Items089 } = globalThis.Sekasoko;
+function bindRules096(){
+  ({ ENEMY_RANK_UNLOCKS, characterKey, characterInfo, ROYAL_FORMS, BOARD_SKIN, MASTER, CHARACTER_MEDIA, SKILLS, SKILL_LOADOUTS, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, ARMY_RULES, Engine, Storage, Growth, Awakening, RankFusion, OwnedData, PlayerProgress, Acquisition, Library:Library079, Shop:Shop081, Items:Items089 }=globalThis.Sekasoko);
+}
 const $ = id => document.getElementById(id);
 // Device names cannot identify the affected iOS builds. Keep this workaround opt-in.
 const hudCorrection=window.HudCorrection;
@@ -62,13 +65,13 @@ const starHTML=p=>{
 };
 const tacticalInfo=piece=>piece?Engine.statusEffects(state,piece.id).map(e=>`${e.name}${e.role==='source'&&e.targetId?'（付与元）':''}${e.remaining==null?(e.detail?`（${e.detail}）`:'（隣接中）'):` 残り${e.remaining}${e.kind==='bleed'?'回の自軍終了処理':['roar','wingBlessing','champagneCall','schoolBroadcast','lateHabit','morningPractice'].includes(e.kind)?'自軍ターン':'敵軍ターン'}`}`).join(' ／ '):'';
 const tacticalHTML=piece=>piece?Engine.statusEffects(state,piece.id).map(e=>Icon.effect(e,11)+Icon.escape(`${e.name}${e.role==='source'&&e.targetId?'（付与元）':''}${e.remaining==null?(e.detail?'（'+e.detail+'）':'（隣接中）'):' 残り'+e.remaining+(['roar','wingBlessing','champagneCall','schoolBroadcast','lateHabit','morningPractice'].includes(e.kind)?'自軍ターン':'敵軍ターン')}`)).join(' ／ '):'';
-const mirrorInfo=piece=>piece&&Engine.passivesFor(piece).some(p=>p.id==='meikyoShisui')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece,state)*100)}%`:'';
+const mirrorInfo=piece=>piece&&Engine.passivesFor(piece).some(p=>p.id==='meikyoShisui'||p.id==='mirror096')?`🪞${Engine.buffStacks(piece)} · 回避率 ${Math.round(Engine.evasionChance(piece,state)*100)}%`:'';
 const board = $('board'), pieceLayer = $('pieceLayer'), cells = $('cells'), overlay = $('overlay'), modal = $('modal');
 const names = ['はじまりの回廊','苔むした階段','忘れられた門','薄明の広間','石像の庭','残響の迷宮','深緑の祭壇','竜影の回廊','世界の継ぎ目','底へ続く扉'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let collection;
 function initialState() {
-  const saved = Storage.load();
+  const saved = Storage.load();bindRules096();
   collection = saved?.collection || Engine.createCollection();
   return saved?.exploration || Engine.createRun(collection, true);
 }
@@ -87,7 +90,7 @@ const centerTargeting=()=>attackMode&&attackKind==='ultimate'&&!!Engine.skillInf
 let saveWarningShown = false;
 function saveState() {
   collection ||= Engine.createCollection();
-  const saved = Storage.save(collection, state);
+  const saved = Storage.save(collection, state);if(saved&&Engine!==Sekasoko.Engine){bindRules096();toast('探索の結果を確定し、VER.096へ移行したよ。');}
   if (!saved && !saveWarningShown) {
     saveWarningShown = true;
     toast('自動保存できなかった。保存設定を確認してね。読めないデータは設定→データ管理の確認操作から初期化できるよ。');
@@ -460,6 +463,7 @@ function currentTargets(u) {
 // Shared explanatory diagram; it never reads or changes battle targeting.
 function skillRangeHTML(skill){
   if(skill?.column088)return '<p>縦表示の横1列・論理x固定の5マス。空列も選択可。水域化し味方の毒・出血・魅了のみ解除。</p>';
+  if(skill?.waterCross088&&!Sekasoko.legacy095)return '<p>中心と上下左右の敵が対象。味方は巻き込まない。</p>';
   if(skill?.waterCross088)return '<p>敵単体を中心とする十字5マス。発動前の水域は所有側を問わず300%、通常マスは150%。対象をタップすると確認。</p>';
   if(skill?.waterRescue088)return '<p>味方→自軍水域の空きマス。距離不問、足止めや前借りの解除・自力移動特性の起動なし。</p>';
   if(skill?.column087)return '<p>論理盤面の縦1列。敵のいる列のマスを選び、もう一度必殺で確定。</p>';
@@ -471,7 +475,8 @@ function skillRangeHTML(skill){
 function skillsHTML(u) {
   if(!u)return '';const info=Engine.skillInfo(state,u.id).ultimate||SKILLS[SKILL_LOADOUTS[characterKey(u)]?.ultimate];
   const royal=u.type==='king'&&!u.kingType077?`<div class="skill-description"><b>神族王の必殺</b>${(u.side==='enemy'?['devilsWhisper','luciferDescent','catastrophe']:['revelation','valkyrieDescent','ragnarok']).map(id=>`<p><b>${SKILLS[id].name}</b>：${SKILLS[id].description}</p>`).join('')}</div>`:'';
-  return info?royal+`<div class="skill-description"><b>${info.name}</b><p>${info.description}<br>必殺ゲージ ${Engine.gauge(u)}/5 · ${info.reason||(selectedHand()?'再出撃後に発動判定':'条件を満たすと発動可能')}</p>${skillRangeHTML(info)}</div>`:'<p>必殺技：未設定</p>';
+  const role=characterInfo(u).role;
+  return info?(role?'<b>ロール　'+Sekasoko.roleLabels096[role]+'</b>':'')+royal+`<div class="skill-description"><b>${info.name}</b><p>${info.description}<br>必殺ゲージ ${Engine.gauge(u)}/5 · ${info.reason||(selectedHand()?'再出撃後に発動判定':'条件を満たすと発動可能')}</p>${skillRangeHTML(info)}</div>`:'<p>必殺技：未設定</p>';
 }
 function configureSkillButton(button,kind,info,canUse) {
   button.firstChild.textContent=info?.name||'未設定';button.disabled=!canUse||!info?.usable;
@@ -485,7 +490,7 @@ function paintPieceCommands() {
     let meter=el.querySelector('.ultimate-meter');
     if(hasUltimate&&!meter){meter=document.createElement('span');meter.className='ultimate-meter';meter.setAttribute('aria-hidden','true');meter.innerHTML='<i></i>'.repeat(5);el.querySelector('.token').append(meter);}
     if(meter){meter.hidden=!hasUltimate;meter.classList.toggle('max',Engine.gauge(u)===5);[...meter.children].forEach((part,i)=>part.classList.toggle('filled',i<Engine.gauge(u)));}
-    el.style.setProperty('--hp-number-width',el.querySelector('.hp').offsetWidth+'px');
+
     el.classList.toggle('ultimate-ready',!!info?.usable);el.dataset.gauge=Engine.gauge(u);
   }
   const u=selected();if(!u||selectedHand()||u.side!=='player'||state.phase!=='player'||busy||!overlay.hidden)return;
@@ -545,7 +550,7 @@ function paintHighlights() {
     el.classList.toggle('is-ultimate-ally-target',attackMode&&attackKind==='ultimate'&&targets.some(t=>t.id===id&&t.side===u?.side));
     el.disabled=busy || !['player','enemy','placement'].includes(state.phase) || (placing&&piece?.side==='enemy');
     el.setAttribute('aria-pressed',id===selectedId||pairTargeting()&&pairSelection.includes(id)?'true':'false');
-    if (piece) el.setAttribute('aria-label',`${piece.side==='player'?'味方':'敵'}の${characterInfo(piece).name}${piece.type==='king'?'（王）':''} ランク${rankText(piece)} ${starText(piece)} HP ${piece.hp}/${piece.maxHp} ${displayLabel(piece)}${SKILL_LOADOUTS[piece.type]?.ultimate?` 必殺ゲージ ${Engine.gauge(piece)}/5`:''}${targets.some(t=>t.id===id)?attackMode&&attackKind==='ultimate'&&piece.side===u?.side?' 必殺対象・味方巻込／強化対象':' 攻撃可能':''}`);
+    if (piece) el.setAttribute('aria-label',`${piece.side==='player'?'味方':'敵'}の${characterInfo(piece).name} ${Sekasoko.roleLabels096[characterInfo(piece).role]||''}${piece.type==='king'?'（王）':''} ランク${rankText(piece)} ${starText(piece)} HP ${piece.hp}/${piece.maxHp} ${displayLabel(piece)}${SKILL_LOADOUTS[piece.type]?.ultimate?` 必殺ゲージ ${Engine.gauge(piece)}/5`:''}${targets.some(t=>t.id===id)?attackMode&&attackKind==='ultimate'&&piece.side===u?.side?' 必殺対象・味方巻込／強化対象':' 攻撃可能':''}`);
   }
 }
 function handButton(u,side,expanded=false) {
@@ -602,6 +607,20 @@ function handTap(id) {
   if(busy||!overlay.hidden||state.phase!=='player'||!findHand(id))return;
   selectedId=null;attackMode=false;selectedHandId=selectedHandId===id?null:id;render();
 }
+const crests096=Object.freeze({
+  attacker:'assets/roles/attacker.png',tank:'assets/roles/tank.png',shooter:'assets/roles/shooter.png',
+  magician:'assets/roles/magician.png',healer:'assets/roles/healer.png',king:'assets/roles/king.png'
+});
+function paintRole096(el,m){
+  if(el.dataset.role===(m.role||''))return;
+  el.dataset.role=m.role||'';
+  const crest=el.querySelector('.crest096');
+  if(m.role){
+    crest.src=crests096[m.role];
+    crest.alt=Sekasoko.roleLabels096[m.role];
+  }else crest.removeAttribute('src');
+  crest.hidden=!m.role;
+}
 function paintUnits() {
   const alive = new Set(state.units.map(u=>u.id));
   for (const [id,el] of unitElements) if (!alive.has(id)) { el.remove();unitElements.delete(id); }
@@ -611,11 +630,12 @@ function paintUnits() {
     if (!el) {
       el=document.createElement('button'); el.className=`unit ${u.side} ${u.type==='king'?'king':''}`;
       el.dataset.unitId=u.id;
-      el.innerHTML=`<span class="rank-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="king-label" aria-hidden="true">KING</span><span class="token"><span class="faction-band" aria-hidden="true"></span><span class="faction-mark" aria-hidden="true"></span><span class="emoji" aria-hidden="true">${characterHTML(u)}</span><span class="buff-badge" hidden></span><span class="unit-awakening" aria-hidden="true"></span><span class="hp-track"><i></i></span><span class="hp"></span></span>`;
+      el.innerHTML=`<span class="rank-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="king-label" aria-hidden="true">KING</span><span class="token"><span class="faction-band" aria-hidden="true"></span><span class="faction-mark" aria-hidden="true"></span><span class="emoji" aria-hidden="true">${characterHTML(u)}</span><span class="buff-badge" hidden></span><span class="unit-awakening" aria-hidden="true"></span><img class="crest096" alt="" hidden draggable="false"><span class="hp-track"><i></i></span><span class="hp"></span></span>`;
       el.dataset.characterKey=characterKey(u);
       el.addEventListener('click',()=>unitTap(u.id)); pieceLayer.appendChild(el);unitElements.set(u.id,el);
     }
     if(el.dataset.characterKey!==characterKey(u)){el.querySelector('.emoji').innerHTML=characterHTML(u);el.dataset.characterKey=characterKey(u);}
+    paintRole096(el,m);
     el.querySelector('.unit-awakening').innerHTML=u.type==='king'?'':starHTML(u);
     el.classList.toggle('player',u.side==='player');el.classList.toggle('enemy',u.side==='enemy');
     el.querySelector('.faction-mark').textContent=u.side==='player'?'●':'◆';
@@ -751,7 +771,7 @@ function selectSkillCenter(x,y) {
 }
 function confirmWater088(actor,target){
   const preview=Engine.waterSkillPreview(state,actor.id,target.id),cross=Array.from({length:9},(_,i)=>`<span>${i===4?'中':[1,3,5,7].includes(i)?'×':'·'}</span>`).join('');
-  openModal('waterConfirm088',`<h2 id="modalTitle">ディーププレッシャー</h2><div class="water-cross-preview" aria-label="中心と上下左右の十字5マス">${cross}</div><p>この十字全体を自軍水域に変えてから攻撃。倍率は発動前の各元対象マスで固定するよ。</p><ul>${preview.map(t=>`<li>${Icon.escape(characterInfo(find(t.id)).name)}：${t.multiplier*100}%・軽減／回避前 ${Math.floor(t.raw)}</li>`).join('')}</ul><p>通常150%／自軍・敵軍水域300%。守護先で倍率は変わらず、軽減と回避は攻撃時に判定。</p><div class="modal-actions"><button id="waterCancel088" class="quiet">対象選択に戻る</button><button id="waterConfirm088" class="primary">発動</button></div>`);
+  openModal('waterConfirm088',`<h2 id="modalTitle">ディーププレッシャー</h2><div class="water-cross-preview" aria-label="中心と上下左右の十字5マス">${cross}</div><p>${Sekasoko.legacy095?'この十字全体を自軍水域に変えてから攻撃。倍率は発動前の各元対象マスで固定するよ。':'敵に各ATK200%。次の敵軍ターン終了まで支援を封じる。'}</p><ul>${preview.map(t=>`<li>${Icon.escape(characterInfo(find(t.id)).name)}：${t.multiplier*100}%・補正前 ${Math.floor(t.raw)}</li>`).join('')}</ul><p>${Sekasoko.legacy095?'通常150%／自軍・敵軍水域300%。守護先で倍率は変わらず、軽減と回避は攻撃時に判定。':'相性、軽減、回避は守護後の被弾者ごとに判定。'}</p><div class="modal-actions"><button id="waterCancel088" class="quiet">対象選択に戻る</button><button id="waterConfirm088" class="primary">発動</button></div>`);
   $('waterCancel088').onclick=()=>{closeModal();render();};$('waterConfirm088').onclick=()=>{closeModal();doAction({type:'ultimate',unitId:actor.id,targetId:target.id});};
 }
 function confirmAncestralRite0842(actor,target) {
@@ -1259,7 +1279,7 @@ function showInitialChoice(){
   }
   if(!initialStartMode){
     const types=['knight','archer','hamster','pebble'];
-    openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">最初の仲間と、世界の底へ。</h2><p>通常スタートはFランク4体を各1体永久所有。全員Lv.1・EXP0・★1。王＋騎士＋弓兵で編成し、ハムスターと岩ころは控えになるよ。最初の出撃前から任意の2体に交代できる。</p></div><div class="starter-candidates">${types.map(type=>`<article class="collection-card initial-starter-card"><span class="initial-starter-face">${faceHTML(type)}</span><b>${MASTER[type].name}</b><span>F · Lv.1 · ★1</span><button data-start-info="${type}">性能・特性・必殺を見る</button></article>`).join('')}</div><div class="starter-footer"><button id="initialRestoreBackup" class="quiet">バックアップから復元</button><button id="initialTestMode" class="quiet">テスト用・2体を自由選択</button><button id="initialNormalBegin" class="primary">通常スタート</button></div>`);
+    openModal('initialChoice',`<div class="starter-header"><div class="eyebrow">YOUR FIRST COMPANIONS</div><h2 id="modalTitle">最初の仲間と、世界の底へ。</h2><p>通常スタートはFランク4体を各1体永久所有。全員Lv.1・EXP0・★1。王＋セオ＋カヤで編成し、ソル＆ルナとコロは控えになるよ。最初の出撃前から任意の2体に交代できる。</p></div><div class="starter-candidates">${types.map(type=>`<article class="collection-card initial-starter-card"><span class="initial-starter-face">${faceHTML(type)}</span><b>${MASTER[type].name}</b><span>F · Lv.1 · ★1</span><button data-start-info="${type}">性能・特性・必殺を見る</button></article>`).join('')}</div><div class="starter-footer"><button id="initialRestoreBackup" class="quiet">バックアップから復元</button><button id="initialTestMode" class="quiet">テスト用・2体を自由選択</button><button id="initialNormalBegin" class="primary">通常スタート</button></div>`);
     $('initialNormalBegin').onclick=()=>finishInitialChoice0861('normal');$('initialTestMode').onclick=()=>{initialStartMode='test';showInitialChoice();};$('initialRestoreBackup').onclick=()=>showBackupData084(showInitialChoice);modal.querySelectorAll('[data-start-info]').forEach(b=>b.onclick=()=>showInitialDetails(b.dataset.startInfo));return;
   }
   const selected=Array.from({length:ARMY_RULES.initialChoiceCount},(_,i)=>{const type=initialChoices[i];return `<button data-initial-remove="${i}" ${type?'':'disabled'}>${type?`${faceHTML(type)}<span>${MASTER[type].name}<small>選択を解除</small></span>`:`手駒 ${i+1} を選択`}</button>`;}).join('');
@@ -1436,7 +1456,7 @@ function showResult() {
 
 }
 function resetRun() {
-  saveState();generation++;busy=false;attackMode=false;selectedId=null;selectedHandId=null;state=Engine.createRun(collection,true);
+  if(!saveState())return;generation++;busy=false;attackMode=false;selectedId=null;selectedHandId=null;state=Engine.createRun(collection,true);
   for(const el of unitElements.values())el.remove();unitElements.clear();
   board.querySelectorAll('.floating-damage,.passive-cue').forEach(el=>el.remove());
   saveState();closeModal();render();if(homeVisible)showHome();else showFormation();
@@ -1479,7 +1499,7 @@ function showStatusSkillDescription(){
 }
 function showRules() {
   const passiveRules=[...Engine.passivesFor('king').map(p=>`石像を含む通常駒「${p.name}」（降臨王は除外）：${p.description}`),...Object.keys(MASTER).flatMap(type=>Engine.passivesFor(type).filter(p=>p.id!=='supportAttack').map(p=>`${MASTER[type].name}「${p.name}」：${p.description}`))].join("<br>");
-  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.092</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2><p class="enemy-rank-unlocks">通常敵ランク解禁：${Object.entries(ENEMY_RANK_UNLOCKS).map(([rank,floor])=>`${rank} ${floor}F`).join(" ／ ")}。DEBUG設定は解禁制限の対象外。</p></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では右下から。戦闘中のメニューは小型HUDへ。必殺は選択した味方のマス内、待機・強化・覚醒は味方選択時の駒台で操作。ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>青マスで移動先を仮選択。赤い敵で移動＋通常攻撃、同じ青マスの再タップで移動のみを1行動で確定。その場からの通常攻撃も1行動。移動＋必殺や出撃直後の追加攻撃はできない。1体の行動後、敵と交代するよ。待機は王を含む全ての盤上駒で使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>戦闘中の捕獲では永久所有は確定しない。勝利後に味方側へ保持した未所有個体を選び、獲得抽選で成功すると永久所有になる。抽選権はRank1～24で1回、25・50・75・100で各1回増え最大5回。失敗後は残り権利で再挑戦できる。敗北は抽選なし。過去に確定した所有は失わない。同じ個体からの撃破EXPは戦闘中1回だけ。合体消滅は撃破・捕獲に含めない。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>通常種は同種複数OK。NAMEDは同じ陣営の初期編成・盤上に同種1体まで。所有・捕獲・覚醒素材には個数制限なし。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。敵初期総数は新規探索の開始Rank.49まで味方上限−1、Rank.50以上は12体。この探索は王込み${state.enemyFormationTotal0841??Engine.formationLimit(state)}体で固定（旧探索は従来人数）。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間と、味方操作中の初期固定軍団・待機ストックは経験の結晶で育成できる。王はLv強化のみ。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。手動固有技は常時特性へ統合。通常・支援・反撃・見切の発動で必殺ゲージ+1、命中した受け手は各Hit+1（0ダメージも加算、回避はなし）。ゲージ5で必殺、探索内の同じ個体は階層・捕獲・再出撃でも保持する。命は常時二刀、明鏡は最大10。解放は明鏡全消費で距離2以内の合法敵全員へATK300%×1Hit、支援なし。音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加のターンは使わない。鼓舞は加算後に切り捨て。支援から支援や肩代わりの連鎖は起きない。反撃は実ダメージと生存・射程条件を満たす限り通常50%。迎撃対象の移動後の通常攻撃直接Hitと母神の加護中は100%、既存の連鎖条件は共通。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。戦闘中は空きマスがある限り出撃できる。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。駒台は縦画面で横スクロール、横画面で縦スクロール。見出しから拡大一覧も開けるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
+  openModal('rules',`<div class="modal-title"><div><div class="eyebrow">HOW TO PLAY · VER.096</div><h2 id="modalTitle">一手ずつ、仲間と底へ。</h2><p class="enemy-rank-unlocks">通常敵ランク解禁：${Object.entries(ENEMY_RANK_UNLOCKS).map(([rank,floor])=>`${rank} ${floor}F`).join(" ／ ")}。DEBUG設定は解禁制限の対象外。</p></div><button class="icon-btn" id="closeRulesBtn" aria-label="遊び方を閉じる">×</button></div><div class="rules-grid"><section><h3>01 · 動く、攻める、待つ。</h3><p>戦闘前は自陣15マスで王も自由配置。駒を選んで空きマスへ、味方へ重ねると交換。自動配置・戦闘開始は縦では下部、横では右下から。戦闘中のメニューは小型HUDへ。必殺は選択した味方のマス内、待機・強化・覚醒は味方選択時の駒台で操作。ログはメニュー内。<br>戦闘中は味方の駒 → 青いマスで移動。<br>味方の駒 → 赤い敵で攻撃。<br>青マスで移動先を仮選択。赤い敵で移動＋通常攻撃、同じ青マスの再タップで移動のみを1行動で確定。その場からの通常攻撃も1行動。移動＋必殺や出撃直後の追加攻撃はできない。1体の行動後、敵と交代するよ。待機は王を含む全ての盤上駒で使える。範囲は上下左右の距離、移動は駒を通り抜けられない。遠距離攻撃は射線を遮られないよ。</p></section><section><h3>02 · 王を守って、手駒を集める。</h3><p>敵の王を倒せば勝利、味方の王が倒れたら敗北。王手・詰みはなし。<br>王以外は敵味方とも撃破で100%捕獲。王は捕獲不可。<br>戦闘中の捕獲では永久所有は確定しない。勝利後に味方側へ保持した未所有個体を選び、獲得抽選で成功すると永久所有になる。抽選権はRank1～24で1回、25・50・75・100で各1回増え最大5回。失敗後は残り権利で再挑戦できる。敗北は抽選なし。過去に確定した所有は失わない。同じ個体からの撃破EXPは戦闘中1回だけ。</p></section><section><h3>03 · 軍団を組んで、次の階層へ。</h3><p>初期編成は王込み3体から、5ランクごとに解放してRank.45で最大12体。解放は次の新規探索から。この探索は王込み${Engine.formationLimit(state)}体まで。<br>通常種は同種複数OK。NAMEDは同じ陣営の初期編成・盤上に同種1体まで。所有・捕獲・覚醒素材には個数制限なし。階層の間はHP・出撃可否を引き継ぎ、新規探索で全回復・復活。勝利後は帰還も選べる。捕獲手駒は同じ戦闘中にも再出撃できる。階層をまたぐ正式な編成とは別で、100Fを突破すれば探索クリア！</p></section><section><h3>04 · 試作版について。</h3><p>数値と敵編成は仮仕様。敵初期総数は新規探索の開始Rank.49まで味方上限−1、Rank.50以上は12体。この探索は王込み${state.enemyFormationTotal0841??Engine.formationLimit(state)}体で固定（旧探索は従来人数）。1Fからランクを抽選し、そのランクのキャラを均等抽選するよ。10階層ごとに高ランクのウェイトが増える設計で、現行は100Fまで。<br>この端末に自動保存し、再起動すると続きから。所有駒は新しい探索にも引き継ぐ。探索外・階層間と、味方操作中の初期固定軍団・待機ストックは経験の結晶で育成できる。王はLv強化のみ。LvでHP・ATKが上がり、撃破EXPは同じ戦闘・個体の初回のみ。手動固有技は常時特性へ統合。通常・支援・反撃・見切の発動で必殺ゲージ+1、命中した受け手は各Hit+1（0ダメージも加算、回避はなし）。ゲージ5で必殺、探索内の同じ個体は階層・捕獲・再出撃でも保持する。${Sekasoko.legacy095?'旧探索はVER.095のまま。結果の確認後に新ルールへ移行。':'非王のHP・ATKはLvごとに基礎値の5%ずつ増加し、覚醒倍率を掛けてから切り捨て。アタッカー→マジシャン→タンク→シューター→アタッカーの順に有利。4職ともヒーラーに有利。有利150%、不利50%、その他100%。'}音は未実装。iPhoneの縦向き・横向きで遊べるよ。</p></section><section><h3>05 · 仲間と連携する。</h3><p>${passiveRules}<br>自動発動で追加のターンは使わない。鼓舞は加算後に切り捨て。支援から支援や肩代わりの連鎖は起きない。反撃は被ダメージ後に生存し射程内なら各特性に従って判定。反撃に支援は付かない。王が倒れたらその時点で決着。ステータスの「詳細」から、強化や保護も確認しよう。</p></section><section><h3>06 · 捕獲して、再出撃。</h3><p>味方の捕獲手駒を選び、光る空きマスへ。全35マスが対象で、敵陣や敵王の隣もOK。<br>再出撃だけで1行動、満HP。同じ陣営の同種NAMEDが盤上にいる場合は再出撃不可。出撃直後からパッシブが有効で、手駒内では発動しない。再捕獲でも同じ個体のまま。駒台は縦画面で横スクロール、横画面で縦スクロール。見出しから拡大一覧も開けるよ。</p></section></div><div class="divider"></div><div class="panel-head">CHARACTER MASTER · 全${Object.keys(MASTER).length}種類</div><table class="master-table"><thead><tr><th>手駒</th><th>HP</th><th>ATK</th><th>移動</th><th>射程</th></tr></thead><tbody>${Object.entries(MASTER).map(([type,m])=>`<tr><td>${characterHTML(type)} ${m.name}</td><td>${m.hp}</td><td>${m.atk}</td><td>${m.move}</td><td>${m.range}</td></tr>`).join('')}</tbody></table><div class="modal-actions"><button class="primary" id="backToBoardBtn">盤面に戻る →</button></div>`);
   $('closeRulesBtn').addEventListener('click',closeModal);$('backToBoardBtn').addEventListener('click',closeModal);
 }
 $('helpBtn').addEventListener('click',showRules);
@@ -1505,7 +1525,7 @@ $('clearSaveBtn').addEventListener('click',()=>{
     if(busy||$('resetConfirmation').value!=='初期化'||$('confirmClearSaveBtn').disabled)return;
     busy=true;$('confirmClearSaveBtn').disabled=true;
     if(!Storage.clear()){busy=false;$('confirmClearSaveBtn').disabled=false;toast('保存データを削除できなかった。ブラウザーの保存設定を確認してね。');return;}
-    collection=Engine.createCollection();state=Engine.createRun(collection,true);initialChoices=[];initialStartMode='';saveWarningShown=false;
+    bindRules096();collection=Engine.createCollection();state=Engine.createRun(collection,true);initialChoices=[];initialStartMode='';saveWarningShown=false;
     generation++;busy=false;attackMode=false;selectedId=null;selectedHandId=null;
     for(const el of unitElements.values())el.remove();unitElements.clear();
     board.querySelectorAll('.floating-damage,.passive-cue').forEach(el=>el.remove());

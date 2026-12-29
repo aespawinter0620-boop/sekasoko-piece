@@ -53,7 +53,7 @@ function showBackupConfirmation084(candidate,filename,changed=false){
 function acceptRestoredGame084(data){
   generation++;stopFloorTimer();stopSummon080();stopShop081();if(homeVisible)leaveHome();homeModalReturn=false;
   showcaseResizeObserver.disconnect();restoreFormationActions();parkSettingsControls();overlay.hidden=true;modalMode='';document.body.style.overflow='';
-  collection=data.collection;state=data.exploration;busy=false;saveWarningShown=false;backupPending084=null;backupToken084++;
+  bindRules096();collection=data.collection;state=data.exploration;busy=false;saveWarningShown=false;backupPending084=null;backupToken084++;
   selectedId=selectedHandId=null;attackMode=false;attackKind='attack';ambushDestination=skillCenter=areaPreviewStamp=rescueTargetId=battleDevelopmentReturn=null;pairSelection=[];initialChoices=[];summonView080.slot=0;shopView081.selected=null;
   for(const el of unitElements.values())el.remove();unitElements.clear();board.querySelectorAll('.floating-damage,.passive-cue').forEach(el=>el.remove());
   fitBattleLayout();paintProjection();render();resumeSavedGame084();

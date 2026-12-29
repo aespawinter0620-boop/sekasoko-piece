@@ -1,5 +1,5 @@
 // Exploration items share shop rank, the atomic save, and the existing battle tray.
-const Items089=Sekasoko.Items,ItemMaster089=Sekasoko.ITEM_MASTER;
+const ItemMaster089=Sekasoko.ITEM_MASTER;
 let itemPane089=false,itemChoice089=null,itemTarget089=null,itemScroll089={left:0,top:0};
 const itemEscape089=libraryEscape079;
 function closeItems089(){itemPane089=false;itemChoice089=itemTarget089=null;paintItems089();}

@@ -54,14 +54,14 @@ const cmp = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 // Independent from Engine.act/Engine.predictAttack and all production helpers.
 // Only the shared base character values are read from MASTER.
 const card=p=>p.type==='king'&&p.divineForm==='ascended'?{...MASTER.king,range:1}:MASTER[p.type];
-const stat=(p,key)=>{const star=p.type==='king'?1:p.awakening||1,g=Math.min(star-1,4),r=Math.max(0,star-5),lv=(p.level||1)-1;return Math.floor(card(p)[key]*(100+(key==='hp'?8*lv+10*g+20*r:10*lv+5*g+10*r))/100)*(key==='hp'&&p.bossHpMultiplier===3?3:1);};
+const stat=(p,key)=>{const star=p.type==='king'?1:p.awakening||1,g=Math.min(star-1,4),r=Math.max(0,star-5),lv=(p.level||1)-1;if(p.type!=='king')return Math.floor(card(p)[key]*(100+5*lv)*[0,100,105,110,115,120,130,140,150,160,180][star]/10000);return Math.floor(card(p)[key]*(100+(key==='hp'?8*lv+10*g+20*r:10*lv+5*g+10*r))/100)*(key==='hp'&&p.bossHpMultiplier===3?3:1);};
 function reference(source, actorId, targetId) {
   const s = clone(source), hits = [], deaths = [], captures = [];
   s.hands = clone(source.hands || {player:[],enemy:[]});
   let ended = false, combo = 0;
   const get = id => s.units.find(p => p.id === id);
   // Extend the existing oracle for immediate growth; keep its original boards and attack cases.
-  const rankCost = { king:100, slime:100, hamster:100, goblin:200, knight:300, archer:300, orc:300, mage:400, golem:500, dragon:1000, mikoto:1000 };
+  const rankCost = { king:100, slime:100, hamster:100, goblin:200, knight:100, archer:100, orc:300, mage:400, golem:500, dragon:1000, mikoto:1000 };
   s.defeatedForEXP ||= []; s.damageContributors ||= {};
   function award(target, killer) {
     if (s.defeatedForEXP.includes(target.id)) return;
@@ -87,13 +87,17 @@ function reference(source, actorId, targetId) {
     const boost = s.units.filter(p => p.hp > 0 && p.type === 'knight'
       && p.side === attacker.side && dist(p, attacker) === 1).length;
     const effective = Math.floor((stat(attacker,'atk')+(attacker.type==='king'&&attacker.divineForm==='ascended'?attacker.royalAttackBonus??(attacker.royalGrowth||0):0)) * (1 + boost * .5));
-    let damage = Math.max(1,Math.floor(effective * percent / 100));
+    let damage = effective * percent / 100;
     const guard = s.units.filter(p => p.hp > 0 && p.type === 'golem'
       && p.side === original.side && dist(p, original) === 1)
       .sort((a, b) => b.hp - a.hp || cmp(a, b))[0];
     const target = guard || original;
-    // VER.040: the fixed ten-species sample gives golems permanent 20% armor.
-    if(['golem','dragon'].includes(target.type))damage=Math.max(1,Math.floor(damage*.8));
+    // #113: adjacency uses the intended enemy, matchup uses the actual recipient after guard.
+    const a=card(attacker).role,b=card(target).role;
+    const edge={attacker:'magician',magician:'tank',tank:'shooter',shooter:'attacker'};
+    if(a==='attacker'&&dist(attacker,original)===1)damage*=1.5;
+    if(a&&b)damage*=edge[a]===b?1.5:edge[b]===a?0.5:1;
+    damage=Math.max(1,Math.floor(damage));
     const before = target.hp;
     const contributors = s.damageContributors[target.id] ||= [];
     if (!contributors.includes(attacker.id)) contributors.push(attacker.id);
@@ -118,7 +122,7 @@ function reference(source, actorId, targetId) {
   for (const a of s.units.filter(p => p.side === origin.side
     && p.id !== actorId && p.hp > 0 && !(p.type==='king'&&p.divineForm==='ascended')).sort(cmp)) {
     if (ended || !get(targetId)) break;
-    if (dist(a, get(targetId)) <= card(a).range) strike(a.id, true);
+    if (dist(a, get(targetId)) <= card(a).range+(card(a).role==='shooter'?1:0)) strike(a.id, true);
   }
   // Settlement returns original owned individuals without changing their HP or original identity.
   if (ended) for (const p of [...s.units,...s.hands.player,...s.hands.enemy]) {
@@ -223,9 +227,9 @@ assert.equal(guardChosenThreat.kingKilledId, null);
 assert.equal(guardBadThreat.kingKilledId, 'eK');
 
 // Counterexample 2: king (5,2)->(4,2) enters the goblin's range. Its normal
-// damage is 3, and the first support supplies 4 (150%), killing HP4.
+// damage is 15 including assault, and the first support supplies 9, killing HP20.
 const supportBoard = fixture([
-  piece('eK', 'king', 'enemy', 5, 2, 4),
+  piece('eK', 'king', 'enemy', 5, 2, 20),
   piece('pG', 'goblin', 'player', 3, 2),
   piece('pA', 'archer', 'player', 5, 0),
   piece('pK', 'king', 'player', 0, 4)
@@ -244,7 +248,7 @@ const supportBadThreat = Engine.predictAttack(supportBad, 'pG', 'eK');
 assert.equal(chosenThreats.some(p => p.kingKilledId === 'eK'), false);
 assert.equal(supportBadThreat.kingKilledId, 'eK');
 assert.deepEqual(Array.from(supportBadThreat.events.filter(e => e.type === 'attack'), e =>
-  [e.unitId, e.damage, e.followUp]), [['pG', 3, false], ['pA', 4, true]]);
+  [e.unitId, e.damage, e.followUp]), [['pG', 15, false], ['pA', 9, true]]);
 
 console.log(JSON.stringify({
   seedStart: 6007,

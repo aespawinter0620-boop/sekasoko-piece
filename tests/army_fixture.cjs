@@ -1,7 +1,8 @@
 'use strict';
 // Preserve existing full-army cases with Rank.50's twelve enemies (VER.084.1).
-module.exports = function armyCollection() {
-  const types = ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'];
+module.exports = function armyCollection(legacy=false) {
+  // #113 makes both starters NAMED. Keep the same 4 melee, 4 ranged, 3 slime slots.
+  const types = legacy ? ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'] : ['knight','farmer','wolf','kobold','archer','duck','bat','squirrel','slime','slime','slime'];
   const roster = types.map((type,i) => ({ id: `r${i+2}`, type }));
   return { king: { id: 'r1', type: 'king' }, roster, formation: roster.map(p => p.id), nextId: 13, player:{rank:50,exp:0,rewardedRank:50,firstClearedFloors:[],pendingRewards:[]} };
 };
@@ -32,7 +33,7 @@ module.exports.seedEnemies = function seedEnemies(s,master) {
   const types=['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin'];
   s.units.filter(p=>p.side==='enemy'&&p.type!=='king').forEach((p,i)=>{
     p.ultimateGauge=0;
-    p.type=types[i];p.hp=p.maxHp=Math.floor(master[p.type].hp*(100+8*((p.level||1)-1)+10*Math.min((p.awakening||1)-1,4)+20*Math.max((p.awakening||1)-5,0))/100);
+    p.type=types[i];p.hp=p.maxHp=master[p.type].role?Math.floor(master[p.type].hp*(100+5*((p.level||1)-1))*[0,100,105,110,115,120,130,140,150,160,180][p.awakening||1]/10000):Math.floor(master[p.type].hp*(100+8*((p.level||1)-1)+10*Math.min((p.awakening||1)-1,4)+20*Math.max((p.awakening||1)-5,0))/100);
   });
   s.enemyKingFloors077={};s.sBossHistory077=[]; // The fixed legacy royal replaces the generated KING and its receipt.
   s.earlyBirdApplied068={}; // Replaced armies have no earlyBird units or their opening receipts.
