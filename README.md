@@ -1,4 +1,8 @@
-# セカソコ！ VER.095
+# セカソコ！ VER.096
+
+VER.096では非王335種の性能・必殺・パッシブを5つのロールに合わせました。左下の紋章とHPバーで役割と残HPを確認できます。戦女神ヴァルキリーには専用の王冠が付きます。
+
+進行中の旧探索は旧ルールで最後まで遊べます。結果と報酬の確定・確認後、次の編成までに一度だけ移行します。旧版の保存領域はそのまま残ります。
 
 VER.095は現行支援の最初の1Hitで目元カットインを追加。既存Faceを情報欄内に味方は青・敵は赤で短く表示します。戦闘・HIT・倍率は維持し、反撃からの支援や追加の決め演出は保留です。
 
@@ -408,7 +412,7 @@ npm run check       # 正常版全ファイル・PC復元内容・Git容量を�
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.095ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.95/sekasoko_piece_ver095.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.096ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.96/sekasoko_piece_ver096.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面

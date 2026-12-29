@@ -1187,3 +1187,19 @@ VER.094の実装・必須CI・Web／PC公開・注釈v0.0.94・正本同期と#1
 PC https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.95/sekasoko_piece_ver095.html は122,052,140 bytes・SHA256 7a6ded84ebc6d5ab939d7bdfb8945e8228b15c0cbb7c4bdeab11d988b4c46e67で公開ストリームと一致。PC公開CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/51960870030 成功。同じ実HTMLをChromium393×894へHTTP配信し、通常開始・仮移動で状態不変・確定1行動＋AI1行動・保存再読込、外部依存0・エラー0を確認。
 
 現行仕様全文・累積履歴のGitHub／正式Docs、共通演出規格と改訂履歴、BL-00195の目元採用分と更新履歴を差分同期・読戻し。書式・検証規則・rich／chip・ID・過去履歴を保持。反撃支援BL-00194・共通CHAIN・倍率変更・連携数再定義・総ダメージ・決め演出／音／振動／WARNINGは保留を維持し、戦闘結果・乱数・参加条件／順序・AI・ターン・セーブを変更しない。実機iPhone／Safari・機内モード起動、PC file://直接起動、Google実画面は未確認。
+
+## VER.096 5ロール・非王335種・盤面紋章と王冠（Issue #113）— 2026年12月30日
+
+VER.095（v0.0.95、6863c7ee01596e2ea7a6d6cf7f5213a6ca8a371d）を継承。採用7表とキャラNo.で照合し、F82・E60・D51・C47・B39・A33・S23、通常属性267・NAMED 68を適用。初期4種はセオ、カヤ、ソル＆ルナ、コロ。全経路F・NAMED。00220はSへ移し、旧5人を除外。7ランク×5職の汎用必殺と専用技を個別に割り当て、水域を廃止。
+
+《強襲》《守護》《援護》《魔力蓄積》《治癒》を導入。実際の攻撃者と肩代わり後の被弾者で各Hitの相性を150／100／50％から一度だけ適用。異種軽減は残率乗算。非王の最大HP・ATKはLvごとに基礎値の5％を加算し、★1～10の100／105／110／115／120／130／140／150／160／180％を掛けて最後に切り捨てる。王の成長・降臨・必殺は維持。00501の「王」は等倍・追加効果なし。通常駒の敵KINGは元のロールを維持。
+
+新規保存先はsekasoko-piece.save.v096。旧原本を残し、進行中の探索は旧ルールで継続する。結果と報酬の確定・確認後または次の編成前に一度だけ移行。初期4種の重複は移行後最大HP＋ATKが最大の個体を残し、同点は旧編成順。00214・00218・00219・00228・00237は旧IDを保ち新版で除外、補填なし。ルルカの回復は同率なら戦闘ID順、こはるの回復半減は各ヒーラーごとに端数切り捨て。
+
+左下の紋章、青●／赤◆のHPバー、中央の現在値、下の必殺5区画を実装。正式PNGを5職各1点と00501専用の王冠v01に使用。Chromiumの縦320×568・393×894、横667×375・844×330で小型配置、状態併記、満タン・半分・残り1・回復・4桁、支援の目元帯との重なりを確認。反撃支援、相性予告、育成絞り込み、総ダメージ、WARNING、階層難度の変更は対象外。
+
+検証コード 6c850b88e06ea2ce72f6f19fc5b8fdb2001b44d5、注釈タグ v0.0.96。main https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52572176652 のverify・package_site・deploy成功。タグ https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52574528747 のverify成功。既存の生成整合、戦闘73件、予測500盤面・13,264件、個体管理80戦、UI25件、画面回転等32件が合格。守護後の相性・多段治癒、射程・蓄積解除、育成、独立した新規記録と旧仕様の試験用コピーでの再開、移行、二重受領防止、書込失敗時の原本保全を差分確認。
+
+通常版 https://aespawinter0620-boop.github.io/sekasoko-piece/ のindex・manifest・起動・ゲームが生成物と一致。ホーム追加名VER.096、バックアップ0.0.96。095を含む従来版の読込と修復用データ、既存アイコンを保持。初回1,515依存・110,292,582 bytes。ローカルHTTP配信のChromiumで初回保存後のオフライン再起動と再読込を確認。
+
+PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.96/sekasoko_piece_ver096.html を https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52574527843 で公開。配布物126,810,814 bytes、SHA256 33a1c9e4357cc98e8c3c87c74ea9a6e52af44c18d6e62b4ea6c5457a98a86885。配信ストリームが生成物と一致。同一HTMLをHTTP配信したChromiumで通常開始・仮移動・確定行動・AI応答・再読込を確認。外部依存とブラウザエラーは0件。実機iPhone／Safari、機内モード起動、PCのfile://直接起動は未確認。実セーブは不使用。
