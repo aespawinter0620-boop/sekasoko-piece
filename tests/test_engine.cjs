@@ -9,7 +9,7 @@ const context = vm.createContext({console, Math, setTimeout, clearTimeout});
 vm.runInContext(source, context);
 const {MASTER, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, Engine: Core} = context.Sekasoko;
 const armyCollection = require('./army_fixture.cjs');
-const E = Object.freeze({...Core, advance:(s)=>{const r=Core.advance(s);if(r.ok)armyCollection.seedEnemies(s,MASTER);return r;}, createRun: () => armyCollection.seedEnemies(Core.createRun(armyCollection()),MASTER), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0,()=>1);}});
+const E = Object.freeze({...Core, advance:(s)=>{const r=Core.advance(s);if(r.ok)armyCollection.seedEnemies(s,MASTER,ARMY_RULES.enemySlots);return r;}, createRun: () => armyCollection.seedEnemies(Core.createRun(armyCollection()),MASTER,ARMY_RULES.enemySlots), act: (state,action) => {armyCollection.seedCaptures(state);return Core.act(state,action,()=>0,()=>1);}});
 const tests = [];
 // Existing recruitment scenarios explicitly send new companions to reserve.
 function acknowledgeAcquisition(s){if(s.acquisition?.destination)Core.chooseAcquisitionDestination(s,'reserve');return Core.acknowledgeAcquisition(s);}
@@ -261,7 +261,7 @@ test('Zero through eleven handpieces deploy into the ordered prefix with one fix
     const army=s.units.filter(u=>u.side==='player');
     assert.equal(army.length,count+1); assert.deepEqual([army[0].type,army[0].x,army[0].y],['king',0,2]);
     assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.playerSlots.slice(0,count)));
-    assert.equal(s.units.filter(u=>u.side==='enemy').length,12);
+    assert.equal(s.units.filter(u=>u.side==='enemy').length,2);
     assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,s.units.length);
     assert.equal(new Set(s.units.map(u=>u.id)).size,s.units.length);
     assert.ok(s.units.every(u=>u.x!==3));
@@ -432,20 +432,21 @@ test('Dense initial-board BFS paths avoid all 23 blockers and freed squares beco
   assert.ok(E.moves(fixture,'n').some(m=>m.x===2&&m.y===2));
 });
 
-test('Floors 1–10 independently draw rank then character with unchanged army size and slots', () => {
+test('Floors 1–10 independently draw rank then character with floor-based totals and ordered slots', () => {
   const rankRolls=[0,.01,.1,.25,.4,.5,.6,.7,.8,.9,.999999];
   const shallow=['knight','knight','knight','goblin','goblin','goblin','slime','slime','slime','slime','slime'],ten=['mage','mage','mage','knight','goblin','goblin','slime','slime','slime','slime','slime'];
   for(let floor=1;floor<=10;floor++) {
     let calls=0;const math=Object.create(Math);math.random=()=>{calls++;return 0;};
     const c=vm.createContext({Math:math});vm.runInContext(source,c);
-    const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,23);
-    calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,(floor===1?22:23)-(floor%10===0&&e.encounterWeights(floor,s.player.rank).flatMap(x=>x.types).some(t=>c.Sekasoko.MASTER[t].species===c.Sekasoko.characterInfo(s.units.find(p=>p.side==='enemy'&&p.type==='king')).species)?1:0));
+    const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,3);
+    const count=[2,3,3,3,4,4,4,5,5,6][floor-1];
+    calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,(count-1)*2+(floor===1?0:1)-(floor%10===0&&e.encounterWeights(floor,s.player.rank).flatMap(x=>x.types).some(t=>c.Sekasoko.MASTER[t].species===c.Sekasoko.characterInfo(s.units.find(p=>p.side==='enemy'&&p.type==='king')).species)?1:0));
     const king=s.units.find(u=>u.side==='enemy'&&u.type==='king');assert.ok(king.kingType077);assert.equal(c.Sekasoko.Growth.rank(king.kingType077)==='S',floor===10);
-    const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,12);
+    const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,count);
     assert.ok(army.slice(1).every(u=>c.Sekasoko.Growth.rank(u.type)==='F'));if(floor===10&&e.encounterWeights(floor,s.player.rank).flatMap(x=>x.types).some(t=>c.Sekasoko.MASTER[t].species===c.Sekasoko.characterInfo(king).species))assert.equal(c.Sekasoko.characterInfo(army[1]).species,c.Sekasoko.characterInfo(king).species);
-    assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots));
-    assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,24);
-    assert.equal(new Set(s.units.map(u=>u.id)).size,24);assert.ok(s.units.every(u=>u.x!==3));
+    assert.deepEqual(json(army.slice(1).map(({x,y})=>({x,y}))),json(ARMY_RULES.enemySlots.slice(0,count-1)));
+    assert.equal(new Set(s.units.map(u=>`${u.x},${u.y}`)).size,12+count);
+    assert.equal(new Set(s.units.map(u=>u.id)).size,12+count);assert.ok(s.units.every(u=>u.x!==3));
   }
 });
 
@@ -458,7 +459,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'2c74604da3398eff473f91ea372535e9dd985544e4826f07349ce897afc2056b',ARMY_RULES:'9583e08e04f4a20268fd88978c4b52feff99d21de16b39dae37a9cad6f816d18'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'4c55554c36110825b69d4c37a7df48849f4f6894bf76ed30248a69979b4ae210',ARMY_RULES:'9583e08e04f4a20268fd88978c4b52feff99d21de16b39dae37a9cad6f816d18'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(name==='MASTER'?JSON.stringify(MASTER):source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
@@ -498,7 +499,7 @@ function predictMatchesAct(s,actorId,targetId) {
 
 test('Trait descriptors and current and legacy character loadouts are immutable common data', () => {
   // #113: retain all legacy checks and pin the 372 role + personal loadouts separately.
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify(context.Sekasoko.PASSIVE_LOADOUTS)).digest('hex'),'cfdd5a6569b0ba97dcf8bb209fbe3a7f38d0c6a87250d9fd7e89a032ca8b9608');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(context.Sekasoko.PASSIVE_LOADOUTS)).digest('hex'),'ac96169fd730f7aea34fa3132491131fb00649ec977fb68bb1528057d38dc7c6');
   for(const [type,m] of Object.entries(context.Sekasoko.MASTER)){
     const ids=context.Sekasoko.PASSIVE_LOADOUTS[type];
     assert.ok(Object.isFrozen(ids));
@@ -748,7 +749,7 @@ test('Prediction stays exact and non-destructive throughout seeded passive fight
     const math=Object.create(Math); let seed=0x600000+trial;
     math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/0x100000000);
     const c=vm.createContext({Math:math}); vm.runInContext(source,c); const engine=c.Sekasoko.Engine;
-    const s=engine.createRun(armyCollection()); s.floor=trial%2?5:10; engine.startBattle(s);armyCollection.seedEnemies(s,c.Sekasoko.MASTER);
+    const s=engine.createRun(armyCollection()); s.floor=trial%2?5:10; engine.startBattle(s);armyCollection.seedEnemies(s,c.Sekasoko.MASTER,c.Sekasoko.ARMY_RULES.enemySlots);
     for(let step=0;step<100&&['player','enemy'].includes(s.phase);step++) {
       const actors=s.units.filter(u=>u.side===s.phase);
       const options=actors.flatMap(u=>engine.targets(s,u.id).map(t=>[u.id,t.id]));

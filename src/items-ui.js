@@ -30,52 +30,131 @@ async function useItemUI089(){
  try{await animateEvents(r.events,context);await context.captureVisuals;}catch(e){console.error(e);}if(token!==generation)return;busy=false;
  if(state.phase!=='player'){closeItems089();render();showResult();}else{render();toast('使用したよ。行動・手番はそのまま。');}
 }
-let itemShop089={id:'potion',page:0,quantity:1,confirm:false,receipt:''};
-function itemShopPage0902(page,reset=false){
- const v=itemShop089,all=Object.values(ItemMaster089),pages=Math.ceil(all.length/3);
- v.page=(page+pages)%pages;const rows=all.slice(v.page*3,v.page*3+3);
- if(reset||!rows.some(x=>x.id===v.id&&Items089.unlocked(state,x.id))){v.id=rows.find(x=>Items089.unlocked(state,x.id))?.id||null;v.quantity=1;v.receipt='';}
+let itemShop089={slot:null,page:0,confirm:false,receipt:''};
+const shelfLabels100=['上段','中段','下段'];
+function itemShopPage100(page,reset=false){
+ const v=itemShop089,all=state.shop081.items100,pages=Math.ceil(all.length/3);
+ v.page=(page+pages)%pages;
+ const rows=all.slice(v.page*3,v.page*3+3);
+ if(reset||!rows.some(x=>x.slot===v.slot)){
+   v.slot=(rows.find(x=>!x.sold)||rows[0]).slot;v.confirm=false;v.receipt='';
+ }
  return rows;
 }
-function openItemShop089(){itemShop089.confirm=false;itemShop089.receipt='';itemShopPage0902(itemShop089.page);showShop081('items');}
+function openItemShop089(){
+ if(busy||!state.shop081.items100&&!commitExplorationChange(()=>Items089.open(state)))return;
+ itemShop089.confirm=false;itemShop089.receipt='';itemShopPage100(itemShop089.page);showShop081('items');
+}
 async function paintItemShop089(ui,stage,images,copy,k,revision){
- const v=itemShop089,page=itemShopPage0902(v.page),m=ItemMaster089[v.id],P=ui.P,balance=Sekasoko.Economy.ensure(state).wd,rank=Shop081.ensure(state).rank,fmt=n=>n.toLocaleString('ja-JP');
- stage.dataset.itemPage=v.page;stage.dataset.itemSelected=v.id||'';stage.dataset.itemConfirm=String(v.confirm);
- ui.bg('shop',90,80);shopHost081(ui,images,v.confirm);ui.t('アイテム売場',P?106:120,36,P?18:21,ui.U,ui.jp,700,'left',0,P?125:245);ui.cash(P?239:684,18,balance,135);ui.note(rank+'店',P?60:90,P?90:94,15,ui.G);
- const btn=(id,label,rect,fn,primary=false)=>{const b=commerceButton080(stage,ui,id,label,rect,fn,primary);b.disabled=v.confirm;return b;};
+ const v=itemShop089,page=itemShopPage100(v.page),P=ui.P,q=state.shop081,balance=state.economy.wd,fmt=n=>n.toLocaleString('ja-JP');
+ const index=page.findIndex(x=>x.slot===v.slot),selected=page[index],m=ItemMaster089[selected.id],label=shelfLabels100[index];
+ const status=p=>p.sold?'売り切れ':ItemMaster089[p.id].price>balance?'WD不足':'';
+ const ready=()=>!busy&&revision===shopPaint081&&shopView081.mode==='items';
+ stage.dataset.itemPage=v.page;stage.dataset.itemSelected=v.slot;stage.dataset.itemConfirm=String(v.confirm);
+ ui.bg('shop',90,80);shopHost081(ui,images);
+ ui.t('アイテム売場',P?106:120,36,P?18:21,ui.U,ui.jp,700,'left',0,P?125:245);
+ ui.cash(P?239:684,18,balance,135);ui.note(q.rank+'店',P?60:90,P?90:94,15,ui.G);
+ const btn=(id,text,rect,fn,primary=false)=>{
+   const b=commerceButton080(stage,ui,id,text,rect,()=>{if(ready()&&!v.confirm)fn();},primary);
+   b.disabled=v.confirm;return b;
+ };
  btn('item-home','‹ HOME',P?[16,15,83,44]:[20,15,83,44],closeShop081);
  btn('item-pieces','手駒売場',[P?16:20,112,128,45],()=>showShop081('main'));
- btn('item-tab','アイテム売場',[P?16:20,164,128,45],()=>{if(!v.confirm)paintShop081();},true);
- const imgs=await Promise.all(page.map(x=>wdImage078(x.image)));if(!stage.isConnected||shopView081.mode!=='items'||revision!==shopPaint081)return;
- const select=x=>{if(v.confirm||!Items089.unlocked(state,x.id))return;v.id=x.id;v.quantity=1;v.receipt='';paintShop081();};
- page.forEach((x,i)=>{
-  const cx=P?278:393,y=P?265+i*112:125+i*64,locked=!Items089.unlocked(state,x.id),w=P?92:54,chosen=x.id===v.id;
-  ui.c.save();if(locked){ui.c.filter='brightness(0)';ui.c.globalAlpha=.65;}ui.c.drawImage(imgs[i],cx-w/2,y-w*.8,w,w);ui.c.restore();
-  ui.plate(cx-(P?65:62),y+(P?18:11),P?130:124,P?31:25,chosen?1:0,5,true);ui.note(locked?'🔒 '+x.rank+'店で解放':x.name+' '+fmt(x.price)+' WD',cx,y+(P?34:24),P?13:11,locked?ui.S:ui.G);
-  const rect=P?[211,188.8+i*112,134,110]:[329,79.1+i*64,128,62],b=libraryControl079(stage,locked?'🔒 '+x.rank+'店で解放':x.name,rect,()=>select(x),'item-product-'+x.id,k);
-  b.disabled=locked||v.confirm;b.dataset.itemId=x.id;b.setAttribute('aria-pressed',String(chosen));
+ btn('item-tab','アイテム売場',[P?16:20,164,128,45],paintShop081,true);
+ const imgs=await Promise.all(page.map(p=>wdImage078(ItemMaster089[p.id].image)));
+ if(!stage.isConnected||revision!==shopPaint081||shopView081.mode!=='items')return;
+ const control=(i,rect,id)=>{
+   const p=page[i],item=ItemMaster089[p.id];
+   const b=libraryControl079(stage,[shelfLabels100[i],item.name,fmt(item.price)+' WD',status(p)].join(' ').trim(),rect,()=>{
+     if(!ready()||v.confirm)return;
+     v.slot=p.slot;paintShop081();
+   },id,k);
+   b.disabled=v.confirm;b.dataset.itemId=p.id;b.dataset.slot=p.slot;b.setAttribute('aria-pressed',String(i===index));
+ };
+ // Shelf outline, art, price and hit target all share one row rectangle.
+ page.forEach((p,i)=>{
+   const item=ItemMaster089[p.id],chosen=i===index,cx=P?272:393,w=P?156:135,h=P?90:56;
+   const y=P?228+i*94:117+i*58,rect=[cx-w/2,y,w,h];
+   if(chosen)ui.paint(ui.edge(...rect,7),'#ffc54a45','#ffdf87',1.5);
+   if(p.sold){
+     const width=P?112:86;
+     ui.paint(ui.edge(cx-width/2,y+h/2-12,width,27,5),'#271711eb','#c39556');
+     ui.t('売り切れ',cx,y+h/2+2,P?14:12);
+   }else{
+     const size=P?58:31,ph=P?25:20,pw=P?134:121,py=y+h-ph-3;
+     ui.c.drawImage(imgs[i],cx-size/2,y+2,size,size);
+     ui.plate(cx-pw/2,py,pw,ph,chosen?1:0,5,true);
+     ui.t(item.name+'  '+fmt(item.price)+' WD',cx,py+ph/2,P?13:11,chosen?ui.U:ui.G,ui.sans,700,'center',0,pw-8);
+     if(status(p)){
+       const x=cx+(P?22:14),ty=y+(P?16:7);
+       ui.paint(ui.edge(x,ty,48,19,4),'#720f1e','#ffcb8d');
+       ui.note('WD不足',x+24,ty+10,10,ui.U);
+     }
+   }
+   control(i,rect,'item-product-'+p.slot);
  });
- const pages=Math.ceil(Object.keys(ItemMaster089).length/3),turn=step=>{if(v.confirm)return;itemShopPage0902(v.page+step,true);paintShop081();};
- btn('item-prev','‹',P?[211,610,54,46]:[324,320,54,46],()=>turn(-1));btn('item-next','›',P?[297,610,54,46]:[420,320,54,46],()=>turn(1));ui.note((v.page+1)+' / '+pages,P?280:399,P?633:343,14,ui.G);
- if(!v.confirm){
-  if(!P){
-   ui.panel(490,69,336,303,18);ui.note(m?m.name+' · '+m.description:'このページは未解放',509,100,13,ui.G,'left',298);
-   for(let i=0;i<3;i++){const x=page[i],locked=!x||!Items089.unlocked(state,x.id),chosen=x?.id===v.id,rect=[509,127+i*52,298,46];ui.plate(...rect,chosen?1:0,5,true);ui.note(x?(locked?'🔒 '+x.rank+'店で解放':x.name+' · '+fmt(x.price)+' WD'):'—',525,150+i*52,13,locked?ui.S:ui.G,'left',268);const b=libraryControl079(stage,x?(locked?'🔒 '+x.rank+'店で解放':x.name+' 一覧'):'空き行',rect,()=>x&&select(x),'item-row-'+i,k);b.disabled=locked;b.dataset.itemId=x?.id||'';b.setAttribute('aria-pressed',String(chosen));}
-   ui.note(m?fmt(m.price)+' WD':'未選択',563,309,13,ui.C);ui.note(m?'所持 '+fmt(Items089.count(state,m.id))+'個':'購入不可',563,332,11,ui.S);
-   if(v.receipt)ui.note(v.receipt,658,357,10,ui.G,'center',300);
-  }else{
-   ui.panel(13,712,364,119,18);const d=copy([25,721,175,100],m?`<div class="item-shop-copy089"><h3><img src="${m.image}" alt="">${m.name}</h3><p>${itemEscape089(m.description)} · ${fmt(m.price)} WD</p><small>所持 ${fmt(Items089.count(state,m.id))}個</small>${v.receipt?'<p role="status">'+itemEscape089(v.receipt)+'</p>':''}</div>`:'<p>このページは未解放<br>購入できる商品がありません</p>');d.classList.add('item-shop089');
-  }
-  const rect=P?[213,764,144,49]:[627,293,177,51];ui.btn('item-buy-preview','購入確認へ ›',...rect,true,14);const b=libraryControl079(stage,'購入確認へ ›',rect,()=>{if(!m||v.confirm)return;v.confirm=true;paintShop081();},'item-buy-preview',k);b.id='itemBuyPreview089';b.disabled=!m||!Items089.unlocked(state,m.id);return;
+ const pages=Math.ceil(q.items100.length/3);
+ if(pages>1){
+   const turn=step=>{itemShopPage100(v.page+step,true);paintShop081();};
+   btn('item-prev','‹',P?[202,572,54,46]:[319,310,54,46],()=>turn(-1));
+   btn('item-next','›',P?[288,572,54,46]:[413,310,54,46],()=>turn(1));
+   ui.note((v.page+1)+' / '+pages,P?272:393,P?595:333,13,ui.U);
  }
- if(!m){v.confirm=false;paintShop081();return;}
- const box=P?[13,511,364,322]:[469,58,364,322],total=m.price*v.quantity,after=balance-total,long=[balance,total,after,v.quantity].some(n=>fmt(n).length>12);ui.panel(...box,18);
- const el=copy(box,`<div class="item-confirm-body0902"><header class="item-confirm-title0902"><img src="${m.image}" alt=""><h3>${m.name}<small>所持 ${fmt(Items089.count(state,m.id))}個</small></h3></header><div class="item-confirm-unit0902"><span>単価</span><b>${fmt(m.price)} WD</b></div><div class="item-confirm-quantity0902"><span>数量</span><b><span id="itemQty089">${fmt(v.quantity)}</span>個</b></div><div class="item-qty089">${['−10','−1','＋1','＋10','MAX'].map((t,i)=>`<button data-qty089="${i}">${t}</button>`).join('')}</div><div class="item-confirm-total0902"><span>合計</span><b>${fmt(total)} WD</b></div><div class="item-confirm-balance0902"><span>残高</span><b>${fmt(balance)}</b><span>→</span><b>${fmt(after)}</b></div>${Items089.active(state)?'<p class="item-confirm-notice0902">次の新規探索から使用可能</p>':''}</div><footer class="item-purchase-actions089"><button id="itemBuyCancel089">取消</button><button id="itemBuyConfirm089" class="primary">${fmt(v.quantity)}個 購入する</button></footer>`);
- el.classList.add('item-shop089','item-confirm0902');el.classList.toggle('is-long',long);el.setAttribute('aria-label','アイテム購入確認');el.style.setProperty('--item-control-min',44/k+'px');
- for(const b of el.querySelectorAll('[data-qty089]'))b.onclick=()=>{if(!v.confirm||busy||revision!==shopPaint081)return;const i=+b.dataset.qty089;v.quantity=i===4?Math.floor(balance/m.price):Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,v.quantity+[-10,-1,1,10][i]));paintShop081();};
- el.querySelector('#itemBuyCancel089').onclick=()=>{if(!v.confirm||busy||revision!==shopPaint081)return;v.confirm=false;paintShop081();};
- const b=el.querySelector('#itemBuyConfirm089');b.disabled=!Items089.unlocked(state,m.id)||v.quantity<1||!Number.isSafeInteger(total)||total>balance;
- b.onclick=()=>{if(busy||b.disabled||!v.confirm||revision!==shopPaint081||Sekasoko.Items.active(state))return;b.disabled=true;busy=true;const r=commitExplorationChange(()=>Items089.buy(state,m.id,v.quantity));busy=false;if(r){v.receipt=`${m.name} ${fmt(r.quantity)}個を購入 · 残高 ${fmt(r.balance)} WD`;v.confirm=false;render();}paintShop081();};
+ if(v.confirm)return confirmItem100(ui,copy,revision,selected,label,balance);
+ const text=status(selected),price=fmt(m.price)+' WD',owned='所持 '+fmt(Items089.count(state,m.id))+'個';
+ if(P){
+   ui.panel(13,712,364,119,18);
+   ui.c.drawImage(imgs[index],28,726,36,39);
+   ui.t(m.name,68,746,17,ui.U,ui.jp,700,'left',0,97);
+   ui.note(label,181,745,12,ui.C);
+   ui.note(m.description+' · '+price,31,780,13,ui.G,'left',170);
+   ui.note(owned,31,806,12,ui.S,'left',170);
+   if(v.receipt)ui.note(v.receipt,280,737,12,ui.A,'center',161);
+ }else{
+   ui.panel(490,69,336,303,18);
+   ui.t(m.name,510,100,16,ui.U,ui.jp,700,'left',0,90);
+   ui.note(m.description,601,100,11,ui.G,'left',117);
+   ui.note(owned,805,100,11,ui.S,'right',82);
+   page.forEach((p,i)=>{
+     const x=ItemMaster089[p.id],rect=[509,126+i*52,298,46],cy=rect[1]+23,chosen=i===index;
+     ui.plate(...rect,chosen?1:0,5,true);
+     ui.note(shelfLabels100[i],539,cy,12,chosen?ui.C:ui.S);
+     ui.c.save();if(p.sold)ui.c.globalAlpha=.55;
+     ui.c.drawImage(imgs[i],556,cy-15,30,30);
+     ui.note(x.name,590,cy,13,ui.U,'left',68);ui.c.restore();
+     if(!p.sold)ui.note(fmt(x.price)+' WD',695,cy,12,ui.G,'center',72);
+     ui.note(status(p)||(chosen?'選択中':''),767,cy,12,p.sold?ui.G:status(p)?'#ffaba1':ui.C);
+     control(i,rect,'item-row-'+i);
+   });
+   ui.note(label+'  '+price,564,311,13,ui.G,'center',107);
+   if(v.receipt)ui.note(v.receipt,564,338,11,ui.A,'center',113);
+ }
+ const b=btn('item-buy-preview',text||'購入確認へ ›',P?[204,755,153,52]:[627,293,177,51],()=>{
+   if(!status(selected)){v.confirm=true;paintShop081();}
+ },!text);
+ b.id='itemBuyPreview089';b.disabled=!!text;
 }
-
+function confirmItem100(ui,copy,revision,p,label,balance){
+ const v=itemShop089,m=ItemMaster089[p.id],fmt=n=>n.toLocaleString('ja-JP');
+ const box=ui.P?[13,526,364,288]:[469,77,364,288];
+ ui.panel(...box,18);
+ const el=copy(box,`<div class="item-confirm-body100">
+   <header><img src="${m.image}" alt=""><h3>${label} · ${m.name} × 1</h3></header>
+   <p>${itemEscape089(m.description)}　所持 ${fmt(Items089.count(state,p.id))}個</p>
+   <p>購入価格　<b>${fmt(m.price)} WD</b></p>
+   <p>残高　${fmt(balance)} → ${fmt(balance-m.price)} WD</p>
+ </div><footer class="item-purchase-actions089"><button id="itemBuyCancel089">取消</button><button id="itemBuyConfirm089" class="primary">1個 購入する</button></footer>`);
+ el.classList.add('item-shop089','item-confirm100');el.setAttribute('aria-label','アイテム購入確認');
+ const valid=()=>v.confirm&&v.slot===p.slot&&!busy&&revision===shopPaint081&&shopView081.mode==='items';
+ el.querySelector('#itemBuyCancel089').onclick=()=>{if(valid()){v.confirm=false;paintShop081();}};
+ const b=el.querySelector('#itemBuyConfirm089');b.disabled=p.sold||m.price>balance;
+ b.onclick=()=>{
+   if(!valid()||b.disabled)return;
+   b.disabled=true;busy=true;
+   const r=commitExplorationChange(()=>Items089.buy(state,p.slot));
+   busy=false;v.confirm=false;
+   if(r){v.receipt=label+'の'+m.name+'を購入';render();}
+   paintShop081();
+ };
+}
 document.querySelector('.inspector').append($('itemPreview089'));

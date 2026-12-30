@@ -1,6 +1,6 @@
 // Each save session uses one set of rules, including prediction, AI and UI.
 // Only a pre-096 expedition (and its detached validation) can use the old catalog.
-function createRules096(legacy095=false) {
+function createRules096(legacy095=false,legacy099=legacy095) {
 /* セカソコ！ 手駒編 VER.001 — common character master (all prototype values). */
 // Forms share the existing king ownership/type. Only battle presentation and stats switch.
 const ROYAL_FORMS=Object.freeze(Object.fromEntries(Object.entries({
@@ -611,7 +611,7 @@ const balance096={
   "00316":["A","attacker",114,18,3,1,0],
   "00335":["A","attacker",78,14,5,2,0],
   "00001":["S","attacker",88,8,5,1,1],
-  "00070":["S","attacker",96,4,6,3,1],
+  "00070":["S",legacy099?"attacker":"magician",96,4,6,3,1],
   "00304":["S","attacker",104,10,4,1,1],
   "00317":["S","attacker",132,18,2,1,0],
   "00337":["S","attacker",92,16,5,1,0],
@@ -1593,7 +1593,7 @@ const Shop=(()=>{
   function receipt(source,kind,data){const q=ensure(source);q.pending={id:'shop-'+q.nextId++,kind,...data};return {ok:true,transaction:JSON.parse(JSON.stringify(q.pending))};}
   function buy(source,id){const q=ensure(source),p=offer(source,id),e=Economy.ensure(source);if(!ready(source)||!p||p.sold)return fail('この商品は今は購入できないよ。');if(Engine.initialChoicePending(source))return fail('最初の手駒を確定してから購入できるよ。');if(e.wd<p.price)return fail('WDが足りないよ。');const before=e.wd,rank=q.rank,result=Engine.acquireExternal(source,p.type);if(!result.ok)return result;e.wd-=p.price;if(rank!=='S')q.stock.find(x=>x.id===id).sold=true;if(q.hold===id)q.hold=null;return receipt(source,'buy',{before,balance:e.wd,cost:p.price,rank,offer:p,piece:result.piece,first:result.first,ownedCount:source.roster.filter(x=>x.type===p.type).length});}
   function refresh(source,mode,random=Math.random){const q=ensure(source),e=Economy.ensure(source);if(!ready(source)||q.rank==='S'||!['free','wd'].includes(mode))return fail('今は更新できないよ。');if(mode==='free'&&e.freeRefreshes<1)return fail('無料入れ替え権がないよ。');if(mode==='wd'&&e.wd<50)return fail('WDが足りないよ。');const before=e.wd,rightsBefore=e.freeRefreshes;if(mode==='free')e.freeRefreshes--;else e.wd-=50;stock(source,random);return receipt(source,'refresh',{before,balance:e.wd,cost:mode==='wd'?50:0,mode,rightsBefore,rights:e.freeRefreshes,rank:q.rank});}
-  function invest(source,confirmS=false,random=Math.random){const q=ensure(source),i=ranks.indexOf(q.rank),e=Economy.ensure(source);if(!ready(source)||i>=6)return fail('今は投資できないよ。');if(q.rank==='A'&&!confirmS)return fail('取り置き・割引の終了と通常価格への復帰を確認してね。');const cost=costs[i];if(e.wd<cost)return fail('WDが足りないよ。');const before=e.wd,from=q.rank;e.wd-=cost;q.rank=ranks[i+1];stock(source,random);return receipt(source,'invest',{before,balance:e.wd,cost,from,rank:q.rank,slots:q.rank==='S'?Library.types().length:q.stock.length});}
+  function invest(source,confirmS=false,random=Math.random){const q=ensure(source),i=ranks.indexOf(q.rank),e=Economy.ensure(source);if(!ready(source)||i>=6)return fail('今は投資できないよ。');if(q.rank==='A'&&!confirmS)return fail('取り置き・割引の終了と通常価格への復帰を確認してね。');const cost=costs[i];if(e.wd<cost)return fail('WDが足りないよ。');const before=e.wd,from=q.rank;e.wd-=cost;q.rank=ranks[i+1];stock(source,random);Items.restock(source,random);return receipt(source,'invest',{before,balance:e.wd,cost,from,rank:q.rank,slots:q.rank==='S'?Library.types().length:q.stock.length});}
   function finish(source,id){const q=ensure(source);if(!q.pending||q.pending.id!==id)return fail('確認済みの取引だよ。');q.last=q.pending;q.pending=null;return {ok:true};}
   return Object.freeze({ranks,prices,costs,tables,ensure,open,offer,hold,buy,refresh,invest,finish});
 })();
@@ -1652,10 +1652,46 @@ const Items = (()=>{
  const count=(s,id)=>s.items089?.counts?.[id]||0;
  const available=(s,id)=>Math.max(0,count(s,id)-(active(s)?s.itemsRun089?.deferred?.[id]||0:0))+(id==='potion'?s.itemsRun089?.supply||0:0);
  const unlocked=(s,id)=>!!ITEM_MASTER[id]&&'FEDCBAS'.indexOf(ITEM_MASTER[id].rank)<='FEDCBAS'.indexOf(s.shop081?.rank||'F');
- function buy(s,id,quantity){const m=ITEM_MASTER[id],cost=m?.price*quantity,e=Economy.ensure(s);if(!m||!unlocked(s,id)||!Number.isSafeInteger(quantity)||quantity<1||!Number.isSafeInteger(cost)||cost>e.wd||!Number.isSafeInteger(count(s,id)+quantity))return {ok:false,error:'解放済みの商品と購入可能な個数を確認してね。'};ensure(s);s.itemsRun089 ||=run(0);e.wd-=cost;s.items089.counts[id]=count(s,id)+quantity;if(active(s))s.itemsRun089.deferred[id]=(s.itemsRun089.deferred[id]||0)+quantity;return {ok:true,id,quantity,cost,balance:e.wd,deferred:active(s)};}
+ // Stable slot IDs are independent of piece offers and of duplicate item types.
+ function restock(s,draw=Math.random){
+   const q=Shop.ensure(s),pool=Object.values(ITEM_MASTER).filter(m=>unlocked(s,m.id));
+   const pick=rows=>rows[Math.min(rows.length-1,Math.floor(draw()*rows.length))];
+   const newly=pool.filter(m=>m.rank===q.rank),items=q.rank==='F'?newly:[pick(newly)];
+   while(items.length<Shop.ranks.indexOf(q.rank)+3)items.push(pick(pool));
+   for(let i=items.length-1;i>0;i--){
+     const j=Math.min(i,Math.floor(draw()*(i+1)));
+     [items[i],items[j]]=[items[j],items[i]];
+   }
+   q.itemBatch100=(q.itemBatch100||0)+1;
+   q.items100=items.map((m,i)=>({slot:'item-'+q.itemBatch100+'-'+i,id:m.id,sold:false}));
+ }
+ function validShelf(s){
+   const q=s.shop081,rows=q?.items100;
+   if(rows===undefined)return q?.itemBatch100===undefined;
+   return Number.isSafeInteger(q.itemBatch100)&&q.itemBatch100>0&&Array.isArray(rows)&&rows.length===Shop.ranks.indexOf(q.rank)+3&&
+     rows.every((p,i)=>p?.slot==='item-'+q.itemBatch100+'-'+i&&typeof p.sold==='boolean'&&Object.hasOwn(ITEM_MASTER,p.id)&&unlocked(s,p.id))&&
+     (q.rank==='F'?['water','potion'].every(id=>rows.some(p=>p.id===id)):rows.some(p=>ITEM_MASTER[p.id].rank===q.rank));
+ }
+ function open(s,draw=Math.random){
+   if(!Shop.ensure(s).items100)restock(s,draw);
+   return {ok:true};
+ }
+ function buy(s,slot){
+   const q=s.shop081,p=q?.items100?.find(x=>x.slot===slot),m=ITEM_MASTER[p?.id],e=Economy.ensure(s);
+   if(!m||p.sold||q.pending||s.summon080?.pending||active(s)||!unlocked(s,p.id)||!Number.isSafeInteger(count(s,p.id)+1))
+     return {ok:false,error:'この枠は購入できないよ。'};
+   if(e.wd<m.price)return {ok:false,error:'WD不足'};
+   ensure(s).counts[p.id]=count(s,p.id)+1;
+   e.wd-=m.price;p.sold=true;
+   return {ok:true,id:p.id,slot,cost:m.price,balance:e.wd};
+ }
  function consume(s,id){if(id==='potion'&&s.itemsRun089.supply>0)s.itemsRun089.supply--;else s.items089.counts[id]--;}
- function settle(s,draw=Math.random){const q=s.itemsRun089,p=q?.pendingVictory;if(!p)return;delete q.pendingVictory;const key=String(p.floor);if(Object.hasOwn(q.drops,key))return;const roll=draw(),pool=Object.values(ITEM_MASTER).filter(m=>m.rank===p.rank);const item=roll<.03&&pool.length?pool[Math.min(pool.length-1,Math.floor(roll/.03*pool.length))]:null;q.drops[key]=item?.id||null;q.lastDrop={floor:p.floor,id:item?.id||null};if(item){ensure(s).counts[item.id]=count(s,item.id)+1;s.log.push('アイテム獲得：'+item.name+' ×1');}}
- return Object.freeze({master:ITEM_MASTER,fresh,run,ensure,migrate,active,count,available,unlocked,buy,consume,settle});
+ function settle(s,draw=Math.random){
+   settleDrop(s,draw);
+   if(s.itemsRun089?.restock100){restock(s,draw);delete s.itemsRun089.restock100;}
+ }
+ function settleDrop(s,draw){const q=s.itemsRun089,p=q?.pendingVictory;if(!p)return;delete q.pendingVictory;const key=String(p.floor);if(Object.hasOwn(q.drops,key))return;const roll=draw(),pool=Object.values(ITEM_MASTER).filter(m=>m.rank===p.rank);const item=roll<.03&&pool.length?pool[Math.min(pool.length-1,Math.floor(roll/.03*pool.length))]:null;q.drops[key]=item?.id||null;q.lastDrop={floor:p.floor,id:item?.id||null};if(item){ensure(s).counts[item.id]=count(s,item.id)+1;s.log.push('アイテム獲得：'+item.name+' ×1');}}
+ return Object.freeze({master:ITEM_MASTER,fresh,run,ensure,migrate,active,count,available,unlocked,restock,open,validShelf,buy,consume,settle});
 })();
 
 const SPECIES_ORDER=Object.freeze(['HUM','GOL','BST','DEM','UND','DRG','DIV','BOV','IDL','PSN','INS','VAM','SHD','TIM','DMI','WRA','GAM','AQU']);
@@ -2525,7 +2561,11 @@ const Engine = (() => {
   function finishExpedition(state, reason) {
     if (state.expeditionResult) return;
     const progress=ensureJourney(state);
-    if(state.itemsRun089)state.itemsRun089.supply=0;
+    if(state.itemsRun089){
+      state.itemsRun089.supply=0;
+      // Draw only on commit, never inside a forecast or during result rendering.
+      if(progress.clearedFloors>0)state.itemsRun089.restock100=true;
+    }
     const party=ensureExpedition(state);party.ended=true;party.stockIds=[];party.reserveIds=[];state.floorFlow=null;
     state.expeditionResult={...JSON.parse(JSON.stringify(progress)),reason,wd:JSON.parse(JSON.stringify(Economy.run(state))),
       acquired:progress.newOwnedIds.map(id=>state.roster.find(p=>p.id===id)).filter(Boolean).map(p=>({...p}))};
@@ -2546,8 +2586,9 @@ const Engine = (() => {
   }
 
   const formationLimit=state=>state.formationLimit??12;
-  // Enemy counts retain the 096 rank curve independently of the starter roster.
-  const enemyFormationSize=rank=>rank>=50?12:Math.min(11,2+Math.floor(rank/5));
+  // New expeditions count the KING within the total on each floor.
+  const enemyFormationSize=floor=>floor===1?2:floor<5?3:floor<8?4:floor<10?5:Math.min(12,5+Math.floor(floor/10));
+  const legacyEnemyCount=rank=>rank>=50?12:Math.min(11,2+Math.floor(rank/5));
   function namedFormationError(state,ids=state.formation) {
     const seen=new Set();
     for(const id of ids){const piece=state.roster.find(p=>p.id===id);if(!MASTER[piece?.type]?.named)continue;
@@ -2646,7 +2687,8 @@ const Engine = (() => {
     state.units.push(unit(state, 'king', 'enemy', 6, 2, null, {...enemyProgress,...royal}));
     const rank=PlayerProgress.ensure(state).rank,selectedNamed=new Set(MASTER[source].named?[source]:[]);
     const escort=state.floor%10===0?encounterWeights(state.floor,rank).flatMap(e=>e.types).filter(t=>MASTER[t].species===MASTER[source].species&&!selectedNamed.has(t)):[];
-    const enemies=Array.from({length:(state.enemyFormationTotal0841??formationLimit(state))-1},(_,i)=>{
+    const total=legacy099?(state.enemyFormationTotal0841??formationLimit(state)):enemyFormationSize(state.floor);
+    const enemies=Array.from({length:total-1},(_,i)=>{
       const type=i===0&&escort.length?escort[Math.min(escort.length-1,Math.floor(Math.random()*escort.length))]:weightedEnemy(state.floor,rank,selectedNamed,state.debugSettings.allCharacters);if(MASTER[type].named)selectedNamed.add(type);return type;
     });
     enemies.forEach((type, index) => {
@@ -2764,7 +2806,7 @@ const Engine = (() => {
       ...(collection.initialChoice?{initialChoice:JSON.parse(JSON.stringify(collection.initialChoice))}:{}),
       kingRulesVersion:46,hpRulesVersion:48,balanceRulesVersion:50,royalHpRulesVersion:52,statRulesVersion:56,vampireRulesVersion:69,bleedTotal076:0,sacrificedOwned069:[],annihilatedUnits:[],expeditionGauges:{},catalog:Discovery.merge(collection.catalog),royalCatalog:RoyalDiscovery.merge(collection.royalCatalog),
       enemyKingFloors077:{},sBossHistory077:[],expeditionParty:{version:1,fixedIds:null,stockIds:[],reserveIds:[],ended:false},floorFlow:null,debugSettings:{allCharacters:collection.debugSettings?.allCharacters===true},
-      floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),enemyFormationTotal0841:enemyFormationSize(player.rank),turn:1,totalActions:0,phase:'player',units:[],
+      floor:startFloor,startFloor,unlockedStarts,player,retiredOwnedIds:[...(collection.retiredOwnedIds||[])],formationLimit:PlayerProgress.capacity(player.rank),...(legacy099?{enemyFormationTotal0841:legacyEnemyCount(player.rank)}:{rules100:100}),turn:1,totalActions:0,phase:'player',units:[],
       roster: [], formation: [], candidates: [], lastRewards: [], log: [],
       history: {}, nextId: collection.nextId, kingId: collection.king.id,
       hands: { player: [], enemy: [] }, battleFinalized: false,
@@ -2882,10 +2924,10 @@ const Engine = (() => {
     if(state.phase==='preparation'&&!state.expeditionParty.fixedIds){
       // Reopen the available slots, never change the player's selected formation.
       state.formationLimit=PlayerProgress.capacity(player.rank);
-      state.enemyFormationTotal0841=enemyFormationSize(player.rank);
+      if(legacy099)state.enemyFormationTotal0841=legacyEnemyCount(player.rank);
     }else{
       state.formationLimit??=12;
-      state.enemyFormationTotal0841??=state.formationLimit;
+      if(legacy099)state.enemyFormationTotal0841??=state.formationLimit;
     }
     state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
     state.sideStarted ||= {player:true,enemy:state.turn>=2};
@@ -4248,6 +4290,6 @@ const Engine = (() => {
   return Object.freeze({ attackMatchup, matchup096, awakeningAutoSelect, itemTargets:itemTargets089,itemPreview:itemPreview089,useItem:useItem089, waterAt:waterAt088,waterCells:waterCells088,waterRemaining:waterRemaining088,waterSkillPreview:waterSkillPreview088,migrateStarterRanks0861,migrateAwakening083, acknowledgeExpeditionResult, acquireExternal, deploymentBlockReason,canAmbush,normalRange069,migrateVampire069,canWait, beginAttentionPhase, initialChoicePending, initialCandidates, completeInitialChoice, migrateRoyalHP, migrateBalance, migrateDurableHP, syncBattle, certainEvasion, developmentUnit, ensureExpedition, stockOwned, stockWaiting, canDevelop, chooseAcquisitionDestination, markFloorResult, setDebugRandom, createCollection, createRun, restoreRun, migrateKings, formationLimit, enemyFormationSize, namedFormationError, namedDeploymentError, availableStarts, setStartFloor, returnHome, statusEffects, expeditionStatus, acquisitionPending, acquire, acknowledgeAcquisition, abandonAcquisition, captureChance, playerOwnedId, gauge, ambushTargets, predictAction, battleStats, buffStacks, evasionChance, skillInfo, skillTargets, skillCenters, skillArea, skillPairs, skillLandings, movementRange, damageImmune, encounterWeights, begin, startBattle, preparePlacement, placementSquares, placeUnit, autoPlacement, confirmPlacement, moves, targets, act, chooseAI, setFormation, advance, train, developmentAvailable, materialError, fusionPreview, fusionAutoSelect, fuseRank, awakeningPreview, awaken, distance, combatInfo, passivesFor, predictAttack, deploymentSquares, rewardPreview });
 })();
 
-return { legacy095,roleLabels096, SPECIES_ORDER,speciesCompare,ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, ITEM_MASTER, Items, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
+return { legacy095,legacy099,roleLabels096, SPECIES_ORDER,speciesCompare,ENEMY_RANK_UNLOCKS, BALANCE_RULES, ROYAL_FORMS, characterKey, characterInfo, BOARD_SKIN, SHOWCASE_MEDIA, MASTER, CHARACTER_MEDIA, SKILL_VISUALS, SKILL_EFFECT_TYPES, SKILL_PRESENTATION, TACTICAL_EFFECTS, BUFFS, SKILLS, SKILL_LOADOUTS, ARMY_RULES, PASSIVES, PASSIVE_LOADOUTS, TRAIT_LOADOUTS, ENCOUNTER_RULES, EXPLORATION_RULES, ITEM_MASTER, Items, Economy, Library, Summoning, Shop, Growth, Awakening, RankFusion, Discovery, RoyalDiscovery, OwnedData, PlayerProgress, Acquisition, Engine };
 }
 globalThis.Sekasoko = createRules096();

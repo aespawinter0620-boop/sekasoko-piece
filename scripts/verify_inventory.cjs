@@ -40,7 +40,8 @@ const assert = require('node:assert/strict');
 const enginePath = process.argv[2] || path.join(__dirname, '..', 'src', 'engine.js');
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync(enginePath, 'utf8'), context);
-const E = context.Sekasoko.Engine;
+// Keep the 24-piece inventory stress case on the supported pre-100 expedition path.
+const E = context.createRules096(false,true).Engine;
 const armyCollection = require('../tests/army_fixture.cjs');
 
 let seed = 7008;

@@ -1,5 +1,5 @@
 'use strict';
-// Preserve existing full-army cases with Rank.50's twelve enemies (VER.084.1).
+// Preserve existing full-army cases independently of the floor count (VER.100).
 module.exports = function armyCollection(legacy=false) {
   // #113 makes both starters NAMED. Keep the same 4 melee, 4 ranged, 3 slime slots.
   const types = legacy ? ['knight','knight','knight','knight','archer','archer','archer','archer','slime','slime','slime'] : ['knight','farmer','wolf','kobold','archer','duck','bat','squirrel','slime','slime','slime'];
@@ -26,7 +26,10 @@ module.exports.seedCaptures = function seedCaptures(s,legacy=false) {
 
 // Fixed interaction fixtures stay independent from the production encounter lottery.
 module.exports.enemyTypes = Object.freeze(['slime','slime','slime','slime','slime','slime','slime','heavyKnight','goblin','goblin','goblin']);
-module.exports.seedEnemies = function seedEnemies(s,master) {
+module.exports.seedEnemies = function seedEnemies(s,master,slots=globalThis.Sekasoko.ARMY_RULES.enemySlots) {
+  // Synthetic full-board interaction cases still need all eleven escort slots at 1F.
+  const escorts=s.units.filter(p=>p.side==='enemy'&&p.type!=='king');
+  for(let i=escorts.length;i<slots.length;i++)s.units.push({...escorts[0],...slots[i],id:'u'+s.nextId++});
   // Fixed interaction scenarios retain the already-generated legacy royal form.
   const king=s.units.find(p=>p.side==='enemy'&&p.type==='king');
   if(king){delete king.kingType077;delete king.kingHpMultiplier077;delete king.suppaBonus;delete king.cowAllies;delete king.lightMusicAllies;king.ultimateGauge=0;Object.assign(king,{divineForm:'statue',royalGrowth:0,bossHpMultiplier:s.floor%10===0?3:1});king.hp=king.maxHp=Math.floor(master.king.hp*(100+8*((king.level||1)-1))/100)*king.bossHpMultiplier;}
