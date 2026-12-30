@@ -1203,7 +1203,7 @@ const passiveChanges096={
   deadQueen:['死者の女王','敵味方問わず捕獲ごとにゲージ＋1。自軍駒台の捕獲手駒1体につきATK＋20%、最大＋100%。',['soulEater']]
 };
 const support097=Object.freeze({...oldPassives.supportAttack,trigger:'allyNormalOrAttackUltimate',
-  description:oldPassives.supportAttack.description.replace('味方の通常攻撃対象','味方の通常攻撃または攻撃必殺の終了後、指定した敵（範囲は中心の敵のみ）')});
+  description:oldPassives.supportAttack.description.replace('味方の通常攻撃対象','味方の通常攻撃または敵単体への攻撃必殺（範囲・全体・複数対象を除く）の全段・固有追撃後、指定した敵')});
 const PASSIVES=legacy095?oldPassives:Object.freeze({...oldPassives,supportAttack:support097,...Object.fromEntries(Object.entries(passiveChanges096).map(([id,[name,description,hooks]])=>[id,Object.freeze({...oldPassives[id],id,name,description,hooks})]))});
 const TRAIT_LOADOUTS=legacy095?oldTraits:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,Object.freeze([roleTrait096[m.role],named096[k]?.[0]].filter(Boolean))])));
 const SKILL_LOADOUTS=legacy095?oldLoadouts:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,k==='king'?oldLoadouts[k]:Object.freeze({ultimate:named096[k]?.[1]||m.role+m.rank})])));
@@ -3530,13 +3530,12 @@ const Engine = (() => {
     if(!active(state)||!find(state,targetId)||hasPassive(actor,'tyrant'))return;
     resolveSupport069(state,actorId,targetId,events,draw,evadeDraw,0,true,actorSide,mainWasMax071);
   }
-  // Lock the selected identity before movement, cover, interruption or capture.
-  // Unaimed and delayed effects never select a new target for the party.
+  // Use the skill's target shape, never the number of enemies actually struck.
+  // Deep Pressure targets a unit by ID but attacks a cross around that unit.
   function ultimateSupportTarget(state,actor,info,action){
-    if(legacy095||!info.hits||info.id==='allTogether'||hasPassive(actor,'tyrant'))return null;
-    const target=info.centerRange
-      ?state.units.find(p=>p.x===action.x&&p.y===action.y&&p.hp>0)
-      :info.range&&find(state,action.targetId);
+    if(legacy095||!info.hits||!info.range||info.area||info.centerRange||info.waterCross088||
+       info.allEnemies||info.pairEnemies||info.pairAllies||info.id==='allTogether'||hasPassive(actor,'tyrant'))return null;
+    const target=find(state,action.targetId);
     return target&&target.side!==actor.side?target.id:null;
   }
   function canWait(state,id=null){return ['player','enemy'].includes(state.phase)&&(!id||state.units.some(u=>u.id===id&&u.side===state.phase&&u.hp>0));}
