@@ -127,7 +127,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
      for(const e of document.querySelectorAll('[data-unit-id]')){
        const u=units.find(u=>u.id===e.dataset.unitId);if(!u){issues.push('stale unit after action');continue;}
        const cell=document.querySelector(`.cell[data-x="${u.x}"][data-y="${u.y}"]`),c=rect(cell),r=rect(e),token=rect(e.querySelector('.token')),hp=e.querySelector('.hp'),h=rect(hp),emoji=e.querySelector('.emoji');
-       if(!inside(r)||!hp.checkVisibility({checkVisibilityCSS:true})||!inside(h)||!/^\d+$/.test(hp.textContent)||+hp.textContent!==u.hp)issues.push(`unit/HP not visible or synchronized ${u.id}`);
+       if(!inside(r)||!hp.checkVisibility({checkVisibilityCSS:true})||!inside(h)||hp.textContent!==u.hp+' / '+u.maxHp)issues.push(`unit/HP not visible or synchronized ${u.id}`);
        if(!contained(r,c)||!contained(token,c)||!contained(h,c))issues.push(`piece or HP overlaps another cell ${u.id}`);
        if(Math.abs((r.left+r.width/2)-(c.left+c.width/2))>1||Math.abs((r.top+r.height/2)-(c.top+c.height/2))>1)issues.push(`unit not on projected logical cell ${u.id}`);
        for(const p of [r,h])if(document.elementFromPoint(p.left+p.width/2,p.top+p.height/2)?.closest('[data-unit-id]')!==e)issues.push(`unit/HP center blocked ${u.id}`);
@@ -145,7 +145,7 @@ const viewports=[PORTRAIT,{width:375,height:667},{width:320,height:568},LANDSCAP
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const issues=await page.evaluate(()=>{
      const b=document.querySelector('#board').getBoundingClientRect(),p=innerHeight>=innerWidth,cols=p?5:7,rows=p?7:5,out=[];
-     for(const u of Sekasoko.inspect().units){const e=document.querySelector(`[data-unit-id="${u.id}"]`);if(!e){out.push(`missing ${u.id}`);continue;}const r=e.getBoundingClientRect(),x=b.left+((p?u.y:u.x)+.5)*b.width/cols,y=b.top+((p?6-u.x:u.y)+.5)*b.height/rows;if(Math.abs(r.left+r.width/2-x)>1||Math.abs(r.top+r.height/2-y)>1)out.push(`stale projection ${u.id}`);if(+e.querySelector('.hp').textContent!==u.hp)out.push(`stale HP ${u.id}`);}
+     for(const u of Sekasoko.inspect().units){const e=document.querySelector(`[data-unit-id="${u.id}"]`);if(!e){out.push(`missing ${u.id}`);continue;}const r=e.getBoundingClientRect(),x=b.left+((p?u.y:u.x)+.5)*b.width/cols,y=b.top+((p?6-u.x:u.y)+.5)*b.height/rows;if(Math.abs(r.left+r.width/2-x)>1||Math.abs(r.top+r.height/2-y)>1)out.push(`stale projection ${u.id}`);if(e.querySelector('.hp').textContent!==u.hp+' / '+u.maxHp)out.push(`stale HP ${u.id}`);}
      return out;
    });assert.deepEqual(issues,[]);
  }

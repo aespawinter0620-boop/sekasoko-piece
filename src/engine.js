@@ -1202,7 +1202,9 @@ const passiveChanges096={
   foresight:['未来視','敵軍ターンごとの最初の1Hitは回避率＋70%。元対象のゲージ1につき与ダメージ＋20%、最大＋100%。',['finalHour']],
   deadQueen:['死者の女王','敵味方問わず捕獲ごとにゲージ＋1。自軍駒台の捕獲手駒1体につきATK＋20%、最大＋100%。',['soulEater']]
 };
-const PASSIVES=legacy095?oldPassives:Object.freeze({...oldPassives,...Object.fromEntries(Object.entries(passiveChanges096).map(([id,[name,description,hooks]])=>[id,Object.freeze({...oldPassives[id],id,name,description,hooks})]))});
+const support097=Object.freeze({...oldPassives.supportAttack,trigger:'allyNormalOrAttackUltimate',
+  description:oldPassives.supportAttack.description.replace('味方の通常攻撃対象','味方の通常攻撃または攻撃必殺の終了後、指定した敵（範囲は中心の敵のみ）')});
+const PASSIVES=legacy095?oldPassives:Object.freeze({...oldPassives,supportAttack:support097,...Object.fromEntries(Object.entries(passiveChanges096).map(([id,[name,description,hooks]])=>[id,Object.freeze({...oldPassives[id],id,name,description,hooks})]))});
 const TRAIT_LOADOUTS=legacy095?oldTraits:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,Object.freeze([roleTrait096[m.role],named096[k]?.[0]].filter(Boolean))])));
 const SKILL_LOADOUTS=legacy095?oldLoadouts:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,k==='king'?oldLoadouts[k]:Object.freeze({ultimate:named096[k]?.[1]||m.role+m.rank})])));
 const skillChanges096={
@@ -1486,8 +1488,8 @@ const PlayerProgress = Object.freeze({
     p.exp=Number.isSafeInteger(p.exp)&&p.exp>=0?p.exp:0;p.rewardedRank??=p.rank;
     p.firstClearedFloors ||= [];p.pendingRewards ||= [];return p;
   },
-  capacity:rank=>Math.min(12,3+Math.floor(rank/5)),
-  nextUnlock:rank=>rank>=45?null:(Math.floor(rank/5)+1)*5,
+  capacity:rank=>Math.min(12,Math.max(legacy095?3:5,3+Math.floor(rank/5))),
+  nextUnlock:rank=>rank>=45?null:Math.max(legacy095?5:15,(Math.floor(rank/5)+1)*5),
   required:rank=>rank*100,
   crystalReward:(floor,rank)=>floor*(rank+99)
 });
@@ -1875,7 +1877,7 @@ const Engine = (() => {
   function resolveSupport069(s,actorId,targetId,events,draw,evade,extraRange=0,applause=false,originalSide=null,mainWasMax071=false){
     const actor=find(s,actorId),side=originalSide||actor?.side,combo={count:0,bonus:tacticalEffects(s).some(e=>e.kind==='champagneCall'&&e.sourceSide===side)?50:0},ids=s.units.filter(p=>p.hp>0&&p.side===side&&p.id!==actorId&&hasPassive(p,'supportAttack')).sort(byId).map(p=>p.id);let rewarded=0;
     for(const id of ids){const p=find(s,id),t=find(s,targetId);if(!active(s)||!t||t.hp<=0||t.side===side)break;if(!p||p.hp<=0||p.side!==side||!supportReach068(s,p,t,extraRange))continue;const recipient=attentionFor(s,p)||t;if(!supportReach068(s,p,recipient,extraRange,t))continue;
-      const composure069=hasPassive(p,'composure')&&gauge(p)===5,start=events.length;addGauge(p);resolveHits(s,id,recipient.id,true,events,draw,evade,normalHitCount(s,id),null,null,1,false,false,{withhold096:actor&&hasPassive(actor,'withhold'),supportCombo:combo,composure069,patron071:applause&&mainWasMax071,hunting073:isolated073(s,p,recipient),diagnosis072:hasPassive(p,'deathDiagnosis')&&t.hp*2<=t.maxHp});
+      const composure069=hasPassive(p,'composure')&&gauge(p)===5,start=events.length;addGauge(p);resolveHits(s,id,recipient.id,true,events,draw,evade,normalHitCount(s,id),null,null,1,false,false,{withhold096:applause&&actor&&hasPassive(actor,'withhold'),supportCombo:combo,composure069,patron071:applause&&mainWasMax071,hunting073:isolated073(s,p,recipient),diagnosis072:hasPassive(p,'deathDiagnosis')&&t.hp*2<=t.maxHp});
       if(applause&&hasPassive(p,'helper')&&actor&&actor.hp>0&&actor.side===side&&find(s,actorId)&&events.slice(start).some(e=>e.type==='attack'&&e.unitId===id&&e.followUp))addGauge(actor);
       if(applause&&rewarded<2&&actor&&hasPassive(actor,'applause')&&actor.hp>0&&actor.side===side&&find(s,actorId)&&events.slice(start).some(e=>e.type==='attack'&&e.unitId===id&&e.followUp)){addGauge(actor);rewarded++;}
     }
@@ -2394,7 +2396,8 @@ const Engine = (() => {
   }
 
   const formationLimit=state=>state.formationLimit??12;
-  const enemyFormationSize=rank=>rank>=50?12:PlayerProgress.capacity(rank)-1;
+  // Enemy counts retain the 096 rank curve independently of the starter roster.
+  const enemyFormationSize=rank=>rank>=50?12:Math.min(11,2+Math.floor(rank/5));
   function namedFormationError(state,ids=state.formation) {
     const seen=new Set();
     for(const id of ids){const piece=state.roster.find(p=>p.id===id);if(!MASTER[piece?.type]?.named)continue;
@@ -2593,7 +2596,7 @@ const Engine = (() => {
     if(mode==='normal')types=['knight','archer','hamster','pebble'];
     const candidates=initialCandidates();if(mode==='test'&&(!Array.isArray(types)||types.length!==ARMY_RULES.initialChoiceCount||types.some(t=>!candidates.includes(t))))return fail('実装済みの手駒をちょうど2体選んでね。');
     if(types[0]===types[1]&&MASTER[types[0]].named)return fail('同じNAMEDは1体まで。別の手駒を選んでね。');
-    state.roster=types.map(type=>rosterPiece(state,type));OwnedData.ensureAll(state.roster);state.formation=state.roster.slice(0,2).map(p=>p.id);
+    state.roster=types.map(type=>rosterPiece(state,type));OwnedData.ensureAll(state.roster);state.formation=state.roster.map(p=>p.id);
     state.expeditionVitals ||= {};for(const p of state.roster){state.expeditionVitals[p.id]={hp:Growth.stats(p).hp,unavailable:false};Discovery.acquire(state,p.type);}
     state.initialChoice={version:861,complete:true,mode,types:types.slice()};return {ok:true,ids:state.formation.slice()};
   }
@@ -2726,9 +2729,14 @@ const Engine = (() => {
     migrateBalance(state);migrateRoyalHP(state);migrateStarterRanks0861(state);state.annihilatedUnits ||= [];
     const player=PlayerProgress.ensure(state);
     ensureExpedition(state);
-    state.formationLimit??=state.phase==='preparation'?PlayerProgress.capacity(player.rank):12;
-    // Missing snapshot means an existing expedition keeps its original enemy-count rule.
-    state.enemyFormationTotal0841??=state.formationLimit;
+    if(state.phase==='preparation'&&!state.expeditionParty.fixedIds){
+      // Reopen the available slots, never change the player's selected formation.
+      state.formationLimit=PlayerProgress.capacity(player.rank);
+      state.enemyFormationTotal0841=enemyFormationSize(player.rank);
+    }else{
+      state.formationLimit??=12;
+      state.enemyFormationTotal0841??=state.formationLimit;
+    }
     state.sideTurns ||= {player:elapsedTurns(state,'player'),enemy:elapsedTurns(state,'enemy')};
     state.sideStarted ||= {player:true,enemy:state.turn>=2};
     if (!state.journey) {
@@ -3518,6 +3526,15 @@ const Engine = (() => {
     if(!active(state)||!find(state,targetId)||hasPassive(actor,'tyrant'))return;
     resolveSupport069(state,actorId,targetId,events,draw,evadeDraw,0,true,actorSide,mainWasMax071);
   }
+  // Lock the selected identity before movement, cover, interruption or capture.
+  // Unaimed and delayed effects never select a new target for the party.
+  function ultimateSupportTarget(state,actor,info,action){
+    if(legacy095||!info.hits||info.id==='allTogether'||hasPassive(actor,'tyrant'))return null;
+    const target=info.centerRange
+      ?state.units.find(p=>p.x===action.x&&p.y===action.y&&p.hp>0)
+      :info.range&&find(state,action.targetId);
+    return target&&target.side!==actor.side?target.id:null;
+  }
   function canWait(state,id=null){return ['player','enemy'].includes(state.phase)&&(!id||state.units.some(u=>u.id===id&&u.side===state.phase&&u.hp>0));}
   function act(state, action, draw = Math.random, evadeDraw = draw) {
     const preview=arguments[4]===true;
@@ -3540,6 +3557,7 @@ const Engine = (() => {
       if(info.pairAllies||info.pairEnemies){const ids=action.targetIds,pool=legalSkillTargets(state,actor,info);if(!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1]||!ids.every(id=>pool.some(p=>p.id===id)))return invalid('別個体の合法な交換対象2体を選んでね。');}
       if(info.gaugeSwap087){const [a,b]=action.targetIds.map(id=>find(state,id));if(a.side!==actor.side||b.side===actor.side||gauge(a)===gauge(b))return invalid('味方→敵の順に、ゲージが異なる2体を選んでね。');}
       if(info.rescue&&!skillLandings(state,actor.id,action.targetId).some(c=>c.x===action.x&&c.y===action.y))return invalid('味方と隣接する空き移動先を選んでね。');
+      const supportTarget=ultimateSupportTarget(state,actor,info,action);
       const heat073=info.hits&&actor.heatStorage073?.side===actor.side;if(heat073){delete actor.heatStorage073;state.skillHeat073={actorId:actor.id};}
       const firstBorrow087=hasPassive(actor,'advanceBorrowing')&&!actor.borrowUsed087;if(firstBorrow087)actor.borrowUsed087=true;
       actor.ultimateGauge=0;
@@ -3631,6 +3649,12 @@ const Engine = (() => {
       if(info.id==='cheers')for(const p of state.units.filter(p=>p.hp>0&&p.side===actingSide&&p.id!==actor.id&&hasPassive(p,'recollection')))addGauge(p);
       if(actor.hp>0&&actor.side===actingSide&&find(state,actor.id)&&hasPassive(actor,'frugal'))addGauge(actor);
       afterSkill087(state,actor,actingSide,firstBorrow087);
+      // A miss or a fully blocked hit still counts. Do not carry skill or normal-only
+      // bonuses into the shared support queue. Its checks stop on removal/side change.
+      if(supportTarget&&active(state)&&events.some(e=>e.type==='attack'&&e.unitId===actor.id&&
+        !e.counter&&!e.followUp&&e.originalTargetId===supportTarget)){
+        resolveSupport069(state,actor.id,supportTarget,events,draw,evadeDraw,0,false,actingSide);
+      }
     } else if (action.type === 'deploy') {
       const reason=deploymentBlockReason(state,handFor(state,state.phase).find(p=>p.id===action.unitId));if(reason)return invalid(reason);
       if (!inside(action.x, action.y) || !deploymentSquares(state, action.unitId).some(square => square.x === action.x && square.y === action.y)) return invalid('その手駒はそこへ再出撃できないよ。');
