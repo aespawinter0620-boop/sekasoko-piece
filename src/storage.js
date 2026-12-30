@@ -293,7 +293,7 @@ function inspectBackup(text){
 }
 function exportBackup(){
   try{const current=currentRecord();need(current.ok,current.error);need(current.raw!==null,'書き出せる確定済み記録がありません。');const record=JSON.parse(current.raw);validateRecord(record);decodeRecord(current.raw,rulesFor(record));
-    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER096_'+createdAt.replace(/[-:.]/g,'')+'.json'};
+    const createdAt=new Date().toISOString(),text=JSON.stringify({...BACKUP_INFO,maxBytes:undefined,createdAt,record});need(byteSize(text)<=BACKUP_INFO.maxBytes,'記録が64MiBを超えるため書き出せません。');return {ok:true,text,createdAt,filename:'sekasoko-piece_VER097_'+createdAt.replace(/[-:.]/g,'')+'.json'};
   }catch(error){return {ok:false,error:error.message||'確定済み記録を書き出せません。'};}
 }
 function restoreBackup(candidate,expectedRaw){
