@@ -72,7 +72,7 @@ test('New data chooses exactly two companions; legacy Mikoto migration and the f
   assert.ok(!Core.createCollection().catalog.acquired.includes('mikoto'),'the initial-choice migration receipt is not evidence of Mikoto ownership');
   const fresh = Core.createRun(), collection = Core.createCollection();
   assert.equal(collection.king.type,'king');assert.equal(collection.roster.length,0);assert.equal(Core.initialChoicePending(fresh),true);
-  assert.equal(Core.initialCandidates().length,335);assert.equal(Core.completeInitialChoice(fresh,['knight','mikoto']).ok,true);
+  assert.equal(Core.initialCandidates().length,372);assert.equal(Core.completeInitialChoice(fresh,['knight','mikoto']).ok,true);
   assert.deepEqual(json(fresh.roster.map(p=>p.type)),['knight','mikoto']);assert.equal(Core.begin(fresh).ok,true);
   assert.equal(fresh.units.filter(p=>p.side==='player').length,3);
   // Real pre-058 data has no initial-choice marker and keeps the old additive gift migration.
@@ -458,7 +458,7 @@ test('Approved master, army, movement, targeting, and encounter rules match the 
   };
   const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
   for(const [name,fingerprint] of Object.entries(expected)) assert.equal(hash(E[name].toString()),fingerprint,name);
-  for(const [name,fingerprint] of Object.entries({MASTER:'046cf616d4b71d7977ed529ee4f09513bd0e723b80280d5fb71b00d973373632',ARMY_RULES:'9583e08e04f4a20268fd88978c4b52feff99d21de16b39dae37a9cad6f816d18'})) {
+  for(const [name,fingerprint] of Object.entries({MASTER:'2c74604da3398eff473f91ea372535e9dd985544e4826f07349ce897afc2056b',ARMY_RULES:'9583e08e04f4a20268fd88978c4b52feff99d21de16b39dae37a9cad6f816d18'})) {
     const start=source.indexOf(`const ${name} =`),end=source.indexOf('\n\n',start);
     assert.equal(hash(name==='MASTER'?JSON.stringify(MASTER):source.slice(start,end).replace(/, named: (true|false)/g,'')),fingerprint,name);
   }
@@ -497,8 +497,8 @@ function predictMatchesAct(s,actorId,targetId) {
 }
 
 test('Trait descriptors and current and legacy character loadouts are immutable common data', () => {
-  // #113: retain all legacy checks and pin the 335 role + personal loadouts separately.
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify(context.Sekasoko.PASSIVE_LOADOUTS)).digest('hex'),'a9f430649e9666eaaf540e0c3eb2764da8a1ff5058eb238fb5def33d8ef433d0');
+  // #113: retain all legacy checks and pin the 372 role + personal loadouts separately.
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(context.Sekasoko.PASSIVE_LOADOUTS)).digest('hex'),'cfdd5a6569b0ba97dcf8bb209fbe3a7f38d0c6a87250d9fd7e89a032ca8b9608');
   for(const [type,m] of Object.entries(context.Sekasoko.MASTER)){
     const ids=context.Sekasoko.PASSIVE_LOADOUTS[type];
     assert.ok(Object.isFrozen(ids));
