@@ -1,4 +1,6 @@
-# セカソコ！ VER.098
+# セカソコ！ VER.099
+
+新しく37体の手駒が加わりました。王を除く372種と自軍王の2形態を図鑑で確認できます。時雨丸の《守り傘》は遠距離攻撃から隣の味方を守り、白妙は自ら待機すると魔力がもう1回分たまります。
 
 戦闘の駒台でロールを、攻撃候補で守護を考慮した相性倍率を確認できます。範囲必殺は金枠から中心を選び、紫の効果範囲を確認してから確定できます。かばったタンクも《治癒》の対象です。渡し舟の船頭娘の《防御態勢》は両手で櫂を構える絵に更新しました。
 
@@ -418,7 +420,7 @@ npm run check       # 正常版全ファイル・PC復元内容・Git容量を�
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.098ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.98/sekasoko_piece_ver098.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.099ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.99/sekasoko_piece_ver099.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面

@@ -1237,3 +1237,21 @@ VER.097を継承。本人訂正に従い《守護》で味方をかばったタ�
 PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.98/sekasoko_piece_ver098.html を https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52718044733 で公開。配布物は126,826,333バイト、SHA-256 364476cec01c33da36cf5ef5442a9c820a207b1eeabbc630ad2ab73e6dbd59cd。ローカル生成物と一致。単一HTMLをローカルHTTPで起動し、通常開始・仮移動・戦闘・敵行動・保存再読込、外部通信とページエラー0件を確認。
 
 実機iPhone、Safari、ホーム追加からの実機起動、PCのfile://直接起動、利用者の実セーブでは未確認。
+
+## VER.099 新規37体・専用能力と正式素材148点（Issue #116）— 2026年12月30日
+
+VER.098の公開と正式素材148点の登録を確認後、00341〜00377の37体（NAMED 13・通常属性24）を追加。非王372種、図鑑は自軍王の2形態を含む374枠。既存個体は再配布しない。通常属性はロール共通パッシブとランク別汎用必殺、NAMEDはロール共通パッシブと専用能力を使用する。支援攻撃・成長・覚醒・入手の共通規則を維持した。
+
+専用必殺SKL-00139〜00151・専用パッシブPAS-00133〜00145を各13件反映。00352の《守り傘》と既存の《相合傘》を別IDで保持。00374〜00376はスケルトン娘・剣／盾／杖の独立3体。召喚とネフィリアの追撃演出は追加していない。
+
+37体の正式No.・種族別No.・名称・基礎値・ロール・割当を照合。Art・Piece・Face・Attackは各37点。番号・区分・版・正式ファイル名・原本リンクとSHA-256を全148点で照合し、ゲーム用WebPを生成した。00344・00353・00356・00358のAttackのみv02、ほか144点はv01。00155は前版分。通常Webの派生画像148点もハッシュ照合した。
+
+《魔力抜き》は被弾加算後にゲージを2移動。《山分け》は捕獲時だけ隣接味方に＋1。専用能力の実戦と予測、時雨丸の詳細・駒台・図鑑・必殺、白妙の範囲表示、守護を反映した倍率表示を確認。098の準備中・探索中の検証用セーブとバックアップを引き継いだ。配布用Webの自由選択から白妙とスケルトン娘・剣を編成し、待機と敵の応答後に魔力蓄積3回、オフライン再読込後も編成・蓄積を保持。ローカルでメモリ不足によるChromiumの終了があったため、配布構成での再開と、メモリ使用量を抑えた単独実行での画面回転32件を再確認。既存の戦闘テスト73件と画面回転32件がすべて成功した。
+
+検証コード cf25ee7d633540e123b971f8a23e24f30b11e46b、注釈タグ v0.0.99。main https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52720353045 のverify・package_site・deploy、タグ https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52722231188 のverifyが成功。生成物・戦闘・予測・捕獲・ブラウザー操作・画面回転を既存CIで検証した。
+
+通常版 https://aespawinter0620-boop.github.io/sekasoko-piece/ のindex・manifest・起動ファイル・ゲーム本体を生成物と照合。ホーム追加名VER.099、バックアップ0.0.99と書き出し名を同期。ローカルのChromiumでオフライン再起動、ショップ・図鑑・SHOWCASE・戦闘表示を確認。
+
+PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.99/sekasoko_piece_ver099.html を https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52722229920 で公開。配布物は140,741,273バイト、SHA-256 9aef89080e7e068acccbee1686e8b6975c835a1a4176e752d9cc999fdabd5dd0。ローカル生成物と一致。単一HTMLをローカルHTTPで起動し、通常開始・仮移動・戦闘・敵行動・保存再読込、外部通信とページエラー0件を確認。
+
+実機iPhone、Safari、ホーム追加からの実機起動、PCのfile://直接起動、利用者の実セーブでは未確認。
