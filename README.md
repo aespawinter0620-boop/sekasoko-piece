@@ -1,4 +1,6 @@
-# セカソコ！ VER.097
+# セカソコ！ VER.098
+
+戦闘の駒台でロールを、攻撃候補で守護を考慮した相性倍率を確認できます。範囲必殺は金枠から中心を選び、紫の効果範囲を確認してから確定できます。かばったタンクも《治癒》の対象です。渡し舟の船頭娘の《防御態勢》は両手で櫂を構える絵に更新しました。
 
 通常スタートは王とセオ・カヤ・ソル＆ルナ・コロの5体編成。敵1体を攻撃する必殺だけ、全段・追撃の後に対象が生き残れば仲間が順に支援します。範囲・全体・複数対象の技は、1体にしか当たらなくても支援は発生しません。
 
@@ -416,7 +418,7 @@ npm run check       # 正常版全ファイル・PC復元内容・Git容量を�
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.097ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.97/sekasoko_piece_ver097.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.098ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.98/sekasoko_piece_ver098.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面

@@ -1221,3 +1221,19 @@ VER.096（v0.0.96）を継承。敵味方とも、敵単体を攻撃する必殺
 通常版 https://aespawinter0620-boop.github.io/sekasoko-piece/ のindex・manifest・起動ファイル・ゲーム本体を生成物と照合。ホーム追加名VER.097、既存アイコンを維持し、バックアップ0.0.97と書き出し名を同期。ローカルでオフライン再起動と戦闘を確認。
 
 PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.97/sekasoko_piece_ver097.html を https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52688149914 で公開。配布物は126,811,919バイト、SHA-256 bd5ed3c9db6da78734480e9e55965302bf51b1edf56474d6e8f845f3b0fce39d で生成物と一致。ローカルHTTPで開始・行動・再読込を確認。実機iPhone／Safari、ホーム追加の端末動作、PCのfile://直開き、実セーブでの移行は未確認。
+
+## VER.098 守護・治癒の現行維持と攻撃候補・駒台・個体情報・船頭娘（Issue #115）— 2026年12月30日
+
+VER.097を継承。本人訂正に従い《守護》で味方をかばったタンクも《治癒》の対象とする現行処理を維持。マジシャンの範囲必殺は合法中心を金の細枠、選択中心を太枠、巻き込む範囲を紫で表示する。確定前の選び直しと既存の射程・盤端・取消・支援条件を維持した。
+
+敵味方の駒台・各種個体情報に正式なロール紋章を表示し、詳細にロールの短文・基本4値・能力の要点と全文への導線を設けた。通常・移動後・敵を直接指定する攻撃必殺では守護後の受け手に対する相性倍率を候補ごとに表示する。範囲中心には共通倍率を付けず、支援分を含めない。00155 渡し舟の船頭娘《防御態勢》はAttackだけを両手で櫂を構えたv02へ更新した。
+
+同じ陣形でタンクのHP60から被ダメージ3、回復5×2で67。守護時・直接被弾時とも2回、予測と実戦が一致。Chromiumの320×568相当で両軍駒台の8紋章、守護・不利 ×0.5、通常・移動後・必殺の相性表示、中心候補10マスと中央5→盤端4マスへの変更を確認。個体詳細は縦と横の両方で確認し、375×667相当で船頭娘の必殺に567×850のv02派生画像を確認。097の準備中・探索中の検証用セーブとバックアップを引き継ぎ、編成・盤面・所持情報を照合した。
+
+検証コード 46fb35e4441320e244e541cc2d199d314735cff8、注釈タグ v0.0.98。main https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52716305945 のverify・package_site・deploy、タグ https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52718046421 のverifyが成功。生成物・戦闘・予測・捕獲・ブラウザー操作・画面回転を既存CIで検証した。
+
+通常版 https://aespawinter0620-boop.github.io/sekasoko-piece/ のindex・manifest・起動ファイル・ゲーム本体を生成物と照合。ホーム追加名VER.098、バックアップ0.0.98と書き出し名を同期。ローカルのChromiumでオフライン再起動、ショップ・図鑑・SHOWCASE・戦闘表示を確認。
+
+PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.98/sekasoko_piece_ver098.html を https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52718044733 で公開。配布物は126,826,333バイト、SHA-256 364476cec01c33da36cf5ef5442a9c820a207b1eeabbc630ad2ab73e6dbd59cd。ローカル生成物と一致。単一HTMLをローカルHTTPで起動し、通常開始・仮移動・戦闘・敵行動・保存再読込、外部通信とページエラー0件を確認。
+
+実機iPhone、Safari、ホーム追加からの実機起動、PCのfile://直接起動、利用者の実セーブでは未確認。
