@@ -1168,9 +1168,9 @@ const named096={
 const roleTrait096={attacker:'assault',tank:'stoneWall',shooter:'supportRange',magician:'mana',healer:'treatment'};
 const passiveChanges096={
   assault:['強襲','隣接する敵への攻撃時、ATK＋50%。'],
-  stoneWall:['守護','上下左右の味方への攻撃を1体で肩代わり。タンク同士も対象。1Hitに1回。肩代わりした一撃には《治癒》が発動しない。'],
+  stoneWall:['守護','上下左右の味方をかばう。タンク同士も対象。1Hitに1回、連鎖なし。'],
   mana:['魔力蓄積','自軍ターンごとにATK＋30%（上限なし）。支援を含む攻撃後、回避・無効でも全解除。'],
-  treatment:['治癒','上下左右の味方が直接攻撃を受け、HPを失って生存したら次の一撃の前に自身のATK100%分回復。肩代わり・回避・ダメージ0・致死時は発動しない。'],
+  treatment:['治癒','上下左右の味方が被弾して生存するたび、次の一撃の前に自身のATK100%分回復。'],
   withhold:['おあずけ','本人の通常攻撃から連携終了まで、実際の被弾者への治癒を半減。'],
   ironWall:['鉄壁','被ダメージを20%軽減。他の軽減と乗算。'],
   heavyArmor:['重装甲','距離2以上からの被ダメージを50%軽減。他の軽減と乗算。'],
@@ -3486,7 +3486,7 @@ const Engine = (() => {
     if(!legacy095){
       if(actor.side!==target.side&&((hpBefore>target.hp&&!reaction&&(options.normalAttack||followUp)&&hasPassive(actor,'deepPrison'))||options.skillId==='deepPressure'))
         target.prison096=completedTurns(state,target.side)+(state.phase===target.side?2:1);
-      if(!choice&&hpBefore>target.hp&&target.hp>0)for(const q of state.units.filter(q=>q.hp>0&&q.side===target.side&&distance(q,target)===1&&hasPassive(q,'treatment')).sort(byId))
+      if(target.hp>0)for(const q of state.units.filter(q=>q.hp>0&&q.side===target.side&&distance(q,target)===1&&hasPassive(q,'treatment')).sort(byId))
         heal(state,target,combatInfo(state,q.id).atk/(options.withhold096?2:1),events,'treatment');
     }
     const counterWindow076=!options.flurryCounterGate||!options.flurryCounterGate.used;if(hpBefore>target.hp&&counterWindow076&&options.flurryCounterGate&&(affected(state,target.id,'counterStart')&&canReact(3)||(hasPassive(target,'counter')||hasPassive(target,'progenitor'))&&canReact()))options.flurryCounterGate.used=true;
