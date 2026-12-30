@@ -1208,6 +1208,10 @@ const PASSIVES=legacy095?oldPassives:Object.freeze({...oldPassives,supportAttack
 const TRAIT_LOADOUTS=legacy095?oldTraits:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,Object.freeze([roleTrait096[m.role],named096[k]?.[0]].filter(Boolean))])));
 const SKILL_LOADOUTS=legacy095?oldLoadouts:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,k==='king'?oldLoadouts[k]:Object.freeze({ultimate:named096[k]?.[1]||m.role+m.rank})])));
 const skillChanges096={
+  lightningFlash:{description:oldSkills.lightningFlash.description.replace('支援・二刀追加なし。','二刀は重ねず、2Hit後に対象が生き残れば支援判定。')},
+  cherryBlossom:{description:oldSkills.cherryBlossom.description.replace('支援・二刀追加なし、','二刀は重ねず、2Hit後に対象が生き残れば支援判定。')},
+  nectarBlossom:{description:oldSkills.nectarBlossom.description.replace('猛毒・二刀・支援追加なし。','猛毒・二刀は追加しない。対象が生き残れば支援判定。')},
+  ancestralRite:{description:oldSkills.ancestralRite.description.replace('追加支援・二刀なし。','二刀は重ねない。敵を指定し、全段後にその敵が生き残れば支援判定。')},
   windArrow:{...oldSkills.snipe,archiveId:undefined,name:'風読みの一矢',damageMultiplier:2,description:'射程5、敵1体にATK200%。距離4以上なら250%。'},
   companionship:{damageMultiplier:1.5,description:'隣接する敵1体にATK150%×2Hit。二刀は重ねない。'},
   tower096:{...oldSkills.champagneTower,archiveId:undefined,description:'上下左右から1方向を指定。手前から1・3・5マスの敵にATK200%・100%・50%。'},
