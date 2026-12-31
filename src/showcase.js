@@ -70,7 +70,10 @@ function showcaseSlot(entry,tab){
   const frontPlate=frame?'<img class="sc-front-plate sc-'+(frameState==='king'?'king':'deploy')+'-plate" src="'+frame.plate+'" alt="" aria-hidden="true" draggable="false">':'';
   const exception=!catalog&&id!==state.kingId&&(health?.unavailable||!chosen&&Engine.stockOwned(state,id))?'<span class="sc-state-exception" aria-hidden="true">'+status+'</span>':'';
 
-  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}${unknown?'':roleHTML098(p)}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span>${frontPlate}</span><span class="sc-caption"><b>${caption}</b><small>${catalog&&!unknown&&entry.acquired?Icon.mark('medal',11):''}${!catalog&&!group?subtitle.replace(/ · ★\d+$/,''):subtitle}${representative&&rank!=='KING'?` · ${starHTML(representative)}`:''}</small>${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i class="sc-locked">'+Icon.mark('lock',13)+'</i>':''}</span></button>${showcaseView.formationMode&&!catalog?`<button class="formation-detail090" data-formation-detail="${id}" aria-label="${caption}の詳細">詳細</button>`:''}</div>`;
+  const army=showcaseView.formationMode&&!catalog,crest=unknown?'':roleHTML098(p);
+  const flags=`${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i class="sc-locked">'+Icon.mark('lock',13)+'</i>':''}`;
+  const name=army?`<b class="sc-name101">${crest}<span>${caption}</span></b>`:`<b>${caption}</b>`;
+  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}${army?'':crest}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span>${frontPlate}</span><span class="sc-caption${army?' sc-army101':''}">${name}<small>${catalog&&!unknown&&entry.acquired?Icon.mark('medal',11):''}${!catalog&&!group?subtitle.replace(/ · ★\d+$/,''):subtitle}${representative&&rank!=='KING'?` · ${starHTML(representative)}`:''}${army&&flags?`<span class="sc-flags101">${flags}</span>`:''}</small>${army?'':flags}</span></button>${army?`<button class="formation-detail090" data-formation-detail="${id}" aria-label="${caption}の詳細">詳細</button>`:''}</div>`;
 }
 function rememberShowcasePosition(){
   const shelf=$('showcaseShelf'),g=showcaseView.geometry;if(!shelf||!shelf.dataset.laidOut||!g||!showcaseView.rows)return;
@@ -104,6 +107,14 @@ function fitShowcaseFigures(){
   const portrait=matchMedia('(orientation:portrait)').matches,panel=modal.querySelector('.sc-filter-panel'),tabs=modal.querySelector('.sc-tabs');if(panel&&tabs)panel.style.top=(tabs.offsetTop+tabs.offsetHeight+2)+'px';
   for(const stage of modal.querySelectorAll('.sc-stage')){
     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)continue;
+    // Fit long names and dense status rows independently without resizing the crest or stage.
+    const title=stage.parentElement.querySelector('.sc-name101');
+    if(title){
+      const name=title.lastElementChild,info=title.nextElementSibling;
+      const fit=(element,room)=>element.style.transform=room<element.scrollWidth?`scaleX(${room/element.scrollWidth})`:'';
+      fit(name,name.clientWidth);
+      fit(info,title.clientWidth);
+    }
     const base=stage.querySelector('.sc-base'),scale=Math.min(w*(portrait?.74:.72)/416,h*.24/194),top=h-7*scale-227*scale,anchor=top+74*scale;
     Object.assign(base.style,{width:480*scale+'px',height:260*scale+'px',left:(w-480*scale)/2+'px',top:top+'px'});
     const plate=stage.querySelector('.sc-front-plate');if(plate){const pad=4/3,cw=stage.closest('.sc-card').clientWidth,k=Math.max(0,Math.min(cw/900,(cw-2*pad)/750,(h-2*pad)/394)),ph=136*k;Object.assign(plate.style,{width:420*k+'px',top:Math.max(1,Math.min(h-ph-1,top+185*scale-ph/2))+'px'});}
