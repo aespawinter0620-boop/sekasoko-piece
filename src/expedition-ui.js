@@ -22,7 +22,23 @@ function showFloorResult(){
     if(advancing||token!==floorGeneration||modalMode!=='floorResult'||state.phase!=='victory'||busy)return;
     if(state.player.pendingRewards?.length){clearTimeout(floorTimer);floorTimer=setTimeout(progress,150);return;}
     clearTimeout(floorTimer);floorTimer=null;advancing=true;
-    const r=commitExplorationChange(()=>Engine.advance(state));if(!r){advancing=false;toast('保存設定を確認して、次の階層へを押してね。');return;}
+    const choices=Engine.konatsuChoices(state);
+    if(choices.length){
+      openModal('konatsuChoice',`<h2 id="modalTitle">次の階に出撃する小夏を選択</h2>
+        <p>小夏は同じ陣営に1体までです。ほかの小夏も所持したまま、育成や覚醒の状態は変わりません。</p>
+        <div class="modal-actions">${choices.map(id=>{
+          const p=ownedPiece(id);
+          return `<button data-konatsu="${id}">小夏 #${id} · Lv.${Growth.level(p)} · ${starText(p)}<br>HP ${Engine.expeditionStatus(state,id).hp} / ${Growth.stats(p).hp}${p.favorite?' ♥':''}${p.locked?' ロック':''}</button>`;
+        }).join('')}</div><button id="konatsuBack">結果に戻る</button>`);
+      for(const b of modal.querySelectorAll('[data-konatsu]'))b.onclick=()=>go(b.dataset.konatsu);
+      $('konatsuBack').onclick=showFloorResult;
+      return;
+    }
+    await go();
+  };
+  const go=async id=>{
+    if(busy||state.phase!=='victory')return;
+    const r=commitExplorationChange(()=>Engine.advance(state,true,id));if(!r){advancing=false;return;}
     selectedId=selectedHandId=null;attackMode=false;closeModal();render();await presentAutomaticDescents(r.events);
   };
   const manage=()=>commitExplorationChange(()=>Engine.markFloorResult(state,true));

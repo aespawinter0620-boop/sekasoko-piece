@@ -71,9 +71,10 @@ function showcaseSlot(entry,tab){
   const exception=!catalog&&id!==state.kingId&&(health?.unavailable||!chosen&&Engine.stockOwned(state,id))?'<span class="sc-state-exception" aria-hidden="true">'+status+'</span>':'';
 
   const army=showcaseView.formationMode&&!catalog,crest=unknown?'':roleHTML098(p);
+  const shelfLabel=army||(!catalog&&showcaseView.geometry.columns===3);
   const flags=`${!catalog&&p.isNew?'<i>NEW</i>':''}${!catalog&&favorite?'<i>♥</i>':''}${!catalog&&p.locked?'<i class="sc-locked">'+Icon.mark('lock',13)+'</i>':''}`;
-  const name=army?`<b class="sc-name101">${crest}<span>${caption}</span></b>`:`<b>${caption}</b>`;
-  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}${army?'':crest}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span>${frontPlate}</span><span class="sc-caption${army?' sc-army101':''}">${name}<small>${catalog&&!unknown&&entry.acquired?Icon.mark('medal',11):''}${!catalog&&!group?subtitle.replace(/ · ★\d+$/,''):subtitle}${representative&&rank!=='KING'?` · ${starHTML(representative)}`:''}${army&&flags?`<span class="sc-flags101">${flags}</span>`:''}</small>${army?'':flags}</span></button>${army?`<button class="formation-detail090" data-formation-detail="${id}" aria-label="${caption}の詳細">詳細</button>`:''}</div>`;
+  const name=shelfLabel?`<b class="sc-name101">${crest}<span>${caption}</span></b>`:`<b>${caption}</b>`;
+  return `<div class="sc-slot ${chosen?'chosen':''} ${health?.unavailable?'sc-unavailable':''}"><button class="sc-card collection-card ${chosen?'chosen':''} ${p.type==='king'?'fixed':''} ${unknown?'sc-unknown':''}" ${action} ${unknown?'disabled':''} aria-label="${caption}${unknown?'':` ${subtitle} ${status}${id?' 個体 #'+id:''}`}" aria-pressed="${chosen}"><span class="sc-stage" data-form-key="${characterKey(p)}">${decoration}${exception}${shelfLabel?'':crest}<img class="sc-base" src="${base}" data-base-key="${baseKey}" data-base-rank="${rank}" data-base-stars="${stars}" data-base-favorite="${Number(favorite)}" data-display-id="${representative?.id||''}" alt="" draggable="false"><span class="sc-figure">${unknown?'？':characterHTML(p)}</span>${frontPlate}</span><span class="sc-caption${shelfLabel?' sc-army101':''}">${name}<small>${catalog&&!unknown&&entry.acquired?Icon.mark('medal',11):''}${!catalog&&!group?subtitle.replace(/ · ★\d+$/,''):subtitle}${representative&&rank!=='KING'?` · ${starHTML(representative)}`:''}${shelfLabel&&flags?`<span class="sc-flags101">${flags}</span>`:''}</small>${shelfLabel?'':flags}</span></button>${army?`<button class="formation-detail090" data-formation-detail="${id}" aria-label="${caption}の詳細">詳細</button>`:''}</div>`;
 }
 function rememberShowcasePosition(){
   const shelf=$('showcaseShelf'),g=showcaseView.geometry;if(!shelf||!shelf.dataset.laidOut||!g||!showcaseView.rows)return;
@@ -86,7 +87,12 @@ function toggleShowcaseFormation(id){
   if(id===state.kingId){showOwnedDetails(id);return;}
   if(!showcaseFormationEditable()){showOwnedDetails(id);return;}
   const result=applyOwnedChange(()=>Engine.setFormation(state,state.formation.includes(id)?state.formation.filter(x=>x!==id):[...state.formation,id]));
-  if(result){render();paintShowcaseShelf();}return result;
+  if(result){
+    render();
+    if(modal.querySelector('.sc-warning'))showFormation();
+    else paintShowcaseShelf();
+  }
+  return result;
 }
 function activateShowcaseCard(button,longPress=false){
   rememberShowcasePosition();
@@ -139,21 +145,38 @@ function layoutShowcaseShelf(resizing=false){
   const portrait=matchMedia('(orientation:portrait)').matches,columns=portrait?3:6,visibleRows=portrait?4:2,rowHeight=Math.max(1,shelf.clientHeight/visibleRows),old=showcaseView.geometry;
   if(resizing&&old&&old.width===shelf.clientWidth&&old.height===shelf.clientHeight&&old.columns===columns)return;
   if(resizing)rememberShowcasePosition();
-  const saved=showcaseView.positions[showcaseView.tab]||{top:0},rows=Math.max(visibleRows,Math.ceil(showcaseView.rows.length/columns));
+  const saved=showcaseView.positions[showcaseView.listKey]||{top:0},rows=Math.max(visibleRows,Math.ceil(showcaseView.rows.length/columns));
   showcaseView.geometry={columns,rowHeight,rows,width:shelf.clientWidth,height:shelf.clientHeight};shelf.style.setProperty('--sc-row-height',rowHeight+'px');shelf.firstElementChild.style.height=rows*rowHeight+'px';
   const index=showcaseView.rows.findIndex(e=>showcaseEntryKey(e)===saved.key),top=index>=0?Math.floor(index/columns)*rowHeight+(saved.offset||0):saved.top||0;
   shelf.scrollTop=Math.max(0,Math.min(top,rows*rowHeight-shelf.clientHeight));renderShowcaseWindow(true);shelf.dataset.laidOut='true';
 }
 function paintShowcaseShelf(reset=false){
   const shelf=$('showcaseShelf');if(!shelf)return;
-  if(!reset)rememberShowcasePosition();else showcaseView.positions[showcaseView.tab]={top:0};
+  if(!reset)rememberShowcasePosition();else showcaseView.positions[showcaseView.listKey]={top:0};
   showcaseView.rows=showcaseView.tab==='owned'?collectionEntries():showcaseCatalogRows();showcaseView.renderVersion++;
   $('collectionSummary').textContent=`${showcaseView.rows.length}${showcaseView.tab==='catalog'||collectionView.mode==='group'?'種類':'体'}`;
+  const empty=$('shelfEmpty102');
+  if(empty){
+    empty.hidden=showcaseView.rows.length>0;
+    if(!empty.hidden){
+      const role=collectionView.role;
+      const missing=role&&!state.roster.some(p=>roleKey098(p)===role);
+      empty.textContent=missing?`${Sekasoko.roleLabels096[role]}の手駒を所持していません。`:
+        !state.roster.length?'所持している手駒がありません。':'条件に合う手駒がありません。';
+    }
+    // Retain an active portrait filter across rotation, with a way to clear it in landscape.
+    if(collectionView.role){
+      const clear=document.createElement('button');
+      clear.className='sc-clear102';clear.textContent=Sekasoko.roleLabels096[collectionView.role]+' ×';
+      clear.onclick=()=>modal.querySelector('[data-shelf-role=""]').click();
+      $('collectionSummary').append(clear);
+    }
+  }
   const count=modal.querySelector('.formation-count');if(count)count.textContent=`手駒 ${state.formation.length}/${Engine.formationLimit(state)-1}`;
   layoutShowcaseShelf();
 }
 function bindShowcaseShelf(){
-  const shelf=$('showcaseShelf');shelf.dataset.tab=showcaseView.tab;let press=null,timer=null,canceledPress=false;
+  const shelf=$('showcaseShelf');shelf.dataset.tab=showcaseView.listKey;let press=null,timer=null,canceledPress=false;
   const cancel=()=>{clearTimeout(timer);timer=null;press=null;};showcaseView.cancelPress=cancel;
   shelf.onpointerdown=e=>{cancel();canceledPress=false;const button=e.target.closest('.sc-card');if(!button||button.disabled||e.button!==0)return;press={id:e.pointerId,x:e.clientX,y:e.clientY,button};};
   shelf.onpointermove=e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8){canceledPress=true;showcaseView.suppressUntil=performance.now()+350;cancel();}};
@@ -163,16 +186,46 @@ function bindShowcaseShelf(){
   shelf.onclick=e=>{if(e.detail>0&&performance.now()<(showcaseView.suppressUntil||0))return;const detail=e.target.closest('[data-formation-detail]');if(detail){showOwnedDetails(detail.dataset.formationDetail);return;}const button=e.target.closest('.sc-card');if(button&&!button.disabled)activateShowcaseCard(button);};
   showcaseResizeObserver.observe(shelf);
 }
-function showShowcase(tab=showcaseView.tab,reset=false,formationMode=false){
-  showcaseView.formationMode=formationMode;
+function returnToShowcase(){
+  if(showcaseView.formationMode)showFormation();else showShowcase();
+}
+function showcaseRoleBar(){
+  const buttons=['','attacker','tank','shooter','magician','healer'].map(role=>{
+    const icon=role?`<img src="${crests096[role]}" alt="" draggable="false">`:'<i aria-hidden="true"></i>';
+    return `<button data-shelf-role="${role}" aria-pressed="${collectionView.role===role}">${icon}<span>${role?Sekasoko.roleLabels096[role]:'すべて'}</span></button>`;
+  });
+  return `<nav class="sc-roles102" aria-label="ロールで絞り込み">${buttons.join('')}</nav>`;
+}
+function showShowcase(tab=showcaseView.tab,reset=false,formationMode=false,clearFilters=false){
   if(tab==='catalog'){openLibrary079();return;}
-  if(!reset)rememberShowcasePosition();if(tab==='formation')tab='owned';if(reset)showcaseView.positions[tab]={top:0};
-  if(busy||(!Engine.developmentAvailable(state)&&!homeVisible))return;if(Engine.acquisitionPending(state)){showAcquisition();return;}
+  if(busy||(!Engine.developmentAvailable(state)&&!homeVisible))return;
+  if(Engine.acquisitionPending(state)){showAcquisition();return;}
+  if(tab==='formation')tab='owned';
+  // Each list owns its filters and scroll anchor, including through detail views.
+  if(!!showcaseView.formationMode!==formationMode){
+    [collectionView,showcaseView.otherList]=[showcaseView.otherList||freshCollectionView(),collectionView];
+    [showcaseView.filters,showcaseView.otherFilters]=[!!showcaseView.otherFilters,showcaseView.filters];
+  }
+  if(clearFilters)collectionView=freshCollectionView();
+  showcaseView.formationMode=formationMode;
+  showcaseView.listKey=formationMode?'formation':tab;
+
+  if(!reset)rememberShowcasePosition();
+
   showcaseView.tab=tab;const v=collectionView,preparing=state.phase==='preparation',limit=Engine.formationLimit(state),named=Engine.namedFormationError(state),over=state.formation.length+1>limit,cat=showcaseCatalog(),stars=cat.filter(e=>e.acquired||e.royal&&e.unlocked).length;
   const species=[...new Set(Object.keys(MASTER).map(type=>OwnedData.species(type)))];
-  openModal(formationMode?'formation':tab==='catalog'?'catalog':'collection',`<header class="sc-header"><button id="showcaseClose">‹ 盤面</button><h2 id="modalTitle">${formationMode?'軍団編成':'SHOWCASE'}</h2><button id="showcaseRankInfo" aria-label="プレイヤーランク詳細">Rank.${state.player.rank}</button><button id="showcaseActionsBtn">個体操作</button><button id="collectionFusion">合成 ◇</button></header><nav class="sc-tabs" aria-label="SHOWCASE"><button id="collectionBtn" data-showcase-tab="owned" aria-selected="${tab==='owned'}">所有手駒</button><button id="showcaseFilters" aria-expanded="${showcaseView.filters}">検索・絞込 ▾</button></nav><section class="sc-filter-panel" ${showcaseView.filters?'':'hidden'}><div class="collection-modes"><button id="collectionModegroup" aria-pressed="${v.mode==='group'}">同種集約</button><button id="collectionModeindividual" aria-pressed="${v.mode==='individual'}">個体一覧</button></div><label>検索<input id="collectionSearch" type="search" autocomplete="off"></label><label>並べ替え<select id="collectionSort">${[['species','種族順'],['rank','ランク'],['level','Lv'],['hp','最大HP'],['atk','ATK'],['move','MOV'],['range','RNG'],['acquiredOrder','入手順']].map(([k,n])=>`<option value="${k}" ${v.sort===k?'selected':''}>${n}</option>`).join('')}</select></label><button id="collectionDirection">${v.direction==='desc'?'降順 ↓':'昇順 ↑'}</button><label>ランク<select id="collectionRank"><option value="">すべて</option>${['S','A','B','C','D','E','F'].map(r=>`<option ${v.rank===r?'selected':''}>${r}</option>`).join('')}</select></label><label>種族<select id="collectionSpecies"><option value="">すべて</option>${species.map(s=>`<option value="${s}" ${v.species===s?'selected':''}>${speciesName(s)}</option>`).join('')}</select></label>${tab==='owned'?[['favorite','お気に入り'],['formation','編成中'],['isNew','NEW']].map(([k,n])=>`<label><input type="checkbox" data-collection-filter="${k}" ${v[k]?'checked':''}>${n}</label>`).join(''):''}</section><div class="sc-subnav">${tab==='owned'?[['all','全手駒'],['chosen','出撃中'],['reserve','控え'],['favorite','♥ お気に入り']].map(([key,label])=>`<button data-owned-filter="${key}" aria-pressed="${key==='favorite'?v.favorite:!v.favorite&&v.listFilter===key}">${label}</button>`).join(''):['all','encountered','acquired'].map((x,i)=>`<button data-catalog-filter="${x}" aria-pressed="${showcaseView.catalogFilter===x}">${['全て','遭遇済み','永久獲得'][i]}</button>`).join('')}<span>${tab==='catalog'?`${Icon.mark('medal',11)} 完成 ${stars}/${cat.length}（永久獲得 ${cat.filter(e=>e.acquired).length}種・王形態 ${cat.filter(e=>e.royal&&e.unlocked).length}/${Sekasoko.RoyalDiscovery.keys.length}） · 遭遇 ${cat.filter(e=>e.unlocked).length}/${cat.length}`:tab==='owned'?`<b class="formation-count">手駒 ${state.formation.length}/${limit-1}</b> · 王固定`:`Rank.${state.player.rank} · 所有 ${state.roster.length+1}体`}</span>${tab==='owned'&&!preparing?`<details class="sc-results" ${state.player.pendingRewards?.length?'open':''}><summary>獲得 ${state.lastRewards.length} · 返還 ${state.lastReturns?.length||0}</summary><div class="sc-results-body"><div class="rewards">${rewardsHTML()}</div>${rankRewardsHTML()}<p>HP・出撃可否はそのまま引き継ぐ。</p></div></details>`:''}</div>${tab==='owned'&&(named||over)?`<p class="sc-warning" role="alert">${named||`王込み${limit}体以内に調整してね。`}</p>`:''}<main id="showcaseShelf" class="sc-shelf" aria-label="${tab==='owned'?'所有手駒・編成':'図鑑'}・縦スクロール"><div class="sc-scroll-space"><div id="collectionList" class="sc-grid"></div></div></main><footer id="formationActions" class="sc-footer"><button id="collectionClose">編成へ</button><span id="collectionSummary" role="status"></span>${preparing?`<label>開始<select id="startFloorSelect" aria-label="探索開始地点">${Engine.availableStarts(state).map(f=>`<option value="${f}" ${f===state.startFloor?'selected':''}>${f}F</option>`).join('')}</select></label>`:'<button id="returnHomeBtn">帰還</button>'}<button id="nextFloorBtn" class="primary" ${named||over?'disabled':''}>${preparing?'配置へ進む →':'探索へ戻る'}</button></footer>`);
-  $('showcaseClose').textContent=homeModalReturn?'‹ HOME':'‹ 盤面';$('showcaseClose').onclick=()=>formationMode&&preparing?showHome():closeModal();$('showcaseRankInfo').onclick=()=>{openModal('showcaseRank',`<h2 id="modalTitle">プレイヤーランク</h2>${playerRankHTML()}<div class="modal-actions"><button id="rankInfoBack">展示へ戻る</button></div>`);$('rankInfoBack').onclick=()=>showShowcase();};$('collectionClose').onclick=()=>showFormation();$('showcaseActionsBtn').onclick=()=>showShowcaseActions();$('collectionFusion').onclick=()=>showRankFusion();
-  modal.querySelectorAll('[data-showcase-tab]').forEach(b=>b.onclick=()=>showShowcase(b.dataset.showcaseTab));
+  const roleBar=!formationMode&&tab==='owned'&&!Sekasoko.legacy095;
+  const toHome=(formationMode&&preparing)||(homeModalReturn&&homeVisible);
+  openModal(formationMode?'formation':tab==='catalog'?'catalog':'collection',`<header class="sc-header"><button id="showcaseClose">‹ ${toHome?'HOME':'盤面'}</button><h2 id="modalTitle">${formationMode?'軍団編成':'SHOWCASE'}</h2><button id="showcaseRankInfo" aria-label="プレイヤーランク詳細">Rank.${state.player.rank}</button><button id="showcaseActionsBtn">個体操作</button><button id="collectionFusion">合成 ◇</button></header><nav class="sc-tabs" aria-label="SHOWCASE"><button id="collectionBtn" data-showcase-tab="owned" aria-selected="${tab==='owned'}">所有手駒</button><button id="showcaseFilters" aria-expanded="${showcaseView.filters}">検索・絞込 ▾</button></nav><section class="sc-filter-panel" ${showcaseView.filters?'':'hidden'}><div class="collection-modes"><button id="collectionModegroup" aria-pressed="${v.mode==='group'}">同種集約</button><button id="collectionModeindividual" aria-pressed="${v.mode==='individual'}">個体一覧</button></div><label>検索<input id="collectionSearch" type="search" autocomplete="off"></label><label>並べ替え<select id="collectionSort">${[['species','種族順'],['rank','ランク'],['level','Lv'],['hp','最大HP'],['atk','ATK'],['move','MOV'],['range','RNG'],['acquiredOrder','入手順']].map(([k,n])=>`<option value="${k}" ${v.sort===k?'selected':''}>${n}</option>`).join('')}</select></label><button id="collectionDirection">${v.direction==='desc'?'降順 ↓':'昇順 ↑'}</button><label>ランク<select id="collectionRank"><option value="">すべて</option>${['S','A','B','C','D','E','F'].map(r=>`<option ${v.rank===r?'selected':''}>${r}</option>`).join('')}</select></label><label>種族<select id="collectionSpecies"><option value="">すべて</option>${species.map(s=>`<option value="${s}" ${v.species===s?'selected':''}>${speciesName(s)}</option>`).join('')}</select></label>${tab==='owned'?[['favorite','お気に入り'],['formation','編成中'],['isNew','NEW']].map(([k,n])=>`<label><input type="checkbox" data-collection-filter="${k}" ${v[k]?'checked':''}>${n}</label>`).join(''):''}</section><div class="sc-subnav">${tab==='owned'?[['all','全手駒'],['chosen','出撃中'],['reserve','控え'],['favorite','♥ お気に入り']].map(([key,label])=>`<button data-owned-filter="${key}" aria-pressed="${key==='favorite'?v.favorite:!v.favorite&&v.listFilter===key}">${label}</button>`).join(''):['all','encountered','acquired'].map((x,i)=>`<button data-catalog-filter="${x}" aria-pressed="${showcaseView.catalogFilter===x}">${['全て','遭遇済み','永久獲得'][i]}</button>`).join('')}<span>${tab==='catalog'?`${Icon.mark('medal',11)} 完成 ${stars}/${cat.length}（永久獲得 ${cat.filter(e=>e.acquired).length}種・王形態 ${cat.filter(e=>e.royal&&e.unlocked).length}/${Sekasoko.RoyalDiscovery.keys.length}） · 遭遇 ${cat.filter(e=>e.unlocked).length}/${cat.length}`:tab==='owned'?`<b class="formation-count">手駒 ${state.formation.length}/${limit-1}</b> · 王固定`:`Rank.${state.player.rank} · 所有 ${state.roster.length+1}体`}</span>${tab==='owned'&&!preparing?`<details class="sc-results" ${state.player.pendingRewards?.length?'open':''}><summary>獲得 ${state.lastRewards.length} · 返還 ${state.lastReturns?.length||0}</summary><div class="sc-results-body"><div class="rewards">${rewardsHTML()}</div>${rankRewardsHTML()}<p>HP・出撃可否はそのまま引き継ぐ。</p></div></details>`:''}</div>${formationMode&&(named||over)?`<p class="sc-warning" role="alert">${named||`王込み${limit}体以内に調整してね。`}</p>`:''}${roleBar?showcaseRoleBar():''}<main id="showcaseShelf" class="sc-shelf" aria-label="${tab==='owned'?'所有手駒・編成':'図鑑'}・縦スクロール"><div class="sc-scroll-space"><div id="collectionList" class="sc-grid"></div></div>${roleBar?'<p id="shelfEmpty102" role="status" hidden></p>':''}</main><footer id="formationActions" class="sc-footer"><button id="collectionClose">編成へ</button><span id="collectionSummary" role="status"></span>${preparing?`<label>開始<select id="startFloorSelect" aria-label="探索開始地点">${Engine.availableStarts(state).map(f=>`<option value="${f}" ${f===state.startFloor?'selected':''}>${f}F</option>`).join('')}</select></label>`:'<button id="returnHomeBtn">帰還</button>'}<button id="nextFloorBtn" class="primary" ${formationMode&&(named||over)?'disabled':''}>${preparing?'配置へ進む →':'探索へ戻る'}</button></footer>`);
+  $('showcaseClose').onclick=()=>formationMode&&preparing?showHome():closeModal();$('showcaseRankInfo').onclick=()=>{openModal('showcaseRank',`<h2 id="modalTitle">プレイヤーランク</h2>${playerRankHTML()}<div class="modal-actions"><button id="rankInfoBack">${showcaseView.formationMode?'軍団編成':'展示'}へ戻る</button></div>`);$('rankInfoBack').onclick=returnToShowcase;};$('collectionClose').onclick=()=>showFormation();$('showcaseActionsBtn').onclick=()=>showShowcaseActions();$('collectionFusion').onclick=()=>showRankFusion();
+  modal.querySelectorAll('[data-showcase-tab]').forEach(b=>b.onclick=()=>showShowcase(b.dataset.showcaseTab,false,formationMode));
+  const roles=modal.querySelectorAll('[data-shelf-role]');
+  roles.forEach(b=>b.onclick=()=>{
+    if(v.role===b.dataset.shelfRole)return;
+    v.role=b.dataset.shelfRole;
+    roles.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+    paintShowcaseShelf(true);
+  });
   $('showcaseFilters').onclick=()=>{showcaseView.filters=!showcaseView.filters;showShowcase(tab,false,formationMode);};$('collectionSearch').value=v.query;
   const refresh=()=>paintShowcaseShelf(true);$('collectionSearch').oninput=e=>{v.query=e.target.value;refresh();};
   for(const[id,k]of [['collectionSort','sort'],['collectionRank','rank'],['collectionSpecies','species']])$(id).onchange=e=>{v[k]=e.target.value;refresh();};
@@ -190,12 +243,12 @@ function showShowcase(tab=showcaseView.tab,reset=false,formationMode=false){
 function showShowcaseActions(page=0){
   const rows=[state.king,...state.roster],pages=Math.max(1,Math.ceil(rows.length/24));page=Math.min(page,pages-1);
   openModal('showcaseActions',`<div class="eyebrow">FORMATION / SELECT AN INDIVIDUAL</div><h2 id="modalTitle">操作する個体を選択</h2><p>実個体を選ぶと詳細・鑑賞・お気に入り・ロックを操作。王固定・NAMED制限・探索中の編成固定はそのまま。</p><div class="showcase-action-list">${rows.slice(page*24,(page+1)*24).map(p=>`<button data-action-owned="${p.id}">${faceHTML(p)}<span><b>${characterInfo(p).name} #${p.id}</b><small>Lv.${Growth.level(p)} · ${starHTML(p)} · ${p.id===state.kingId?'王固定':state.formation.includes(p.id)?'出撃中':'控え'}<br>個体詳細へ ›</small></span></button>`).join('')}</div><div class="modal-actions"><button id="actionBack">SHOWCASEへ戻る</button><button id="actionPrev" ${page?'':'disabled'}>前へ</button><span>${page+1}/${pages}</span><button id="actionNext" ${page+1<pages?'':'disabled'}>次へ</button></div>`);
-  modal.querySelectorAll('[data-action-owned]').forEach(b=>b.onclick=()=>showOwnedDetails(b.dataset.actionOwned));$('actionBack').onclick=()=>showShowcase();$('actionPrev').onclick=()=>showShowcaseActions(page-1);$('actionNext').onclick=()=>showShowcaseActions(page+1);
+  modal.querySelectorAll('[data-action-owned]').forEach(b=>b.onclick=()=>showOwnedDetails(b.dataset.actionOwned));$('actionBack').onclick=returnToShowcase;$('actionPrev').onclick=()=>showShowcaseActions(page-1);$('actionNext').onclick=()=>showShowcaseActions(page+1);
 }
 function showIndividualPicker(type,page=0,intent='detail'){
   if(busy||!Engine.developmentAvailable(state))return;const rows=matchingOwned(type),pages=Math.max(1,Math.ceil(rows.length/24));page=Math.min(page,pages-1);
-  openModal('individualPicker',`<div class="eyebrow">SELECT AN INDIVIDUAL</div><h2 id="modalTitle">${MASTER[type].name} · 個体選択</h2><p>${intent==='formation'&&showcaseFormationEditable()?'出撃／控えを切り替える個体IDを選んでね。':'詳細を開く個体IDを選んでね。'}</p><div class="collection-grid">${rows.slice(page*24,(page+1)*24).map(p=>`<button class="collection-card" data-owned-id="${p.id}">${faceHTML(p)}<b>#${p.id}</b><span>Lv.${Growth.level(p)} · ${starHTML(p)} · ${p.favorite?'♥':''}${p.locked?Icon.mark('lock',13):''} · ${state.formation.includes(p.id)?'出撃中':'控え'}</span></button>`).join('')}</div><div class="modal-actions"><button id="individualBack">展示へ戻る</button><button id="individualPrevious" ${page?'':'disabled'}>前へ</button><span>${page+1}/${pages}</span><button id="individualNext" ${page+1<pages?'':'disabled'}>次へ</button></div>`);
-  modal.querySelectorAll('[data-owned-id]').forEach(b=>b.onclick=event=>{if(event.detail>0&&performance.now()<(showcaseView.suppressUntil||0))return;if(intent==='formation'&&showcaseFormationEditable()&&b.dataset.ownedId!==state.kingId){if(toggleShowcaseFormation(b.dataset.ownedId))showIndividualPicker(type,page,intent);}else showOwnedDetails(b.dataset.ownedId);});$('individualBack').onclick=()=>showShowcase();$('individualPrevious').onclick=()=>showIndividualPicker(type,page-1,intent);$('individualNext').onclick=()=>showIndividualPicker(type,page+1,intent);
+  openModal('individualPicker',`<div class="eyebrow">SELECT AN INDIVIDUAL</div><h2 id="modalTitle">${MASTER[type].name} · 個体選択</h2><p>${intent==='formation'&&showcaseFormationEditable()?'出撃／控えを切り替える個体IDを選んでね。':'詳細を開く個体IDを選んでね。'}</p><div class="collection-grid">${rows.slice(page*24,(page+1)*24).map(p=>`<button class="collection-card" data-owned-id="${p.id}">${faceHTML(p)}<b>#${p.id}</b><span>Lv.${Growth.level(p)} · ${starHTML(p)} · ${p.favorite?'♥':''}${p.locked?Icon.mark('lock',13):''} · ${state.formation.includes(p.id)?'出撃中':'控え'}</span></button>`).join('')}</div><div class="modal-actions"><button id="individualBack">${showcaseView.formationMode?'軍団編成':'展示'}へ戻る</button><button id="individualPrevious" ${page?'':'disabled'}>前へ</button><span>${page+1}/${pages}</span><button id="individualNext" ${page+1<pages?'':'disabled'}>次へ</button></div>`);
+  modal.querySelectorAll('[data-owned-id]').forEach(b=>b.onclick=event=>{if(event.detail>0&&performance.now()<(showcaseView.suppressUntil||0))return;if(intent==='formation'&&showcaseFormationEditable()&&b.dataset.ownedId!==state.kingId){if(toggleShowcaseFormation(b.dataset.ownedId))showIndividualPicker(type,page,intent);}else showOwnedDetails(b.dataset.ownedId);});$('individualBack').onclick=returnToShowcase;$('individualPrevious').onclick=()=>showIndividualPicker(type,page-1,intent);$('individualNext').onclick=()=>showIndividualPicker(type,page+1,intent);
 }
 function fitShowcaseGallery(){
   const stage=modal.querySelector('.sc-gallery'),img=stage?.querySelector('img');if(!img)return;
@@ -206,7 +259,13 @@ function fitShowcaseGallery(){
 function showShowcaseDetails(p,readOnly=false,key=null){
   const m=characterInfo(p),id=p.id,health=readOnly?{hp:Growth.stats(p).hp}:Engine.expeditionStatus(state,id),stats=Growth.stats(p),chosen=!readOnly&&(id===state.kingId||state.formation.includes(id));
   openModal(readOnly?'catalogPiece':'ownedPiece',`<header class="sc-header"><button id="backToCollection">‹ 展示へ</button><h2 id="modalTitle">${m.name}</h2><button id="closeDetailsBtn" aria-label="展示へ戻る">×</button></header><div class="sc-detail-layout"><div class="sc-art-panel"><div class="sc-gallery" aria-label="${m.name}の鑑賞">${characterHTML(p,showcaseView.media)}</div><div class="sc-media-roles">${['art','piece','face','attack'].map(role=>`<button data-showcase-role="${role}" aria-pressed="${showcaseView.media===role}">${role[0].toUpperCase()+role.slice(1)}</button>`).join('')}</div></div><section class="sc-detail-copy">${roleHTML098(p,'detail')}<div class="sc-detail-identity"><b>${rankText(p)} ${m.named?' · NAMED':''}</b><span>${readOnly?'図鑑・種類別基礎性能':`個体 #${id}`}</span></div><h3>Lv.${Growth.level(p)} · ${starHTML(p)}</h3><p>${readOnly?'鑑賞専用 · 所有個体の操作はできない':`EXP ${p.exp||0}/${Growth.required(p)} · 結晶 ${state.crystals||0} EXP`}</p><div class="detail-stats"><span>HP<b>${health.hp} / ${stats.hp}</b></span><span>ATK<b>${stats.atk}</b></span><span>MOV<b>${m.move}</b></span><span>RNG<b>${m.range}</b></span></div>${skillBrief098(p)}<div class="sc-skill-info">${passiveDetailsHTML(p)}${showcaseSkillKeys(p).map(k=>`<details><summary>必殺 · ${SKILLS[k].name}</summary><p>${SKILLS[k].description}</p>${skillRangeHTML(SKILLS[k])}</details>`).join('')||'<p>必殺未設定</p>'}</div>${readOnly?`<p>${p.type==='king'?(key==='valkyrie'?'降臨済み':'初期解放'):showcaseCatalog().find(e=>e.key===key)?.acquired?Icon.mark('medal',11)+' 永久獲得':'遭遇済み'} · 個体の覚醒★とは独立</p>`:`<div class="owned-actions"><button id="ownedTrain" class="primary">Lv強化 ›</button><button id="ownedAwaken" ${p.type==='king'?'disabled':''}>覚醒 ›</button><button id="ownedFormation" ${p.type==='king'||state.expeditionParty?.fixedIds&&!state.expeditionParty.ended||!chosen&&health.unavailable?'disabled':''}>${p.type==='king'?'王は固定編成':chosen?'編成から外す':'編成に追加'}</button><button id="ownedFavorite" aria-pressed="${p.favorite}">${p.favorite?'♥':'♡'} お気に入り</button><button id="ownedLock" aria-pressed="${p.locked}">${Icon.mark('lock',14)} ${p.locked?'ロック中':'ロックなし'}</button></div><p class="owned-note">${health.unavailable?'この探索では出撃不可。新規探索で復帰。':chosen?'編成中。':'控え。'} ロック・お気に入り・編成中は素材から保護。覚醒は素材EXP継承、ランクアップ合成はEXP非継承。</p>`}</section></div>${readOnly?'':'<footer class="sc-detail-footer"><button id="ownedDetailBack">展示へ戻る</button></footer>'}`);
-  const fromFormation=!!showcaseView.formationMode,backToShowcase=()=>fromFormation?showFormation():showShowcase();$('backToCollection').onclick=$('closeDetailsBtn').onclick=backToShowcase;if(!readOnly)$('ownedDetailBack').onclick=backToShowcase;
+  if(showcaseView.formationMode){
+    $('backToCollection').textContent='‹ 編成へ';
+    $('closeDetailsBtn').setAttribute('aria-label','軍団編成へ戻る');
+    if(!readOnly)$('ownedDetailBack').textContent='軍団編成へ戻る';
+  }
+  $('backToCollection').onclick=$('closeDetailsBtn').onclick=returnToShowcase;
+  if(!readOnly)$('ownedDetailBack').onclick=returnToShowcase;
   modal.querySelectorAll('[data-showcase-role]').forEach(b=>b.onclick=()=>{showcaseView.media=b.dataset.showcaseRole;showShowcaseDetails(p,readOnly,key);});
   if(!readOnly){for(const[button,prop]of [['ownedFavorite','favorite'],['ownedLock','locked']])$(button).onclick=()=>{p[prop]=!p[prop];saveState();showOwnedDetails(id);};$('ownedAwaken').onclick=()=>showAwakening(id);$('ownedTrain').onclick=()=>showTraining(id,()=>showOwnedDetails(id));$('ownedFormation').onclick=()=>{const r=applyOwnedChange(()=>Engine.setFormation(state,state.formation.includes(id)?state.formation.filter(x=>x!==id):[...state.formation,id]));if(r)showOwnedDetails(id);};}
   for(const id of ['ownedTrain','ownedAwaken','ownedFormation'])$(id)?.remove();
