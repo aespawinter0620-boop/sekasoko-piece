@@ -1,4 +1,8 @@
-# セカソコ！ VER.100
+# セカソコ！ VER.101
+
+支援に参加した駒の目元帯が、最初の一撃に合わせて左から滑り込みます。7人目以降も新しい帯だけが動き、HIT数と倍率は右上に残ります。
+
+軍団編成では、台座の下に小さな紋章と名前が並びます。王の目印は名前の左の王冠です。ランクやLv、★とNEW・お気に入り・ロックは2行目で確認できます。
 
 敵は王を含めて1Fは2体、10Fは6体、70F以降は12体です。通常攻撃や敵単体への攻撃必殺から支援が続くと、参加した順に目元が6段まで並びます。7人目からは上の段から順に入れ替わります。
 
@@ -426,7 +430,7 @@ npm run check       # 正常版全ファイル・PC復元内容・Git容量を�
 npm run package:site # _site/へ通常版だけ配布準備
 ```
 
-PC版は[VER.100ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.100/sekasoko_piece_ver100.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
+PC版は[VER.101ダウンロード](https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.101/sekasoko_piece_ver101.html)から保存し、PCブラウザでHTMLを直接開く。通常版と同じゲーム／画像／画質で、追加素材ファイルは不要。過去タグは保持し、以後も版ごとにReleaseへ保存する。`.github/workflows/portable-release.yml`を保存タグ指定で起動すると、同じコミットの必須CI通過を確認し、素材無変更のPC版を生成・照合してReleaseへ配布する。配布済みassetを上書きしない。通常版の初回保存にPC版・原本・開発資料を含めない。既存archive用WebP公開パスは維持する。iPhone実機の機内モード起動は、オンラインで全保存→完全終了→機内モード→ホーム画面から再起動の順で確認する。
 
 
 ## VER.086 任意更新と黄金起動画面

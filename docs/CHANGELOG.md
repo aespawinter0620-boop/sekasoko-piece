@@ -1281,3 +1281,25 @@ main CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/5279
 PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.100/sekasoko_piece_ver100.html （140,742,725 bytes、SHA-256 9f4fd5cf7264a86f3db7098cea47ba480bfa36032f2a98891f7f0c0f20bb2f94）。公開ファイルとローカル生成物の一致を確認。単一HTMLをローカルHTTPで開き、外部通信なしで通常開始・1手・敵応答・保存再読込まで確認した。
 
 実機iPhone・Safari、実際のホーム画面追加、PCのfile://直接起動、利用者本人のセーブでの移行は未確認。
+
+## VER.101 支援の目元帯のスライドと軍団編成の紋章（Issue #118）— 2026年12月31日
+
+VER.100（v0.0.100）を継承。検証済みコミット 91e05d7b04b944c663ac4380a3673b797d7ad364 に注釈付きタグ v0.0.101 を付け、通常Web・PC保存版・ホーム画面追加用の名前をVER.101に統一した。アイコンと既存素材、セーブ形式、ゲーム進行を維持し、バックアップのゲーム版を0.0.101に更新した。VER.100で作った検証用の探索セーブを両版で読み込み、結果が一致することと旧バックアップが読込検査を通ることを確認した。
+
+実行支援の初Hitで、新しい目元帯全体が画面左外から右へ滑り込み、定位置の手前で減速して止まる。先端の細い光は入場中だけ表示する。縦横6段の位置・正式Faceの切り抜き・味方青と敵赤を維持し、7人目から1段ずつ循環して置き換える。HIT数と倍率は最上段右に固定した。
+
+通常120ms、技演出高速60msをそれぞれ戦闘速度で一度だけ割り、攻撃と並行して再生する。演出OFF・低減動作では数値だけを残す。支援の発生条件・参加順・攻撃判定・乱数・倍率・待ち時間を維持した。反撃支援、総ダメージ、音や振動は追加していない。
+
+軍団編成の手駒一覧だけに採用見本v02の棚札配置を適用した。台座下の1行目は小さな紋章と名前を中央揃えにし、王は名前の左に王冠を1個置く。2行目はランク・Lv・★や王の専用表記、NEW・お気に入り・ロック。行ごとに幅を調整し、絵・台座・詳細ボタン・タップ領域は維持した。通常のSHOWCASE・図鑑・育成・絞り込みに変更はない。見本そのものは組み込んでいない。
+
+Chromiumで縦440×956・横956×440の支援1・6・7・8人目を確認した。既存の段と数値位置は動かず、左外からの入場と停止時の光の消去、速度補正、OFF・低減時の数値、回転時の消去を確認した。軍団編成では幅320pxも含め、王冠、長い名前、状態マーク、編成切替と独立詳細を確認した。通常SHOWCASEでは紋章が従来の位置に残る。
+
+生成一致と必須CI（戦闘、パッシブ予測照合、捕獲個体・精算、UI、回転・表示）に合格。mainの検証・梱包・Pages公開、タグの検証とPC保存版の配布が成功した。
+
+main CI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52980823633 ／タグCI https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52982566577 ／PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/actions/runs/52982565838
+
+通常版 https://aespawinter0620-boop.github.io/sekasoko-piece/ の起動HTML・manifest・起動データ・ゲーム本体・代表素材が検証済みファイルと一致。初回保存対象は1,663ファイル、122,333,888 bytes。VER.100と比較し、起動HTMLと本体以外の1,661ファイルは同一。
+
+PC保存版 https://github.com/aespawinter0620-boop/sekasoko-piece/releases/download/v0.0.101/sekasoko_piece_ver101.html （140,743,875 bytes、SHA-256 dd4dae50d6211cda49f7b8bfcc40c6ba4a3f672da8601a7c350f3070bb4ff876）。公開ファイルがローカル生成物と一致。ローカルHTTPで通常開始・1手・敵応答・保存再読込まで外部通信なしで確認した。
+
+実機iPhone・Safari、実際のホーム画面追加、PCのfile://直接起動、利用者本人のセーブでの確認は未実施。
