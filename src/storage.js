@@ -17,6 +17,8 @@ function rulesFor(data){
   if(v!==data.exploration?.roleVersion096||v!==undefined&&v!==96)throw Error('Invalid rules');
   const version=data.exploration?.rules100;
   if(version!==undefined&&(version!==100||v!==96))throw Error('Invalid expedition rules');
+  const enemyRules=data.exploration?.enemyRules104;
+  if(enemyRules!==undefined&&(enemyRules!==104||version!==100))throw Error('Invalid enemy rules');
   if(v!==96)return oldRules();
   return version===100?current:(previous099 ||= createRules096(false,true));
 }
@@ -219,7 +221,7 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
-const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.103',maxBytes:64*1024*1024});
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.104',maxBytes:64*1024*1024});
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -296,7 +298,7 @@ function inspectBackup(text){
     need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
     need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
     const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
-    need(envelope.gameVersion===BACKUP_INFO.gameVersion||["0.0.84","0.0.84.1","0.0.84.2","0.0.85","0.0.86","0.0.86.1","0.0.87","0.0.87.1","0.0.88","0.0.89","0.0.89.1","0.0.90","0.0.90.1","0.0.90.2","0.0.90.3","0.0.91","0.0.91.1","0.0.92","0.0.93","0.0.94","0.0.95","0.0.96","0.0.97","0.0.98","0.0.99","0.0.100","0.0.101","0.0.102"].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(envelope.gameVersion===BACKUP_INFO.gameVersion||["0.0.84","0.0.84.1","0.0.84.2","0.0.85","0.0.86","0.0.86.1","0.0.87","0.0.87.1","0.0.88","0.0.89","0.0.89.1","0.0.90","0.0.90.1","0.0.90.2","0.0.90.3","0.0.91","0.0.91.1","0.0.92","0.0.93","0.0.94","0.0.95","0.0.96","0.0.97","0.0.98","0.0.99","0.0.100","0.0.101","0.0.102","0.0.103"].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
     need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
     validateRecord(envelope.record);
     const decoded=decodeRecord(JSON.stringify(envelope.record),rulesFor(envelope.record));

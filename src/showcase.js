@@ -189,10 +189,10 @@ function bindShowcaseShelf(){
 function returnToShowcase(){
   if(showcaseView.formationMode)showFormation();else showShowcase();
 }
-function showcaseRoleBar(){
+function showcaseRoleBar(selectedRole=collectionView.role){
   const buttons=['','attacker','tank','shooter','magician','healer'].map(role=>{
     const icon=role?`<img src="${crests096[role]}" alt="" draggable="false">`:'<i aria-hidden="true"></i>';
-    return `<button data-shelf-role="${role}" aria-pressed="${collectionView.role===role}">${icon}<span>${role?Sekasoko.roleLabels096[role]:'すべて'}</span></button>`;
+    return `<button data-shelf-role="${role}" aria-pressed="${selectedRole===role}">${icon}<span>${role?Sekasoko.roleLabels096[role]:'すべて'}</span></button>`;
   });
   return `<nav class="sc-roles102" aria-label="ロールで絞り込み">${buttons.join('')}</nav>`;
 }

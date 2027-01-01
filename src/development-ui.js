@@ -1,6 +1,6 @@
 // Dedicated development screens share Engine transactions with the battle tray.
 let fusionSort090='default';
-const developmentView090={training:{sort:'species',query:'',page:0},awakening:{sort:'species',query:'',page:0}};
+const developmentView090={training:{sort:'species',query:'',role:'',page:0},awakening:{sort:'species',query:'',role:'',page:0}};
 let awakeningView090={baseId:null,sort:'levelAsc',onlySelected:false,scroll:0,page:0};
 const developmentOwned090=()=>[state.king,...state.roster];
 function developmentSort090(rows,sort){return rows.slice().sort(sort==='species'?Sekasoko.speciesCompare:sort==='levelAsc'?(a,b)=>Growth.level(a)-Growth.level(b)||(a.acquiredOrder||0)-(b.acquiredOrder||0):sort==='levelDesc'?(a,b)=>Growth.level(b)-Growth.level(a)||(a.acquiredOrder||0)-(b.acquiredOrder||0):sort==='starAsc'?(a,b)=>Growth.stars(a)-Growth.stars(b)||(a.acquiredOrder||0)-(b.acquiredOrder||0):sort==='starDesc'?(a,b)=>Growth.stars(b)-Growth.stars(a)||(a.acquiredOrder||0)-(b.acquiredOrder||0):(a,b)=>(a.acquiredOrder||0)-(b.acquiredOrder||0));}
@@ -14,13 +14,53 @@ function fitDevelopment094(){if(!modal.classList.contains('development090'))retu
 const developmentResize094=new ResizeObserver(()=>requestAnimationFrame(fitDevelopment094));developmentResize094.observe(modal);
 
 function awakeningPossible090(base){if(base.type==='king'||!Engine.canDevelop(state,base.id)||Growth.stars(base)>=10)return false;const child=state.roster.find(p=>p.id!==base.id&&p.type===base.type&&!Engine.materialError(state,p.id,'awakening'));if(!child)return false;const preview=Engine.awakeningPreview(state,base.id,[child.id]);return preview.ok&&preview.to>preview.from;}
-function showDevelopment090(kind){
+function showDevelopment090(kind,restoreScroll=0){
  if(busy||!Engine.developmentAvailable(state))return;
- const v=developmentView090[kind],q=v.query.trim().normalize('NFKC').toLowerCase(),all=developmentOwned090().filter(p=>Engine.canDevelop(state,p.id)),possible=new Set(all.filter(awakeningPossible090).map(p=>p.type));
- const eligible=all.filter(p=>kind!=='awakening'||awakeningPossible090(p)),rows=developmentSort090(eligible.filter(p=>(!q||(characterInfo(p).name+' '+p.id).normalize('NFKC').toLowerCase().includes(q))),v.sort),pages=Math.max(1,Math.ceil(rows.length/24));v.page=Math.max(0,Math.min(v.page,pages-1));
- openModal('development',`<header><div class="eyebrow">GROW YOUR COMPANION</div><h2 id="modalTitle">${kind==='training'?'強化する個体':'覚醒の親を選択'}</h2><p>${kind==='awakening'?'覚醒可能 '+possible.size+'種類 · 残す親と、同種の子を選択':'経験の結晶 '+(state.crystals||0)+' EXP · 対象と成長を確認'}</p></header><nav class="development-toolbar090"><label>検索<input id="developmentQuery090" value="${libraryEscape079(v.query)}" type="search"></label><label>並べ替え<select id="developmentSort090">${developmentSortOptions090(v.sort)}</select></label></nav><div class="development-scroll090 development-grid094">${rows.slice(v.page*24,(v.page+1)*24).map(p=>developmentCard090(p,{role:kind==='awakening'?'残す親':'強化対象',attribute:`data-development-owned="${p.id}"`})).join('')||`<section class="development-empty094"><h3>${eligible.length?'検索結果は0体です':kind==='awakening'?'覚醒できる親はまだいません':'強化できる個体がいません'}</h3><p>${eligible.length?'検索を消すか、条件を変えてください。':kind==='awakening'?'覚醒には★10未満の非王の親と、消費できる同種の子が必要です。ロック・編成などの素材条件も確認してください。':'育成可能な所持個体と探索の状態を確認し、HOMEから入り直してください。'}</p><button id="developmentEmpty094">${eligible.length?'検索を消す':kind==='awakening'?'強化を確認する':'戻る'}</button></section>`}</div><footer class="development-footer090"><button id="developmentBack090">${homeVisible?'HOMEへ':'戻る'}</button><button id="developmentPrev090" ${v.page?'':'disabled'}>前へ</button><span>${v.page+1}/${pages}</span><button id="developmentNext090" ${v.page+1<pages?'':'disabled'}>次へ</button></footer>`);
- for(const id of ['developmentPrev090','developmentNext090'])$(id).hidden=!rows.length;const empty=$('developmentEmpty094');if(empty)empty.onclick=()=>{if(eligible.length){v.query='';v.page=0;showDevelopment090(kind);}else if(kind==='awakening')showDevelopment090('training');else closeModal();};requestAnimationFrame(fitDevelopment094);$('developmentBack090').onclick=closeModal;$('developmentQuery090').onchange=e=>{v.query=e.target.value;v.page=0;showDevelopment090(kind);};$('developmentSort090').onchange=e=>{v.sort=e.target.value;v.page=0;showDevelopment090(kind);};for(const[id,n]of [['developmentPrev090',-1],['developmentNext090',1]])$(id).onclick=()=>{v.page+=n;showDevelopment090(kind);};
- for(const b of modal.querySelectorAll('[data-development-owned]'))b.onclick=()=>{const id=b.dataset.developmentOwned;kind==='training'?showTraining(id,()=>showDevelopment090(kind)):showAwakening(id,[],()=>showDevelopment090(kind));};
+ const v=developmentView090[kind],parent=kind==='awakening';
+ const all=developmentOwned090().filter(p=>Engine.canDevelop(state,p.id));
+ const eligible=parent?all.filter(awakeningPossible090):all;
+ const label=parent?'覚醒の親を選択':'強化する個体';
+ const hint=parent?'覚醒可能 '+new Set(eligible.map(p=>p.type)).size+'種類 · 残す親と、同種の子を選択':'経験の結晶 '+(state.crystals||0)+' EXP · 対象と成長を確認';
+ openModal('development',`<header><div class="eyebrow">GROW YOUR COMPANION</div><h2 id="modalTitle">${label} <span id="developmentRole104"></span></h2><p>${hint}</p></header>
+   <nav class="development-toolbar090"><label>検索<input id="developmentQuery090" value="${libraryEscape079(v.query)}" type="search"></label><label>並べ替え<select id="developmentSort090">${developmentSortOptions090(v.sort)}</select></label></nav>
+   ${Sekasoko.legacy095?'':showcaseRoleBar(v.role)}
+   <div class="development-scroll090 development-grid094"></div>
+   <footer class="development-footer090"><button id="developmentBack090">${homeVisible?'HOMEへ':'戻る'}</button><button id="developmentPrev090">前へ</button><span id="developmentPage104"></span><button id="developmentNext090">次へ</button></footer>`);
+ const grid=modal.querySelector('.development-grid094'),roles=modal.querySelectorAll('[data-shelf-role]');
+ const query=$('developmentQuery090'),prev=$('developmentPrev090'),next=$('developmentNext090');
+ function refresh(scroll=0){
+   const q=v.query.trim().normalize('NFKC').toLowerCase(),role=roles.length?v.role:'';
+   const matches=eligible.filter(p=>(!role||roleKey098(p)===role)&&(!q||(characterInfo(p).name+' '+p.id).normalize('NFKC').toLowerCase().includes(q)));
+   const rows=developmentSort090(matches,v.sort),pages=Math.max(1,Math.ceil(rows.length/24));
+   v.page=Math.max(0,Math.min(v.page,pages-1));
+   for(const b of roles)b.setAttribute('aria-pressed',String(b.dataset.shelfRole===role));
+   $('developmentRole104').textContent=roles.length?(Sekasoko.roleLabels096[role]||'すべて')+' · '+rows.length+'体':'';
+   $('developmentPage104').textContent=rows.length?`${v.page+1}/${pages}`:'';
+   prev.hidden=next.hidden=!rows.length;prev.disabled=!v.page;next.disabled=v.page+1>=pages;
+   grid.innerHTML=rows.slice(v.page*24,(v.page+1)*24).map(p=>developmentCard090(p,{role:parent?'残す親':'強化対象',attribute:`data-development-owned="${p.id}"`})).join('');
+   if(!rows.length){
+     const none=parent?'覚醒できる親はまだいません':'強化できる個体がいません';
+     const advice=parent?'覚醒には★10未満の非王の親と、消費できる同種の子が必要です。ロック・編成などの素材条件も確認してください。':'育成可能な所持個体と探索の状態を確認し、HOMEから入り直してください。';
+     grid.innerHTML=`<section class="development-empty094"><h3>${eligible.length?'検索結果は0体です':none}</h3><p>${eligible.length?'ロールや検索条件を変えてください。':advice}</p><button id="developmentEmpty094">${eligible.length?'条件をクリア':parent?'強化を確認する':'戻る'}</button></section>`;
+     $('developmentEmpty094').onclick=()=>{
+       if(!eligible.length)return parent?showDevelopment090('training'):closeModal();
+       query.value=v.query=v.role='';v.page=0;refresh();
+     };
+   }
+   grid.scrollTop=scroll;requestAnimationFrame(fitDevelopment094);
+ }
+ for(const b of roles)b.onclick=()=>{if(v.role!==b.dataset.shelfRole){v.role=b.dataset.shelfRole;v.page=0;refresh();}};
+ query.oninput=query.onchange=()=>{if(v.query!==query.value){v.query=query.value;v.page=0;refresh();}};
+ $('developmentSort090').onchange=e=>{v.sort=e.target.value;v.page=0;refresh();};
+ prev.onclick=()=>{v.page--;refresh();};next.onclick=()=>{v.page++;refresh();};
+ $('developmentBack090').onclick=closeModal;
+ grid.onclick=e=>{
+   const id=e.target.closest('[data-development-owned]')?.dataset.developmentOwned;
+   if(!id)return;
+   const scroll=grid.scrollTop,back=()=>showDevelopment090(kind,scroll);
+   if(parent)showAwakening(id,[],back);else showTraining(id,back);
+ };
+ refresh(restoreScroll);
 }
 function showAwakening(baseId,chosen=[],backTo=null){
  const base=ownedPiece(baseId),first=Engine.awakeningPreview(state,baseId,chosen);if(!first.ok){toast(first.error);return;}

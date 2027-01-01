@@ -3,8 +3,8 @@ const ItemMaster089=Sekasoko.ITEM_MASTER;
 let itemPane089=false,itemChoice089=null,itemTarget089=null,itemScroll089={left:0,top:0};
 const itemEscape089=libraryEscape079;
 function closeItems089(){itemPane089=false;itemChoice089=itemTarget089=null;paintItems089();}
-function openItems089(){if(busy||state.phase!=='player')return;itemPane089=true;attackMode=false;itemChoice089=itemTarget089=null;paintItems089();}
-function itemSelection089(id){itemChoice089=id;const targets=Engine.itemTargets(state,id,selectedId);itemTarget089=targets.some(p=>p.id===itemTarget089)?itemTarget089:targets[0]?.id||null;paintItems089();}
+function openItems089(){if(busy||state.phase!=='player')return;itemPane089=true;attackMode=false;itemChoice089=itemTarget089=null;render();}
+function itemSelection089(id){ambushDestination=null;itemChoice089=id;const targets=Engine.itemTargets(state,id,selectedId);itemTarget089=targets.some(p=>p.id===itemTarget089)?itemTarget089:targets[0]?.id||null;render();}
 function paintItems089(){
  const tray=$('playerTray'),rail=$('itemRail089'),preview=$('itemPreview089');if(!rail)return;
  const open=itemPane089&&state.phase==='player'&&!!find(selectedId)&&!homeVisible;
@@ -12,7 +12,7 @@ function paintItems089(){
  const old=$('itemList089');if(old?.dataset.mode==='list'){itemScroll089={left:old.scrollLeft,top:old.scrollTop};}
  const m=ItemMaster089[itemChoice089],targets=m?Engine.itemTargets(state,m.id,selectedId):[],target=targets.find(p=>p.id===itemTarget089),result=target?Engine.itemPreview(state,m.id,target.id,selectedId):null;
  rail.innerHTML='<button id="itemBack089" aria-label="アイテムから戻る">↩<small>戻る</small></button><div id="itemList089" class="item-list089"></div>';
- $('itemBack089').onclick=()=>{if(busy)return;if(itemChoice089){itemChoice089=itemTarget089=null;paintItems089();}else closeItems089();};const list=$('itemList089');list.dataset.mode=m?'confirm':'list';
+ $('itemBack089').onclick=()=>{if(busy)return;if(itemChoice089){itemChoice089=itemTarget089=null;}else closeItems089();render();};const list=$('itemList089');list.dataset.mode=m?'confirm':'list';
  for(const item of (m?[m]:Object.values(ItemMaster089))){
   const candidates=Engine.itemTargets(state,item.id,selectedId),usable=candidates.some(p=>Engine.itemPreview(state,item.id,p.id,selectedId).ok),b=document.createElement('button');b.className='item-card089';b.disabled=busy||!usable;b.classList.toggle('chosen',item.id===itemChoice089);b.setAttribute('aria-label',item.name+' 使用可'+Items089.available(state,item.id)+'個');b.innerHTML=`<img src="${item.image}" alt=""><b>${item.name}</b><small>${Items089.available(state,item.id)}個</small>`;b.onclick=()=>{if(!itemChoice089){itemScroll089={left:list.scrollLeft,top:list.scrollTop};itemSelection089(item.id);}};list.append(b);
  }

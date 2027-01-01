@@ -439,7 +439,7 @@ test('Floors 1–10 independently draw rank then character with floor-based tota
     let calls=0;const math=Object.create(Math);math.random=()=>{calls++;return 0;};
     const c=vm.createContext({Math:math});vm.runInContext(source,c);
     const e=c.Sekasoko.Engine,s=e.createRun(armyCollection());assert.equal(calls,3);
-    const count=[2,3,3,3,4,4,4,5,5,6][floor-1];
+    const count=[2,2,2,2,2,3,3,4,5,6][floor-1];
     calls=0;s.floor=floor;assert.equal(e.startBattle(s).ok,true);assert.equal(calls,(count-1)*2+(floor===1?0:1)-(floor%10===0&&e.encounterWeights(floor,s.player.rank).flatMap(x=>x.types).some(t=>c.Sekasoko.MASTER[t].species===c.Sekasoko.characterInfo(s.units.find(p=>p.side==='enemy'&&p.type==='king')).species)?1:0));
     const king=s.units.find(u=>u.side==='enemy'&&u.type==='king');assert.ok(king.kingType077);assert.equal(c.Sekasoko.Growth.rank(king.kingType077)==='S',floor===10);
     const army=s.units.filter(u=>u.side==='enemy');assert.equal(army.length,count);
