@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111d23">
-<meta name="apple-mobile-web-app-title" content="セカソコ！VER.104">
-<meta name="application-name" content="セカソコ！VER.104">
+<meta name="apple-mobile-web-app-title" content="セカソコ！VER.105">
+<meta name="application-name" content="セカソコ！VER.105">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=0.0.8">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=0.0.8">
 <link rel="shortcut icon" href="assets/icons/favicon.ico?v=0.0.8">
-<title>お気に入りの彼女と、世界の底へ。 | セカソコ！VER.104</title>
+<title>お気に入りの彼女と、世界の底へ。 | セカソコ！VER.105</title>
 <style>
 :root{color-scheme:dark;--ink:#eee9dc;--muted:#9daeb2;--gold:#d6bb80;--line:#b5a87d38;--blue:#9bdaee;--red:#edb1a1;--panel:#17262c;--edge:14px;--frame:10px;--depth:8px;--gap:12px;--arena-label:21px;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Hiragino Kaku Gothic ProN",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#101b20;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:6px;background:#24363c;padding:9px 14px}button:hover:not(:disabled){filter:brightness(1.12)}button:focus-visible{outline:2px solid #e6f9ff;outline-offset:2px}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}.primary{background:linear-gradient(#e0c994,#bfa064);color:#1d292b;border-color:#ead3a4;font-weight:700;box-shadow:0 3px 12px #0004}.quiet{background:transparent;color:var(--muted)}h1,h2,h3,p{margin:0}.serif,h1,h2,h3{font-family:"Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}small{font-size:10px}
@@ -946,6 +946,37 @@ img.role-icon098{display:inline-block;vertical-align:middle;width:1.4em;height:1
 @keyframes reaper-focus{0%,44%{opacity:0}54%,100%{opacity:1}}
 @keyframes reaper-mark{0%,46%{opacity:0;transform:translateY(10px)}61%,100%{opacity:1;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.reaper-clock,.reaper-dial,.reaper-minute,.reaper-target span{animation:none}}
+
+/* VER.105 — short descriptions, glossary, and state inspection */
+.copy105,.guide-scroll105 p{white-space:pre-line;overflow-wrap:anywhere}
+button.word105,#modal button.word105,.guide105 button.word105{display:inline;vertical-align:baseline;font:inherit;line-height:inherit;letter-spacing:inherit;color:#91e2f9;background:none;border:0;box-shadow:none;text-decoration:underline dotted;text-underline-offset:3px;border-radius:0;min-height:0;min-width:0;width:auto;height:auto;margin:0;padding:0;white-space:normal;touch-action:manipulation}
+button.word105:hover,button.word105:focus-visible{color:white;text-decoration-style:solid}
+.value105,.target105,.target105 output{display:block;color:#ffdb91;font-weight:bold;margin-top:5px}
+.target105 select{display:block;width:100%;max-width:100%;font:inherit;padding:7px;border:1px solid #98845f;background:#101c2d;color:#fff;border-radius:5px}
+.buff-status{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#inspectorBody .buff-status button,#modal .buff-status button{display:inline-flex;align-items:center;gap:3px;font:bold 12px/1.15 sans-serif;min-width:28px;min-height:28px;padding:4px 6px;width:auto;color:#ffe5ad;border:1px solid #ac905b;border-radius:6px;background:#0f2336;touch-action:manipulation}
+.buff-status button .ui-symbol{width:14px;height:14px}
+dialog.guide105{position:fixed;inset:0;width:min(93vw,480px);max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 20px);height:fit-content;max-height:none;margin:auto;padding:0;border:1px solid #cfab67;border-radius:14px;color:#fff2dd;background:linear-gradient(150deg,#172d44,#091221 55%);box-shadow:0 12px 50px #0009;text-align:left;font:14px/1.7 system-ui,sans-serif}
+.guide105::backdrop{background:rgba(1,7,16,.74)}
+.guide105>section:not([hidden]){display:flex;flex-direction:column;max-height:85vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px)}
+.guide105 header{display:flex;position:static;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #b497614d}
+.guide105 h2{margin:0;flex:1;color:#ffdfa2;font:bold 17px/1.4 serif;overflow-wrap:anywhere}
+.guide105 h3{margin:14px 0 6px;color:#ffdb91;font-size:15px}
+.guide105 button,.guide105 [data-glossary]{width:auto;min-height:36px;font:inherit;color:#ffdfab;background:#102940;border:1px solid #a2895c;border-radius:7px;padding:5px 10px;touch-action:manipulation}
+.guide-scroll105{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 18px;overflow-wrap:anywhere}
+.guide-scroll105 p{margin:6px 0 12px}
+.guide-scroll105 small{color:#bacddd;font-size:12px}
+.guide-scroll105 .status-row105{display:block;width:100%;text-align:left;line-height:1.55;margin:6px 0;padding:9px 12px}
+.status-row105 strong{margin-left:6px}
+.status-row105 span:last-child{display:block;color:#e2edf2;font-size:13px}
+.forecast105{padding:10px 12px;border-left:3px solid #edc77b;background:#172e41}
+.forecast105 h3,.guide-scroll105 h3:first-child,.forecast105 p:last-child{margin:0}
+.forecast105 strong{color:#a0f0d6}
+.forecast105 .status-danger105{color:#ff9997}
+.words105{display:flex;flex-wrap:wrap;gap:4px 13px}
+.guide105 .words105 button.word105{padding:6px 0}
+.guide105 [data-glossary]{display:block;margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -980,7 +1011,7 @@ img.role-icon098{display:inline-block;vertical-align:middle;width:1.4em;height:1
 <main class="battle-layout">
  <section class="command-region" id="commandRegion">
  <header class="topbar" id="hud">
- <div class="topline"><div class="run-marker"><span class="version">VER.104</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
+ <div class="topline"><div class="run-marker"><span class="version">VER.105</span><span class="world-depth" aria-label="世界深度"><span id="floorNum">1</span>F</span></div><div class="utility-actions" id="utilityActions"><button class="utility-btn" id="waitBtn">待機</button><button class="utility-btn" id="logBtn" aria-expanded="false" aria-controls="logPanel">ログ</button><button class="utility-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">メニュー</button></div></div>
  <div class="journey"><div class="phase"><span class="turn" id="turnNum">TURN 01</span><span class="phase-pill" id="phaseBadge" aria-live="polite">味方ターン</span></div></div>
 </header>
  <aside class="panel inspector" id="inspector"><div class="status-frame" id="statusFrame" aria-hidden="true"></div><div class="panel-head"><span>PIECE STATUS</span><div class="status-tools"><span id="selectedMark">未選択</span><span id="statusDevelopment" class="status-development"><button id="statusTrain" class="details-btn" disabled>強化</button><button id="statusAwaken" class="details-btn" disabled>覚醒</button><button id="detailsBtn" class="details-btn" disabled>詳細</button></span></div></div><div class="status-image-frame empty" id="statusImageFrame"><div id="statusImageBorder" class="status-image-border" aria-hidden="true"></div><div class="portrait empty" id="normalPortrait" hidden aria-hidden="true"></div></div><div class="status-info-frame" id="statusInfoFrame" aria-hidden="true" data-empty="true"></div><div class="inspector-scroll" id="inspectorScroll"><div class="inspector-body" id="inspectorBody"></div><div class="skill-actions inactive" id="skillActions"><button class="skill-btn" id="normalAttackBtn" hidden aria-pressed="false">通常攻撃<small>射程内の敵を選択</small></button><button class="skill-btn" id="uniqueSkillBtn" disabled>固有技<small>未設定</small></button><button class="skill-btn" id="ultimateSkillBtn" disabled>必殺技<small>未設定</small></button></div><div class="action-footer"><div class="action-note" id="boardHint" aria-live="polite"></div><button class="cancel-attack" id="cancelAttackBtn" hidden>攻撃をやめる</button></div></div></aside>

@@ -62,6 +62,7 @@ def assemble_game():
             raise ValueError(f"Expected exactly one {token} in src/shell.html")
         javascript = (SOURCE / filename).read_text(encoding="utf-8")
         if filename == "ui.js":
+            javascript = javascript.replace("// ABILITY_UI_SOURCE", (SOURCE / "ability-ui.js").read_text(encoding="utf-8"))
             javascript = javascript.replace("// BACKUP_UI_SOURCE", (SOURCE / "backup-ui.js").read_text(encoding="utf-8"))
             javascript = javascript.replace("// UI_ICONS_SOURCE", (SOURCE / "ui-icons.js").read_text(encoding="utf-8"))
             showcase = (SOURCE / "showcase.js").read_text(encoding="utf-8")
