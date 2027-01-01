@@ -219,7 +219,7 @@ function save(collection, state) {
   } catch (_) { return false; }
 }
 
-const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.102',maxBytes:64*1024*1024});
+const BACKUP_INFO=Object.freeze({gameId:'sekasoko-piece',formatVersion:1,gameVersion:'0.0.103',maxBytes:64*1024*1024});
 const EXPORT_KEY='sekasoko-piece.backup.last-export.v1';
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -256,6 +256,10 @@ function validateRecord(data,rules=rulesFor(data)){
   const battle=new Map(),positions=new Set();
   const groups=[['board',s.units],['player',s.hands.player],['enemy',s.hands.enemy],['consumed',s.consumedUnits||[]],['annihilated',s.annihilatedUnits||[]]];
   for(const [where,rows]of groups){need(Array.isArray(rows),'盤上・駒台の記録が不正です。');for(const p of rows){piece(p);need(!battle.has(p.id)&&['player','enemy'].includes(p.side)&&p.side===p.currentSide&&['player','enemy'].includes(p.originSide),'戦闘個体ID・所属が不正または重複しています。');battle.set(p.id,p);
+    if(p.reaper103!=null){
+      const r=p.reaper103;
+      need((p.kingType077||p.type)==='grimReaper'&&int(r.startHP,1)&&int(r.fallen,0)&&int(r.kills,0,r.fallen)&&int(r.turns,0),'死神の戦闘記録が不正です。');
+    }
     need(int(p.hp,0)&&int(p.maxHp,1)&&p.hp<=p.maxHp,'戦闘個体の残HPが不正です。');
     if(where==='board'){const xy=p.x+','+p.y;need(p.location==='board'&&p.hp>0&&int(p.x,0,6)&&int(p.y,0,4)&&!positions.has(xy),'盤上の位置または残HPが不正です。');positions.add(xy);}else if(['player','enemy'].includes(where))need(p.location==='hand'&&p.side===where&&(p.x==null&&p.y==null),'駒台の所属・位置が不正です。');
     if(p.rosterId!=null)need(owners.has(p.rosterId)&&owners.get(p.rosterId).type===p.type,'戦闘個体が存在しない所有個体を参照しています。');
@@ -292,7 +296,7 @@ function inspectBackup(text){
     need(obj(envelope)&&envelope.gameId===BACKUP_INFO.gameId,'この作品のバックアップではありません。');
     need(envelope.formatVersion===1,'未対応のバックアップ形式です。');
     const version=typeof envelope.gameVersion==='string'&&/^0\.0\.(\d+)(?:-[a-z0-9.-]+)?$/i.exec(envelope.gameVersion);
-    need(envelope.gameVersion===BACKUP_INFO.gameVersion||["0.0.84","0.0.84.1","0.0.84.2","0.0.85","0.0.86","0.0.86.1","0.0.87","0.0.87.1","0.0.88","0.0.89","0.0.89.1","0.0.90","0.0.90.1","0.0.90.2","0.0.90.3","0.0.91","0.0.91.1","0.0.92","0.0.93","0.0.94","0.0.95","0.0.96","0.0.97","0.0.98","0.0.99","0.0.100","0.0.101"].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
+    need(envelope.gameVersion===BACKUP_INFO.gameVersion||["0.0.84","0.0.84.1","0.0.84.2","0.0.85","0.0.86","0.0.86.1","0.0.87","0.0.87.1","0.0.88","0.0.89","0.0.89.1","0.0.90","0.0.90.1","0.0.90.2","0.0.90.3","0.0.91","0.0.91.1","0.0.92","0.0.93","0.0.94","0.0.95","0.0.96","0.0.97","0.0.98","0.0.99","0.0.100","0.0.101","0.0.102"].includes(envelope.gameVersion)||version&&int(Number(version[1]),10,83),'ゲーム版が未対応です。将来版のバックアップは復元できません。');
     need(typeof envelope.createdAt==='string'&&Number.isFinite(Date.parse(envelope.createdAt))&&new Date(envelope.createdAt).toISOString()===envelope.createdAt,'バックアップの作成日時が不正です。');
     validateRecord(envelope.record);
     const decoded=decodeRecord(JSON.stringify(envelope.record),rulesFor(envelope.record));

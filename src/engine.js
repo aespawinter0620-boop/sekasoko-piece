@@ -713,6 +713,7 @@ const additions099={
   skeletonShield:{"name":"スケルトン娘・盾","number":"00375","speciesNumber":"UND-0006","species":"UND","named":false,"rank":"C","role":"tank","hp":154,"atk":7,"move":2,"range":1,"icon":"✦"},
   skeletonStaff:{"name":"スケルトン娘・杖","number":"00376","speciesNumber":"UND-0007","species":"UND","named":false,"rank":"C","role":"magician","hp":42,"atk":12,"move":2,"range":3,"icon":"✦"},
   mahiruHoshino:{"name":"学園のセンター 星乃まひる","number":"00377","speciesNumber":"IDL-0003","species":"IDL","named":true,"rank":"B","role":"healer","hp":60,"atk":8,"move":3,"range":2,"icon":"✦"},
+  grimReaper:{name:'グリムⅩⅢリィパー',number:'00378',speciesNumber:'RPR-0001',species:'RPR',named:true,rank:'S',role:'attacker',hp:65,atk:13,move:3,range:1,icon:'✦'},
 };
 const MASTER=legacy095?oldMaster:Object.freeze(Object.fromEntries(Object.entries({...oldMaster,...additions099}).flatMap(([type,m])=>{
   if(additions099[type])return [[type,Object.freeze(m)]];
@@ -723,6 +724,7 @@ const MASTER=legacy095?oldMaster:Object.freeze(Object.fromEntries(Object.entries
   return [[type,Object.freeze({...m,rank,role,hp,atk,move,range,named:!!named,name:starterNames096[m.number]||m.name})]];
 })));
 const CHARACTER_MEDIA = Object.freeze({
+  grimReaper:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0078125,0.0065104,0.9921875,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.010582,0.0141176,0.9911817,0.9505882]}},"piece":"assets/characters/00378/00378_grimReaper_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0911458,0.0390625,0.9088542,0.9661458]},"art":"assets/characters/00378/00378_grimReaper_art.webp","face":"assets/characters/00378/00378_grimReaper_face.webp","attack":"assets/characters/00378/00378_grimReaper_attack.webp"}),
   rescueAngel:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0957031,0.0390625,0.9042969,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.026455,0.1011765,0.9753086,0.9505882]}},"piece":"assets/characters/00341/00341_rescueAngel_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.109375,0.0364583,0.890625,0.9505208]},"art":"assets/characters/00341/00341_rescueAngel_art.webp","face":"assets/characters/00341/00341_rescueAngel_face.webp","attack":"assets/characters/00341/00341_rescueAngel_attack.webp"}),
   bowAngel:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0664062,0.0390625,0.9335938,0.9492188]},"attack":{"width":567,"height":850,"bounds":[0.0246914,0.0776471,0.973545,0.9494118]}},"piece":"assets/characters/00342/00342_bowAngel_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0807292,0.0364583,0.921875,0.9505208]},"art":"assets/characters/00342/00342_bowAngel_art.webp","face":"assets/characters/00342/00342_bowAngel_face.webp","attack":"assets/characters/00342/00342_bowAngel_attack.webp"}),
   orphena:Object.freeze({"heroBounds":{"art":{"width":512,"height":768,"bounds":[0.0488281,0.0390625,0.9511719,0.9505208]},"attack":{"width":567,"height":850,"bounds":[0.026455,0.2129412,0.9753086,0.9494118]}},"piece":"assets/characters/00343/00343_orphena_piece.webp","pieceBounds":{"width":384,"height":384,"bounds":[0.0677083,0.0364583,0.9322917,0.9505208]},"art":"assets/characters/00343/00343_orphena_art.webp","face":"assets/characters/00343/00343_orphena_face.webp","attack":"assets/characters/00343/00343_orphena_attack.webp"}),
@@ -1223,6 +1225,7 @@ const oldTraits=Object.freeze({...{"minaria":["wellspring","seaBlessing","earlyB
 // Named assignments are explicit. A missing second entry means the rank's role ultimate.
 // A composite passive exposes one slot and delegates its individual hooks exactly once.
 const named096={
+  grimReaper:['reaperXIII','soulHarvest'],
   goldfishGirl:['goldfishDance'],
   orphena:["wingShield","whiteWingOath"],
   lunel:["eternalLight","lamplightPrayer"],
@@ -1298,6 +1301,7 @@ const passiveChanges096={
 const support097=Object.freeze({...oldPassives.supportAttack,trigger:'allyNormalOrAttackUltimate',
   description:oldPassives.supportAttack.description.replace('味方の通常攻撃対象','味方の通常攻撃または敵単体への攻撃必殺（範囲・全体・複数対象を除く）の全段・固有追撃後、指定した敵')});
 const personalPassives099={
+  reaperXIII:{id:'reaperXIII',name:'死神のⅩⅢ',archiveId:'PAS-00147',description:'回避率13%、被ダメージ13%カット。敵味方の駒が倒れるたび、戦闘中のATK・最大HPが育成後の値の13%ずつ上昇し、戦闘開始時の最大HPの13%を回復。盤上で自軍ターンを13回終えるごとに、KING以外の敵1体をランダムで即死させる。'},
   goldfishDance:{id:'goldfishDance',name:'金魚の舞',archiveId:'PAS-00146',description:'自身の回避率＋30%。'},
   wingShield:{"id":"wingShield","name":"翼の盾","archiveId":"PAS-00133","description":"《守護》でかばったとき、自身の被ダメージを20%軽減。"},
   eternalLight:{"id":"eternalLight","name":"消えぬ灯","archiveId":"PAS-00134","description":"被弾後のHPが半分以下の味方には、自身の《治癒》の回復量＋50%。"},
@@ -1317,6 +1321,7 @@ const PASSIVES=legacy095?oldPassives:Object.freeze({...oldPassives,supportAttack
 const TRAIT_LOADOUTS=legacy095?oldTraits:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,Object.freeze([roleTrait096[m.role],named096[k]?.[0]].filter(Boolean))])));
 const SKILL_LOADOUTS=legacy095?oldLoadouts:Object.freeze(Object.fromEntries(Object.entries(MASTER).map(([k,m])=>[k,k==='king'?oldLoadouts[k]:Object.freeze({ultimate:named096[k]?.[1]||m.role+m.rank})])));
 const skillChanges096={
+  soulHarvest:{id:'soulHarvest',kind:'ultimate',name:'魂の収穫',archiveId:'SKL-00152',description:'隣接する敵1体にATK（100%＋自身が撃破した敵の数×100%）のダメージ。この一撃で倒すと《死神のⅩⅢ》と合わせて戦闘開始時の最大HPの26%を回復。',range:1,hits:1,damageMultiplier:1,effect:'damage'},
   whiteWingOath:{"id":"whiteWingOath","kind":"ultimate","name":"白翼の誓い","archiveId":"SKL-00139","description":"射程2の自分以外の味方1体に《まもり札》。次に受ける攻撃1Hitを無効化。","effect":"whiteWingOath","target":"ally","range":2},
   lamplightPrayer:{"id":"lamplightPrayer","kind":"ultimate","name":"灯火の祈り","archiveId":"SKL-00140","description":"上下左右の味方全員を、それぞれ自身のATK300%分回復。","effect":"lamplightPrayer","target":"ally","area":1},
   starfallBow:{"id":"starfallBow","kind":"ultimate","name":"星降る弓","archiveId":"SKL-00141","description":"射程5。指定マスとその上下左右の敵に各ATK160%。","centerRange":5,"hits":1,"damageMultiplier":1.6,"effect":"thunder","shape096":"cross"},
@@ -1365,11 +1370,18 @@ const SKILL_VISUALS=legacy095?oldVisuals:Object.freeze({...oldVisuals,
   singleBolt:oldVisuals.snipe,
   callingCard:oldVisuals.snipe,
   drainMana:oldVisuals.snipe,
+  soulHarvest:oldVisuals.heavyStrike,
   splitLoot:oldVisuals.heavyStrike,
   encore099:oldVisuals.rewindTime,
   windArrow:oldVisuals.snipe,tower096:oldVisuals.champagneTower,mermaidHeal:oldVisuals.rewindTime,...Object.fromEntries(Object.keys(generic096).map(id=>[id,oldVisuals[visualSources096[id.slice(0,-1)]]]))});
 
 const PASSIVE_LOADOUTS=Object.freeze(Object.fromEntries(Object.keys(MASTER).map(type=>[type,Object.freeze(['supportAttack',...(TRAIT_LOADOUTS[type]||[])])])));
+
+// Apply one cumulative multiplier to trained stats, before battle bonuses.
+function reaperStat(piece, trained) {
+  const count=piece.reaper103?.fallen;
+  return count?Math.floor(trained*(100+13*count)/100):trained;
+}
 
 /* Individual growth is separate from the unchanged base character master. */
 const BALANCE_RULES=Object.freeze({version:50,statVersion:56,suppaPerAlly:10,suppaAttackPerAlly:3,commandAttack:2,rageAttack:1,royalAttack:1,baseHpTarget:200});
@@ -1407,7 +1419,7 @@ const Growth = (() => {
     while (consumed(count + 1) <= total) count++;
     piece.level += count; piece.exp = total - consumed(count);
     if (Object.hasOwn(piece,'maxHp')) {
-      piece.maxHp = (stats(piece).hp+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0))*(piece.itemGiant089?2:1);
+      piece.maxHp = (reaperStat(piece,stats(piece).hp)+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0))*(piece.itemGiant089?2:1);
       if (piece.hp > 0) piece.hp += (stats(piece).hp-oldMax)*(piece.itemGiant089?2:1);
     }
     return { from, to:piece.level };
@@ -1696,7 +1708,7 @@ const Items = (()=>{
  return Object.freeze({master:ITEM_MASTER,fresh,run,ensure,migrate,active,count,available,unlocked,restock,open,validShelf,buy,consume,settle});
 })();
 
-const SPECIES_ORDER=Object.freeze(['HUM','GOL','BST','DEM','UND','DRG','DIV','BOV','IDL','PSN','INS','VAM','SHD','TIM','DMI','WRA','GAM','AQU']);
+const SPECIES_ORDER=Object.freeze(['HUM','GOL','BST','DEM','UND','DRG','DIV','BOV','IDL','PSN','INS','VAM','SHD','TIM','DMI','WRA','GAM','AQU','RPR']);
 function speciesCompare(a,b){const index=p=>{const n=SPECIES_ORDER.indexOf(OwnedData.species(p.type));return n<0?SPECIES_ORDER.length:n;};return index(a)-index(b)||'FEDCBAS'.indexOf(Growth.rank(b))-'FEDCBAS'.indexOf(Growth.rank(a))||Number(characterInfo(a).number||0)-Number(characterInfo(b).number||0)||Growth.stars(b)-Growth.stars(a)||Growth.level(b)-Growth.level(a)||(a.acquiredOrder||0)-(b.acquiredOrder||0);}
 const Engine = (() => {
   const WIDTH = 7, HEIGHT = 5;
@@ -1715,6 +1727,7 @@ const Engine = (() => {
     if(type==='king'&&progress.kingType077){piece.kingType077=progress.kingType077;piece.kingHpMultiplier077=progress.kingHpMultiplier077;}
     if(type==='king'){piece.royalGrowth=0;piece.royalGrowthClock=0;piece.divineForm='statue';piece.bossHpMultiplier=side==='enemy'&&state.floor%10===0?3:1;}
     piece.hp = piece.maxHp = Growth.stats(piece).hp;
+    if(characterKey(piece)==='grimReaper')reaperRecord(piece);
     piece.ultimateGauge=rosterId?Math.max(0,Math.min(5,state.expeditionGauges?.[rosterId]||0)):0;
     if (side === 'player' && rosterId && state.expeditionVitals?.[rosterId]) {
       const status = state.expeditionVitals[rosterId];
@@ -1730,7 +1743,7 @@ const Engine = (() => {
   const handFor = (state, side) => state.hands?.[side] || [];
   const allBattleUnits = state => [...state.units, ...handFor(state, 'player'), ...handFor(state, 'enemy'), ...(state.consumedUnits||[]),...(state.annihilatedUnits||[])];
   const buffStacks = (piece,id='meikyoShisui') => Math.max(0,Math.min(BUFFS[id].maxStacks,Math.floor(Number(piece?.buffs?.[id])||0)));
-  const evasionChance = (piece,state=null) => hasPassive(piece,'progenitor')?Math.min(.7,Math.max(0,1-piece.hp/Math.max(1,piece.maxHp))):Math.min(1,buffStacks(piece)*BUFFS.meikyoShisui.evasionPerStack+(hasPassive(piece,'bubbleVeil')&&(!legacy095||state&&waterAt088(state,piece.x,piece.y)?.side===piece.side)?.4:0)+(hasPassive(piece,'goldfishDance')?.3:0)+(hasPassive(piece,'allure')?.3:0)+(hasPassive(piece,'quickness')?.5:0));
+  const evasionChance = (piece,state=null) => hasPassive(piece,'progenitor')?Math.min(.7,Math.max(0,1-piece.hp/Math.max(1,piece.maxHp))):Math.min(1,buffStacks(piece)*BUFFS.meikyoShisui.evasionPerStack+(hasPassive(piece,'bubbleVeil')&&(!legacy095||state&&waterAt088(state,piece.x,piece.y)?.side===piece.side)?.4:0)+(hasPassive(piece,'reaperXIII')?.13:0)+(hasPassive(piece,'goldfishDance')?.3:0)+(hasPassive(piece,'allure')?.3:0)+(hasPassive(piece,'quickness')?.5:0));
   const brave069=(s,p)=>hasPassive(p,'brave')&&s.units.filter(q=>q.hp>0&&q.side===p.side).length===2&&s.units.some(q=>q.hp>0&&q.side===p.side&&q.type==='king');
   const normalRange069=(s,p)=>affected(s,p.id,'blind')?1:characterInfo(p).range+(p.studyAhead072?.side===p.side?2:0)+(hasPassive(p,'elegance')&&p.hp===p.maxHp?1:0);
   const passThrough069=(s,p,q)=>flies073(s,p)||q.side===p.side&&hasPassive(q,'guide');
@@ -2134,7 +2147,7 @@ const Engine = (() => {
   const clearSkills = piece => {if(piece.skills)piece.skills={};};
   const elapsedTurns = (state,side) => state.sideTurns?.[side] ?? Math.max(0,Math.floor((state.turn-(side==='player'?1:2))/2));
   const fixedAttack=(piece,kind)=>piece[kind+'AttackBonus']??(piece[kind==='royal'?'royalGrowth':kind+'Bonus']||0)*BALANCE_RULES[kind+'Attack'];
-  const battleStats = piece => ({hp:(Growth.stats(piece).hp+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0))*(piece.itemGiant089?2:1),atk:Growth.stats(piece).atk+(piece.battleBonus?.atk||0)+(piece.progenitorAttackBonus||0)+fixedAttack(piece,'command')+fixedAttack(piece,'rage')+(piece.musicAttackBonus||0)+(piece.emperorAttackBonus||0)+(piece.strategistAttackBonus||0)+(piece.plunderAttack068||0)+(piece.tomboyAttack069||0)+(piece.vengeanceAttack069||0)+(piece.type==='king'&&!piece.kingType077&&piece.divineForm==='ascended'?fixedAttack(piece,'royal'):0)});
+  const battleStats = piece => ({hp:(reaperStat(piece,Growth.stats(piece).hp)+(piece.battleBonus?.hp||0)+(piece.progenitorHPBonus||0))*(piece.itemGiant089?2:1),atk:reaperStat(piece,Growth.stats(piece).atk)+(piece.battleBonus?.atk||0)+(piece.progenitorAttackBonus||0)+fixedAttack(piece,'command')+fixedAttack(piece,'rage')+(piece.musicAttackBonus||0)+(piece.emperorAttackBonus||0)+(piece.strategistAttackBonus||0)+(piece.plunderAttack068||0)+(piece.tomboyAttack069||0)+(piece.vengeanceAttack069||0)+(piece.type==='king'&&!piece.kingType077&&piece.divineForm==='ascended'?fixedAttack(piece,'royal'):0)});
   function syncBattle(state,events=[],allowDescent=true,enableSuppa=true) {
     pruneBreaths073(state);
     const board=state.units.filter(p=>p.hp>0);
@@ -2202,6 +2215,14 @@ const Engine = (() => {
     piece.hp=Math.max(0,piece.hp-(piece.battleBonus.currentHp||0));
     piece.maxHp=Growth.stats(piece).hp;delete piece.battleBonus;
   }
+  function clearFinishedBattleBonuses(piece) {
+    clearBattleBonus(piece);
+    if(piece.reaper103){
+      delete piece.reaper103;
+      piece.maxHp=battleStats(piece).hp;
+      piece.hp=Math.min(piece.hp,piece.maxHp);
+    }
+  }
   const opposite=side=>side==='player'?'enemy':'player';
   const completedTurns=(state,side)=>state.completedTurns?.[side]??Math.max(0,Math.floor((state.turn-(side==='player'?0:1))/2));
   function tacticalEffects(state) {
@@ -2255,6 +2276,10 @@ const Engine = (() => {
     if(piece?.cowAllies)result.push({id:'cowKin',name:'牛娘 HP×'+(6**piece.cowAllies/5**piece.cowAllies).toFixed(2),icon:'🐄',remaining:null});
     if(piece?.type==='king'&&!piece.kingType077&&piece.divineForm==='ascended')result.push({id:'royalGrowth',name:'降臨成長 ATK固定＋'+fixedAttack(piece,'royal'),icon:'♛',remaining:null});
     const water088=piece&&waterAt088(state,piece.x,piece.y);if(water088)result.push({id:'water088',kind:'terrain',icon:'≈',name:(water088.side===piece.side?'自軍':'敵軍')+'水域',remaining:null,detail:'所有：'+(water088.side==='player'?'味方':'敵')+'・残り'+waterRemaining088(state,water088)+'所有側ターン。自軍水棲族はMOV＋1／ATK＋30%、敵はMOV－1（最低1）。'});
+    if(piece?.reaper103){
+      const r=piece.reaper103;
+      result.push({id:'reaperXIII',kind:'reaperXIII',name:'死神のⅩⅢ '+r.turns%13+'/13',icon:'◷',remaining:null,detail:`全撃破 ${r.fallen}体（ATK・最大HP＋${r.fallen*13}%）／本人撃破 ${r.kills}体（魂の収穫 ${(r.kills+1)*100}%）／即死判定まで自軍${13-r.turns%13}ターン`});
+    }
     if(piece&&hasPassive(piece,'progenitor'))result.push({id:'progenitor0842',kind:'progenitor',name:'始祖 回避'+Math.round(evasionChance(piece)*100)+'%',icon:'✦',remaining:null,detail:'被攻撃Hit直前のHP減少割合で回避（上限70%）。回避でATK＋1・盤上敵全体に出血＋1・ゲージ＋1。実被ダメージ生存時は射程内の敵に80%反撃1Hit。自軍開始に距離3の敵へ出血＋1、敵軍開始に距離3の敵の攻撃先固定。'});
     if(piece?.progenitorHPBonus||piece?.progenitorAttackBonus)result.push({id:'BUF-00019',kind:'progenitor',name:'始祖 HP＋'+(piece.progenitorHPBonus||0)+'／ATK＋'+(piece.progenitorAttackBonus||0),icon:'🦇',remaining:null});
     if(effectStacks(piece,'bleed'))result.push({id:'DEB-00005',kind:'bleed',name:'出血 '+effectStacks(piece,'bleed'),icon:'🩸',stacks:effectStacks(piece,'bleed'),remaining:piece.bleed.remaining,detail:'自軍ターン終了時に固定'+effectStacks(piece,'bleed')+'ダメージ・残り'+piece.bleed.remaining+'回'});
@@ -2419,7 +2444,8 @@ const Engine = (() => {
     if(!reason&&info.walk087&&!mobile069(state,piece))reason='自力移動不可';
     if(!reason&&(info.pairAllies||info.pairEnemies)&&legalSkillTargets(state,piece,info).length<2)reason=info.gaugeSwap087?'距離3以内のゲージが異なる味方と敵が必要':info.pairEnemies?'交換可能な敵2体が必要':'交換可能な味方2体が必要';
     if(!reason&&(range||info.area||info.centerRange||info.counterAllies||info.allEnemies)&&!legalSkillTargets(state,piece,info).length)reason='合法な対象なし';
-    return {ultimate:{...info,range,gauge:gauge(piece),usable:!reason,reason}};
+    const scaling=id==='soulHarvest'?{damageMultiplier:1+(piece.reaper103?.kills||0)}:{};
+    return {ultimate:{...info,...scaling,range,gauge:gauge(piece),usable:!reason,reason}};
   }
   function skillTargets(state,unitId,kind='ultimate',center=null) {
     const piece=find(state,unitId),info=skillInfo(state,unitId)[kind];
@@ -2985,7 +3011,7 @@ const Engine = (() => {
       rosterId: { value: piece.rosterId, enumerable: true, writable: false, configurable: false }
     });
     for(const piece of allBattleUnits(state)) {
-      if(!active(state)){clearBattleBonus(piece);clearBuffs(piece);clearSkills(piece);}
+      if(!active(state)){clearFinishedBattleBonuses(piece);clearBuffs(piece);clearSkills(piece);}
       else if(piece.buffs)piece.buffs={meikyoShisui:buffStacks(piece)};
     }
     ensureJourney(state);
@@ -3012,7 +3038,7 @@ const Engine = (() => {
     if(piece.location==='annihilated')return {hp:0,unavailable:true};
     if (piece.currentSide !== 'player') return {hp:0,unavailable:true,enemyHeld:true};
     if (piece.location === 'hand') return {hp:piece.handKind==='stock'?Math.min(Growth.stats(piece).hp,piece.hp):Growth.stats(piece).hp,unavailable:piece.handKind==='stock'&&piece.hp<=0};
-    if(piece.progenitorHPBonus){const copy={...piece,progenitorHPBonus:0,progenitorAttackBonus:0};copy.maxHp=battleStats(copy).hp;copy.hp=Math.min(piece.hp,copy.maxHp);return carriedStatus(copy);}
+    if(piece.progenitorHPBonus||piece.reaper103){const copy={...piece,reaper103:null,progenitorHPBonus:0,progenitorAttackBonus:0};copy.maxHp=battleStats(copy).hp;copy.hp=Math.min(piece.hp,copy.maxHp);return carriedStatus(copy);}
     const extraMax=piece.battleBonus?.hp||0,extraHP=Math.min(Math.max(0,piece.hp),piece.battleBonus?.currentHp||0),oldMax=Math.max(1,piece.maxHp-extraMax),baseHP=Math.max(0,piece.hp-extraHP),copy={...piece,suppaBonus:0,cowAllies:0,lightMusicAllies:0};
     const hp=(piece.suppaBonus||piece.cowAllies||piece.lightMusicAllies)&&baseHP>0?Math.min(Growth.stats(copy).hp,Math.max(1,Math.floor(baseHP*Growth.stats(copy).hp/oldMax))):baseHP;
     return {hp,unavailable:hp<=0};
@@ -3139,6 +3165,8 @@ const Engine = (() => {
     }
     applyDeploymentLayout(state); // Complete any missing positions using the empty home squares.
     ensureExpedition(state).fixedIds ||= [state.kingId,...state.formation];
+    // Placement may have been reloaded or the owner trained before confirming.
+    for(const p of allBattleUnits(state))if(characterKey(p)==='grimReaper')reaperRecord(p).startHP=Growth.stats(p).hp;
     state.phase = 'player';const events=[];syncBattle(state,events);RoyalDiscovery.observe(state,...state.units);charge096(state,'player');startWater088(state);beginAttentionPhase(state);beginProgenitorPhase0842(state,'player',state.turn,events);
     return {ok:true,events};
   }
@@ -3270,7 +3298,7 @@ const Engine = (() => {
       return {unitId:p.id,type:p.type,level:Growth.level(p),exp:p.exp||0,awakening:Growth.stars(p),awakeningCarry:p.awakeningCarry||0,
         location:p.location,ultimateGauge:gauge(p),hp:Math.min(Growth.stats(p).hp,v.hp),maxHp:Growth.stats(p).hp,acquiredId:null};
     }):[];
-    allBattleUnits(state).forEach(clearBattleBonus);
+    allBattleUnits(state).forEach(clearFinishedBattleBonuses);
     for(const p of state.units.filter(p=>p.hp<=0)){state.units=state.units.filter(u=>u.id!==p.id);p.location='consumed';p.x=null;p.y=null;state.consumedUnits ||= [];state.consumedUnits.push(p);}
     allBattleUnits(state).forEach(clearBuffs);
     allBattleUnits(state).forEach(clearSkills);
@@ -3471,7 +3499,44 @@ const Engine = (() => {
     return {...result,events};
   }
 
+  function reaperRecord(piece) {
+    return piece.reaper103 ||= {startHP:Growth.stats(piece).hp,fallen:0,kills:0,turns:0};
+  }
+
+  // Only surviving figures on the board witness a defeat. The actual source
+  // (including a guard's attacker or a supporting unit) gets personal credit.
+  function reaperDefeat(state,target,events,options) {
+    for(const p of state.units){
+      if(p.hp<=0||p===target||characterKey(p)!=='grimReaper')continue;
+      const record=reaperRecord(p);
+      const own=p.id===options.sourceId&&target.side!==p.side;
+      record.fallen++;
+      if(own)record.kills++;
+      p.maxHp=battleStats(p).hp;
+      const percent=own&&options.skillId==='soulHarvest'?26:13;
+      heal(state,p,Math.floor(record.startHP*percent/100),events,'reaperXIII');
+    }
+  }
+
+  function reaperTurnEnd(state,side,events,draw,preview) {
+    const reaper=state.units.find(p=>p.side===side&&p.hp>0&&characterKey(p)==='grimReaper');
+    if(!reaper)return;
+    const record=reaperRecord(reaper);
+    record.turns++;
+    if(record.turns%13!==0)return;
+    const pool=state.units.filter(p=>p.side!==side&&p.hp>0&&p.type!=='king');
+    // Don't forecast a specific casualty for a random choice.
+    if(!pool.length||(preview&&pool.length>1))return;
+    const target=pool.length===1?pool[0]:pool[Math.min(pool.length-1,Math.floor(draw()*pool.length))];
+    events.push({type:'reaperXIII',unitId:reaper.id,targetId:target.id,x:target.x,y:target.y});
+    append(state,`死神のⅩⅢ 発動。${characterInfo(target).name}を即死させた。`);
+    target.hp=0;
+    awardDefeatEXP(state,target,reaper,events,draw);
+    defeated(state,target,events,side,draw,{sourceId:reaper.id,defeatCause:'reaperXIII'});
+  }
+
   function defeated(state, target, events, captorSide, draw, options={}) {
+    reaperDefeat(state,target,events,options);
     state.itemsRun089 ||=Items.run(0);const lostId089=playerOwnedId(state,target);if(lostId089&&target.type!=='king')state.itemsRun089.losses[lostId089]={floor:state.floor,reason:options.annihilate?(options.ancestralRite0842?'ancestralRite':'annihilate'):'defeat'};if(target.type==='king'&&target.side==='enemy')state.itemKingRank089=Growth.rank(target.kingType077||'king');
     state.defeatCauses0842 ||= {};state.defeatCauses0842[target.id]={kind:options.ancestralRite0842?'ancestralRite':options.defeatCause||'attack',sourceId:options.sourceId||null};
     if(target.side==='enemy'&&captorSide==='player')ensureJourney(state).enemyKills++;
@@ -3581,6 +3646,7 @@ const Engine = (() => {
       target.hp===target.maxHp&&hasPassive(target,'pearlShell')?50:0,
       distance(actor,target)>=3&&adjacentAllies099(state,target).some(p=>hasPassive(p,'guardingUmbrella'))?20:0,
       seaGuard088(state,target)?30:0,
+      hasPassive(target,'reaperXIII')?13:0,
       hasPassive(target,'ironWall')?20:0,
       hasPassive(target,'sacredShield')?(choice?40:20):0,
       hasPassive(target,'heavyArmor')&&distance(actor,target)>=2?50:0,
@@ -3949,6 +4015,7 @@ const Engine = (() => {
     if(active(state))ambushers069(state,actor,actingSide,events,draw,evadeDraw);
     if(active(state)&&origin087)afterMove087(state,actor,actingSide,origin087);
     if(active(state))endStatusTurn(state,actingSide,events,draw);
+    if(active(state))reaperTurnEnd(state,actingSide,events,draw,preview);
     const mainActor=action.unitId&&find(state,action.unitId);state.lastAction069={side:actingSide,unitId:mainActor&&mainActor.hp>0&&mainActor.side===actingSide?mainActor.id:null};
     if(active(state))syncBattle(state,events);
     rememberGauges(state);
